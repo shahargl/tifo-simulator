@@ -351,7 +351,11 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   const LOOK_DIST = 20; // the orbit target sits this far ahead of the eye (camera.near follows it)
   const PITCH_MIN = THREE.MathUtils.degToRad(-80);
   const PITCH_MAX = THREE.MathUtils.degToRad(60);
-  const TAN_MIN = Math.tan(THREE.MathUtils.degToRad(18) / 2);
+  // The tightest lens is set in screen pixels, not degrees: 18° across a 1080-px-tall view, and
+  // tighter in proportion on a shorter one. At a fixed 18°, a phone (~390 px tall) showed a fan at a
+  // third of the size a desktop could, too small for shirt prints. The crowd picks its detailed
+  // bodies by on-screen size (crowd/layer.ts), so a closer lens brings the detail back.
+  const tanMin = () => Math.tan(THREE.MathUtils.degToRad(18) / 2) * Math.min(1, Math.max(1, canvas.clientHeight) / 1080);
   const TAN_MAX = Math.tan(THREE.MathUtils.degToRad(90) / 2);
   const lookDir = (yaw: number, pitch: number, out: THREE.Vector3) =>
     out.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw));
@@ -396,7 +400,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     if (pointers.size === 2) {
       const [p, q] = [...pointers.values()];
       const d = Math.hypot(p.x - q.x, p.y - q.y);
-      if (pinch0 > 0 && d > 0) look.tan = THREE.MathUtils.clamp(look.tan * (pinch0 / d), TAN_MIN, TAN_MAX);
+      if (pinch0 > 0 && d > 0) look.tan = THREE.MathUtils.clamp(look.tan * (pinch0 / d), tanMin(), TAN_MAX);
       pinch0 = d;
     }
   });
@@ -416,7 +420,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
       // a mouse notch (~100 px) is ~7% of lens: ~25 notches from widest to tightest. A trackpad
       // pinch arrives as small ctrlKey wheel steps.
-      look.tan = THREE.MathUtils.clamp(look.tan * Math.exp(px * (e.ctrlKey ? 0.004 : 0.0006)), TAN_MIN, TAN_MAX);
+      look.tan = THREE.MathUtils.clamp(look.tan * Math.exp(px * (e.ctrlKey ? 0.004 : 0.0006)), tanMin(), TAN_MAX);
       controls.dispatchEvent({ type: 'start' } as never);
     },
     { passive: false },
@@ -435,7 +439,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
         lv.copy(t).sub(camera.position).normalize();
         look.yaw = look.yawS = Math.atan2(lv.x, lv.z);
         look.pitch = look.pitchS = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(lv.y, -1, 1)), PITCH_MIN, PITCH_MAX);
-        look.tan = look.tanS = THREE.MathUtils.clamp(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), TAN_MIN, TAN_MAX);
+        look.tan = look.tanS = THREE.MathUtils.clamp(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanMin(), TAN_MAX);
         look.valid = true;
       }
       // ease what is shown toward what was asked: smooth, and fully caught up in a fraction of a second
@@ -530,7 +534,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       if (held.has('ArrowRight')) look.yaw -= k;
       if (held.has('ArrowUp')) look.pitch = Math.min(PITCH_MAX, look.pitch + k * 0.6);
       if (held.has('ArrowDown')) look.pitch = Math.max(PITCH_MIN, look.pitch - k * 0.6);
-      look.tan = THREE.MathUtils.clamp(look.tan * zoom, TAN_MIN, TAN_MAX);
+      look.tan = THREE.MathUtils.clamp(look.tan * zoom, tanMin(), TAN_MAX);
       return;
     }
     off.copy(camera.position).sub(controls.target);
