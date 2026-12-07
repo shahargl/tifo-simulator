@@ -240,3 +240,38 @@ fitted to the picture. Both are marked in tifo.json.
 **Also seen:** the other agent's Gate 4–5 streamer display (`src/match-day/streamers.ts`) is a
 hard-coded special case outside tifo.json. Now that `streamers` is a data kind, the two should
 converge (backlog #17).
+
+## 8. A third tifo from a fan's camera (2025-26-r03-vs-beitar)
+
+Source: a 73 s Ultras Hapoel video, Hapoel – Beitar, 15 September 2025: a cut-out curtain of a winged
+devil over the front of Gate 4–5, hand flags on every other seat, then the curtain let down while the
+whole end lights flares. Two displays (phases): `devil` and `inferno`.
+
+**The camera was the hard part.** Shot 0's first 12 s are from low down at the front of the east
+stand, not from behind the goal. The goal (4 points), the LED boards' top edge, the north screen's
+corners and plate 46 fit well together, but only with the camera inside the east stand's concrete
+(z ≈ 48, y ≈ 1.4). A centred camera can't fit them at all: the screen sits too far in and plate 46
+too far out for any camera south of the goal. A pose can now carry `"bounds"`
+(`solve_camera.py`): a box the camera centre must stay in, as a penalty. With z ≤ 40 (the east
+stand's first row) the fit rests on that face at 2.8 px rms. The overlay lines up across the whole
+end: screen, roof lines both sides, plates 42 and 46 with the small Israeli flag, boards. The goal is
+the worst fit (8–12 px). Either the screen spec, which was itself triangulated from t0182 along rays
+at an assumed x = 80.5, or the plates are off by a metre or two. Solving the closer camera of
+0:13–0:59 would settle it (backlog #19).
+
+**New in the tools:**
+
+| Need | Change |
+|---|---|
+| The video is `.webm` | `flag_field.py` finds `<stem>.mp4/.webm/.mkv` |
+| Black flags read as "no flag" | `flagField.darkFlag`: dark share beyond the gaps between flags (`gap`) becomes black flags. The run prints the dark share by height band (here 0.34 in the red rows, 0.5 above), to set `gap` |
+| The lit rear wall reads as white flags behind the top rows | per-shot `notFlags` polygons |
+| A curtain let down mid-display | `tools/tifo/lower_banner.py` (`analysis.lowered`): the measured sheet moved down (unevenly), the cloth below the front rail gathered out of sight |
+| Seats a lowered sheet uncovers | `flagField.sheets` (which sheets are up during the shots) and `phaseMaps` (a seat map per phase, covered only by that phase's sheets) |
+| A hole in a cut-out (between the left horn and wing) | `notBanner` inside the outline, as before |
+
+**The sheet:** 36.5 × 17.4 m, foot 0.9 m, top 18.3 m. Its depth is set (`plane.d` = 57.7) just in
+front of the front fence and the capo platform, because in the footage the foot hangs over the fence
+banners. From this low camera a metre of depth changes the size by about 1%. The crossbar crosses the
+lettering and is left in: painting it out smeared the white letters.
+

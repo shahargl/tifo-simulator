@@ -11,7 +11,9 @@ arc of a pitch circle (angles in the ground plane, 0° = +x, 90° = +z): every p
 projected arc — the centre circle and penalty arcs pin a telephoto camera's distance, which straight lines
 and a few points leave loose. Assumes square pixels and the principal point at the image centre; searches the focal
 length, then refines everything with OpenCV. "focalFrom": "<other pose>.json" fixes the focal length to that
-solved frame's (same camera, same zoom) and solves only the pose. Writes "solution" back into the same JSON: camera
+solved frame's (same camera, same zoom) and solves only the pose. "bounds": {"min": [x,y,z], "max": [x,y,z]}
+keeps the camera centre inside a box (a penalty, so it can rest on a face): for landmarks that, solved free,
+put the camera somewhere it can't be, such as inside a stand's concrete. Writes "solution" back into the same JSON: camera
 position, forward/up vectors, vertical FOV (what the three.js renderer needs) and per-point error.
 """
 import json
@@ -90,6 +92,11 @@ def residuals(d, x):
         t = np.clip(np.einsum("pij,ij->pi", uv[:, None, :] - a[None], ab) / np.maximum(np.sum(ab * ab, 1), 1e-9), 0, 1)
         dist = np.linalg.norm(a[None] + t[..., None] * ab[None] - uv[:, None, :], axis=2).min(1)
         r.append(dist * cw)
+    if "bounds" in d:
+        R, _ = cv2.Rodrigues(np.asarray(rvec, float))
+        C = -R.T @ np.asarray(tvec, float).ravel()
+        lo, hi = np.array(d["bounds"].get("min", [-1e9] * 3)), np.array(d["bounds"].get("max", [1e9] * 3))
+        r.append(20.0 * (np.clip(lo - C, 0, None) + np.clip(C - hi, 0, None)))
     return np.concatenate(r)
 
 
@@ -146,7 +153,7 @@ def main():
         if not r:
             continue
         _, K, rvec, tvec, err = r
-        if d.get("lines"):
+        if d.get("lines") or d.get("bounds"):
             rvec, tvec, f, rms, err = refine_with_lines(d, rvec, tvec, f0, fixed_focal=bool(fixed))
         else:
             f, rms = f0, r[0]

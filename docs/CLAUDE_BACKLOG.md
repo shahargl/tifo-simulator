@@ -47,3 +47,10 @@ Start with **Gate 4–5 zoom**, then **seat identity and flag coverage**. Those 
 - [ ] **17. Converge the two streamer implementations.** `src/match-day/streamers.ts` (photo reconstruction, hard-coded) and the `streamers` element kind (`src/tifo/effects.ts`). Express the photo display as a tifo directory with `streamers` + its foreground cast, or document why it must stay special.
 - [ ] **18. `frames.py`: catch cuts between similar-coloured shots** (missed 1:26 in the new video). Add a structural measure (edge-map or feature-match drop) next to the histogram distance.
 
+## Found by the third tifo (2025-26-r03-vs-beitar, docs/TIFO_ANALYSIS.md §8)
+
+- [ ] **19. Solve the closer camera (0:13–0:59) and check the screen and the plates.** Solved free, t0008's landmarks put the camera inside the east stand (the pose's `bounds` holds it at the front row; the goal fits at 8–12 px). The north screen's position was triangulated from one camera along rays at an assumed x = 80.5. Solve the second camera from the goal and the boards, triangulate the screen corners and plates 42/46 from both, and correct `stadium.json` if they move. **Done:** t0008 solves free, outside the stand, with the goal within 3 px.
+- [ ] **20. Play the let-down.** The curtain comes down from 0:35 to ~0:44, more on the west side, while the flares light (this extends #16): interpolate `devil` → `devil-lowered`. **Done:** the inferno phase's start matches the devil phase's end, with no jump.
+- [ ] **21. Take the crossbar out of the devil's lettering** using the closer camera's frames, where it crosses the letters elsewhere (needs #19).
+- [ ] **22. `frames.py` missed the 0:12.5 dissolve** between the two cameras (see #18).
+

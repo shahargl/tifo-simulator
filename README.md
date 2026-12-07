@@ -66,7 +66,7 @@ The streamer reconstruction adds cloth and a small foreground cast to those same
 
 Each real tifo is a directory under [`tifos/`](tifos/), with its source photos and videos, the
 analysis, and the design files the app re-simulates. Pick one in the panel's **Tifo** section, or
-open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [the devil at the grill](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke. The 1999 display is out of the menu until it's ready (`hidden` in tifo.json). Its link still opens it.
+open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [the devil at the grill](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke. The 1999 display is out of the menu until it's ready (`hidden` in tifo.json). Its link still opens it. The third, `2025-26-r03-vs-beitar`, is [the winged devil](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r03-vs-beitar__devil?light=night) curtain over black, white and red hand flags, then [the devil let down while the stand burns](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r03-vs-beitar__inferno?light=night).
 
 - [`docs/TIFO_SPEC.md`](docs/TIFO_SPEC.md): the directory layout and `tifo.json`.
 - [`docs/TIFO_ANALYSIS.md`](docs/TIFO_ANALYSIS.md): rebuilding a tifo from video. It covers camera

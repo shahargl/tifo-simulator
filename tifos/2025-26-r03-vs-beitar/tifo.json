@@ -1,0 +1,846 @@
+{
+ "specVersion": "0.2",
+ "id": "2025-26-r03-vs-beitar",
+ "title": {
+  "he": "השטן של אולטראס הפועל",
+  "en": "The winged devil"
+ },
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "match": {
+  "competition": "Ligat Ha'Al 2025/26, round 3",
+  "home": "Hapoel Tel Aviv",
+  "away": "Beitar Jerusalem",
+  "score": "2:3",
+  "date": "2025-09-15",
+  "dateNote": "Round, date and score as the video description gives them (\"2:3\", order not stated).",
+  "kickoffLight": "night"
+ },
+ "summary": "Before kick-off a huge cut-out curtain rises over the front of Gate 4–5: a red winged devil with horns, fangs and clawed hands reaching out of a grey cobweb-cracked arch, a white border round the whole sheet and \"Ultras Hapoel\" in white gothic letters along its foot. Every other seat in the end holds a hand flag: red across the lower half, white, grey and black across the upper half. Flares are lit behind the sheet from 0:17. At 0:35 the curtain is let down: it slides below the front rows until only its wings and horns show, and the whole stand behind it bursts into flares and red smoke.",
+ "phases": [
+  {
+   "id": "devil",
+   "title": {
+    "he": "השטן עולה",
+    "en": "The winged devil"
+   },
+   "when": "Pre-match, the teams lining up (0:00–0:34).",
+   "elements": [
+    "devil",
+    "flags",
+    "flares-behind",
+    "smoke-behind"
+   ]
+  },
+  {
+   "id": "inferno",
+   "title": {
+    "he": "השטן יורד, היציע בוער",
+    "en": "The devil goes down, the stand burns"
+   },
+   "when": "Pre-match, from 0:35: the curtain let down, flares across the whole stand.",
+   "elements": [
+    "devil-lowered",
+    "flags-inferno",
+    "flares-front",
+    "flares-middle",
+    "flares-upper",
+    "smoke-red",
+    "smoke-white"
+   ]
+  }
+ ],
+ "palette": [
+  {
+   "id": "red",
+   "color": "#d3121f",
+   "observed": "#c0202a",
+   "note": "hand flags (lower half of the end)",
+   "match": {
+    "hue": [
+     -45,
+     60
+    ],
+    "minChroma": 14
+   }
+  },
+  {
+   "id": "white",
+   "color": "#f2efe9",
+   "observed": "#cfcac8",
+   "note": "hand flags (upper half), read as light grey at night",
+   "match": {
+    "maxChroma": 10,
+    "minL": 30,
+    "minLAboveMedian": 12
+   }
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "observed": "#2c2427",
+   "note": "no flag: bare crowd, black flags, gaps"
+  },
+  {
+   "id": "black",
+   "color": "#151416",
+   "observed": "#1a1a1e",
+   "note": "hand flags in the top rows: dark silhouettes against the lit rear wall. No colour rule: told from the crowd by flag_field.py's darkFlag (every seat holds a flag)."
+  },
+  {
+   "id": "flare",
+   "color": "#ff3b1c",
+   "observed": "#ffd9a0",
+   "note": "red hand flares: the core burns near-white on camera, the light and the smoke around it are red"
+  },
+  {
+   "id": "smoke",
+   "color": "#e9e6e2",
+   "note": "smoke from the flares and smoke pots"
+  }
+ ],
+ "elements": [
+  {
+   "id": "devil",
+   "kind": "dropBanner",
+   "description": "Cut-out curtain in the shape of an arch with wings and horns: a red devil with a scowling face, fangs, ear rings and two clawed hands reaching forward, his bat wings spread across the top, on a grey cracked/cobweb ground inside an orange arch. A white border runs round the whole outline; \"Ultras Hapoel\" in white gothic letters with red outlines crosses its foot.",
+   "anchor": {
+    "fromEntrance": "43",
+    "toEntrance": "46",
+    "note": "Centred on the goal; its foot is held by the front rows."
+   },
+   "rigging": "Hoisted at the front of the stand; the footage shows no ropes. The bottom edge is held by the front rows.",
+   "artwork": "design/devil.png",
+   "mesh": "design/devil.mesh.json",
+   "colors": [
+    "red",
+    "white",
+    "dark"
+   ],
+   "status": "measured"
+  },
+  {
+   "id": "devil-lowered",
+   "kind": "dropBanner",
+   "description": "The same curtain let down: it slides below the front rows until only the tops of the wings, the horns and the top of the head show over the front of the stand.",
+   "artwork": "design/devil.png",
+   "mesh": "design/devil-lowered.mesh.json",
+   "colors": [
+    "red",
+    "white",
+    "dark"
+   ],
+   "status": "estimated"
+  },
+  {
+   "id": "flags",
+   "kind": "handFlags",
+   "description": "Hand flags on every seat of Gate 4–5 not behind the curtain: red across the lower half of the end, white, grey and black across the upper half.",
+   "colors": [
+    "red",
+    "white",
+    "black"
+   ],
+   "seatMap": "design/seats.json",
+   "status": "measured",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5
+   }
+  },
+  {
+   "id": "flags-inferno",
+   "kind": "handFlags",
+   "description": "The same hand flags with the curtain let down: the seats it hid hold flags too.",
+   "colors": [
+    "red",
+    "white",
+    "black"
+   ],
+   "seatMap": "design/seats-inferno.json",
+   "status": "estimated",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5
+   },
+   "note": "Behind the curtain the colours are pooled from the measured flags either side; at 0:44–0:59 the revealed stand is mostly smoke and flares."
+  },
+  {
+   "id": "flares-behind",
+   "kind": "pyro",
+   "description": "Red flares lit in the front rows right behind the curtain and beside its edges: their glow shows through the sheet's foot and round its sides.",
+   "placement": {
+    "row": 3,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 10,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "from": 17,
+   "status": "observed"
+  },
+  {
+   "id": "smoke-behind",
+   "kind": "smoke",
+   "description": "Smoke from the flares behind the sheet, rising over its top edge and drifting east.",
+   "region": {
+    "rows": [
+     1,
+     6
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.45,
+   "riseMps": 0.7,
+   "litBy": [
+    "flares-behind"
+   ],
+   "from": 17,
+   "status": "observed",
+   "wind": [
+    0.1,
+    0,
+    0.4
+   ]
+  },
+  {
+   "id": "flares-front",
+   "kind": "pyro",
+   "description": "Flares along the front rows behind the lowered curtain.",
+   "placement": {
+    "row": 4,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 14,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "flares-middle",
+   "kind": "pyro",
+   "description": "Flares through the middle of the stand.",
+   "placement": {
+    "row": 13,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 14,
+    "heldM": 2.0
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "flares-upper",
+   "kind": "pyro",
+   "description": "Flares in the upper rows.",
+   "placement": {
+    "row": 22,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 10,
+    "heldM": 2.0
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "smoke-red",
+   "kind": "smoke",
+   "description": "Thick smoke over the whole end, lit red from beneath by the flares, until only the rear wall shows above it.",
+   "region": {
+    "rows": [
+     2,
+     30
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.75,
+   "riseMps": 0.8,
+   "litBy": [
+    "flares-front",
+    "flares-middle",
+    "flares-upper"
+   ],
+   "glowRadiusM": 7,
+   "emitters": 18,
+   "status": "observed",
+   "wind": [
+    0.1,
+    0,
+    0.4
+   ]
+  },
+  {
+   "id": "smoke-white",
+   "kind": "smoke",
+   "description": "White smoke drifting out of the east side of the end.",
+   "region": {
+    "rows": [
+     4,
+     16
+    ],
+    "fromEntrance": "46",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.5,
+   "riseMps": 0.6,
+   "status": "observed",
+   "emitters": 4,
+   "wind": [
+    0.1,
+    0,
+    0.5
+   ]
+  }
+ ],
+ "notOurs": [
+  {
+   "what": "Club and Ultras Hapoel logo overlay, 0:00–0:05 and 1:07–1:13",
+   "note": "Video editing."
+  },
+  {
+   "what": "Shot 1 (0:59.8–1:07): fans in front of a red and white painted wall on a beach",
+   "note": "Not in the stadium."
+  },
+  {
+   "what": "LED advertising boards and the screen's content",
+   "note": "Club content."
+  }
+ ],
+ "timeline": [
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 0,
+   "event": "Logo overlay over the wide shot from the front of the east stand; the devil is already up.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 5.5,
+   "event": "Clean wide shot of the whole display (used for the camera solve, the artwork and the flags).",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 12.5,
+   "event": "Dissolve to a closer camera on the curtain.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 17,
+   "event": "First flares behind the curtain; glow through its foot and round its east edge.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 35,
+   "event": "The curtain is let down; flares across the whole stand.",
+   "phase": "inferno"
+  },
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 44,
+   "event": "Only the head and wings show over the front; red smoke fills the end.",
+   "phase": "inferno"
+  },
+  {
+   "video": "youtube-leLL1AJTOU8",
+   "t": 59.8,
+   "event": "Cut to the beach wall (not the stadium)."
+  }
+ ],
+ "sources": {
+  "videos": [
+   {
+    "id": "youtube-leLL1AJTOU8",
+    "url": "https://www.youtube.com/watch?v=leLL1AJTOU8",
+    "title": "Ultras Hapoel - בית״ר ירושלים בית עונת 25/26",
+    "channel": "ULTRAS HAPOEL",
+    "file": "media/video/youtube-leLL1AJTOU8.webm",
+    "format": "1920x1080, 25 fps",
+    "tifoFrom": 0,
+    "tifoTo": 59.8,
+    "camera": "0:00–0:12: from the front of the east stand, south half (solved: x −32.5, y 1.3, z 40.0, vertical FOV 19.9°; held in front of the stand by the pose's bounds). 0:13–0:59: a closer camera on the curtain (not solved).",
+    "shots": "analysis/youtube-leLL1AJTOU8/shots.json"
+   }
+  ],
+  "photos": []
+ },
+ "analysis": {
+  "poses": [
+   "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json"
+  ],
+  "phasePoses": {
+   "devil": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json",
+   "inferno": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json"
+  },
+  "banners": [
+   {
+    "element": "devil",
+    "pose": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json",
+    "outline": [
+     [
+      [
+       414,
+       968
+      ],
+      [
+       417,
+       900
+      ],
+      [
+       424,
+       850
+      ],
+      [
+       434,
+       800
+      ],
+      [
+       450,
+       755
+      ],
+      [
+       476,
+       700
+      ],
+      [
+       507,
+       655
+      ],
+      [
+       550,
+       600
+      ],
+      [
+       572,
+       575
+      ],
+      [
+       605,
+       550
+      ],
+      [
+       640,
+       525
+      ],
+      [
+       680,
+       500
+      ],
+      [
+       725,
+       485
+      ],
+      [
+       775,
+       477
+      ],
+      [
+       825,
+       470
+      ],
+      [
+       838,
+       470
+      ],
+      [
+       852,
+       487
+      ],
+      [
+       905,
+       468
+      ],
+      [
+       885,
+       500
+      ],
+      [
+       874,
+       518
+      ],
+      [
+       900,
+       497
+      ],
+      [
+       930,
+       492
+      ],
+      [
+       950,
+       492
+      ],
+      [
+       975,
+       497
+      ],
+      [
+       995,
+       510
+      ],
+      [
+       1000,
+       525
+      ],
+      [
+       1005,
+       545
+      ],
+      [
+       1012,
+       526
+      ],
+      [
+       1010,
+       471
+      ],
+      [
+       1022,
+       472
+      ],
+      [
+       1040,
+       500
+      ],
+      [
+       1050,
+       520
+      ],
+      [
+       1048,
+       595
+      ],
+      [
+       1066,
+       595
+      ],
+      [
+       1115,
+       550
+      ],
+      [
+       1110,
+       525
+      ],
+      [
+       1075,
+       510
+      ],
+      [
+       1072,
+       495
+      ],
+      [
+       1100,
+       475
+      ],
+      [
+       1140,
+       471
+      ],
+      [
+       1175,
+       476
+      ],
+      [
+       1250,
+       495
+      ],
+      [
+       1300,
+       520
+      ],
+      [
+       1340,
+       555
+      ],
+      [
+       1370,
+       600
+      ],
+      [
+       1400,
+       655
+      ],
+      [
+       1420,
+       705
+      ],
+      [
+       1426,
+       745
+      ],
+      [
+       1427,
+       800
+      ],
+      [
+       1426,
+       900
+      ],
+      [
+       1422,
+       986
+      ]
+     ]
+    ],
+    "outlineBandPx": 8,
+    "surface": {
+     "plane": {
+      "d": 57.7,
+      "leanDeg": 0
+     }
+    },
+    "texFrames": [
+     [
+      5.5,
+      12.0
+     ]
+    ],
+    "inpaint": [
+     [
+      [
+       740,
+       944
+      ],
+      [
+       749,
+       944
+      ],
+      [
+       749,
+       976
+      ],
+      [
+       740,
+       976
+      ]
+     ],
+     [
+      [
+       950,
+       944
+      ],
+      [
+       961,
+       944
+      ],
+      [
+       961,
+       987
+      ],
+      [
+       950,
+       987
+      ]
+     ]
+    ],
+    "note": "Outline traced on t0008 from 2–5x zoomed grids (±3 px; GrabCut refines it inside the band). Frames 5.5–12 s: after the logo overlay, before the dissolve to the closer camera. The goal posts in front of the sheet's foot are painted out; the crossbar is left (white on the white lettering, painting it out smeared the letters). notBanner: the hole between the left horn and the left wing (sky through it; the closer camera at 0:22 shows it plainly). Plane depth: in front of the Gate 4–5 front fence (x 57.9–59.4) and the capo platform, because in the footage the sheet's foot hangs over the fence and covers its banners. From this low camera the depth barely changes the size (1 m ≈ 1%).",
+    "notBanner": [
+     [
+      [
+       842,
+       508
+      ],
+      [
+       823,
+       515
+      ],
+      [
+       808,
+       530
+      ],
+      [
+       805,
+       543
+      ],
+      [
+       807,
+       555
+      ],
+      [
+       820,
+       577
+      ],
+      [
+       825,
+       570
+      ],
+      [
+       830,
+       550
+      ],
+      [
+       835,
+       530
+      ],
+      [
+       840,
+       513
+      ]
+     ]
+    ]
+   }
+  ],
+  "flagField": {
+   "element": "flags",
+   "height": 1.3,
+   "smoothM": 1.4,
+   "minSupport": 3.0,
+   "note": "tools/tifo/flag_field.py on the clean wide shot. The inferno phase gets its own map from the same field (phaseMaps): with the curtain let down, the seats it hid hold flags too; their colours are the field pooled in from either side (σ widens where the camera saw nothing).",
+   "shots": [
+    {
+     "pose": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json",
+     "from": 5.5,
+     "to": 12.4,
+     "fps": 5,
+     "weight": 1.0,
+     "train": {
+      "t": 8.0,
+      "boxes": {
+       "white": [
+        [
+         1460,
+         640,
+         1660,
+         690
+        ],
+        [
+         0,
+         650,
+         170,
+         700
+        ]
+       ],
+       "red": [
+        [
+         0,
+         800,
+         380,
+         900
+        ],
+        [
+         1450,
+         790,
+         1900,
+         880
+        ]
+       ]
+      },
+      "note": "Patches of t0008: white/grey flags in the upper stand either side of the curtain; red flags across the lower stand."
+     },
+     "notFlags": [
+      [
+       [
+        1350,
+        540
+       ],
+       [
+        1920,
+        425
+       ],
+       [
+        1920,
+        598
+       ],
+       [
+        1700,
+        604
+       ],
+       [
+        1430,
+        622
+       ],
+       [
+        1350,
+        618
+       ]
+      ],
+      [
+       [
+        0,
+        488
+       ],
+       [
+        360,
+        550
+       ],
+       [
+        560,
+        575
+       ],
+       [
+        560,
+        634
+       ],
+       [
+        360,
+        644
+       ],
+       [
+        0,
+        628
+       ]
+      ]
+     ],
+     "note": "notFlags: the lit rear wall above the top rows on both sides (the black flags there are silhouettes against it; the wall itself would read as white flags)."
+    }
+   ],
+   "sheets": [
+    "devil"
+   ],
+   "phaseMaps": [
+    {
+     "seatMap": "design/seats-inferno.json",
+     "coveredBy": [
+      "devil-lowered"
+     ]
+    }
+   ],
+   "darkFlag": {
+    "id": "black",
+    "gap": 0.5
+   }
+  },
+  "findings": "Camera: solved free, the goal, screen and plate landmarks put the camera inside the east stand's concrete; bounded to the stand's front face it fits at 2.8 px rms (the goal ±8–12 px, the screen ±1–6 px) and the overlay lines up across the whole end. The sheet: 36.5 × 17.4 m, foot 0.9 m, top 18.3 m, hung just in front of the front fence. Flags: black in the top rows (silhouettes against the lit rear wall), white through the middle, red low down.",
+  "lowered": [
+   {
+    "element": "devil-lowered",
+    "from": "devil",
+    "dropM": 9.6,
+    "dropPerM": -0.094,
+    "aboutZ": -2.0,
+    "clipY": 1.4,
+    "note": "tools/tifo/lower_banner.py. Read off the closer camera at 0:44–0:52 (not solved; scale from the goal, ~40 px/m at the sheet): the horn tips at ~8.5 m, the east wing top at ~10.5 m, the west wing at ~6.5 m, so the sheet came down ~10 m, ~3.5 m more on the west side than the east. Below the front rail it is gathered out of sight."
+   }
+  ]
+ }
+}

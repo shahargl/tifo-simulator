@@ -32,7 +32,17 @@ Seats behind a sheet (as seen from the pitch) are listed as covered: nobody wave
 Config, tifo.json analysis.flagField:
   {"element": "flags", "height": 1.3, "smoothM": 1.4,
    "shots": [{"pose": "analysis/<stem>/poses/<frame>.json", "from": s, "to": s, "fps": 5, "weight": 1},
-             {"pose": …, "from": …, "to": …, "fps": 1, "depthFit": true}]}
+             {"pose": …, "from": …, "to": …, "fps": 1, "depthFit": true,
+              "notFlags": [[[u, v], …]]}],   # optional: frame polygons not to sample (a lit wall behind the top rows)
+   "sheets": ["figure"],                     # optional: the sheets up during these shots (default: every mesh)
+   "phaseMaps": [{"seatMap": "design/seats-<phase>.json", "coveredBy": ["<sheet>"]}],  # optional
+   "darkFlag": {"id": "black", "gap": 0.5}}  # optional
+A phase whose sheets differ (a curtain let down, say) gets its own seat map from the same field: only
+the sheets in "coveredBy" cover seats there, so the seats a lowered sheet uncovers hold flags too.
+"darkFlag": black flags can't be told from the dark crowd between flags by colour. In a display where
+every seat holds a flag, the dark share beyond `gap` (what the gaps between flags read as) is taken
+as that palette colour's flags: black = max(0, dark − gap) / (1 − gap) of a seat's samples. The run
+prints the dark share by height band, to set `gap` from the rows that clearly hold coloured flags.
 
 Writes analysis/<stem>/flagfield/field.json (per seat: shares, support), check images (the result
 drawn on each reference frame, and a map of the end), and with --design design/seats.json.
@@ -320,10 +330,11 @@ def main():
     h = cfg.get("height", 2.0)
 
     # sheets: covered seats (from the pitch) and per-view silhouettes
-    meshes = {}
+    all_meshes = {}
     for el in tifo["elements"]:
         if el.get("mesh"):
-            meshes[el["id"]] = json.load(open(os.path.join(tdir, el["mesh"])))
+            all_meshes[el["id"]] = json.load(open(os.path.join(tdir, el["mesh"])))
+    meshes = {k: m for k, m in all_meshes.items() if k in cfg.get("sheets", all_meshes)}
     covered = {eid: covered_from_pitch(m, P, h) for eid, m in meshes.items()}
     cov_any = np.zeros(n, bool)
     for c in covered.values():
@@ -339,7 +350,8 @@ def main():
         out_dir = out_dir or os.path.join(vdir, "flagfield")
         os.makedirs(out_dir, exist_ok=True)
         stem = os.path.basename(vdir)
-        video = os.path.join(tdir, "media", "video", f"{stem}.mp4")
+        video = next((v for v in (os.path.join(tdir, "media", "video", f"{stem}.{x}") for x in ("mp4", "webm", "mkv")) if os.path.exists(v)),
+                     os.path.join(tdir, "media", "video", f"{stem}.mp4"))
         cam = camera(pose["solution"], pose["size"])
         W, H = pose["size"]
         ref = cv2.imread(os.path.join(vdir, "frames", pose["frame"]))
@@ -365,6 +377,11 @@ def main():
             hidden[ins] |= sil[v[ins], u[ins]]
         for poly in screen_masks(spec, cam):
             hidden |= np.array([cv2.pointPolygonTest(poly, (float(x), float(y)), False) >= 0 for x, y in uv0])
+        # "notFlags": polygons of the reference frame where a seat's sample would read something else
+        # (the lit rear wall behind the top rows reads as white flags)
+        for poly in sh.get("notFlags", []):
+            pa = np.array(poly, np.float32)
+            hidden |= np.array([cv2.pointPolygonTest(pa, (float(x), float(y)), False) >= 0 for x, y in uv0])
         ok = (depth > 1) & faces & ~hidden & ~cov_any
         r_ref = np.where(depth > 1, 0.25 * cam[0] / np.maximum(depth, 1), 0)
         model = None
@@ -375,6 +392,20 @@ def main():
             model = Unmix(timg, sh["train"]["boxes"], palette, fallback)
             print("  endmembers (normalised linear RGB):", [(palette[k]["id"], c) for k, c in model.describe()])
         shots.append(dict(cfg=sh, pose=pose, cam=cam, ref=ref, frames=frames, uv0=uv0, depth=depth, ok=ok, r=r_ref, size=(W, H), model=model))
+
+    dark_cfg = cfg.get("darkFlag")
+    dark_k = next(k for k, p in enumerate(palette) if p["id"] == dark_cfg["id"]) if dark_cfg else None
+
+    def fold_dark(v):
+        """Move the dark share beyond the gaps into the dark flag colour's votes (see darkFlag)."""
+        if dark_k is None:
+            return v
+        tot = v.sum(1)
+        d = v[:, fallback] / np.maximum(tot, 1e-9)
+        g = dark_cfg.get("gap", 0.5)
+        v = v.copy()
+        v[:, dark_k] += np.clip(d - g, 0, None) / (1 - g) * tot
+        return v
 
     def field(votes_list, weights):
         num = np.zeros((n, len(flag_k)))
@@ -390,6 +421,7 @@ def main():
         if s["cfg"].get("depthFit"):
             continue
         s["votes"], _ = sample_shot(s["frames"], s["uv0"], s["ok"], s["r"], palette, s["ref"].shape[:2], s["model"])
+        s["votes"] = fold_dark(s["votes"])
         base_votes.append((s["votes"], s["cfg"].get("weight", 1.0)))
     ref_num = field([v for v, _ in base_votes], [w for _, w in base_votes])
     ref_share, ref_sup, _ = smooth(P, ref_num, ref_num.sum(1), cfg.get("smoothM", 1.4), 1.0)
@@ -423,6 +455,16 @@ def main():
         s["uv0"] = uv_k(fits[key]["k"])
         print(f"  {key}: depth correction {fits[key]['k']} px/m (agreement {fits[key]['agreement']})")
         s["votes"], _ = sample_shot(s["frames"], s["uv0"], s["ok"], s["r"], palette, s["ref"].shape[:2], s["model"])
+        s["votes"] = fold_dark(s["votes"])
+
+    if dark_k is not None:
+        for s in shots:
+            v = s["votes"]
+            seen = v.sum(1) > 0
+            d = v[:, fallback] / np.maximum(v.sum(1), 1e-9)
+            bands = np.quantile(P[seen, 1], [0, 0.25, 0.5, 0.75, 1])
+            print(f"  {s['pose']['frame']}: dark share by height band (low → high):",
+                  [round(float(np.median(d[seen & (P[:, 1] >= a0) & (P[:, 1] <= a1)])), 2) for a0, a1 in zip(bands[:-1], bands[1:])])
 
     # each shot on its own (for checking that they agree), then all together
     per_shot = []
@@ -437,22 +479,27 @@ def main():
     blk = np.array([ids[i].rsplit("-", 2)[0] for i in inst])
     row = np.array([int(ids[i].rsplit("-", 2)[1]) for i in inst])
     num_s = np.array([int(ids[i].rsplit("-", 2)[2]) for i in inst])
-    colour = np.full(n, -1)
-    for b in np.unique(blk):
-        sel = np.flatnonzero((blk == b) & ~cov_any)
-        carry = np.zeros(len(flag_k))
-        for j, r in enumerate(np.unique(row[sel])):
-            rs = sel[row[sel] == r]
-            rs = rs[np.argsort(num_s[rs])]
-            if j % 2:
-                rs = rs[::-1]  # serpentine
-            for i in rs:
-                want = share[i] + carry
-                c = int(np.argmax(want))
-                colour[i] = flag_k[c]
-                e = np.zeros(len(flag_k))
-                e[c] = 1
-                carry = 0.85 * (want - e)  # a little leak: no drift across a long block
+
+    def dither(cov):
+        colour = np.full(n, -1)
+        for b in np.unique(blk):
+            sel = np.flatnonzero((blk == b) & ~cov)
+            carry = np.zeros(len(flag_k))
+            for j, r in enumerate(np.unique(row[sel])):
+                rs = sel[row[sel] == r]
+                rs = rs[np.argsort(num_s[rs])]
+                if j % 2:
+                    rs = rs[::-1]  # serpentine
+                for i in rs:
+                    want = share[i] + carry
+                    c = int(np.argmax(want))
+                    colour[i] = flag_k[c]
+                    e = np.zeros(len(flag_k))
+                    e[c] = 1
+                    carry = 0.85 * (want - e)  # a little leak: no drift across a long block
+        return colour
+
+    colour = dither(cov_any)
     tally = {palette[k]["id"]: int((colour == k).sum()) for k in flag_k}
     print(f"{n} seats in {','.join(tifo['stands'])}: {int(cov_any.sum())} covered, flags {tally}; "
           f"σ used: {np.unique(sigma_used[~np.isnan(sigma_used)], return_counts=True)}")
@@ -506,6 +553,14 @@ def main():
         }
         json.dump(design, open(os.path.join(tdir, "design", "seats.json"), "w"), ensure_ascii=False)
         print("wrote", os.path.join(tdir, "design", "seats.json"))
+        for pm in cfg.get("phaseMaps", []):
+            cov = {eid: covered_from_pitch(all_meshes[eid], P, h) for eid in pm["coveredBy"]}
+            pc = dither(np.any([c for c in cov.values()], axis=0) if cov else np.zeros(n, bool))
+            json.dump({**design,
+                       "seats": {ids[inst[i]]: palette[pc[i]]["id"] for i in range(n) if pc[i] >= 0},
+                       "covered": {eid: [ids[inst[i]] for i in np.flatnonzero(c)] for eid, c in cov.items()}},
+                      open(os.path.join(tdir, pm["seatMap"]), "w"), ensure_ascii=False)
+            print("wrote", os.path.join(tdir, pm["seatMap"]), f"({int((pc >= 0).sum())} flags)")
 
 
 if __name__ == "__main__":

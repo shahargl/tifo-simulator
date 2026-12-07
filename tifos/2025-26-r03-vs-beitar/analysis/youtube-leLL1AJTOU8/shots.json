@@ -1,0 +1,27 @@
+{
+ "video": "youtube-leLL1AJTOU8.webm",
+ "fps": 25.0,
+ "start": 0.0,
+ "end": 72.76,
+ "sampleFps": 1.0,
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 59.76,
+   "frames": 60,
+   "representative": "t0030.00.jpg"
+  },
+  {
+   "start": 59.76,
+   "end": 67.48,
+   "frames": 8,
+   "representative": "t0064.00.jpg"
+  },
+  {
+   "start": 67.48,
+   "end": 72.68,
+   "frames": 5,
+   "representative": "t0070.00.jpg"
+  }
+ ]
+}
