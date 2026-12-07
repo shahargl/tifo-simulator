@@ -28,6 +28,8 @@ export interface LoadedTifo {
    * the sheet is up during the show */
   banners: { mesh: TifoBannerMesh; texture: THREE.Texture; target?: TifoBannerMesh; move?: { from: number; to: number }; window: ShowWindow }[];
   pose: TifoPose | null;
+  /** show.chapters[k].pose, loaded (null where a part names none) */
+  chapterPoses: (TifoPose | null)[];
 }
 
 const within = (w: ShowWindow, t: number) => (w.from === undefined || t >= w.from) && (w.to === undefined || t < w.to);
@@ -79,8 +81,9 @@ export async function loadTifo(id: string): Promise<LoadedTifo> {
       }),
     )
   ).filter((b) => !!b);
+  const chapterPoses = await Promise.all((spec.show?.chapters ?? []).map((c) => (c.pose ? json<TifoPose>(`${dir}/${c.pose}`) : null)));
   const seatMaps = mapped.flatMap((e, k) => (maps[k] ? [{ element: e.id, window: { from: e.from, to: e.to }, seats: maps[k]! }] : []));
-  return { dir, spec, seats: seatMaps[0]?.seats ?? null, seatMaps, banners, pose };
+  return { dir, spec, seats: seatMaps[0]?.seats ?? null, seatMaps, banners, pose, chapterPoses };
 }
 
 export interface TifoView {

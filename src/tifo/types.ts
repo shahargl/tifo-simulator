@@ -96,6 +96,11 @@ export interface TifoShow {
 export interface TifoChapter {
   t: number;
   title: Localized;
+  /** The footage dissolves into this part over this many seconds from `t`: the app crossfades the
+   * whole picture the same way, and elements whose from / to is `t` switch at once under it. */
+  dissolveS?: number;
+  /** The part's video camera (a pose file): watching from the video camera, the view cuts to it. */
+  pose?: string;
 }
 
 /** One display of several in the same tifo directory (e.g. a pre-match choreo and an in-match pyro

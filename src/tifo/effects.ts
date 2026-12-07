@@ -38,6 +38,12 @@ const NEVER_OUT = 2 * SHOW_ALL;
 /** When an element lights on the show clock: its `from`, but nothing before Play starts — an element
  * already burning at `playFrom` lights as the show starts. Without a show, always lit. One already
  * lit when the footage reaches it has been burning since long before. */
+/** A part boundary the whole picture dissolves across (show.chapters[].dissolveS): elements that
+ * start or stop there switch at once, under the app's crossfade. */
+function cutAt(spec: TifoSpec, t: number | undefined): boolean {
+  return t !== undefined && !!spec.show?.chapters?.some((c) => c.dissolveS && Math.abs(c.t - t) < 1e-3);
+}
+
 function ignitionOf(spec: TifoSpec, el: TifoElement): number {
   if (!spec.show || el.from === undefined || el.alreadyLit) return -SHOW_ALL;
   return Math.max(el.from, spec.show.playFrom ?? spec.show.rest);
@@ -50,10 +56,12 @@ function presenceOf(spec: TifoSpec, el: TifoElement): (show: number) => number {
   const start = spec.show ? (spec.show.playFrom ?? spec.show.rest) : 0;
   const fadeIn = !!spec.show && !!el.alreadyLit && el.from !== undefined && el.from > start;
   const fadeOut = !!spec.show && el.to !== undefined;
+  const cutIn = fadeIn && cutAt(spec, el.from);
+  const cutOut = fadeOut && cutAt(spec, el.to);
   const h = DISSOLVE_S / 2;
   return (show) =>
-    (fadeIn ? THREE.MathUtils.smoothstep(show, el.from! - h, el.from! + h) : 1) *
-    (fadeOut ? 1 - THREE.MathUtils.smoothstep(show, el.to! - h, el.to! + h) : 1);
+    (fadeIn ? (cutIn ? Number(show >= el.from!) : THREE.MathUtils.smoothstep(show, el.from! - h, el.from! + h)) : 1) *
+    (fadeOut ? (cutOut ? Number(show < el.to!) : 1 - THREE.MathUtils.smoothstep(show, el.to! - h, el.to! + h)) : 1);
 }
 
 // ── the stand's own frame: depth into the stand (away from the pitch) and lateral along it ──
@@ -257,6 +265,8 @@ const FLARE_VS = /* glsl */ `
   attribute vec3 aOffset;
   attribute float aSeed;
   uniform float uFlareUp;
+  uniform float uInS;
+  uniform float uOutS;
   attribute float aIgnite;
   attribute float aOut;
   varying vec2 vUv;
@@ -264,8 +274,8 @@ const FLARE_VS = /* glsl */ `
   void main() {
     // not lit yet: no quad. Lighting up: it flares, a little bigger than it will burn (uFlareUp; not
     // one the footage dissolves to already burning). Leaving with a dissolve: it fades
-    float lit = clamp((uShow - aIgnite) / ${IGNITE_S.toFixed(2)}, 0.0, 1.0);
-    float out_ = clamp((aOut - uShow) / ${DISSOLVE_S.toFixed(2)}, 0.0, 1.0);
+    float lit = clamp((uShow - aIgnite) / uInS, 0.0, 1.0);
+    float out_ = clamp((aOut - uShow) / uOutS, 0.0, 1.0);
     float fl = 0.78 + 0.22 * sin(uTime * 23.0 + aSeed * 17.0) * sin(uTime * 13.7 + aSeed * 5.0);
     vFlick = fl * lit * out_;
     vec4 mv = modelViewMatrix * vec4(aOffset, 1.0);
@@ -456,7 +466,13 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   // already burning when the footage dissolves to it: it fades in over the dissolve, all together
   const start = spec.show ? (spec.show.playFrom ?? spec.show.rest) : 0;
   const dissolveIn = !!spec.show && !!el.alreadyLit && el.from !== undefined && el.from > start;
-  const out = spec.show && el.to !== undefined ? el.to + DISSOLVE_S / 2 : NEVER_OUT;
+  // at a part boundary the picture dissolves: switch at once there (CUT_S), under it
+  const CUT_S = 1e-3;
+  const cutIn = dissolveIn && cutAt(spec, el.from);
+  const cutOut = !!spec.show && cutAt(spec, el.to);
+  const inS = cutIn ? CUT_S : IGNITE_S;
+  const outS = cutOut ? CUT_S : DISSOLVE_S;
+  const out = spec.show && el.to !== undefined ? (cutOut ? el.to : el.to + DISSOLVE_S / 2) : NEVER_OUT;
   const rnd = mulberry32(71 + el.id.length * 13);
   for (let k = 0; k < pl.count; k++) {
     const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / pl.count) * seats.length))];
@@ -465,7 +481,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     // held up at arm's length, a little in front of the holder
     flares.push({
       pos: new THREE.Vector3(store.position[3 * i] + fx * 0.3, store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * 0.3),
-      ignite: dissolveIn ? el.from! - IGNITE_S / 2 : el.alreadyLit ? -SHOW_ALL : ign0 + 2 * rnd(),
+      ignite: cutIn ? el.from! : dissolveIn ? el.from! - IGNITE_S / 2 : el.alreadyLit ? -SHOW_ALL : ign0 + 2 * rnd(),
       out,
       burning: !!el.alreadyLit,
     });
@@ -478,7 +494,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   g.setAttribute('aOut', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.out)), 1));
   const uniforms = {
     ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 },
-    uFlareUp: { value: el.alreadyLit ? 0 : 0.4 },
+    uFlareUp: { value: el.alreadyLit ? 0 : 0.4 }, uInS: { value: inS }, uOutS: { value: outS },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms, vertexShader: FLARE_VS, fragmentShader: FLARE_FS,
@@ -516,7 +532,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
         const fl = 0.8 + 0.2 * Math.sin(t * 19 + k * 2.3) * Math.sin(t * 11.3 + k);
         const outs = l.userData.out as number[];
         const lit = (l.userData.ignite as number[]).reduce(
-          (a, g, j) => a + THREE.MathUtils.clamp((show - g) / IGNITE_S, 0, 1) * THREE.MathUtils.clamp((outs[j] - show) / DISSOLVE_S, 0, 1), 0);
+          (a, g, j) => a + THREE.MathUtils.clamp((show - g) / inS, 0, 1) * THREE.MathUtils.clamp((outs[j] - show) / outS, 0, 1), 0);
         l.intensity = (night ? 45 : 12) * lit * fl;
       });
     },

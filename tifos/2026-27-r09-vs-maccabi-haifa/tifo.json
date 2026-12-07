@@ -92,7 +92,7 @@
    ],
    "status": "measured",
    "from": 0,
-   "to": 15.55,
+   "to": 15.1,
    "artwork": "design/banner-adom.png",
    "mesh": "design/banner-adom.mesh.json"
   },
@@ -110,7 +110,7 @@
     "heightM": 0.5
    },
    "from": 0,
-   "to": 15.55,
+   "to": 15.1,
    "note": "Colours from tools/tifo/flag_field.py on the first shot (analysis.flagFields[0])."
   },
   {
@@ -129,7 +129,7 @@
    ],
    "status": "measured",
    "from": 7,
-   "to": 15.55,
+   "to": 15.1,
    "note": "Found in every frame from 0:07 to 0:13 at z −20.7 (the seat nearest the flare core, held 1.9 m up), row 15–16."
   },
   {
@@ -159,7 +159,7 @@
    ],
    "status": "observed",
    "from": 0,
-   "to": 15.55,
+   "to": 15.1,
    "alreadyLit": true,
    "note": "Region and count read off the shot with the stand's rows drawn on it; the pots themselves are hidden in their smoke.",
    "riseM": 14
@@ -178,8 +178,8 @@
     "red"
    ],
    "status": "measured",
-   "from": 15.55,
-   "to": 30.1,
+   "from": 15.1,
+   "to": 29.65,
    "artwork": "design/banner-lavan.png",
    "mesh": "design/banner-lavan.mesh.json"
   },
@@ -196,8 +196,8 @@
     "widthM": 0.75,
     "heightM": 0.5
    },
-   "from": 15.55,
-   "to": 30.1,
+   "from": 15.1,
+   "to": 29.65,
    "note": "Colours from tools/tifo/flag_field.py on the second shot (analysis.flagFields[1])."
   },
   {
@@ -223,8 +223,8 @@
     0.1
    ],
    "status": "observed",
-   "from": 15.55,
-   "to": 30.1,
+   "from": 15.1,
+   "to": 29.65,
    "alreadyLit": true,
    "riseM": 16
   },
@@ -242,7 +242,7 @@
     "white"
    ],
    "status": "measured",
-   "from": 30.1,
+   "from": 29.65,
    "artwork": "design/banner-balagan.png",
    "mesh": "design/banner-balagan.mesh.json"
   },
@@ -261,7 +261,7 @@
     "flare"
    ],
    "status": "measured",
-   "from": 30.1,
+   "from": 29.65,
    "alreadyLit": true
   },
   {
@@ -279,7 +279,7 @@
     "flare"
    ],
    "status": "measured",
-   "from": 30.1,
+   "from": 29.65,
    "alreadyLit": true
   },
   {
@@ -297,7 +297,7 @@
     "flare"
    ],
    "status": "measured",
-   "from": 30.1,
+   "from": 29.65,
    "alreadyLit": true
   },
   {
@@ -329,7 +329,7 @@
     0.1
    ],
    "status": "observed",
-   "from": 30.1,
+   "from": 29.65,
    "alreadyLit": true,
    "riseM": 22
   },
@@ -356,7 +356,7 @@
     0.1
    ],
    "status": "observed",
-   "from": 30.1,
+   "from": 29.65,
    "alreadyLit": true,
    "riseM": 12
   },
@@ -368,7 +368,7 @@
     "flare"
    ],
    "status": "observed",
-   "from": 30.1
+   "from": 29.65
   }
  ],
  "show": {
@@ -381,24 +381,29 @@
     "title": {
      "he": "אדום",
      "en": "Red"
-    }
+    },
+    "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0013.00.json"
    },
    {
-    "t": 15.55,
+    "t": 15.1,
     "title": {
      "he": "לבן",
      "en": "White"
-    }
+    },
+    "dissolveS": 0.9,
+    "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0022.00.json"
    },
    {
-    "t": 30.1,
+    "t": 29.65,
     "title": {
      "he": "יאללה בלאגן!",
      "en": "Yalla balagan!"
-    }
+    },
+    "dissolveS": 0.9,
+    "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0049.00.json"
    }
   ],
-  "note": "The video's own clock: three moments of the evening joined by dissolves at 0:15.1–0:16.0 and 0:29.65–0:30.55, cut here at their midpoints. Each display's elements leave with its dissolve (to) and the next one's arrive already burning (alreadyLit). Rests at the start of the first display; Play runs the whole video, a part button starts at that part."
+  "note": "The video's own clock: three moments of the evening joined by dissolves at 0:15.1–0:16.0 and 0:29.65–0:30.55. Each part starts where its dissolve starts (chapters[].t, dissolveS 0.9): the app crossfades the whole picture from the last frame of the part that ends, as the video does, while everything of the next part is already in place under it (its pyro and smoke alreadyLit, the last part's gone at its to). Watching from the video camera, the view cuts to the part's own camera (chapters[].pose) under the dissolve. Rests at the start of the first display; Play runs the whole video, a part button starts at that part."
  },
  "notOurs": [
   {

@@ -42,7 +42,7 @@ poses only, never `media/` or `analysis/`.
 | `analysis` | Inputs for tools/tifo: `poses`, `banners[]` (segmentation seeds per drop banner), `occluders[]` (hand-drawn polygons of things in front of seats), `overlayBoxes` (broadcaster logos to keep out of matching), `minVoteShare`, `openIssues`. |
 | `wanted[]` | Material that would make the rebuild better. Ask for it. |
 | `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, hidden?, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
-| `show` | Optional: the display plays. `{rest, playFrom?, end, note?}` in source-video seconds. The app opens at `rest` with what is up by then; **Play** (beside the tifo's name: a bar over the stadium on desktop, the title chip on phones) runs from `playFrom` (default `rest`) to `end` at real speed and holds there. Elements with a `from` later than that wait for it; anything due earlier lights when Play starts. A link with `play=1` opens at rest and plays by itself after a moment; the address carries it while the show is playing or has played through, so a link copied then plays for whoever opens it. Paused partway, the address keeps the moment (`t=`). Without `show` everything is shown at once, as before. A show of several displays lists `chapters [{t, title{he,en}}]`: a numbered button per part beside Play, each starting the show at its `t` (desktop; phones have Play only). |
+| `show` | Optional: the display plays. `{rest, playFrom?, end, note?}` in source-video seconds. The app opens at `rest` with what is up by then; **Play** (beside the tifo's name: a bar over the stadium on desktop, the title chip on phones) runs from `playFrom` (default `rest`) to `end` at real speed and holds there. Elements with a `from` later than that wait for it; anything due earlier lights when Play starts. A link with `play=1` opens at rest and plays by itself after a moment; the address carries it while the show is playing or has played through, so a link copied then plays for whoever opens it. Paused partway, the address keeps the moment (`t=`). Without `show` everything is shown at once, as before. A show of several displays lists `chapters [{t, title{he,en}, dissolveS?, pose?}]`: a numbered button per part beside Play, each starting the show at its `t` (desktop; phones have Play only). With `dissolveS` the app crossfades the whole picture into the part as the video does: the last frame of the part that ends fades out over that many seconds while the next part, already in place, shows through; `pose` is the part's video camera, which the view cuts to under the dissolve when watching from the video camera. |
 | `hidden` | Optional, on a phase or the whole tifo: left out of the app's menus while it isn't ready to show. A direct link still opens it, for work in progress. |
 
 ### Elements
@@ -58,12 +58,13 @@ moves to between those seconds.
 
 A video that dissolves from one display to the next (2026-27-r09-vs-maccabi-haifa) also uses:
 
-- `to` (seconds): the element leaves the picture. Flares and smoke fade out over the dissolve
-  (0.9 s centred on `to`); banners and seat maps are there only from `from` until `to`. Each flag
+- `to` (seconds): the element leaves the picture. Flares and smoke fade out over 0.9 s centred on
+  `to`, or switch off at once where `to` is a chapter's `t` with `dissolveS` (the picture's crossfade
+  covers it); banners and seat maps are there only from `from` until `to`. Each flag
   display has its own `handFlags` element and seat map; the crowd is recast when the show moves from
   one to the next.
-- `alreadyLit: true` (pyro, smoke): already burning when the footage reaches `from`. It fades in with
-  the dissolve, smoke fully risen, instead of lighting then.
+- `alreadyLit: true` (pyro, smoke): already burning when the footage reaches `from`, smoke fully risen,
+  instead of lighting then. It fades in over 0.9 s, or is there at once under a chapter's dissolve.
 - `riseM` (smoke): how high the plumes climb before spreading (default 8–14 m); a plume sent higher
   also spreads wider in proportion. `riseMps` is recorded but not read by the app.
 

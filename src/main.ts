@@ -14,7 +14,7 @@ import { createDrumline } from './crowd/drumline';
 import { buildSurroundings, createStage, type LightMode, type NavMode } from './render/scene';
 import { buildCameraBounds } from './render/camera-bounds';
 import { buildTifo, loadTifo, type TifoView, type TifoPlayer } from './tifo/render';
-import type { TifoIndexEntry } from './tifo/types';
+import type { TifoIndexEntry, TifoPose } from './tifo/types';
 import { buildCrowd, type CrowdLayer } from './crowd/layer';
 import { loadWardrobe } from './crowd/baked-wardrobe';
 import { generateCrowd, generateStairCrowd } from './crowd/generate';
@@ -321,6 +321,34 @@ async function main() {
   document.body.append(showBar);
   setOn('tifos','tifo','');
   let videoCam: CameraPreset | null = null;
+  // a show in parts dissolves between them as its video does: the last frame of the part that ends
+  // (the canvas keeps its drawing buffer) fades out over the next one, which is already in place
+  const dissolve = document.createElement('canvas');
+  dissolve.id = 'dissolve';
+  dissolve.hidden = true;
+  canvas.after(dissolve);
+  let dissolveFrom = 0, dissolveMs = 0;
+  function startDissolve(seconds: number) {
+    if (!(seconds > 0) || photo?.active || view.frozen) return;
+    dissolve.width = canvas.width;
+    dissolve.height = canvas.height;
+    dissolve.getContext('2d')!.drawImage(canvas, 0, 0);
+    dissolveFrom = performance.now();
+    dissolveMs = seconds * 1000;
+    dissolve.style.opacity = '1';
+    dissolve.hidden = false;
+  }
+  function tickDissolve() {
+    if (dissolve.hidden) return;
+    const k = 1 - (performance.now() - dissolveFrom) / dissolveMs; // a plain crossfade, like the video's
+    if (k <= 0) dissolve.hidden = true;
+    else dissolve.style.opacity = k.toFixed(3);
+  }
+  const poseCam = (sol: NonNullable<TifoPose['solution']>): CameraPreset => {
+    const pos = sol.position as [number, number, number];
+    const tgt = pos.map((v, k) => v + sol.forward[k] * 100) as [number, number, number];
+    return { id: 'video', label: 'Video camera', pos, target: tgt, fov: sol.vfovDeg };
+  };
   async function applyTifo(id: string, fillEmpty = true) {
     const request=++tifoRequest;
     sceneRevision++;
@@ -335,6 +363,7 @@ async function main() {
       tifoView = null;
     }
     videoCam = null;
+    dissolve.hidden = true;
     tifoInfo.innerHTML = '';
     showBar.replaceChildren();
     showBar.hidden = true;
@@ -379,12 +408,11 @@ async function main() {
       // a tifo needs its people
       if (fillEmpty && crowdId === 'none' && spec.crowds?.length) await applyCrowd(spec.crowds[0].id);
       if(request!==tifoRequest)return;
+      // the video camera: the part's own (show.chapters[].pose) for the part the show is at
+      const partCams = t.chapterPoses.map((p) => (p?.solution ? poseCam(p.solution) : null));
+      const partAt = (s: number) => (t.spec.show?.chapters ?? []).reduce((k, c, j) => (s >= c.t - 1e-3 ? j : k), -1);
       const sol = t.pose?.solution;
-      if (sol) {
-        const pos = sol.position as [number, number, number];
-        const tgt = pos.map((v, k) => v + sol.forward[k] * 100) as [number, number, number];
-        videoCam = { id: 'video', label: 'Video camera', pos, target: tgt, fov: sol.vfovDeg };
-      }
+      videoCam = partCams[partAt(tifoView.player?.time() ?? 0)] ?? (sol ? poseCam(sol) : null);
       const m = t.spec.match;
       if (tifoView.player) {
         // a tifo that plays: its name and Play float over the stadium, not down in the panel
@@ -428,11 +456,19 @@ async function main() {
           const buttons = [...showBar.querySelectorAll<HTMLButtonElement>('.show-part')];
           buttons.forEach((b, k) => (b.onclick = () => { player.seek(parts[k].t); player.play(); }));
           let shown = -2;
+          // the dissolve into a part: its own, or (going back to a part the footage cuts to) the show's
+          const dissolveOf = (k: number) => parts[k]?.dissolveS ?? Math.max(0, ...parts.map((c) => c.dissolveS ?? 0));
           showTick = () => {
-            const now = player.time();
-            let k = -1;
-            parts.forEach((c, j) => { if (now >= c.t - 1e-3) k = j; });
+            const k = partAt(player.time());
             if (k === shown) return;
+            if (shown !== -2) {
+              startDissolve(dissolveOf(k));
+              // watching from the video camera: cut to this part's, under the dissolve
+              if (partCams[k]) {
+                videoCam = partCams[k];
+                if (activeCam === 'video') flyTo(videoCam, true);
+              }
+            }
             shown = k;
             buttons.forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', String(j === k)); });
           };
@@ -673,6 +709,7 @@ async function main() {
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     tifoView?.update(lastShowTime);
     showTick?.();
+    tickDissolve();
     // the show moved on to another display's flags: cast the crowd again
     if (tifoView?.castKey && tifoView.castKey() !== castKey) refreshCrowd();
     for (const l of leaders) l.update(lastShowTime,camera,baseFans.length>0,!!photo?.active);

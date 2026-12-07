@@ -289,9 +289,12 @@ of the evening, each a static shot from the south end, joined by dissolves:
 | לבן (white) | 0:16.0–0:29.65 | a white hand flag on every seat, three grey smoke columns between 43 and 45, a white banner reading לבן |
 | יאללה בלאגן! | 0:30.55–1:06.4 | about 30 flares across rows 7–24, a red-lit smoke cloud, a red banner reading יאללה בלאגן! |
 
-It plays as one `show` on the video's clock, cut at the dissolves' midpoints (15.55, 30.1), with a
-part button for each (`show.chapters`). Each part's elements have `to` (they fade out with the
-dissolve) and the next part's are `alreadyLit` (they fade in burning, smoke risen).
+It plays as one `show` on the video's clock, with a part button for each (`show.chapters`). Each part
+starts where the video's dissolve into it starts (15.1, 29.65) and the app dissolves the same way
+(`dissolveS` 0.9): the last frame of the part that ends fades out over the next part, which is
+already complete underneath: its flags cast, its banner up, its pyro and smoke burning (`alreadyLit`),
+the old part's gone at its `to`. Watching from the video camera, the view cuts to the part's camera
+(`chapters[].pose`) under the dissolve, so the third part opens wider, as in the footage.
 
 **Reading the banners.** The second banner first read as "127": its letters are a stylised ל־ב־ן,
 read right to left. The three slogans make the show's theme: red, white, then "let's have chaos!".
