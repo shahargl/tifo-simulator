@@ -63,6 +63,22 @@ export interface TifoElement {
   glowRadiusM?: number;
   /** smoke: wind, m/s, pitch frame. */
   wind?: [number, number, number];
+  /** pyro, smoke: when it is lit, on the show clock (s of the source video). Only a tifo with a
+   * `show` plays it; otherwise everything is shown lit. */
+  from?: number;
+  /** dropBanner: during the show the sheet moves to this second mesh (same vertices, e.g. a curtain
+   * let down, tools/tifo/lower_banner.py), between `from` and `to` on the show clock. */
+  moveTo?: { mesh: string; from: number; to: number };
+}
+
+/** A tifo that plays: it rests at `rest` (seconds of the source video), and Play runs the show
+ * clock from `playFrom` to `end` at real speed, then holds there. Elements already lit by
+ * `playFrom` ignite when Play starts. */
+export interface TifoShow {
+  rest: number;
+  playFrom?: number;
+  end: number;
+  note?: string;
 }
 
 /** One display of several in the same tifo directory (e.g. a pre-match choreo and an in-match pyro
@@ -88,6 +104,7 @@ export interface TifoSpec {
   palette: TifoPaletteEntry[];
   elements: TifoElement[];
   phases?: TifoPhase[];
+  show?: TifoShow;
   /** Left out of the menus (still opens from a direct link), with all its phases. */
   hidden?: boolean;
   /** poses[0] is the default video camera; phasePoses names one per phase. */
@@ -127,6 +144,9 @@ export interface TifoBannerMesh {
   ropes?: number[][];
   indices: number[];
   texelM?: number;
+  /** Cloth below this height is gathered out of sight there (a curtain let down behind the front
+   * rail, tools/tifo/lower_banner.py): drawn held on that line. */
+  clipY?: number;
 }
 
 /** analysis/<stem>/poses/<frame>.json — only the solved camera is used here. */

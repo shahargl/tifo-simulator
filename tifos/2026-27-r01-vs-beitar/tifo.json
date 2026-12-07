@@ -2,10 +2,10 @@
  "specVersion": "0.2",
  "id": "2026-27-r01-vs-beitar",
  "title": {
-  "he": "אולטראס הפועל ובביר",
-  "en": "The devil at the grill"
+  "he": "אולטראס הפועל ובניו",
+  "en": "Ultras Hapoel and sons"
  },
- "titleNote": "The third word on the devil's placard reads ובביר in every frame we have; its meaning is not established, so the title keeps the placard's wording.",
+ "titleNote": "The devil's placard reads אולטראס / הפועל / ובניו: “Ultras Hapoel and sons”.",
  "stadium": "bloomfield",
  "stands": [
   "north"
@@ -20,13 +20,13 @@
   "dateNote": "From the video description.",
   "kickoffLight": "night"
  },
- "summary": "Two displays in one match. Before kick-off, a cut-out of a red devil in a Hapoel shirt rises over the front of Gate 4–5: he holds a placard reading אולטראס הפועל ובביר and a pitchfork with a skull, and crouches over a grill whose open cells glow with flares lit behind it. The whole stand under him is covered in long red and white plastic streamers passed down over the fans' heads, and the front rows light red flares and white smoke until the stand disappears in it. During the match, a long dark banner with red lettering, הידועים לשמצה מאז 1999 (\"Notorious since 1999\"), is held across the front of the main tier with a row of flares burning behind it.",
+ "summary": "Two displays in one match. Before kick-off, a cut-out of a red devil in a Hapoel shirt rises over the front of Gate 4–5: he holds a placard reading אולטראס הפועל ובניו and a pitchfork with a skull, and crouches over a grill whose open cells glow with flares lit behind it. The whole stand under him is covered in long red and white plastic streamers passed down over the fans' heads, and the front rows light red flares and white smoke until the stand disappears in it. During the match, a long dark banner with red lettering, הידועים לשמצה מאז 1999 (\"Notorious since 1999\"), is held across the front of the main tier with a row of flares burning behind it.",
  "phases": [
   {
    "id": "devil",
    "title": {
-    "he": "השטן על הגריל",
-    "en": "The devil at the grill"
+    "he": "אולטראס הפועל ובניו",
+    "en": "Ultras Hapoel and sons"
    },
    "when": "Pre-match, players lining up.",
    "elements": [
@@ -88,7 +88,7 @@
   {
    "id": "devil",
    "kind": "dropBanner",
-   "description": "Cut-out devil: red face with horns and fangs, white Hapoel shirt with the crest, a striped scarf. His left hand holds a white placard (אולטראס / הפועל / ובביר, red letters, hammer and sickle), his right a pitchfork with a skull on it. He crouches over a grill in perspective whose cells are open: the stand, the entrance plates 44 and 45 and the flares lit behind it show through.",
+   "description": "Cut-out devil: red face with horns and fangs, white Hapoel shirt with the crest, a striped scarf. His left hand holds a white placard (אולטראס / הפועל / ובניו, red letters, hammer and sickle), his right a pitchfork with a skull on it. He crouches over a grill in perspective whose cells are open: the stand, the entrance plates 44 and 45 and the flares lit behind it show through.",
    "anchor": {
     "fromEntrance": "43",
     "toEntrance": "46",

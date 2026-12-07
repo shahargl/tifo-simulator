@@ -19,40 +19,7 @@
   "dateNote": "Round, date and score as the video description gives them (\"2:3\", order not stated).",
   "kickoffLight": "night"
  },
- "summary": "Before kick-off a huge cut-out curtain rises over the front of Gate 4–5: a red winged devil with horns, fangs and clawed hands reaching out of a grey cobweb-cracked arch, a white border round the whole sheet and \"Ultras Hapoel\" in white gothic letters along its foot. Every other seat in the end holds a hand flag: red across the lower half, white, grey and black across the upper half. Flares are lit behind the sheet from 0:17. At 0:35 the curtain is let down: it slides below the front rows until only its wings and horns show, and the whole stand behind it bursts into flares and red smoke.",
- "phases": [
-  {
-   "id": "devil",
-   "title": {
-    "he": "השטן עולה",
-    "en": "The winged devil"
-   },
-   "when": "Pre-match, the teams lining up (0:00–0:34).",
-   "elements": [
-    "devil",
-    "flags",
-    "flares-behind",
-    "smoke-behind"
-   ]
-  },
-  {
-   "id": "inferno",
-   "title": {
-    "he": "השטן יורד, היציע בוער",
-    "en": "The devil goes down, the stand burns"
-   },
-   "when": "Pre-match, from 0:35: the curtain let down, flares across the whole stand.",
-   "elements": [
-    "devil-lowered",
-    "flags-inferno",
-    "flares-front",
-    "flares-middle",
-    "flares-upper",
-    "smoke-red",
-    "smoke-white"
-   ]
-  }
- ],
+ "summary": "Before kick-off a huge cut-out curtain rises over the front of Gate 4–5: a red winged devil with horns, fangs and clawed hands reaching out of a grey cobweb-cracked arch, a white border round the whole sheet and \"Ultras Hapoel\" in white gothic letters along its foot. Every other seat in the end holds a hand flag: red across the lower half, white, grey and black across the upper half. Flares are lit behind the sheet from 0:17. At 0:35 the curtain is let down (press Play): it slides below the front rows until only its wings and horns show, and the whole stand behind it bursts into flares and red smoke.",
  "palette": [
   {
    "id": "red",
@@ -106,7 +73,7 @@
   {
    "id": "devil",
    "kind": "dropBanner",
-   "description": "Cut-out curtain in the shape of an arch with wings and horns: a red devil with a scowling face, fangs, ear rings and two clawed hands reaching forward, his bat wings spread across the top, on a grey cracked/cobweb ground inside an orange arch. A white border runs round the whole outline; \"Ultras Hapoel\" in white gothic letters with red outlines crosses its foot.",
+   "description": "Cut-out curtain in the shape of an arch with wings and horns: a red devil with a scowling face, fangs, ear rings and two clawed hands reaching forward, his bat wings spread across the top, on a grey cracked/cobweb ground inside an orange arch. A white border runs round the whole outline; \"Ultras Hapoel\" in white gothic letters with red outlines crosses its foot. From 0:35 it is let down: by 0:44 only the tops of the wings, the horns and the top of the head show over the front of the stand (moveTo: design/devil-lowered.mesh.json, analysis.lowered).",
    "anchor": {
     "fromEntrance": "43",
     "toEntrance": "46",
@@ -120,25 +87,17 @@
     "white",
     "dark"
    ],
-   "status": "measured"
-  },
-  {
-   "id": "devil-lowered",
-   "kind": "dropBanner",
-   "description": "The same curtain let down: it slides below the front rows until only the tops of the wings, the horns and the top of the head show over the front of the stand.",
-   "artwork": "design/devil.png",
-   "mesh": "design/devil-lowered.mesh.json",
-   "colors": [
-    "red",
-    "white",
-    "dark"
-   ],
-   "status": "estimated"
+   "status": "measured",
+   "moveTo": {
+    "mesh": "design/devil-lowered.mesh.json",
+    "from": 35,
+    "to": 44
+   }
   },
   {
    "id": "flags",
    "kind": "handFlags",
-   "description": "Hand flags on every seat of Gate 4–5 not behind the curtain: red across the lower half of the end, white, grey and black across the upper half.",
+   "description": "Hand flags on every seat of Gate 4–5 not behind the curtain once it is down: black across the top rows, white through the middle, red low down.",
    "colors": [
     "red",
     "white",
@@ -149,24 +108,8 @@
    "size": {
     "widthM": 0.75,
     "heightM": 0.5
-   }
-  },
-  {
-   "id": "flags-inferno",
-   "kind": "handFlags",
-   "description": "The same hand flags with the curtain let down: the seats it hid hold flags too.",
-   "colors": [
-    "red",
-    "white",
-    "black"
-   ],
-   "seatMap": "design/seats-inferno.json",
-   "status": "estimated",
-   "size": {
-    "widthM": 0.75,
-    "heightM": 0.5
    },
-   "note": "Behind the curtain the colours are pooled from the measured flags either side; at 0:44–0:59 the revealed stand is mostly smoke and flares."
+   "note": "Colours from tools/tifo/flag_field.py on the clean wide shot. Seats are covered only by the let-down curtain: fans behind the raised sheet hold their flags behind it (out of sight from the pitch), so they show when it comes down; their colours are the measured field pooled in from either side."
   },
   {
    "id": "flares-behind",
@@ -227,7 +170,8 @@
    "colors": [
     "flare"
    ],
-   "status": "observed"
+   "status": "observed",
+   "from": 35
   },
   {
    "id": "flares-middle",
@@ -243,7 +187,8 @@
    "colors": [
     "flare"
    ],
-   "status": "observed"
+   "status": "observed",
+   "from": 36
   },
   {
    "id": "flares-upper",
@@ -259,7 +204,8 @@
    "colors": [
     "flare"
    ],
-   "status": "observed"
+   "status": "observed",
+   "from": 38
   },
   {
    "id": "smoke-red",
@@ -290,7 +236,8 @@
     0.1,
     0,
     0.4
-   ]
+   ],
+   "from": 35
   },
   {
    "id": "smoke-white",
@@ -315,7 +262,8 @@
     0.1,
     0,
     0.5
-   ]
+   ],
+   "from": 36
   }
  ],
  "notOurs": [
@@ -336,38 +284,32 @@
   {
    "video": "youtube-leLL1AJTOU8",
    "t": 0,
-   "event": "Logo overlay over the wide shot from the front of the east stand; the devil is already up.",
-   "phase": "devil"
+   "event": "Logo overlay over the wide shot from the front of the east stand; the devil is already up."
   },
   {
    "video": "youtube-leLL1AJTOU8",
    "t": 5.5,
-   "event": "Clean wide shot of the whole display (used for the camera solve, the artwork and the flags).",
-   "phase": "devil"
+   "event": "Clean wide shot of the whole display (used for the camera solve, the artwork and the flags)."
   },
   {
    "video": "youtube-leLL1AJTOU8",
    "t": 12.5,
-   "event": "Dissolve to a closer camera on the curtain.",
-   "phase": "devil"
+   "event": "Dissolve to a closer camera on the curtain."
   },
   {
    "video": "youtube-leLL1AJTOU8",
    "t": 17,
-   "event": "First flares behind the curtain; glow through its foot and round its east edge.",
-   "phase": "devil"
+   "event": "First flares behind the curtain; glow through its foot and round its east edge."
   },
   {
    "video": "youtube-leLL1AJTOU8",
    "t": 35,
-   "event": "The curtain is let down; flares across the whole stand.",
-   "phase": "inferno"
+   "event": "The curtain is let down; flares across the whole stand."
   },
   {
    "video": "youtube-leLL1AJTOU8",
    "t": 44,
-   "event": "Only the head and wings show over the front; red smoke fills the end.",
-   "phase": "inferno"
+   "event": "Only the head and wings show over the front; red smoke fills the end."
   },
   {
    "video": "youtube-leLL1AJTOU8",
@@ -396,10 +338,6 @@
   "poses": [
    "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json"
   ],
-  "phasePoses": {
-   "devil": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json",
-   "inferno": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json"
-  },
   "banners": [
    {
     "element": "devil",
@@ -715,7 +653,7 @@
    "height": 1.3,
    "smoothM": 1.4,
    "minSupport": 3.0,
-   "note": "tools/tifo/flag_field.py on the clean wide shot. The inferno phase gets its own map from the same field (phaseMaps): with the curtain let down, the seats it hid hold flags too; their colours are the field pooled in from either side (σ widens where the camera saw nothing).",
+   "note": "tools/tifo/flag_field.py on the clean wide shot. The views are masked by the raised curtain (sheets); the seat map is covered only by the let-down one (coveredBy), so the seats it uncovers hold flags; their colours are pooled in from either side (σ widens where the camera saw nothing).",
    "shots": [
     {
      "pose": "analysis/youtube-leLL1AJTOU8/poses/t0008.00.json",
@@ -817,18 +755,13 @@
    "sheets": [
     "devil"
    ],
-   "phaseMaps": [
-    {
-     "seatMap": "design/seats-inferno.json",
-     "coveredBy": [
-      "devil-lowered"
-     ]
-    }
-   ],
    "darkFlag": {
     "id": "black",
     "gap": 0.5
-   }
+   },
+   "coveredBy": [
+    "devil-lowered"
+   ]
   },
   "findings": "Camera: solved free, the goal, screen and plate landmarks put the camera inside the east stand's concrete; bounded to the stand's front face it fits at 2.8 px rms (the goal ±8–12 px, the screen ±1–6 px) and the overlay lines up across the whole end. The sheet: 36.5 × 17.4 m, foot 0.9 m, top 18.3 m, hung just in front of the front fence. Flags: black in the top rows (silhouettes against the lit rear wall), white through the middle, red low down.",
   "lowered": [
@@ -842,5 +775,11 @@
     "note": "tools/tifo/lower_banner.py. Read off the closer camera at 0:44–0:52 (not solved; scale from the goal, ~40 px/m at the sheet): the horn tips at ~8.5 m, the east wing top at ~10.5 m, the west wing at ~6.5 m, so the sheet came down ~10 m, ~3.5 m more on the west side than the east. Below the front rail it is gathered out of sight."
    }
   ]
+ },
+ "show": {
+  "rest": 12,
+  "playFrom": 30,
+  "end": 58,
+  "note": "Rests at 0:12 (the curtain up, before the first flares). Play runs 0:30–0:58 of the video at real speed: the flares behind the sheet light, at 0:35 the curtain comes down (to 0:44) and the whole end lights flares under red smoke. The flares lit at 0:17 in the footage light as Play starts."
  }
 }

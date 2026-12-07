@@ -4,7 +4,7 @@ A 3D stadium simulator, built as the base for planning and previewing tifos (cho
 and flag displays). It starts with **Bloomfield Stadium, Tel Aviv**. All 29,820 sellable seats
 are placed from the official seat map, each carrying its real block, entrance, row and number.
 
-**Live at [tifo.shahar.blog](https://tifo.shahar.blog)**: try [the devil at the grill](https://tifo.shahar.blog/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night). On a phone, turn it sideways.
+**Live at [tifo.shahar.blog](https://tifo.shahar.blog)**: try [Ultras Hapoel and sons](https://tifo.shahar.blog/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night). On a phone, turn it sideways.
 
 ![Aerial](docs/img/aerial-day.png)
 
@@ -66,7 +66,7 @@ The streamer reconstruction adds cloth and a small foreground cast to those same
 
 Each real tifo is a directory under [`tifos/`](tifos/), with its source photos and videos, the
 analysis, and the design files the app re-simulates. Pick one in the panel's **Tifo** section, or
-open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [the devil at the grill](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke. The 1999 display is out of the menu until it's ready (`hidden` in tifo.json). Its link still opens it. The third, `2025-26-r03-vs-beitar`, is [the winged devil](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r03-vs-beitar__devil?light=night) curtain over black, white and red hand flags, then [the devil let down while the stand burns](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r03-vs-beitar__inferno?light=night).
+open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [Ultras Hapoel and sons](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke. The 1999 display is out of the menu until it's ready (`hidden` in tifo.json). Its link still opens it. The third, `2025-26-r03-vs-beitar`, is [the winged devil](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r03-vs-beitar?light=night), a curtain over black, white and red hand flags. It plays: it opens on the curtain held up, and **Play** lets it down behind the front rail while the whole end lights flares and smoke (`show` in tifo.json).
 
 - [`docs/TIFO_SPEC.md`](docs/TIFO_SPEC.md): the directory layout and `tifo.json`.
 - [`docs/TIFO_ANALYSIS.md`](docs/TIFO_ANALYSIS.md): rebuilding a tifo from video. It covers camera

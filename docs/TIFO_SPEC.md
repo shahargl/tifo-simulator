@@ -42,6 +42,7 @@ poses only, never `media/` or `analysis/`.
 | `analysis` | Inputs for tools/tifo: `poses`, `banners[]` (segmentation seeds per drop banner), `occluders[]` (hand-drawn polygons of things in front of seats), `overlayBoxes` (broadcaster logos to keep out of matching), `minVoteShare`, `openIssues`. |
 | `wanted[]` | Material that would make the rebuild better. Ask for it. |
 | `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, hidden?, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
+| `show` | Optional: the display plays. `{rest, playFrom?, end, note?}` in source-video seconds. The app opens at `rest` with what is up by then; **Play** (desktop panel, the phone dock's Tifo row) runs from `playFrom` (default `rest`) to `end` at real speed and holds there. Elements with a `from` later than that wait for it; anything due earlier lights when Play starts. The address's `t=` keeps the moment. Without `show` everything is shown at once, as before. |
 | `hidden` | Optional, on a phase or the whole tifo: left out of the app's menus while it isn't ready to show. A direct link still opens it, for work in progress. |
 
 ### Elements
@@ -49,6 +50,11 @@ poses only, never `media/` or `analysis/`.
 Every element has `id`, `kind`, `description`, `colors` (palette ids) and a `status`: `designed`
 (from the organisers' own file), `measured` (from footage, with a method), `observed` (seen, not
 yet measured) or `estimated`. A `provisional: true` flag and a `note` say what is still wrong.
+
+In a tifo with a `show`, any element can carry `from` (seconds: when it lights; pyro and smoke ignite
+over a second or two around it), and a `dropBanner` can carry `moveTo {mesh, from, to}`: a second mesh
+with the same vertices in the same order (`tools/tifo/lower_banner.py` writes one), which the sheet
+moves to between those seconds.
 
 | `kind` | What it is | Data |
 |---|---|---|
@@ -63,8 +69,8 @@ yet measured) or `estimated`. A `provisional: true` flag and a `note` say what i
 
 Streamers, pyro and smoke are placed in stand terms (rows and entrance numbers), resolved against the
 stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds
-needs data only. `from` is recorded but not yet played: the app shows a display fully deployed
-(backlog #11).
+needs data only. `from` is played only in a tifo with a `show`; otherwise the app shows the display
+fully deployed (backlog #11).
 
 ### design/seats.json
 
@@ -93,6 +99,7 @@ Written by `extract_banner.py`, for drop and front banners alike:
 | `ropes` | rigging segments `[x0,y0,z0, x1,y1,z1]`; empty when the footage doesn't show any |
 | `size` | `widthM` across, `lengthM` up the sheet, `bottomY`/`topY` |
 | `source` | the pose, frames used and, if measured, the `surface` pairs file |
+| `clipY` | optional: a rail height. Cloth below it is held on that line (gathered out of sight behind the fence), applied every frame as the sheet moves, so the artwork slides behind the rail instead of squashing |
 
 The app renders it as cloth (`src/tifo/cloth.ts`): the measured shape plus hanging folds, a slow
 billow and hand jiggle, all done in the vertex shader. A fabric normal map with strip seams is laid out in `st`, the back is

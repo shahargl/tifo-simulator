@@ -19,9 +19,22 @@ import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer
 
 export interface TifoEffects {
   group: THREE.Group;
-  update(t: number): void;
+  /** t: the animation clock (flicker, drift); show: the show clock, which lights each element at
+   * its `from` (a tifo without a show passes SHOW_ALL: everything lit, as deployed). */
+  update(t: number, show?: number): void;
   setNight(night: boolean): void;
   dispose(): void;
+}
+
+/** "Everything has been lit": a show time past any element (finite: it goes to the GPU). */
+export const SHOW_ALL = 1e9;
+const IGNITE_S = 0.6; // a flare takes this long to flare up
+
+/** When an element lights on the show clock: its `from`, but nothing before Play starts — an element
+ * already burning at `playFrom` lights as the show starts. Without a show, always lit. */
+function ignitionOf(spec: TifoSpec, el: TifoElement): number {
+  if (!spec.show || el.from === undefined) return -SHOW_ALL;
+  return Math.max(el.from, spec.show.playFrom ?? spec.show.rest);
 }
 
 // ── the stand's own frame: depth into the stand (away from the pitch) and lateral along it ──
@@ -221,15 +234,19 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
 const FLARE_VS = /* glsl */ `
   uniform float uTime;
   uniform float uSize;
+  uniform float uShow;
   attribute vec3 aOffset;
   attribute float aSeed;
+  attribute float aIgnite;
   varying vec2 vUv;
   varying float vFlick;
   void main() {
+    // not lit yet: no quad. Lighting up: it flares, a little bigger than it will burn
+    float lit = clamp((uShow - aIgnite) / ${IGNITE_S.toFixed(2)}, 0.0, 1.0);
     float fl = 0.78 + 0.22 * sin(uTime * 23.0 + aSeed * 17.0) * sin(uTime * 13.7 + aSeed * 5.0);
-    vFlick = fl;
+    vFlick = fl * lit;
     vec4 mv = modelViewMatrix * vec4(aOffset, 1.0);
-    mv.xy += position.xy * uSize * (0.85 + 0.3 * fl);
+    mv.xy += position.xy * uSize * (0.85 + 0.3 * fl) * lit * (1.0 + 0.4 * (1.0 - lit) * step(0.001, lit));
     gl_Position = projectionMatrix * mv;
     vUv = uv;
   }`;
@@ -392,6 +409,8 @@ function quadGeometry(count: number) {
 
 interface Flare {
   pos: THREE.Vector3;
+  /** show time it lights */
+  ignite: number;
 }
 
 function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide) {
@@ -405,18 +424,25 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   if (!seats.length) return null;
   const held = pl.heldM ?? 2.0;
   const flares: Flare[] = [];
+  // a row lights up over about two seconds, not all at once
+  const ign0 = ignitionOf(spec, el);
+  const rnd = mulberry32(71 + el.id.length * 13);
   for (let k = 0; k < pl.count; k++) {
     const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / pl.count) * seats.length))];
     const fx = store.facing[2 * i];
     const fz = store.facing[2 * i + 1];
     // held up at arm's length, a little in front of the holder
-    flares.push({ pos: new THREE.Vector3(store.position[3 * i] + fx * 0.3, store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * 0.3) });
+    flares.push({
+      pos: new THREE.Vector3(store.position[3 * i] + fx * 0.3, store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * 0.3),
+      ignite: ign0 + 2 * rnd(),
+    });
   }
   const color = new THREE.Color(spec.palette.find((p) => p.id === el.colors?.[0])?.color ?? '#ff3b1c');
   const g = quadGeometry(flares.length);
   g.setAttribute('aOffset', new THREE.InstancedBufferAttribute(new Float32Array(flares.flatMap((q) => q.pos.toArray())), 3));
   g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((_, k) => (k * 0.618) % 1 * 10)), 1));
-  const uniforms = { ...fxUniforms, uTime: { value: 0 }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 } };
+  g.setAttribute('aIgnite', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.ignite)), 1));
+  const uniforms = { ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 } };
   const mat = new THREE.ShaderMaterial({
     uniforms, vertexShader: FLARE_VS, fragmentShader: FLARE_FS,
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
@@ -436,6 +462,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     const light = new THREE.PointLight(color, 0, 32, 2);
     light.position.copy(c).add(new THREE.Vector3(0, 0.4, 0));
     light.userData.n = grp.length;
+    light.userData.ignite = grp.map((q) => q.ignite);
     lights.push(light);
   }
   let night = true;
@@ -444,11 +471,13 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     lights,
     flares,
     color,
-    update(t: number) {
+    update(t: number, show = SHOW_ALL) {
       uniforms.uTime.value = t;
+      uniforms.uShow.value = show;
       lights.forEach((l, k) => {
         const fl = 0.8 + 0.2 * Math.sin(t * 19 + k * 2.3) * Math.sin(t * 11.3 + k);
-        l.intensity = (night ? 45 : 12) * l.userData.n * fl;
+        const lit = (l.userData.ignite as number[]).reduce((a, g) => a + THREE.MathUtils.clamp((show - g) / IGNITE_S, 0, 1), 0);
+        l.intensity = (night ? 45 : 12) * lit * fl;
       });
     },
     setNight(n: boolean) {
@@ -477,15 +506,18 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const lat = seats.map((i) => latOf(f, store.position, 3 * i));
   const area = seats.length ? (Math.max(...lat) - Math.min(...lat)) * 12 : 0;
   const pots = el.emitters ?? Math.round((density * area) / 120);
-  const src: { p: THREE.Vector3; seed: number; h: number; strength: number }[] = flares.map((q) => ({
-    p: q.pos.clone(), seed: rnd(), h: 8 + 5 * rnd(), strength: 0.32,
+  // each source smokes from when it is lit (show clock): a flare from its ignition, a pot a moment
+  // after the element's `from`
+  const ign = ignitionOf(spec, el);
+  const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number }[] = flares.map((q) => ({
+    p: q.pos.clone(), seed: rnd(), h: 8 + 5 * rnd(), strength: 0.32, ignite: Math.max(q.ignite, ign),
   }));
   for (let k = 0; k < pots && seats.length; k++) {
     const i = seats[Math.floor(rnd() * seats.length)];
     const fw = rg?.forwardM ?? 0; // pots set down in front of the seats (the walkway, the front wall)
     src.push({
       p: new THREE.Vector3(store.position[3 * i] + store.facing[2 * i] * fw, store.position[3 * i + 1] + 1.4, store.position[3 * i + 2] + store.facing[2 * i + 1] * fw),
-      seed: rnd(), h: 9 + 5 * rnd(), strength: 1,
+      seed: rnd(), h: 9 + 5 * rnd(), strength: 1, ignite: ign + 3 * rnd(),
     });
   }
   const M = 26; // puffs alive per source
@@ -531,11 +563,14 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const key = new THREE.Vector3(0.25, 1, -0.15).normalize(); // floodlights from the roof, toward the pitch
   const camPos = new THREE.Vector3(), camDir = new THREE.Vector3();
   let time = 0;
+  let showTime = SHOW_ALL;
   let night = true;
   let simulated = NaN;
-  function simulate(t: number) {
+  let simulatedShow = NaN;
+  function simulate(t: number, show: number) {
     for (let e = 0; e < src.length; e++) {
       const s = src[e];
+      const burning = show - s.ignite; // a puff older than this was "born" before the source was lit
       for (let j = 0; j < M; j++) {
         const k = e * M + j;
         const age = (((t / LIFE + j / M + s.seed) % 1) + 1) % 1 * LIFE;
@@ -550,16 +585,17 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
         const fadeIn = THREE.MathUtils.smoothstep(age, 0, 0.7);
         const fadeOut = 1 - THREE.MathUtils.smoothstep(age, LIFE * 0.55, LIFE);
         D[4 * k] = 1.9 + 1.2 * Math.sqrt(age); // size grows as it spreads
-        D[4 * k + 1] = Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut / (1 + 0.05 * age);
+        D[4 * k + 1] = age > burning ? 0 : Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut / (1 + 0.05 * age);
         D[4 * k + 2] = Math.min(1.5, glow);
         D[4 * k + 3] = rot0[k] + spin[k] * age;
       }
     }
   }
   mesh.onBeforeRender = (_r, _s, camera) => {
-    if (time !== simulated) {
-      simulate(time);
+    if (time !== simulated || showTime !== simulatedShow) {
+      simulate(time, showTime);
       simulated = time;
+      simulatedShow = showTime;
     }
     camera.getWorldPosition(camPos);
     camera.getWorldDirection(camDir);
@@ -581,8 +617,9 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   return {
     mesh,
     map,
-    update(t: number) {
+    update(t: number, show = SHOW_ALL) {
       time = t;
+      showTime = show;
     },
     setNight(nt: boolean) {
       night = nt;
@@ -600,7 +637,7 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[])
   const group = new THREE.Group();
   group.name = 'tifo-effects';
   const stand = spec.stands[0];
-  const parts: { update(t: number): void; setNight?(n: boolean): void }[] = [];
+  const parts: { update(t: number, show?: number): void; setNight?(n: boolean): void }[] = [];
   const textures: THREE.Texture[] = [];
   const pyro = new Map<string, NonNullable<ReturnType<typeof buildPyro>>>();
   for (const el of spec.elements) {
@@ -636,7 +673,7 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[])
   fxLayer.users += fxCount;
   return {
     group,
-    update: (t) => parts.forEach((p) => p.update(t)),
+    update: (t, show = SHOW_ALL) => parts.forEach((p) => p.update(t, show)),
     setNight: (n) => parts.forEach((p) => p.setNight?.(n)),
     dispose: () => {
       fxLayer.users -= fxCount;

@@ -35,10 +35,12 @@ Config, tifo.json analysis.flagField:
              {"pose": …, "from": …, "to": …, "fps": 1, "depthFit": true,
               "notFlags": [[[u, v], …]]}],   # optional: frame polygons not to sample (a lit wall behind the top rows)
    "sheets": ["figure"],                     # optional: the sheets up during these shots (default: every mesh)
-   "phaseMaps": [{"seatMap": "design/seats-<phase>.json", "coveredBy": ["<sheet>"]}],  # optional
+   "coveredBy": ["figure-lowered"],          # optional: the sheets that cover seats in the seat map (default: sheets)
    "darkFlag": {"id": "black", "gap": 0.5}}  # optional
-A phase whose sheets differ (a curtain let down, say) gets its own seat map from the same field: only
-the sheets in "coveredBy" cover seats there, so the seats a lowered sheet uncovers hold flags too.
+A sheet's moveTo mesh (a curtain let down during the show) counts as a sheet too, named after its file
+(design/devil-lowered.mesh.json → devil-lowered). "coveredBy" names the sheets that cover seats in the
+seat map: a show that ends with the curtain down covers only by the lowered one, so the seats it
+uncovers hold flags.
 "darkFlag": black flags can't be told from the dark crowd between flags by colour. In a display where
 every seat holds a flag, the dark share beyond `gap` (what the gaps between flags read as) is taken
 as that palette colour's flags: black = max(0, dark − gap) / (1 − gap) of a seat's samples. The run
@@ -172,6 +174,17 @@ normalised by the local white level (see normalised())."""
 
     def describe(self):
         return [(k, np.round(self.E[:, j], 2).tolist()) for j, k in enumerate(self.k)]
+
+
+def load_mesh(path):
+    """A design/*.mesh.json, with the cloth below its clipY (a let-down curtain gathered behind the
+    front rail, lower_banner.py) held on that line, as the app draws it."""
+    m = json.load(open(path))
+    if "clipY" in m:
+        V = np.array(m["positions"], float).reshape(-1, 3)
+        V[:, 1] = np.maximum(V[:, 1], m["clipY"])
+        m["positions"] = V.ravel().tolist()
+    return m
 
 
 def mesh_silhouette(mesh, cam, size, dilate=5):
@@ -333,9 +346,12 @@ def main():
     all_meshes = {}
     for el in tifo["elements"]:
         if el.get("mesh"):
-            all_meshes[el["id"]] = json.load(open(os.path.join(tdir, el["mesh"])))
+            all_meshes[el["id"]] = load_mesh(os.path.join(tdir, el["mesh"]))
+        if el.get("moveTo"):
+            mt = el["moveTo"]["mesh"]
+            all_meshes[os.path.basename(mt).removesuffix(".mesh.json")] = load_mesh(os.path.join(tdir, mt))
     meshes = {k: m for k, m in all_meshes.items() if k in cfg.get("sheets", all_meshes)}
-    covered = {eid: covered_from_pitch(m, P, h) for eid, m in meshes.items()}
+    covered = {eid: covered_from_pitch(all_meshes[eid], P, h) for eid in cfg.get("coveredBy", meshes)}
     cov_any = np.zeros(n, bool)
     for c in covered.values():
         cov_any |= c
@@ -553,14 +569,6 @@ def main():
         }
         json.dump(design, open(os.path.join(tdir, "design", "seats.json"), "w"), ensure_ascii=False)
         print("wrote", os.path.join(tdir, "design", "seats.json"))
-        for pm in cfg.get("phaseMaps", []):
-            cov = {eid: covered_from_pitch(all_meshes[eid], P, h) for eid in pm["coveredBy"]}
-            pc = dither(np.any([c for c in cov.values()], axis=0) if cov else np.zeros(n, bool))
-            json.dump({**design,
-                       "seats": {ids[inst[i]]: palette[pc[i]]["id"] for i in range(n) if pc[i] >= 0},
-                       "covered": {eid: [ids[inst[i]] for i in np.flatnonzero(c)] for eid, c in cov.items()}},
-                      open(os.path.join(tdir, pm["seatMap"]), "w"), ensure_ascii=False)
-            print("wrote", os.path.join(tdir, pm["seatMap"]), f"({int((pc >= 0).sum())} flags)")
 
 
 if __name__ == "__main__":

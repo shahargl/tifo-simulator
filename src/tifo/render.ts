@@ -5,8 +5,8 @@
  */
 import * as THREE from 'three';
 import { seatId, type SeatStore } from '../geometry/seatplan';
-import { splitTifoId, type TifoBannerMesh, type TifoPose, type TifoSeatDesign, type TifoSpec } from './types';
-import { buildEffects } from './effects';
+import { splitTifoId, type TifoBannerMesh, type TifoPose, type TifoSeatDesign, type TifoShow, type TifoSpec } from './types';
+import { buildEffects, SHOW_ALL } from './effects';
 import type { Fan } from '../crowd/types';
 import { makeCloth, sheetAxes, type Cloth } from './cloth';
 import type { Vomitory } from '../geometry/vomitories';
@@ -15,7 +15,8 @@ export interface LoadedTifo {
   dir: string;
   spec: TifoSpec;
   seats: TifoSeatDesign | null;
-  banners: { mesh: TifoBannerMesh; texture: THREE.Texture }[];
+  /** target: where the sheet moves to during the show (element moveTo), same vertices */
+  banners: { mesh: TifoBannerMesh; texture: THREE.Texture; target?: TifoBannerMesh; move?: { from: number; to: number } }[];
   pose: TifoPose | null;
 }
 
@@ -38,24 +39,31 @@ export async function loadTifo(id: string): Promise<LoadedTifo> {
     : full;
   const poseFile = (phase && full.analysis?.phasePoses?.[phase.id]) ?? full.analysis?.poses?.[0];
   const seatMap = spec.elements.find((e) => e.seatMap)?.seatMap;
+  const sheets = spec.elements.filter((e) => e.kind === 'dropBanner' || e.kind === 'frontBanner');
   const [seats, pose, ...meshes] = await Promise.all([
     seatMap ? json<TifoSeatDesign>(`${dir}/${seatMap}`) : null,
     poseFile ? json<TifoPose>(`${dir}/${poseFile}`) : null,
-    ...spec.elements
-      .filter((e) => e.kind === 'dropBanner' || e.kind === 'frontBanner')
-      .map((e) => json<TifoBannerMesh>(`${dir}/design/${e.id}.mesh.json`)),
+    ...sheets.map((e) => json<TifoBannerMesh>(`${dir}/design/${e.id}.mesh.json`)),
+    ...sheets.map((e) => (e.moveTo ? json<TifoBannerMesh>(`${dir}/${e.moveTo.mesh}`) : null)),
   ]);
   const loader = new THREE.TextureLoader();
-  const banners = await Promise.all(
-    meshes
-      .filter((m): m is TifoBannerMesh => !!m)
-      .map(async (mesh) => {
+  const banners = (
+    await Promise.all(
+      sheets.map(async (el, k) => {
+        const mesh = meshes[k];
+        if (!mesh) return null;
+        let target = meshes[sheets.length + k] ?? undefined;
+        if (target && target.positions.length !== mesh.positions.length) {
+          console.warn(`tifo: ${el.moveTo?.mesh} has other vertices than ${el.id}'s mesh; the sheet stays put`);
+          target = undefined;
+        }
         const texture = await loader.loadAsync(`${dir}/design/${mesh.texture}`);
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = 16;
-        return { mesh, texture };
+        return { mesh, texture, target, move: target && el.moveTo ? { from: el.moveTo.from, to: el.moveTo.to } : undefined };
       }),
-  );
+    )
+  ).filter((b) => !!b);
   return { dir, spec, seats, banners, pose };
 }
 
@@ -65,9 +73,28 @@ export interface TifoView {
   aoStandIns: [THREE.Mesh, THREE.Material][];
   /** The crowd during the display: the given fans with the tifo's roles (flags, banner holders) applied. */
   casting(fans: Fan[]): Fan[];
+  /** t: the animation clock. A tifo with a show also runs its own show clock off it. */
   update(t: number): void;
+  /** Present when the tifo plays (tifo.json show). */
+  player?: TifoPlayer;
   setNight(night: boolean): void;
   dispose(): void;
+}
+
+/** A tifo that plays rests at show.rest until play(); the show clock then runs at real speed. */
+export interface TifoPlayer {
+  show: TifoShow;
+  /** The show clock: seconds of the source video. */
+  time(): number;
+  playing(): boolean;
+  /** Run the show from its start (again, once it has ended). */
+  play(): void;
+  pause(): void;
+  /** Back to where it rests. */
+  reset(): void;
+  seek(s: number): void;
+  /** Called when the show starts, pauses, ends or is reset. */
+  onChange?: () => void;
 }
 
 /** A capo stage covers one vomitory (stadium.json structures.stages): its portal face sits deeper. */
@@ -126,7 +153,8 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   // ── banners: the measured sheets, in cloth ──
   const cloths: Cloth[] = [];
   const aoStandIns: [THREE.Mesh, THREE.Material][] = [];
-  for (const { mesh, texture } of tifo.banners) {
+  const moving: { g: THREE.BufferGeometry; a: Float32Array; b: Float32Array; sa: Float32Array; sb: Float32Array; clip: number; from: number; to: number; at: number }[] = [];
+  for (const { mesh, texture, target, move } of tifo.banners) {
     const g = new THREE.BufferGeometry();
     const n = mesh.positions.length / 3;
     g.setAttribute('position', new THREE.Float32BufferAttribute(mesh.positions, 3));
@@ -137,6 +165,14 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     g.setAttribute('aSupport', new THREE.Float32BufferAttribute(mesh.support ?? new Array(n).fill(0), 1));
     g.setIndex(mesh.indices);
     g.computeVertexNormals();
+    if (target && move) {
+      const n0 = mesh.positions.length / 3;
+      moving.push({
+        g, a: Float32Array.from(mesh.positions), b: Float32Array.from(target.positions),
+        sa: Float32Array.from(mesh.support ?? new Array(n0).fill(0)), sb: Float32Array.from(target.support ?? new Array(n0).fill(0)),
+        clip: target.clipY ?? -Infinity, from: move.from, to: move.to, at: 0,
+      });
+    }
     const front = mesh.kind === 'frontBanner';
     // a front banner is tied along the railing: barely moves, no hanging folds
     const cloth = makeCloth(texture, sheetAxes(mesh.positions, st), front ? { folds: 0.03, billow: 0.04, stripM: 1.5 } : {});
@@ -228,13 +264,76 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   const effects = buildEffects(store, tifo.spec, vomitories);
   group.add(effects.group);
 
-  return {
+  // ── the show clock: rests at show.rest; play() runs it from playFrom to end at real speed ──
+  const show = tifo.spec.show ?? null;
+  let showT = show ? show.rest : SHOW_ALL;
+  let running = false;
+  let lastT: number | null = null;
+  const player: TifoPlayer | undefined = show
+    ? {
+        show,
+        time: () => showT,
+        playing: () => running,
+        play() {
+          const start = show.playFrom ?? show.rest;
+          if (showT >= show.end || showT < start) showT = start;
+          running = true;
+          player!.onChange?.();
+        },
+        pause() {
+          running = false;
+          player!.onChange?.();
+        },
+        reset() {
+          running = false;
+          showT = show.rest;
+          player!.onChange?.();
+        },
+        seek(s) {
+          showT = THREE.MathUtils.clamp(s, 0, show.end);
+          player!.onChange?.();
+        },
+      }
+    : undefined;
+  const view: TifoView = {
     group,
     aoStandIns,
     casting,
+    player,
     update: (t) => {
+      const dt = lastT === null ? 0 : Math.min(0.25, Math.max(0, t - lastT));
+      lastT = t;
+      if (show && running) {
+        showT += dt;
+        if (showT >= show.end) {
+          showT = show.end;
+          running = false;
+          player?.onChange?.();
+        }
+      }
+      // sheets on the move: eased between their two meshes
+      for (const m of moving) {
+        const k = THREE.MathUtils.smootherstep(showT, m.from, m.to);
+        if (k === m.at) continue;
+        m.at = k;
+        const pos = m.g.getAttribute('position') as THREE.BufferAttribute;
+        const sup = m.g.getAttribute('aSupport') as THREE.BufferAttribute;
+        const P = pos.array as Float32Array, S = sup.array as Float32Array;
+        for (let i = 0; i < P.length; i++) P[i] = m.a[i] + (m.b[i] - m.a[i]) * k;
+        // the cloth slides down behind the rail: below the clip line it is gathered there, held
+        for (let v = 0; v < S.length; v++) {
+          S[v] = m.sa[v] + (m.sb[v] - m.sa[v]) * k;
+          const floor = Math.min(m.clip, m.a[3 * v + 1]); // nothing rises: the foot already hangs lower
+          if (P[3 * v + 1] < floor) {
+            P[3 * v + 1] = floor;
+            S[v] = 1;
+          }
+        }
+        pos.needsUpdate = sup.needsUpdate = true;
+        m.g.computeVertexNormals();
+      }
       cloths.forEach((c) => c.setTime(t));
-      effects.update(t);
+      effects.update(t, showT);
     },
     setNight: (night) => {
       cloths.forEach((c) => c.setNight(night));
@@ -253,4 +352,5 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       tifo.banners.forEach((b) => b.texture.dispose());
     },
   };
+  return view;
 }

@@ -15,7 +15,7 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 const $$ = (sel: string) => [...document.querySelectorAll<HTMLButtonElement>(sel)];
 const PHONE_VIEWS = ['aerial', 'tv', 'north', 'gate45-base', 'south', 'east', 'pitch'];
 
-/** "השטן על הגריל · The devil at the grill" → the English as the label, the Hebrew beneath */
+/** "אולטראס הפועל ובניו · Ultras Hapoel and sons" → the English as the label, the Hebrew beneath */
 function titled(el: HTMLButtonElement): Pick {
   const [a, b] = (el.textContent ?? '').split(' · ');
   return { el, label: b ?? a, sub: b ? a : undefined, on: el.classList.contains('on') };
@@ -23,7 +23,17 @@ function titled(el: HTMLButtonElement): Pick {
 const plain = (el: HTMLButtonElement): Pick => ({ el, label: el.textContent ?? '', on: el.classList.contains('on') });
 
 const groups: Group[] = [
-  { id: 'tifo', label: 'Tifo', empty: 'None', picks: () => $$('#tifos button').map(titled) },
+  {
+    id: 'tifo',
+    label: 'Tifo',
+    empty: 'None',
+    picks: () => {
+      // a tifo that plays (main.ts #tifo-play): its Play/Pause first, never the tab's label
+      const play = $<HTMLButtonElement>('#tifo-play');
+      const label = play?.textContent === 'Pause' ? 'Pause the show' : play?.textContent === 'Play again' ? 'Play the show again' : 'Play the show';
+      return [...(play ? [{ el: play, label, on: false }] : []), ...$$('#tifos button').map(titled)];
+    },
+  },
   {
     id: 'view',
     label: 'View',

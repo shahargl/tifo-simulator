@@ -245,7 +245,9 @@ converge (backlog #17).
 
 Source: a 73 s Ultras Hapoel video, Hapoel – Beitar, 15 September 2025: a cut-out curtain of a winged
 devil over the front of Gate 4–5, hand flags on every other seat, then the curtain let down while the
-whole end lights flares. Two displays (phases): `devil` and `inferno`.
+whole end lights flares. One display that plays (`show`): it rests at 0:12 with the curtain up, and
+Play runs 0:30–0:58: the flares behind light at the start, the curtain comes down 0:35–0:44 and the
+front rows' flares and smoke follow.
 
 **The camera was the hard part.** Shot 0's first 12 s are from low down at the front of the east
 stand, not from behind the goal. The goal (4 points), the LED boards' top edge, the north screen's
@@ -266,8 +268,9 @@ at an assumed x = 80.5, or the plates are off by a metre or two. Solving the clo
 | The video is `.webm` | `flag_field.py` finds `<stem>.mp4/.webm/.mkv` |
 | Black flags read as "no flag" | `flagField.darkFlag`: dark share beyond the gaps between flags (`gap`) becomes black flags. The run prints the dark share by height band (here 0.34 in the red rows, 0.5 above), to set `gap` |
 | The lit rear wall reads as white flags behind the top rows | per-shot `notFlags` polygons |
-| A curtain let down mid-display | `tools/tifo/lower_banner.py` (`analysis.lowered`): the measured sheet moved down (unevenly), the cloth below the front rail gathered out of sight |
-| Seats a lowered sheet uncovers | `flagField.sheets` (which sheets are up during the shots) and `phaseMaps` (a seat map per phase, covered only by that phase's sheets) |
+| A curtain let down mid-display | `tools/tifo/lower_banner.py` (`analysis.lowered`): the measured sheet moved down (unevenly), same vertices, plus `clipY` (the front rail). The element's `moveTo` plays the move; the app clips at the rail every frame, so the lettering slides behind it |
+| Playing it | `show {rest, playFrom, end}` and per-element `from`: the app's show clock and Play button (src/tifo/render.ts `player`, effects.ts ignition) |
+| Seats a lowered sheet uncovers | `flagField.sheets` (which sheets are up during the shots) and `coveredBy` (which sheets mark seats covered: the lowered one, so the seats it still hides keep no flag and the rest have theirs when it comes down) |
 | A hole in a cut-out (between the left horn and wing) | `notBanner` inside the outline, as before |
 
 **The sheet:** 36.5 × 17.4 m, foot 0.9 m, top 18.3 m. Its depth is set (`plane.d` = 57.7) just in
