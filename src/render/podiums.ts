@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { StadiumSpec } from '../spec/types';
 import type { Vomitory } from '../geometry/vomitories';
+import type { SeatStore } from '../geometry/seatplan';
 import { buildStandBanners, type StageRail } from './stand-banners';
 import { capoFrame } from '../geometry/capo-platform';
 
@@ -55,7 +56,47 @@ function labelTexture(text: string, w: number, h: number, fg: string, bg: string
   return t;
 }
 
-export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
+/** A box from 8 corners (front face 0–3, back face 4–7), as non-indexed triangles with UVs. */
+function prism(P: number[][]) {
+  const quads = [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]];
+  const pos: number[] = [];
+  for (const [a, b, c, d] of quads) for (const k of [a, b, c, a, c, d]) pos.push(...P[k]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** The widest clear lane (lateral offsets in the vomitory's frame, +x = right of its facing) in
+ * front of a vomitory's mouth for `run` metres: no seat at any height. Null if under `min` wide. */
+function clearLane(store: SeatStore, v: Vomitory, run: number, half: number, min: number): [number, number] | null {
+  const [fx, fz] = v.facing;
+  const blocked: [number, number][] = [];
+  for (let i = 0; i < store.count; i++) {
+    const ox = store.position[i * 3] - v.mouth[0];
+    const oz = store.position[i * 3 + 2] - v.mouth[2];
+    const ahead = ox * fx + oz * fz;
+    // local +x in frame(): rotation by atan2(fx, fz) about Y sends +x to (fz, -fx)
+    const side = ox * fz - oz * fx;
+    if (ahead > 0.2 && ahead < run + 0.4 && Math.abs(side) < half + 0.8) blocked.push([side - 0.55, side + 0.55]);
+  }
+  blocked.sort((p, q) => p[0] - q[0]);
+  let best: [number, number] | null = null;
+  let from = -half;
+  const take = (lo: number, hi: number) => {
+    if (hi - lo >= min && (!best || hi - lo > best[1] - best[0])) best = [lo, hi];
+  };
+  for (const [lo, hi] of blocked) {
+    if (lo > from) take(from, Math.min(lo, half));
+    from = Math.max(from, hi);
+    if (from >= half) break;
+  }
+  if (from < half) take(from, half);
+  return best;
+}
+
+export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatStore) {
   const group = new THREE.Group();
   group.name = 'podiums';
   const kit = new Kit();
@@ -76,6 +117,12 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
     else console.warn(`stage ${st.id}: no vomitory with entrance ${st.entrance}`);
   }
   const plates = new Map<string, THREE.MeshStandardMaterial>();
+  // one number per entrance: where two openings share one (a corner gap), the main portal has it
+  const labelled = new Map<string, Vomitory>();
+  for (const v of voms) {
+    const cur = labelled.get(v.entrance);
+    if (!cur || v.rows[1] - v.rows[0] > cur.rows[1] - cur.rows[0]) labelled.set(v.entrance, v);
+  }
   for (const v of voms) {
     if (inTunnel(v.mouth[0], v.mouth[2])) continue; // the players' tunnel is modelled explicitly
     const L = Math.hypot(v.mouth[0] - v.back[0], v.mouth[2] - v.back[2]);
@@ -85,7 +132,7 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
     const half = w / 2 + 0.125;
     const stage = stageFor.get(v);
     const plate = () => {
-      if (!/^\d/.test(v.entrance)) return null;
+      if (!/^\d/.test(v.entrance) || labelled.get(v.entrance) !== v) return null;
       if (!plates.has(v.entrance))
         plates.set(v.entrance, new THREE.MeshStandardMaterial({ map: labelTexture(v.entrance, 256, 128, '#1a1a1a', '#f4f4f0', 'bold 92px Helvetica, Arial'), roughness: 0.5 }));
       return plates.get(v.entrance)!;
@@ -93,7 +140,6 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
     // tread height along the vomitory: front row → back row (local z from +L/2 to −L/2)
     const yFront = v.mouth[1] + (v.roofY - v.back[1]); // first row's tread
     const yBack = v.back[1];
-    const rake = (z: number) => yBack + ((z + L / 2) / L) * (yFront - yBack);
     // trench floor at the gangway level
     kit.add(mConcrete, new THREE.BoxGeometry(w + 0.5, 0.12, L), at(F, 0, v.floorY - 0.06, 0));
 
@@ -108,27 +154,9 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
       const zEnd = yFront >= top ? L / 2 : Math.max(-L / 2, L / 2 - ((top - yFront) / Math.max(1e-3, yBack - yFront)) * L);
       const depth = Math.max(0.6, L / 2 - zEnd);
       const zc = L / 2 - depth / 2;
-      for (const sx of [-half, half]) {
-        // side walls: up to the portal head over the landing, then following the rake to the back
+      // side walls of the tunnel under the landing; behind it the stair continues across (stands.ts)
+      for (const sx of [-half, half])
         kit.add(mConcrete, new THREE.BoxGeometry(0.25, top - v.floorY, depth), at(F, sx, (top + v.floorY) / 2, zc));
-        const g = new THREE.BufferGeometry();
-        const zf = zEnd;
-        const zb = -L / 2;
-        if (zf - zb > 0.2) {
-          const t0 = 0.125;
-          const P = [
-            [sx - t0, v.floorY, zf], [sx + t0, v.floorY, zf], [sx + t0, rake(zf) + 0.1, zf], [sx - t0, rake(zf) + 0.1, zf],
-            [sx - t0, v.floorY, zb], [sx + t0, v.floorY, zb], [sx + t0, rake(zb) + 0.1, zb], [sx - t0, rake(zb) + 0.1, zb],
-          ];
-          const quads = [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]];
-          const pos: number[] = [];
-          for (const [a, b, c, d] of quads) for (const k of [a, b, c, a, c, d]) pos.push(...P[k]);
-          g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-          g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
-          g.computeVertexNormals();
-          kit.add(mConcrete, g, new THREE.Matrix4().copy(F));
-        }
-      }
       // landing slab over the tunnel, and the stair surface behind it down to the back
       kit.add(mConcrete, new THREE.BoxGeometry(w + 0.5, 0.35, depth), at(F, 0, top - 0.175, zc));
       // portal face: dark opening with the entrance number above it
@@ -136,6 +164,40 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
       kit.add(mConcrete, new THREE.BoxGeometry(w + 0.5, top - v.floorY - oh, 0.3), at(F, 0, v.floorY + oh + (top - v.floorY - oh) / 2, L / 2 - 0.15));
       const pm = plate();
       if (pm) kit.add(pm, new THREE.PlaneGeometry(0.9, 0.42), at(F, 0, v.floorY + oh + (top - v.floorY - oh) / 2, L / 2 + 0.01));
+      // A portal at the step between a low front section and the raised tier opens a couple of
+      // metres up with nothing in front of it: a stair comes down from it to the walkway, between
+      // side walls whose tops fall with it (the sloping walls either side of 43 and 46).
+      const nSteps = Math.ceil(v.floorY / 0.17);
+      const run = nSteps * 0.28;
+      const lane = store && v.floorY > 1.2 ? clearLane(store, v, run, w / 2 + 0.25, 1.4) : null;
+      if (lane) {
+        const rise = v.floorY / nSteps;
+        const sw = lane[1] - lane[0];
+        const cx = (lane[0] + lane[1]) / 2;
+        for (let k = 0; k < nSteps; k++) {
+          const yTop = v.floorY - k * rise;
+          kit.add(mConcrete, new THREE.BoxGeometry(sw, yTop, 0.28), at(F, cx, yTop / 2, L / 2 + 0.14 + k * 0.28));
+        }
+        for (const sx of [lane[0] - 0.11, lane[1] + 0.11]) {
+          const z0 = L / 2 - 0.3;
+          const z1 = L / 2 + run;
+          const t = 0.11;
+          const yA = v.floorY + 1.05;
+          const yB = 1.05;
+          const P = [
+            [sx - t, 0, z0], [sx + t, 0, z0], [sx + t, yA, z0], [sx - t, yA, z0],
+            [sx - t, 0, z1], [sx + t, 0, z1], [sx + t, yB, z1], [sx - t, yB, z1],
+          ];
+          kit.add(mConcrete, prism(P), new THREE.Matrix4().copy(F));
+          // galvanised handrail just inside the wall
+          const hx = sx + (sx < cx ? 0.2 : -0.2);
+          const a = new THREE.Vector3(hx, v.floorY + 0.95, z0 + 0.3);
+          const b = new THREE.Vector3(hx, 0.95, z1 - 0.1);
+          const len = a.distanceTo(b);
+          const m = at(F, hx, (a.y + b.y) / 2, (a.z + b.z) / 2).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(a.y - b.y, b.z - a.z)));
+          kit.add(mMetal, new THREE.BoxGeometry(0.045, 0.045, len), m);
+        }
+      }
       // handrail across the front edge of the landing (a drop to the gangway)
       for (const x of [-(w / 2 + 0.2), w / 2 + 0.2]) kit.add(mMetal, new THREE.BoxGeometry(0.05, 1.0, 0.05), at(F, x, top + 0.5, L / 2 - 0.1));
       kit.add(mMetal, new THREE.BoxGeometry(w + 0.45, 0.05, 0.05), at(F, 0, top + 1.0, L / 2 - 0.1));
@@ -281,6 +343,23 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
     for (const y of [lg.floor, lg.top]) {
       kit.add(mMetal, new THREE.BoxGeometry(W, 0.05, 0.05), at(F, 0, y + 1.05, L / 2 - 0.05));
     }
+  }
+
+  // Behind the advertising boards at an end with a supporters' fence, the floor is a concrete
+  // walkway (stewards, the fence, the stairs down from the step), not the run-off turf.
+  for (const f of S.supporterFences ?? []) {
+    const xs = f.top.map((p) => p[0]);
+    const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+    if (Math.abs(mean) < spec.pitch.length / 2) continue; // only behind a goal line
+    const sgn = Math.sign(mean);
+    const x0 = spec.pitch.length / 2 + S.boards.offset + 0.12;
+    const x1 = Math.max(...xs.map(Math.abs)) + 6;
+    const W = spec.pitch.width / 2 + S.boards.offset;
+    const walk = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 2 * W), new THREE.MeshStandardMaterial({ color: '#8f8c86', roughness: 0.95 }));
+    walk.rotation.x = -Math.PI / 2;
+    walk.position.set((sgn * (x0 + x1)) / 2, 0.012, 0);
+    walk.receiveShadow = true;
+    group.add(walk);
   }
 
   kit.build(group);

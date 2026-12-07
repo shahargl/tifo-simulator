@@ -5,7 +5,10 @@ export interface TreadRun { a: Point; b: Point; frontA: Point; frontB: Point; y:
 
 /** Seat facing is the spectator's sightline, not the normal of a concrete step.
  * The two differ by 27 degrees in block 215. Fit the actual row of seat centres. */
-export function surveyedTreads(store: SeatStore, indices: number[]): TreadRun[] {
+/** `reach`, if given, says how far past an end seat (along `out`) the tread continues: half way
+ * across an aisle to the next block, say. Default .32 m, the end seat's own half width plus a lip. */
+export function surveyedTreads(store: SeatStore, indices: number[],
+  reach: (seat: Point, out: Point, y: number) => number = () => .32): TreadRun[] {
   const rows = new Map<string, number[]>(), runs: TreadRun[] = [];
   for (const i of indices) {
     // Some official group/row labels contain a small perpendicular bank of seats too.
@@ -40,9 +43,10 @@ export function surveyedTreads(store: SeatStore, indices: number[]): TreadRun[] 
         const d=Math.max(.5,1+px*dz-pz*dx);
         prev.frontB=frontA=[(px+dz)/d,(pz-dx)/d];
       }
-      const left = endA ? .32 : 0, right = endB ? .32 : 0;
+      const y=store.position[3*first+1];
+      const left = endA ? reach(a,[-dx,-dz],y) : 0, right = endB ? reach(b,[dx,dz],y) : 0;
       runs.push({a:[a[0]-left*dx,a[1]-left*dz], b:[b[0]+right*dx,b[1]+right*dz],
-        frontA,frontB:front,y:store.position[3*first+1]});
+        frontA,frontB:front,y});
     };
     let start=0;
     for (let k=1;k<=points.length;k++) {

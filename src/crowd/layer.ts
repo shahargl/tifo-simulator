@@ -288,7 +288,7 @@ const VERT_POSE = /* glsl */ `
   mat3 B = rotZ(swayZ);
   vec3 pivot = vec3(0.0, 0.0, 0.0);
   p = B * (p - pivot) + pivot;
-  if (sit > 0.5) p += vec3(0.0, -0.42, -0.04); else p.z += 0.14;
+  if (sit > 0.5) p += vec3(0.0, -0.42, -0.16); else p.z += 0.14;
   p.y += lift;
   // body size
   float hs = f3.x;

@@ -75,12 +75,12 @@ async function main() {
 
   const surroundings = buildSurroundings(spec, osm.contextBuildings);
   const pitch = buildPitch(spec, renderer);
-  const terraces = buildTerraces(store);
+  const vomitories = detectVomitories(spec, store);
+  const terraces = buildTerraces(store, { fences: spec.structures.supporterFences, vomitories });
   const seats = buildSeats(spec, store);
   const shell = buildShell(spec, store);
   scene.add(surroundings, pitch, terraces, seats.mesh, shell);
-  const vomitories = detectVomitories(spec, store);
-  const podiums = buildPodiums(spec, vomitories);
+  const podiums = buildPodiums(spec, vomitories, store);
   scene.add(podiums.group);
   const capo = spec.structures.capoPlatforms?.[0];
   if(spec.structures.supporterFences?.some(f=>f.id==='gate45-front-fence')){
