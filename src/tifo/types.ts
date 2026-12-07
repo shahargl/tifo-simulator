@@ -71,6 +71,8 @@ export interface TifoPhase {
   id: string;
   title: Localized;
   when?: string;
+  /** Left out of the menus (still opens from a direct link): a display that isn't ready to show. */
+  hidden?: boolean;
   elements: string[];
 }
 
@@ -86,6 +88,8 @@ export interface TifoSpec {
   palette: TifoPaletteEntry[];
   elements: TifoElement[];
   phases?: TifoPhase[];
+  /** Left out of the menus (still opens from a direct link), with all its phases. */
+  hidden?: boolean;
   /** poses[0] is the default video camera; phasePoses names one per phase. */
   analysis?: { poses?: string[]; phasePoses?: Record<string, string> };
 }
@@ -136,4 +140,6 @@ export interface TifoIndexEntry {
   id: string;
   stadium: string;
   title: Localized;
+  /** not listed in the menus (TifoPhase.hidden, TifoSpec.hidden) */
+  hidden?: boolean;
 }

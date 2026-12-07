@@ -45,6 +45,7 @@
     "en": "Notorious since 1999"
    },
    "when": "During the match (play continues in front of it).",
+   "hidden": true,
    "elements": [
     "banner-1999",
     "flares-1999",

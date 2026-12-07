@@ -41,7 +41,8 @@ poses only, never `media/` or `analysis/`.
 | `sources` | `videos[]` (url, channel, upload date, file, the seconds the tifo spans, camera position, shots file) and `photos[]` (file, viewpoint, credit). |
 | `analysis` | Inputs for tools/tifo: `poses`, `banners[]` (segmentation seeds per drop banner), `occluders[]` (hand-drawn polygons of things in front of seats), `overlayBoxes` (broadcaster logos to keep out of matching), `minVoteShare`, `openIssues`. |
 | `wanted[]` | Material that would make the rebuild better. Ask for it. |
-| `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
+| `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, hidden?, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
+| `hidden` | Optional, on a phase or the whole tifo: left out of the app's menus while it isn't ready to show. A direct link still opens it, for work in progress. |
 
 ### Elements
 

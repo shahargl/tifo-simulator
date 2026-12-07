@@ -90,17 +90,18 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
 
-  // night sky: gradient + stars
+  // Night sky: near-black, as over a floodlit city stadium (no stars in the footage), lifting a
+  // little toward the horizon where the bowl's light scatters.
   const nightSky = (() => {
     const cv = document.createElement('canvas');
     cv.width = 4;
     cv.height = 512;
     const c = cv.getContext('2d')!;
     const g = c.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, '#04050c');
-    g.addColorStop(0.55, '#0b1024');
-    g.addColorStop(0.8, '#1d1b33');
-    g.addColorStop(1, '#3a2c3a');
+    g.addColorStop(0, '#020205');
+    g.addColorStop(0.6, '#05060b');
+    g.addColorStop(0.85, '#0d0e15');
+    g.addColorStop(1, '#1a1a22');
     c.fillStyle = g;
     c.fillRect(0, 0, 4, 512);
     const t = new THREE.CanvasTexture(cv);
@@ -108,22 +109,34 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     t.mapping = THREE.EquirectangularReflectionMapping;
     return t;
   })();
-  const stars = (() => {
-    const n = 2500;
-    const p = new Float32Array(n * 3);
-    let s = 3;
-    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < n; i++) {
-      const u = r() * Math.PI * 2;
-      const v = Math.acos(1 - r() * 0.95);
-      p.set([Math.sin(v) * Math.cos(u) * 2500, Math.cos(v) * 2500, Math.sin(v) * Math.sin(u) * 2500], i * 3);
+
+  /**
+   * Night environment: the floodlit bowl seen from inside it. Most of the light on a stand at night
+   * isn't from the floodlights directly. It bounces off the lit pitch below and the lit stands
+   * across the bowl. So: a bright pitch-green floor, a warm-grey band of stands around the horizon,
+   * and black sky above. Without it, everything under a roof fell to a murky grey.
+   */
+  let nightEnvRT: THREE.WebGLRenderTarget | null = null;
+  function nightEnvironment() {
+    if (nightEnvRT) return nightEnvRT;
+    const geo = new THREE.SphereGeometry(100, 64, 32);
+    const pos = geo.attributes.position;
+    const col = new Float32Array(pos.count * 3);
+    const pitch = new THREE.Color('#5f7049'), stands = new THREE.Color('#7e7c7b'), sky = new THREE.Color('#000000'), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / 100; // sine of the elevation
+      if (y < -0.08) c.copy(pitch);
+      else if (y < 0.02) c.lerpColors(pitch, stands, (y + 0.08) / 0.1);
+      else c.lerpColors(stands, sky, THREE.MathUtils.smoothstep(y, 0.05, 0.42));
+      c.toArray(col, i * 3);
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    return new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.75, fog: false }));
-  })();
-  stars.visible = false;
-  scene.add(stars);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const env = new THREE.Scene();
+    env.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    nightEnvRT = pmrem.fromScene(env, 0.04);
+    geo.dispose();
+    return nightEnvRT;
+  }
 
   // floodlight rigs (created on demand for night)
   const spots: THREE.SpotLight[] = [];
@@ -136,7 +149,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     [[0, 34, -22], [0, 14, 56], Math.PI / 3.1],
     [[0, 34, 22], [0, 14, -56], Math.PI / 3.1],
   ] as [number[], number[], number][]) {
-    const s = new THREE.SpotLight('#ffeedd', 5200, 260, angle, 0.85, 2);
+    const s = new THREE.SpotLight('#fff7ef', 3500, 260, angle, 0.85, 2);
     s.position.fromArray(from);
     s.target.position.fromArray(to);
     s.visible = false;
@@ -221,7 +234,6 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   function setLight(mode: LightMode) {
     const night = mode === 'night';
     sky.visible = !night;
-    stars.visible = night;
     if (!night) {
       const [az, el] = mode === 'day' ? [215, 52] : [287, 6.5];
       const dir = sunVector(spec, az, el);
@@ -258,19 +270,22 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     } else {
       sun.visible = false;
       hemi.intensity = 0.22;
-      hemi.color.set('#ffe9d6');
+      hemi.color.set('#f4f1ec');
       scene.background = nightSky;
       envRT?.dispose();
       envRT = null;
-      scene.environment = null;
-      scene.fog = new THREE.Fog('#0b1024', 500, 2200);
-      renderer.toneMappingExposure = 0.9;
+      scene.environment = nightEnvironment().texture;
+      scene.environmentIntensity = 2.0;
+      scene.fog = new THREE.Fog('#05060b', 500, 2200);
+      renderer.toneMappingExposure = 0.85;
+      // Tight and high: only what is really bright blooms (flares, the floodlight heads themselves).
+      // A wide bloom over the heads laid a milky veil across the upper stands.
       bloom.enabled = true;
-      bloom.strength = 0.55;
-      bloom.radius = 0.35;
-      bloom.threshold = 3.0;
+      bloom.strength = 0.2;
+      bloom.radius = 0.15;
+      bloom.threshold = 5.0;
     }
-    if (floodlights) (floodlights.heads.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 40 : 0;
+    if (floodlights) (floodlights.heads.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 5 : 0;
     spots.forEach((s) => (s.visible = night));
     wash.forEach((s) => (s.visible = night));
     for (const m of emissives) m.userData.setNight?.(night);
@@ -285,7 +300,9 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     const PER = 2;
     for (let i = 0; i < f.rigs.length; i += PER) {
       const group = f.rigs.slice(i, i + PER);
-      const s = new THREE.SpotLight('#fff3e0', 11000 * group.length, 320, Math.PI / 5.5, 0.6, 2);
+      // Wide, fully soft cones: a real rig aims ~140 heads across the whole pitch, which lights it
+      // evenly. Narrow cones left a bright pool in the middle with the halfway line glaring in it.
+      const s = new THREE.SpotLight('#fffaf3', 4200 * group.length, 320, Math.PI / 3.4, 1, 2);
       group.forEach((r) => {
         s.position.addScaledVector(r.pos, 1 / group.length);
         s.target.position.addScaledVector(r.target, 1 / group.length);

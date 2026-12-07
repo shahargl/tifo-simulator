@@ -23,7 +23,7 @@ Things to try in the app:
 - Open **Asset library** to compare the [first Ultras Hapoel shirt](http://127.0.0.1:5173/?asset=uh-against-the-scum-red) with its source photo. [Import another shirt, scarf, hat, flag or banner offline](docs/ASSET_LIBRARY.md).
 - Click any seat to see its block, row, seat, entrance and gate.
 - Use the camera presets and the day / golden-hour / night lighting.
-- Choose **Tifo → Gate 4–5 streamers** for the [reconstructed display](http://127.0.0.1:5173/s/bloomfield/tifos/gate-4-5-streamers). **View → From 4–5** looks at it from the opposite end.
+- The [Gate 4–5 streamers](http://127.0.0.1:5173/s/bloomfield/tifos/gate-4-5-streamers) reconstruction is out of the menu while it's reworked. Its link still opens it.
 - Colour the seats by their real colours, by gate, by tier, or by fan zone.
 
 **Copy view link** saves the stadium, tifo, camera (including manual orbit, pan and zoom), light, seat colours, crowd and animation time. Select **Hide controls in link** for a screenshot-style view. [Baim Litrof at night](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r01-baim-litrof?light=night) opens from its solved video camera. A local comparison photo is never included.
@@ -64,7 +64,7 @@ The streamer reconstruction adds cloth and a small foreground cast to those same
 
 Each real tifo is a directory under [`tifos/`](tifos/), with its source photos and videos, the
 analysis, and the design files the app re-simulates. Pick one in the panel's **Tifo** section, or
-open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [the devil at the grill](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke.
+open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [the devil at the grill](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke. The 1999 display is out of the menu until it's ready (`hidden` in tifo.json). Its link still opens it.
 
 - [`docs/TIFO_SPEC.md`](docs/TIFO_SPEC.md): the directory layout and `tifo.json`.
 - [`docs/TIFO_ANALYSIS.md`](docs/TIFO_ANALYSIS.md): rebuilding a tifo from video. It covers camera

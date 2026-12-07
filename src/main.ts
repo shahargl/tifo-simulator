@@ -43,7 +43,7 @@ const CAMERAS: CameraPreset[] = [
   { id: 'photo', label: 'Panorama · Gate 4–5', pos: [84.77,15.26,27.69], target:[37.94,5.06,13.43] },
   { id: 'south', label: 'From 10–11', pos: [-76, 13, -2], target: [30, 6, 0], fov: 55, nav: 'interior' },
   { id: 'east', label: 'From 7–8 upper', pos: [-6, 30, 80], target: [0, 8, -20], fov: 50, nav: 'interior' },
-  { id: 'pitch', label: 'Centre circle', pos: [4, 1.7, 6], target: [-60, 9, -8], fov: 60, nav: 'interior' },
+  { id: 'pitch', label: 'Centre circle', pos: [-4, 1.7, -6], target: [60, 9, 8], fov: 60, nav: 'interior' }, // faces Gate 4–5
   { id: 'outside', label: 'Outside', pos: [-240, 22, -170], target: [-93, 19.6, -66], fov: 40 }, // orbits the facade
   { id: 'top', label: 'Plan', pos: [0, 330, 0.01], target: [0, 0, 0], fov: 40 },
 ];
@@ -296,12 +296,15 @@ async function main() {
     queueLink();
   }
   const tifoList = load<TifoIndexEntry[]>('/tifos/index.json').then(list => list.filter(x => x.stadium === STADIUM));
-  if(STADIUM==='bloomfield'){
+  // Gate 4–5 streamers is out of the menu while it's reworked; its link still opens it.
+  const SHOW_STREAMERS=false;
+  if(STADIUM==='bloomfield' && SHOW_STREAMERS){
     const b=document.createElement('button');b.dataset.tifo=STREAMERS;b.textContent='Gate 4–5 streamers';
     b.onclick=()=>applyTifo(STREAMERS);tifoBox.appendChild(b);
   }
   tifoList.then((list) => {
       for (const t of list) {
+        if (t.hidden) continue; // not ready to show; a direct link still opens it
         const b = document.createElement('button');
         b.textContent = t.title.he ? `${t.title.he} · ${t.title.en}` : t.title.en;
         b.dataset.tifo = t.id;

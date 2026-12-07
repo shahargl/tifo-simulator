@@ -89,7 +89,7 @@ export function buildPitch(spec: StadiumSpec, renderer: THREE.WebGLRenderer): TH
   group.name = 'pitch';
   const grass = new THREE.Mesh(
     new THREE.PlaneGeometry(G.length, G.width),
-    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0, envMapIntensity: 0.4 }),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, envMapIntensity: 0.4 }),
   );
   // PlaneGeometry lies in XY; rotating -90° about X sends plane +Y → world -Z,
   // so the canvas top (z = -width/2 in P()) lands at world -Z as drawn.
