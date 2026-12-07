@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "club-fc-hta-since-1923-zip-hoodie",
+      "kind": "hoodie",
+      "name": "Since 1923 red zip hoodie",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Matching store photographs show the club crest on the chest and the large SINCE / HTA / 1923 lettering on the back of the same hoodie.",
+      "images": [
+        {
+          "file": "club-fc-hta-since-1923-zip-hoodie/front-worn.png",
+          "sourcePage": "https://web.archive.org/web/20211122080217/https://shop.htafc.co.il/product/%D7%A7%D7%A4%D7%95%D7%A6%D7%95%D7%9F-%D7%90%D7%93%D7%95%D7%9D-%D7%A8%D7%95%D7%9B%D7%A1%D7%9F-hta/",
+          "imageUrl": "https://web.archive.org/web/20211126042350id_/https://shop.htafc.co.il/wp-content/uploads/2021/11/%D7%A7%D7%A4%D7%95%D7%A6%D7%95%D7%9F-%D7%90%D7%93%D7%95%D7%9D-2122-%D7%A7%D7%93%D7%99%D7%9E%D7%94.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1200,
+          "height": 1600,
+          "sha256": "ba79ba76b15431191042785b149832a5e9ce55ca47a87d76183bcb0d14ac353b",
+          "view": "front worn",
+          "quality": "Head cropped; zipper, chest badge, drawstrings, hood lining, pockets and cuffs are fully visible."
+        },
+        {
+          "file": "club-fc-hta-since-1923-zip-hoodie/back-worn.png",
+          "sourcePage": "https://web.archive.org/web/20211122080217/https://shop.htafc.co.il/product/%D7%A7%D7%A4%D7%95%D7%A6%D7%95%D7%9F-%D7%90%D7%93%D7%95%D7%9D-%D7%A8%D7%95%D7%9B%D7%A1%D7%9F-hta/",
+          "imageUrl": "https://web.archive.org/web/20211126031709id_/https://shop.htafc.co.il/wp-content/uploads/2021/11/%D7%A7%D7%A4%D7%95%D7%A6%D7%95%D7%9F-%D7%90%D7%93%D7%95%D7%9D-2122-%D7%92%D7%91.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1200,
+          "height": 1600,
+          "sha256": "afb5930c148a2048284795a720918762595d98ed74cf4a14baef085e8e7132e4",
+          "view": "back worn",
+          "quality": "Lettering is nearly square to the camera. Hood raised clear of the print."
+        }
+      ]
+    }
+  ]
+}

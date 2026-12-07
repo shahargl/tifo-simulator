@@ -1,0 +1,12 @@
+{
+  "name": "bloomfield-supporter-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "check": "tsc -p tsconfig.json && tsx --test *.test.ts",
+    "build": "npm run check && vite build --config vite.config.ts",
+    "smoke": "node smoke.mjs",
+    "capture": "node capture-reference.mjs"
+  }
+}

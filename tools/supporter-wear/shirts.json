@@ -1,0 +1,148 @@
+{
+  "provenance": "asset-sources/web/ultras/shirt/manifest.json",
+  "use": "Wearable print derivatives for the private simulator. No original photographs or reference sheets are included in these tiles. The source bank records the publisher, image URL, credit and rights for each input; no redistribution rights are implied.",
+  "sources": {
+    "shop-front": {
+      "file": "uh-shop-against-the-scum-red/front.jpg",
+      "sha256": "c72768f9bbeaaaabced4b36411d437f1e2ef16e4f84f6fa6539052ac7b9f3857"
+    },
+    "shop-back": {
+      "file": "uh-shop-against-the-scum-red/back.png",
+      "sha256": "be4aa1831129336bbe2c5d9ac8d6c97c2701279937d8ca4dae884017e7b67948"
+    },
+    "anniversary": {
+      "file": "uh-archive-2009-2010-ten-years-shirt/front-back-and-details.jpg",
+      "sha256": "a3c41ce346198b09225265a7846c5699ffe8b33941512bfcb77b3e7ccadc9907"
+    },
+    "red-star": {
+      "file": "uh-archive-2009-2010-red-army-star/front-back-and-details.jpg",
+      "sha256": "1d2657b7fdd05ec694594453994c0b22de96d19435982cc602b62295c30a856b"
+    },
+    "fc-home": {
+      "provenance": "asset-sources/web/club/shirt/manifest.json",
+      "file": "club-fc-home-2021-22/front-full-length.jpg",
+      "sha256": "f28e2b21b69c093424e54996e3cacf7c9c8516bf0b91a263cd6ed2cff9d6c529"
+    },
+    "shop-99": {
+      "file": "uh-shop-ultras-99-striped/front-and-back.png",
+      "sha256": "9b44e30c361ca0cb1f4cc0e689610ad0b3525f4460b10ff86f0afb0a97d5a108"
+    },
+    "grey-skull": {
+      "file": "uh-archive-2008-2009-gray-skull/front-back-and-details.jpg",
+      "sha256": "ef1a64ed6602fa434731f33475048ea8b1eb8967cde6f094706bb37511d03aac"
+    },
+    "love-hapoel": {
+      "file": "uh-archive-2009-2010-love-hapoel/front-back-and-details.jpg",
+      "sha256": "e8ed5e9797e859d9c5025e60a5349e2e0791d99f9e3e4ab355ec6edc99905be6"
+    },
+    "gate-five": {
+      "file": "uh-archive-2005-2006-gate-five/front-back-and-details.jpg",
+      "sha256": "c8548bbdc92166b461319e394aa03522ff2c711f2e5a442e9bc2b05c2464232f"
+    }
+  },
+  "shirts": [
+    {
+      "id": "uh-against-the-scum-red",
+      "name": "Ultras Hapoel · Against the Scum",
+      "sleeveColor": "#cf2437",
+      "sourcePage": "https://www.store.ultrashapoel.com/product-page/against-the-scum",
+      "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+      "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied.",
+      "placement": "Type and all three discs come from the shop front, including the original shadow and red slashes. The separate shop reverse shows white crossed fists just below the neck. Compared with the held-open shirt for scale; no match-photo pixels used.",
+      "front": {"source": "shop-front", "rect": [228,189,669,428], "ink": "shop-three-discs", "discs": [[304.4,308.1],[448.0,308.1],[591.8,308.1]], "radius": 72.7, "width": 0.77, "top": 0.195, "bottom": 0.435},
+      "back": {"source": "shop-back", "rect": [415,44,607,172], "ink": "white-on-red", "width": 0.34, "top": 0.076, "bottom": 0.207}
+    },
+    {
+      "id": "uh-ten-years-black",
+      "name": "Ultras Hapoel · Ten Years (1999–2009)",
+      "sleeveColor": "#222828",
+      "sourcePage": "https://www.ultrashapoel.com/store.html",
+      "credit": "Ultras Hapoel supporters’ merchandise archive, 2009/10; individual photographer not named.",
+      "rights": "No reuse license stated in the historical archive; rights not cleared for distribution.",
+      "placement": "Use the two detail insets. The full flat garment views establish mid-chest print size and the relatively high placement of the rear type. The terrace panorama, inset captions and page furniture are excluded.",
+      "front": {"source": "anniversary", "rect": [604,105,1008,425], "ink": "red-white-on-black", "width": 0.57, "top": 0.195, "bottom": 0.455},
+      "back": {"source": "anniversary", "rect": [639,626,984,1038], "ink": "white-on-black", "width": 0.62, "top": 0.108, "bottom": 0.541}
+    },
+    {
+      "id": "uh-red-army-star",
+      "name": "Ultras Hapoel · Red Army Star",
+      "sleeveColor": "#dc3234",
+      "sourcePage": "https://www.ultrashapoel.com/store.html",
+      "credit": "Ultras Hapoel supporters’ merchandise archive, 2009/10; individual photographer not named.",
+      "rights": "No reuse license stated in the historical archive; rights not cleared for distribution.",
+      "placement": "Take white ink from each enlarged detail. Preserve the Red Army lettering, Hebrew crest and UHTA on the larger chest print. The horned skull/star/10 on the reverse is a small, high nape stamp, not a second chest-size print.",
+      "front": {"source": "red-star", "rect": [632,93,987,444], "ink": "white-on-red", "width": 0.47, "top": 0.165, "bottom": 0.43},
+      "back": {"source": "red-star", "rect": [632,665,987,1018], "ink": "white-on-red", "width": 0.16, "top": 0.082, "bottom": 0.172}
+    },
+    {
+      "id": "club-fc-home-2021-22",
+      "name": "Hapoel Tel Aviv FC · 2021/22 home",
+      "sleeveColor": "#ad2236",
+      "placement": "Macron league shirt. Follow the worn red-and-white dotted stripes down to their angled lower ends. The manufacturer mark, crowned crest and Hebrew sponsor remain within the same continuous front textile. Boundaries stay inside the collar, armpits and hands. The two club photographs only document the front; the reverse intentionally receives no artwork. No name or player number is inferred.",
+      "front": {
+        "source": "fc-home", "space": [683,1024], "whiteChroma": [0.19,0.93],
+        "heights": [0,0.23,0.52,0.79,1],
+        "neckDepth": [0.08,0.04,0.012,0.096,0.135,0.091,0.012,0.04,0.08],
+        "rows": [
+          [[215,327],[250,309],[285,289],[317,331],[348,350],[384,327],[425,281],[464,300],[504,324]],
+          [[227,428],[258,429],[288,429],[317,427],[347,427],[385,427],[423,427],[457,429],[490,430]],
+          [[237,562],[265,563],[292,563],[318,564],[346,564],[380,564],[418,565],[455,566],[487,567]],
+          [[235,709],[258,710],[286,711],[314,712],[342,713],[379,714],[412,715],[448,716],[485,716]],
+          [[241,818],[258,821],[282,824],[312,826],[340,828],[368,830],[392,831],[413,831],[433,831]]
+        ]
+      },
+      "back": null
+    },
+    {
+      "id": "uh-shop-ultras-99-striped",
+      "name": "Ultras Hapoel · striped 99 supporter football shirt",
+      "sleeveColor": "#c52c40",
+      "placement": "Shop photograph of both physical faces laid flat. Front chest emblem is on the wearer's left; its pinstripes and small lower-right woven label share the same source panel. The separate right-hand garment supplies the real Gothic ULTRAS 99 and rear stripes. The white background, sleeve cuffs and interior neck label are not pasted on the torso.",
+      "front": {
+        "source": "shop-99", "space": [1024,683], "whiteChroma": [0.24,0.97], "label": [400,458,485,507],
+        "heights": [0,0.29,0.64,1], "neckDepth": [0.045,0.014,0.012,0.109,0.123,0.112,0.012,0.018,0.048],
+        "rows": [
+          [[153,92],[185,77],[218,63],[248,110],[280,116],[316,108],[346,62],[379,77],[409,94]],
+          [[127,232],[168,231],[211,230],[254,229],[294,228],[334,227],[374,225],[418,223],[453,221]],
+          [[116,383],[160,382],[206,381],[251,380],[294,379],[339,377],[385,375],[430,373],[475,371]],
+          [[99,544],[151,546],[201,547],[252,546],[304,544],[356,541],[406,539],[456,534],[505,528]]
+        ]
+      },
+      "back": {
+        "source": "shop-99", "space": [1024,683], "whiteChroma": [0.22,0.97],
+        "heights": [0,0.26,0.62,1], "neckDepth": [0.036,0.022,0.008,0.009,0.011,0.009,0.008,0.022,0.037],
+        "rows": [
+          [[630,201],[663,192],[696,182],[727,181],[757,181],[786,179],[815,177],[850,188],[884,200]],
+          [[605,304],[641,304],[680,305],[717,305],[755,305],[795,305],[834,305],[876,305],[908,305]],
+          [[588,463],[628,463],[674,464],[715,464],[758,465],[799,465],[841,465],[886,465],[927,465]],
+          [[575,615],[620,617],[667,619],[711,620],[755,621],[799,621],[846,620],[893,619],[937,617]]
+        ]
+      }
+    },
+    {
+      "id": "uh-archive-2008-2009-gray-skull",
+      "name": "Ultras Hapoel · grey skull, 2008/09",
+      "sleeveColor": "#a5a4a4",
+      "placement": "Red and charcoal collegiate lettering on heather grey. The unprinted area to the right of the small back skull supplies the actual marl. Scale the skull and U.H.T.A. as a small nape stamp, not a second chest graphic.",
+      "weave": {"source": "grey-skull", "rect": [890,666,965,710]},
+      "front": {"source": "grey-skull", "rect": [596,196,989,387], "ink": "red-black-on-grey", "chroma": [18,116], "inkColor": "#d53742", "width": 0.59, "top": 0.174, "bottom": 0.338},
+      "back": {"source": "grey-skull", "rect": [670,718,940,934], "ink": "red-on-neutral", "chroma": [21,140], "inkColor": "#df3542", "width": 0.173, "top": 0.062, "bottom": 0.145}
+    },
+    {
+      "id": "uh-archive-2009-2010-love-hapoel",
+      "name": "Ultras Hapoel · Love Hapoel, 2009/10",
+      "sleeveColor": "#242b2c",
+      "placement": "A small red-and-white roundel on the wearer's left, not a large central badge. The much larger white Love Hapoel / Hate Racism illustration spans the upper back; do not exchange the two.",
+      "front": {"source": "love-hapoel", "rect": [643,82,970,423], "ink": "red-white-on-black", "center": 0.38, "width": 0.17, "top": 0.219, "bottom": 0.328},
+      "back": {"source": "love-hapoel", "rect": [615,669,1003,1024], "ink": "white-on-black", "width": 0.61, "top": 0.094, "bottom": 0.429}
+    },
+    {
+      "id": "uh-archive-2005-2006-gate-five",
+      "name": "Ultras Hapoel · Gate Five, 2005/06",
+      "sleeveColor": "#b9aaa1",
+      "placement": "Warm light fabric with stacked red Gate 5 Hebrew text at the front. The complete back garment shows red ink for its devil-and-type design; the larger adjacent black-on-white keyline supplies its detail, not its colour. Withdraw the white panel and its Close Up caption.",
+      "front": {"source": "gate-five", "rect": [273,65,465,230], "ink": "red-on-neutral", "chroma": [31,117], "inkColor": "#a41734", "width": 0.52, "top": 0.151, "bottom": 0.485},
+      "back": {"source": "gate-five", "rect": [280,317,464,510], "ink": "red-from-keyline", "inkColor": "#a41734", "width": 0.55, "top": 0.093, "bottom": 0.462}
+    }
+  ]
+}

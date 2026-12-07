@@ -1,0 +1,750 @@
+{
+ "specVersion": "0.2",
+ "id": "2026-27-r01-vs-beitar",
+ "title": {
+  "he": "אולטראס הפועל ובביר",
+  "en": "The devil at the grill"
+ },
+ "titleNote": "The third word on the devil's placard reads ובביר in every frame we have; its meaning is not established, so the title keeps the placard's wording.",
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "match": {
+  "competition": "Ligat Ha'Al 2026/27, round 1",
+  "home": "Hapoel Tel Aviv",
+  "away": "Beitar Jerusalem",
+  "score": "0–3",
+  "date": "2026-09-03",
+  "dateNote": "From the video description.",
+  "kickoffLight": "night"
+ },
+ "summary": "Two displays in one match. Before kick-off, a cut-out of a red devil in a Hapoel shirt rises over the front of Gate 4–5: he holds a placard reading אולטראס הפועל ובביר and a pitchfork with a skull, and crouches over a grill whose open cells glow with flares lit behind it. The whole stand under him is covered in long red and white plastic streamers passed down over the fans' heads, and the front rows light red flares and white smoke until the stand disappears in it. During the match, a long dark banner with red lettering, הידועים לשמצה מאז 1999 (\"Notorious since 1999\"), is held across the front of the main tier with a row of flares burning behind it.",
+ "phases": [
+  {
+   "id": "devil",
+   "title": {
+    "he": "השטן על הגריל",
+    "en": "The devil at the grill"
+   },
+   "when": "Pre-match, players lining up.",
+   "elements": [
+    "devil",
+    "streamers",
+    "grill-flares",
+    "smoke-grill",
+    "front-flares",
+    "smoke-white"
+   ]
+  },
+  {
+   "id": "1999",
+   "title": {
+    "he": "הידועים לשמצה מאז 1999",
+    "en": "Notorious since 1999"
+   },
+   "when": "During the match (play continues in front of it).",
+   "elements": [
+    "banner-1999",
+    "flares-1999",
+    "smoke-red"
+   ]
+  }
+ ],
+ "palette": [
+  {
+   "id": "red",
+   "color": "#d3121f",
+   "observed": "#b8222c",
+   "note": "streamers, banner lettering"
+  },
+  {
+   "id": "white",
+   "color": "#f2efe9",
+   "observed": "#cfcac8",
+   "note": "streamers (shiny plastic; at night they read as light grey with bright specular streaks)"
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "observed": "#3a2c30",
+   "note": "the 1999 banner's ground; bare crowd"
+  },
+  {
+   "id": "flare",
+   "color": "#ff3b1c",
+   "observed": "#ffd9a0",
+   "note": "red hand flares: the core burns near-white/yellow on camera, the light and the smoke around it are red"
+  },
+  {
+   "id": "smoke",
+   "color": "#e9e6e2",
+   "note": "white smoke pots"
+  }
+ ],
+ "elements": [
+  {
+   "id": "devil",
+   "kind": "dropBanner",
+   "description": "Cut-out devil: red face with horns and fangs, white Hapoel shirt with the crest, a striped scarf. His left hand holds a white placard (אולטראס / הפועל / ובביר, red letters, hammer and sickle), his right a pitchfork with a skull on it. He crouches over a grill in perspective whose cells are open: the stand, the entrance plates 44 and 45 and the flares lit behind it show through.",
+   "anchor": {
+    "fromEntrance": "43",
+    "toEntrance": "46",
+    "note": "Centred between entrances 44 and 45; the grill's bottom edge is held by the front rows."
+   },
+   "rigging": "Hoisted on ropes from the roof (lines visible above the placard from 0:16).",
+   "artwork": "design/devil.png",
+   "mesh": "design/devil.mesh.json",
+   "colors": [
+    "red",
+    "white",
+    "dark"
+   ],
+   "status": "measured",
+   "sizeNote": "Outline and artwork measured from the solved shot-0 camera. Only one camera sees it front-on, so the sheet is modelled flat and plumb, just in front of the first row (extract_banner.py \"surface\": {\"plane\"}). Its tilt is not measured."
+  },
+  {
+   "id": "streamers",
+   "kind": "streamers",
+   "description": "Long strips of shiny red and white plastic, alternating, passed down from the back of the stand over the fans' heads to the front, covering every block of Gate 4–5 around the devil. The fans hold them overhead and shake them, so they ripple; the bottom ends hang loose over the front rows.",
+   "colors": [
+    "red",
+    "white"
+   ],
+   "rows": [
+    7,
+    34
+   ],
+   "span": {
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "strip": {
+    "widthM": 1.6,
+    "gapM": 0.35,
+    "heldM": 2.1,
+    "hangM": 1.8
+   },
+   "status": "estimated",
+   "note": "Widths from shot 0 (40–70 px at about 32 px/m: 1.3–2.2 m). Seen from the side in shot 1 (1:00–1:06) they lie along the rake over the heads. Count and order are not measured strip by strip: the pattern alternates red, white."
+  },
+  {
+   "id": "grill-flares",
+   "kind": "pyro",
+   "description": "Red flares lit in the front rows right behind the grill, so its open cells glow red.",
+   "placement": {
+    "row": 3,
+    "fromEntrance": "44",
+    "toEntrance": "45",
+    "count": 8,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "from": 9,
+   "status": "observed",
+   "note": "First glow in the cells at 0:09, steady from 0:13."
+  },
+  {
+   "id": "smoke-grill",
+   "kind": "smoke",
+   "description": "Thick smoke from the flares and smoke pots right behind the grill. Lit red from beneath, it fills the grill's open cells, which is why they glow like coals.",
+   "region": {
+    "rows": [
+     1,
+     4
+    ],
+    "fromEntrance": "44",
+    "toEntrance": "45"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.95,
+   "emitters": 6,
+   "riseMps": 0.8,
+   "litBy": [
+    "grill-flares"
+   ],
+   "from": 9,
+   "status": "observed",
+   "note": "The cells are holes (at 0:06–0:09 the stand and plates 44/45 show through them); the glow is this smoke behind them.",
+   "wind": [
+    0.1,
+    0,
+    0.2
+   ]
+  },
+  {
+   "id": "front-flares",
+   "kind": "pyro",
+   "description": "More red flares along the front rows either side of the devil.",
+   "placement": {
+    "row": 2,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 14,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "from": 20,
+   "status": "observed",
+   "note": "From 0:20; by 0:48 there are flares in front of the devil's arms on both sides."
+  },
+  {
+   "id": "smoke-white",
+   "kind": "smoke",
+   "description": "White smoke pots at the front, in front of the devil's sheet: thick columns that rise over his body and face, drifting, until from 1:07 the whole stand is hidden in it.",
+   "region": {
+    "rows": [
+     1,
+     2
+    ],
+    "fromEntrance": "43",
+    "toEntrance": "46",
+    "forwardM": 1.5
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.6,
+   "riseMps": 0.6,
+   "litBy": [
+    "grill-flares",
+    "front-flares"
+   ],
+   "from": 13,
+   "status": "observed",
+   "emitters": 3,
+   "note": "In the footage the white columns cover the devil's torso and face, so they rise in front of the sheet: the pots are set 1.5 m in front of the first rows. The flares either side add their own, red-lit smoke.",
+   "wind": [
+    -0.3,
+    0,
+    0.3
+   ]
+  },
+  {
+   "id": "banner-1999",
+   "kind": "frontBanner",
+   "text": "הידועים לשמצה מאז 1999",
+   "description": "Long dark banner with big red outlined letters, held across the front of the main tier from entrance 43 to past 46.",
+   "span": {
+    "fromEntrance": "43",
+    "toEntrance": "46"
+   },
+   "colors": [
+    "dark",
+    "red"
+   ],
+   "artwork": "design/banner-1999.png",
+   "mesh": "design/banner-1999.mesh.json",
+   "status": "measured",
+   "note": "Read from the in-match camera (shot 6) with the flares burning behind it: their glow is part of the artwork."
+  },
+  {
+   "id": "flares-1999",
+   "kind": "pyro",
+   "description": "A row of red flares held up right behind the banner along its whole length, with a few more higher in the stand.",
+   "placement": {
+    "row": 12,
+    "fromEntrance": "43",
+    "toEntrance": "46",
+    "count": 26,
+    "heldM": 2.6
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "observed",
+   "note": "Roughly 25–30 bright cores along the top edge of the banner in shots 4–6. Placed at row 12, held high, so the cores show over the banner as they do on camera; with the banner's height uncertain (docs/TIFO_ANALYSIS.md §7) the row is a fit to the picture, not a measurement."
+  },
+  {
+   "id": "smoke-red",
+   "kind": "smoke",
+   "description": "Dense smoke over the upper stand, lit red by the flares beneath it.",
+   "region": {
+    "rows": [
+     8,
+     34
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.65,
+   "riseMps": 0.8,
+   "litBy": [
+    "flares-1999"
+   ],
+   "status": "observed",
+   "glowRadiusM": 7,
+   "emitters": 18,
+   "wind": [
+    0.2,
+    0,
+    0.3
+   ],
+   "note": "On camera the whole cloud is red: 26 flares in a row light it from beneath, so the glow carries 7 m (glowRadiusM)."
+  }
+ ],
+ "notOurs": [
+  {
+   "what": "Club and Ultras Hapoel logo overlay, 0:00–0:05",
+   "note": "Video editing."
+  },
+  {
+   "what": "League ceremony banner carried on the pitch by stewards (shot 0–2)",
+   "note": "Pre-match ceremony."
+  },
+  {
+   "what": "LED advertising boards",
+   "note": "Club content."
+  }
+ ],
+ "timeline": [
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 0,
+   "event": "Logo overlay over the static wide shot; the devil is already up.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 6,
+   "event": "Clean wide shot of the whole display (shot 0, used for the artwork).",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 9,
+   "event": "First flares behind the grill; its cells start to glow.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 13,
+   "event": "White smoke rises from behind the grill.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 20,
+   "event": "Flares along the front rows either side.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 60,
+   "event": "Handheld from the side of the stand (shot 1): the streamers along the rake, flares, smoke.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 67,
+   "event": "Back to the wide camera: the stand is in red-lit smoke.",
+   "phase": "devil"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 86,
+   "event": "Cut (missed by frames.py) to the match: the 1999 banner with flares behind it.",
+   "phase": "1999"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 101,
+   "event": "Handheld close-up of the banner from the front rows (shot 3).",
+   "phase": "1999"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 145,
+   "event": "Long in-match wide shot (shot 6), used for the banner and the camera.",
+   "phase": "1999"
+  },
+  {
+   "video": "youtube-skSDTCFyBaU",
+   "t": 167,
+   "event": "Logo outro.",
+   "phase": null
+  }
+ ],
+ "sources": {
+  "videos": [
+   {
+    "id": "youtube-skSDTCFyBaU",
+    "url": "https://www.youtube.com/watch?v=skSDTCFyBaU",
+    "title": "Ultras Hapoel - תפאורה ומופע אבוקות נגד בית״ר בבית עונת 26/27",
+    "channel": "ULTRAS HAPOEL",
+    "file": "media/video/youtube-skSDTCFyBaU.mp4",
+    "format": "1920x1080, 25 fps",
+    "tifoFrom": 0,
+    "tifoTo": 167,
+    "camera": "Telephoto from high behind the south goal (solved: x −60.5, y 35.2, z −6.7, vertical FOV 13.6°). Shots 1, 3 and 5 are handheld in the stand.",
+    "shots": "analysis/youtube-skSDTCFyBaU/shots.json"
+   }
+  ],
+  "photos": []
+ },
+ "analysis": {
+  "overlayBoxes": [],
+  "overlayNote": "The logo overlay covers 0:00–0:05 only; no frame from that span is used.",
+  "poses": [
+   "analysis/youtube-skSDTCFyBaU/poses/t0009.00.json",
+   "analysis/youtube-skSDTCFyBaU/poses/t0160.00.json"
+  ],
+  "phasePoses": {
+   "devil": "analysis/youtube-skSDTCFyBaU/poses/t0009.00.json",
+   "1999": "analysis/youtube-skSDTCFyBaU/poses/t0160.00.json"
+  },
+  "banners": [
+   {
+    "element": "devil",
+    "pose": "analysis/youtube-skSDTCFyBaU/poses/t0009.00.json",
+    "outline": [
+     [
+      [
+       258,
+       95
+      ],
+      [
+       670,
+       112
+      ],
+      [
+       672,
+       245
+      ],
+      [
+       790,
+       250
+      ],
+      [
+       782,
+       122
+      ],
+      [
+       865,
+       80
+      ],
+      [
+       905,
+       108
+      ],
+      [
+       1000,
+       106
+      ],
+      [
+       1080,
+       80
+      ],
+      [
+       1145,
+       128
+      ],
+      [
+       1105,
+       240
+      ],
+      [
+       1135,
+       255
+      ],
+      [
+       1240,
+       312
+      ],
+      [
+       1275,
+       420
+      ],
+      [
+       1288,
+       340
+      ],
+      [
+       1305,
+       200
+      ],
+      [
+       1380,
+       160
+      ],
+      [
+       1455,
+       185
+      ],
+      [
+       1440,
+       270
+      ],
+      [
+       1385,
+       370
+      ],
+      [
+       1350,
+       460
+      ],
+      [
+       1362,
+       520
+      ],
+      [
+       1350,
+       600
+      ],
+      [
+       1310,
+       625
+      ],
+      [
+       1262,
+       612
+      ],
+      [
+       1305,
+       730
+      ],
+      [
+       1300,
+       762
+      ],
+      [
+       565,
+       762
+      ],
+      [
+       560,
+       680
+      ],
+      [
+       600,
+       628
+      ],
+      [
+       685,
+       628
+      ],
+      [
+       705,
+       460
+      ],
+      [
+       650,
+       438
+      ],
+      [
+       570,
+       410
+      ],
+      [
+       560,
+       402
+      ],
+      [
+       318,
+       462
+      ]
+     ]
+    ],
+    "outlineBandPx": 12,
+    "lattice": [
+     {
+      "poly": [
+       [
+        590,
+        642
+       ],
+       [
+        1245,
+        622
+       ],
+       [
+        1265,
+        700
+       ],
+       [
+        585,
+        738
+       ]
+      ],
+      "minL": 100,
+      "barPadPx": 2
+     }
+    ],
+    "surface": {
+     "plane": {
+      "inFrontM": 0.4,
+      "leanDeg": 0,
+      "bottomY": 1.9
+     }
+    },
+    "texFrames": [
+     [
+      6,
+      12
+     ]
+    ],
+    "note": "Outline traced on t0009 at 20 px grid (±10 px; GrabCut refines it inside the band). Frames 6–12 s: after the logo overlay, before the smoke. The goal in front of the grill base is painted out (inpaint: posts and crossbar; the net is left: its strands over the white base are barely visible, and de-meshing smeared it). bottomY: as projected, the grill bottom lands below the pitch at the first row, the same downward bias the entrance numbers show (docs/TIFO_ANALYSIS.md §7), so the sheet is lifted to where the front rows hold it. notBanner: the entrance numbers 44/45 and the brightest flare seen through the cells.",
+    "inpaint": [
+     [
+      [
+       843,
+       722
+      ],
+      [
+       1131,
+       716
+      ],
+      [
+       1131,
+       734
+      ],
+      [
+       843,
+       738
+      ]
+     ],
+     [
+      [
+       842,
+       725
+      ],
+      [
+       854,
+       725
+      ],
+      [
+       854,
+       772
+      ],
+      [
+       842,
+       772
+      ]
+     ],
+     [
+      [
+       1119,
+       720
+      ],
+      [
+       1132,
+       720
+      ],
+      [
+       1132,
+       772
+      ],
+      [
+       1119,
+       772
+      ]
+     ]
+    ],
+    "notBanner": [
+     [
+      [
+       684,
+       660
+      ],
+      [
+       712,
+       660
+      ],
+      [
+       712,
+       684
+      ],
+      [
+       684,
+       684
+      ]
+     ],
+     [
+      [
+       1144,
+       652
+      ],
+      [
+       1174,
+       652
+      ],
+      [
+       1174,
+       676
+      ],
+      [
+       1144,
+       676
+      ]
+     ],
+     [
+      [
+       728,
+       648
+      ],
+      [
+       792,
+       646
+      ],
+      [
+       792,
+       700
+      ],
+      [
+       728,
+       702
+      ]
+     ]
+    ]
+   }
+  ],
+  "occluders": [
+   {
+    "element": "banner-1999",
+    "pose": "analysis/youtube-skSDTCFyBaU/poses/t0160.00.json",
+    "polygon": [
+     [
+      215,
+      425
+     ],
+     [
+      1815,
+      395
+     ],
+     [
+      1820,
+      505
+     ],
+     [
+      215,
+      530
+     ]
+    ],
+    "row": 7,
+    "texFrames": [
+     [
+      150,
+      166
+     ]
+    ],
+    "note": "Polygon in t0160 pixels. Plane: the front of row 7 (the main tier) less 0.6 m, extract_banner.py's default; a banner deeper in the stand would sit below the treads there."
+   }
+  ],
+  "findings": "docs/TIFO_ANALYSIS.md §7 (stress test with this video)."
+ },
+ "wanted": [
+  "A second camera on the devil (any phone video from Gate 7–8 or 2–13) to measure the sheet's real tilt instead of assuming it plumb.",
+  "A clean in-match frame of the 1999 banner before the flares are lit, for its artwork without the glow.",
+  "A close look at the north stand's front at entrances 43–46 this season: in this video the entrance numbers sit about 3.5 m lower than the portal plates the model (and the 2025/26 video) has."
+ ]
+}

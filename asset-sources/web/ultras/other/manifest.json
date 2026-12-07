@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-shop-mixed-stickers",
+      "kind": "sticker",
+      "name": "Mixed sticker pack — 50 pieces",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “50 mixed stickers”. Kept as one product, not one record per sticker.",
+      "images": [
+        {
+          "file": "uh-shop-mixed-stickers/assortment.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/50-mixed-stickers-1",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_a39cc69cb4e542dab393fa00f0a881c1~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1080,
+          "height": 1350,
+          "sha256": "4fa472f51852038011011567c68ed71006e8fa1f08cb79c7e216910aab55dafd",
+          "view": "assortment",
+          "quality": "Shop sheet shows a sample of distinct printed designs, not all fifty."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-ein-dibur-grey",
+      "kind": "swimwear",
+      "name": "Ein Dibur — grey supporter swim shorts",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “שורט/בגד ים אפור אין דיבור”.",
+      "images": [
+        {
+          "file": "uh-shop-ein-dibur-grey/front.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/שורטבגד-ים-אפור-אין-דיבור",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_cd63b076dffa49109af0257dcd81f10d~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "40da138adb5152ae741b8698f98087c4b068b94201d472c85203f16800d9679a",
+          "view": "front",
+          "quality": "Flat view of printed leg graphic."
+        },
+        {
+          "file": "uh-shop-ein-dibur-grey/back.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/שורטבגד-ים-אפור-אין-דיבור",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_ccb4e03ea89d4a1faeb4163f7667bcb0~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "ba629985a188a925ce3c16d39d8b03ba7953ccc1ea8a52a4f60614435a0db35d",
+          "view": "back",
+          "quality": "Reverse shows single patch pocket and embroidery."
+        },
+        {
+          "file": "uh-shop-ein-dibur-grey/waist-label.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/שורטבגד-ים-אפור-אין-דיבור",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_7223c6af8b214789804200cfa176e129~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "52bbc7bd57c9da8581a85271cefa9aca35d62c74843dda7ff688d08ee6295e1c",
+          "view": "waist label",
+          "quality": "Close-up shows the red Hebrew waistband label."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-nylon",
+      "kind": "track pant",
+      "name": "UH nylon trousers — black",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “UHמכנסי ניילון עבים”.",
+      "images": [
+        {
+          "file": "uh-shop-nylon/front-and-back.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/uhמכנסי-ניילון-עבים",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_6d3fe58eea8446b4a3e0ba42c6ac985a~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 940,
+          "height": 788,
+          "sha256": "10ee48901c00568b4e512e94d8bc48f04f603cae85ab628510c26e58c14b181f",
+          "view": "front and back",
+          "quality": "Paired lower-body photo showing leg graphic and red ankle marks."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-devil-spoon",
+      "kind": "spoon",
+      "name": "Ultras Hapoel devil spoon",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “כפית אולטראס הפועל”.",
+      "images": [
+        {
+          "file": "uh-shop-devil-spoon/face.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/כפית-אולטראס-הפועל",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_a136c2d7ab7d4166b4fc8ad2874e17e8~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1600,
+          "sha256": "74d24b9fc7b831e4858ac4afa1ecf91cacd9370f62daaae8471ae372daf663ff",
+          "view": "face",
+          "quality": "Silhouette and red devil motif visible; item occupies only the center of the shop photograph."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-diagonal-stripe",
+      "kind": "jacket",
+      "name": "White zip jacket — red diagonal stripe",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “סוויטשרט”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-diagonal-stripe/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/jacket.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1388,
+          "height": 2014,
+          "sha256": "3ef29b66a3b14f3516381c1b86cfe2cfda2d6cd5f786d4eafafe55d355b5e240",
+          "view": "front back and details",
+          "quality": "Includes stripe and badge details and a worn view."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-bandana",
+      "kind": "bandana",
+      "name": "Ten Years red bandana",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “בנדנה; 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-bandana/flat-worn-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/bandana10.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1353,
+          "sha256": "549ad15ec1f45eb4ab2216e37e5ebdaf97659bafaf8b9d93689142b1de3d4b2c",
+          "view": "flat worn and details",
+          "quality": "Flat cloth, corner detail and two worn mannequin views."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-belt",
+      "kind": "belt",
+      "name": "Ten Years — supporter belt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “חגורה; 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-belt/colors-buckle-and-worn.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/belt-redblack.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 2044,
+          "sha256": "9b79b38e980048957a26754477a078eb056cd5a1b25b9df4b5259317aaa88e78",
+          "view": "colors buckle and worn",
+          "quality": "Red and black colorways, engraved buckle and worn context on the same board."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-supporter-badges",
+      "kind": "pin",
+      "name": "Supporter pin badges",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “סיכות”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-supporter-badges/assortment-and-worn.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/pins.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 2671,
+          "sha256": "30942e69c240d85d664c07e8a1719fbc55b542c573dd6a845e06de56a1c4b3db",
+          "view": "assortment and worn",
+          "quality": "Badges displayed individually, worn on a hat and in the full assortment."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-assortment",
+      "kind": "sticker",
+      "name": "Red and black supporters’ sticker assortment",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “סטיקרים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-assortment/assortment.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/stickers4.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1871,
+          "height": 2047,
+          "sha256": "927a2169077adb85f275f9c9976359377da662fa506efb5c4e9093529659d693",
+          "view": "assortment",
+          "quality": "Original display board; dozens of individual marks visible at full resolution."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-usishkin",
+      "kind": "poster",
+      "name": "Hapoel Ussishkin team poster",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “פוסטר 'הפועל אוסישקין'”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-usishkin/poster-and-context.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/poster_huta.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 908,
+          "height": 884,
+          "sha256": "efd05e1335c85160043302b286944d430e86baa2b57bade210ccea435a3d268f",
+          "view": "poster and context",
+          "quality": "Historic team poster on a catalog board; bottom corner includes players."
+        }
+      ]
+    }
+  ]
+}

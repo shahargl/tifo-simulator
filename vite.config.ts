@@ -1,0 +1,99 @@
+import { defineConfig, type Plugin } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Stadium data lives in /stadiums and is fetched at runtime. Dev serves the
+ * project root as-is; for a build, copy only what the app loads (the spec and
+ * its derived/ files), never the reference photos or raw captures.
+ */
+function stadiumData(): Plugin {
+  return {
+    name: 'stadium-data',
+    apply: 'build',
+    closeBundle() {
+      const src = path.resolve(import.meta.dirname, 'stadiums');
+      const out = path.resolve(import.meta.dirname, 'dist/stadiums');
+      for (const id of fs.readdirSync(src)) {
+        const spec = path.join(src, id, 'stadium.json');
+        if (!fs.existsSync(spec)) continue;
+        fs.mkdirSync(path.join(out, id, 'derived'), { recursive: true });
+        fs.copyFileSync(spec, path.join(out, id, 'stadium.json'));
+        const derived = path.join(src, id, 'derived');
+        for (const f of fs.existsSync(derived) ? fs.readdirSync(derived) : []) fs.copyFileSync(path.join(derived, f), path.join(out, id, 'derived', f));
+        const crowds = path.join(src, id, 'crowds');
+        if (fs.existsSync(crowds)) fs.cpSync(crowds, path.join(out, id, 'crowds'), { recursive: true });
+      }
+    },
+  };
+}
+
+/**
+ * Tifos live in /tifos/<id>/. The app reads tifos/index.json (generated), each tifo.json and its
+ * design/ files. media/ (source videos and photos) and analysis/ (frames, poses, samples) are
+ * working material for tools/tifo and are never served in a build.
+ */
+function tifoIndex(root: string) {
+  const dir = path.join(root, 'tifos');
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((id) => fs.existsSync(path.join(dir, id, 'tifo.json')))
+    .flatMap((id) => {
+      const t = JSON.parse(fs.readFileSync(path.join(dir, id, 'tifo.json'), 'utf8'));
+      // a directory with several displays (phases) lists each as "<dir>__<phase>" (src/tifo/types.ts)
+      if (t.phases?.length)
+        return t.phases.map((p: { id: string; title: unknown }) => ({ id: `${id}__${p.id}`, dir: id, stadium: t.stadium, title: p.title }));
+      return [{ id, dir: id, stadium: t.stadium, title: t.title }];
+    });
+}
+
+function tifoData(): Plugin {
+  return {
+    name: 'tifo-data',
+    configureServer(server) {
+      server.middlewares.use('/tifos/index.json', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(tifoIndex(import.meta.dirname)));
+      });
+    },
+    closeBundle() {
+      const out = path.resolve(import.meta.dirname, 'dist/tifos');
+      const list = tifoIndex(import.meta.dirname);
+      fs.mkdirSync(out, { recursive: true });
+      fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(list));
+      for (const id of new Set(list.map((t) => t.dir))) {
+        const src = path.resolve(import.meta.dirname, 'tifos', id);
+        fs.mkdirSync(path.join(out, id), { recursive: true });
+        fs.copyFileSync(path.join(src, 'tifo.json'), path.join(out, id, 'tifo.json'));
+        if (fs.existsSync(path.join(src, 'design'))) fs.cpSync(path.join(src, 'design'), path.join(out, id, 'design'), { recursive: true });
+        // the solved camera poses are tiny and give the "View from the video camera" preset
+        const poses = path.join(src, 'analysis');
+        for (const stem of fs.existsSync(poses) ? fs.readdirSync(poses) : []) {
+          const pd = path.join(poses, stem, 'poses');
+          if (fs.existsSync(pd)) fs.cpSync(pd, path.join(out, id, 'analysis', stem, 'poses'), { recursive: true });
+        }
+      }
+    },
+  };
+}
+
+/** GitHub Pages has no rewrites: its 404 page is the app, so a shared /s/... view link still opens. */
+function spaFallback(): Plugin {
+  return {
+    name: 'spa-fallback',
+    apply: 'build',
+    closeBundle() {
+      const out = path.resolve(import.meta.dirname, 'dist');
+      if (fs.existsSync(path.join(out, 'index.html'))) fs.copyFileSync(path.join(out, 'index.html'), path.join(out, '404.html'));
+    },
+  };
+}
+
+export default defineConfig({
+  // GitHub Pages serves the site under /<repo>/: BASE_PATH=/<repo>/ npm run build (src/base-path.ts)
+  base: process.env.BASE_PATH ?? '/',
+  server: { port: 5173, host: '127.0.0.1' },
+  build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
+  plugins: [stadiumData(), tifoData(), spaFallback()],
+});

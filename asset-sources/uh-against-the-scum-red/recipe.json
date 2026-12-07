@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "uh-against-the-scum-red",
+  "name": "Ultras Hapoel · Against the Scum",
+  "kind": "shirt",
+  "side": "front",
+  "notes": "Front print sampled from the photograph, including the original lettering and three emblems. Fold shading is retained. The back, label and exact dye colour are undocumented; the surrounding red on the UV tile is a sampled stand-in.",
+  "provenance": "Photo supplied for the simulator’s supporter library; photographer and date unknown.",
+  "rights": "Unspecified",
+  "source": {
+    "file": "original.png",
+    "sha256": "dc7e4bd0376d1c88a4c2343d2ed2766fea0ef07884fcb1d1ac18519087e4d384",
+    "width": 420,
+    "height": 280
+  },
+  "quad": [
+    [
+      151.0,
+      106.0
+    ],
+    [
+      267.0,
+      113.0
+    ],
+    [
+      259.0,
+      188.0
+    ],
+    [
+      145.0,
+      177.0
+    ]
+  ],
+  "swatch": [
+    211.0,
+    187.0
+  ],
+  "reference": [
+    113,
+    89,
+    330,
+    209
+  ],
+  "extraction": "ink",
+  "edgeFeatherPx": 3,
+  "placement": {
+    "center": [
+      0.5,
+      0.36
+    ],
+    "width": 0.29
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-against-the-scum-red",
+      "kind": "shirt",
+      "sameDesignAs": "uh-shop-against-the-scum-red",
+      "name": "Ultras Hapoel – Against the Scum (red shirt)",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football",
+      "notes": "Companion worn fronts to the official shop front and reverse. Bounds are source-pixel left/top/right/bottom rectangles, not dewarp quads.",
+      "images": [
+        {
+          "file": "uh-against-the-scum-red/sport5-front.jpg",
+          "sourcePage": "https://www.sport5.co.il/articles.aspx?FolderID=64&docID=527004",
+          "imageUrl": "https://www.sport5.co.il/Sip_Storage/FILES/8/size624x514/1640738.jpg",
+          "credit": "Sport5; image caption “החולצה המדוברת”; no individual photo credit identified.",
+          "rights": "Editorial source; no redistribution licence established.",
+          "width": 600,
+          "height": 450,
+          "sha256": "1f81485c366b5b8d9e525ad9047ecb10bfa03b606509713a2b0e58b48f3c735f",
+          "view": "front, worn",
+          "quality": "Close, nearly frontal print. Best overall lettering/graphic reference; lower-left A and first circle follow a fold.",
+          "artworkBoundsPx": [
+            0,
+            0,
+            532,
+            341
+          ]
+        },
+        {
+          "file": "uh-against-the-scum-red/ynet-chest.jpg",
+          "sourcePage": "https://www.ynet.co.il/sport/israelisoccer/article/otita6e5c",
+          "imageUrl": "https://ynet-pic1.yit.co.il/picserver6/crop_images/2025/12/06/BJuU9oZGWg/BJuU9oZGWg_0_117_961_540_0_x-large.jpg",
+          "credit": "Nadav Zenziper / Ynet (נדב צנציפר), per photograph caption.",
+          "rights": "Editorial source; no redistribution licence established.",
+          "width": 960,
+          "height": 540,
+          "sha256": "bc82fb5535ce06f8a35c1f1ca993d1b3aa3590127da45f850fe080ca9da3023c",
+          "view": "front, worn",
+          "quality": "Largest detail of the star/laurel, right-hand emblem and distressed ink. Left edge of bottom text folds away.",
+          "artworkBoundsPx": [
+            198,
+            47,
+            780,
+            479
+          ]
+        },
+        {
+          "file": "uh-against-the-scum-red/davar-seated.jpg",
+          "sourcePage": "https://www.davar1.co.il/645296/",
+          "imageUrl": "https://static.davar1.co.il/www/uploads/2025/12/F251218YS508.jpg",
+          "credit": "Yonatan Sindel / Flash90, as credited by Davar (יונתן זינדל/פלאש90).",
+          "rights": "Editorial source; no redistribution licence established.",
+          "width": 799,
+          "height": 533,
+          "sha256": "bdb4d673a8a93a7eb0fec2223477dd6a3df141477e9505243739d2bbaad3520d",
+          "view": "front, worn",
+          "quality": "Independent seated angle confirms width and layout across the chest; lettering compressed by posture.",
+          "artworkBoundsPx": [
+            457,
+            77,
+            795,
+            275
+          ]
+        }
+      ]
+    }
+  ]
+}

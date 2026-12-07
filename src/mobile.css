@@ -1,0 +1,53 @@
+/* Phones: the stadium needs the width, so they're landscape-only, with the desktop layout compacted
+   and a panel that folds away. Tablets and desktops are unaffected. (src/mobile.ts) */
+#rotate, #panel-toggle, #fullscreen { display: none; }
+#fullscreen[hidden], #panel-toggle[hidden] { display: none !important; }
+
+/* ── a phone held upright: ask for landscape ── */
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+  #rotate {
+    position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center;
+    gap: 22px; padding: 32px; text-align: center;
+    background: radial-gradient(circle at 50% 40%, #2a1220, #0b0a12 72%);
+  }
+  #rotate h2 { margin: 0; font-size: 20px; font-weight: 650; }
+  #rotate p { margin: 0; color: var(--dim); font-size: 14px; max-width: 260px; }
+  #panel, #inspector, #panel-toggle, #fullscreen { display: none !important; }
+}
+.rotate-phone {
+  width: 50px; height: 88px; border: 3px solid var(--fg); border-radius: 11px; position: relative;
+  animation: rotate-hint 2.6s ease-in-out infinite;
+}
+.rotate-phone::before { content: ''; position: absolute; left: 50%; top: 6px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--fg); }
+.rotate-phone::after { content: ''; position: absolute; inset: 14px 5px; border-radius: 3px; background: linear-gradient(90deg, transparent calc(50% - 1px), #ffffffcc calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), #2f8a3a; opacity: .9; }
+@keyframes rotate-hint { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .rotate-phone { animation: none; transform: rotate(-90deg); } }
+
+/* ── a phone held sideways: the desktop layout, compacted ── */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+  :root { --edge-l: max(8px, env(safe-area-inset-left)); --edge-r: max(8px, env(safe-area-inset-right)); --edge-t: max(8px, env(safe-area-inset-top)); }
+  #panel {
+    top: var(--edge-t); left: var(--edge-l); bottom: 8px; right: auto; width: 236px; max-height: none;
+    padding: 10px 12px; border-radius: 12px; font-size: 12px;
+    transition: transform .25s ease, opacity .25s ease; overscroll-behavior: contain;
+  }
+  #panel header { margin-bottom: 4px; }
+  .title { font-size: 15px; }
+  #panel h3 { margin: 10px 0 5px; }
+  .buttons { gap: 4px; }
+  .buttons button { min-height: 32px; padding: 6px 9px; }   /* finger-sized */
+  #panel .stats { display: none; }
+  body.panel-closed #panel { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+  #panel-toggle, #fullscreen {
+    display: grid; place-content: center; position: fixed; z-index: 6; width: 40px; height: 40px;
+    border-radius: 11px; background: var(--panel); border: 1px solid #ffffff22; color: var(--fg);
+    font: 600 17px/1 inherit; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: left .25s ease;
+  }
+  #panel-toggle { top: var(--edge-t); left: calc(var(--edge-l) + 244px); }
+  body.panel-closed #panel-toggle { left: var(--edge-l); }
+  #fullscreen { top: var(--edge-t); right: var(--edge-r); }
+  #inspector { top: auto; bottom: 8px; right: var(--edge-r); min-width: 170px; padding: 8px 11px; font-size: 12px; }
+  #inspector .big { font-size: 17px; }
+  #photo-wipe-label input { width: 100px; }
+}

@@ -1,0 +1,596 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { CameraBounds } from './camera-bounds';
+
+/** How the orbit camera may move: see setNavMode in createStage. */
+export type NavMode = 'interior' | 'free';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import type { StadiumSpec } from '../spec/types';
+import type { Floodlights } from './structures';
+import { Pass } from 'three/addons/postprocessing/Pass.js';
+import { FX_LAYER, fxLayer, fxUniforms } from './fx-layer';
+
+export type LightMode = 'day' | 'golden' | 'night';
+
+/** Sun direction in the pitch frame from compass azimuth/elevation (degrees). */
+export function sunVector(spec: StadiumSpec, azimuthDeg: number, elevationDeg: number): THREE.Vector3 {
+  const A = (azimuthDeg * Math.PI) / 180;
+  const e = (elevationDeg * Math.PI) / 180;
+  const b = (spec.frame.plusXBearingDeg * Math.PI) / 180;
+  const east = Math.sin(A) * Math.cos(e);
+  const north = Math.cos(A) * Math.cos(e);
+  const up = Math.sin(e);
+  // +X has bearing b, +Z has bearing b + 90°
+  const x = east * Math.sin(b) + north * Math.cos(b);
+  const z = east * Math.cos(b) - north * Math.sin(b);
+  return new THREE.Vector3(x, up, z).normalize();
+}
+
+export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  // phones: GTAO + bloom at 3x DPR would cook the GPU; 1.5x still reads sharp on a small screen
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.9;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.3, 4000);
+  camera.position.set(-170, 120, 190);
+  const controls = new OrbitControls(camera, canvas);
+  // Calm, bounded navigation: a trackpad fires dozens of wheel events per swipe, so keep the
+  // per-event zoom small, damp hard, and never let the orbit point leave the stadium.
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.14;
+  controls.rotateSpeed = 0.55;
+  controls.zoomSpeed = 0.45;
+  controls.panSpeed = 0.6;
+  controls.screenSpacePanning = false; // pan slides along the ground instead of flying up/down
+  controls.maxPolarAngle = Math.PI * 0.6; // may look up at a stand from pitch level; camera-bounds keeps it off the ground
+  // Zoom limits are kept on the remembered view (clampView), not by the controls: the bounds may
+  // push the shown camera farther out than the view the user zoomed to.
+  const MIN_DIST = 3;
+  const MAX_DIST = 420;
+  controls.minDistance = 0.5;
+  controls.maxDistance = Infinity;
+  controls.target.set(0, 4, 0);
+
+  // sky + environment
+  const sky = new Sky();
+  sky.scale.setScalar(3000);
+  const su = sky.material.uniforms;
+  su.turbidity.value = 3.2;
+  su.rayleigh.value = 1.1;
+  su.mieCoefficient.value = 0.004;
+  su.mieDirectionalG.value = 0.82;
+  scene.add(sky);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  let envRT: THREE.WebGLRenderTarget | null = null;
+
+  const hemi = new THREE.HemisphereLight('#cfe3ff', '#5e5a50', 0.6);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#fff4e2', 3.2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  const sc = sun.shadow.camera as THREE.OrthographicCamera;
+  sc.left = -140;
+  sc.right = 140;
+  sc.top = 140;
+  sc.bottom = -140;
+  sc.near = 10;
+  sc.far = 700;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.04;
+  scene.add(sun, sun.target);
+
+  // night sky: gradient + stars
+  const nightSky = (() => {
+    const cv = document.createElement('canvas');
+    cv.width = 4;
+    cv.height = 512;
+    const c = cv.getContext('2d')!;
+    const g = c.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#04050c');
+    g.addColorStop(0.55, '#0b1024');
+    g.addColorStop(0.8, '#1d1b33');
+    g.addColorStop(1, '#3a2c3a');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 4, 512);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    return t;
+  })();
+  const stars = (() => {
+    const n = 2500;
+    const p = new Float32Array(n * 3);
+    let s = 3;
+    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < n; i++) {
+      const u = r() * Math.PI * 2;
+      const v = Math.acos(1 - r() * 0.95);
+      p.set([Math.sin(v) * Math.cos(u) * 2500, Math.cos(v) * 2500, Math.sin(v) * Math.sin(u) * 2500], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.75, fog: false }));
+  })();
+  stars.visible = false;
+  scene.add(stars);
+
+  // floodlight rigs (created on demand for night)
+  const spots: THREE.SpotLight[] = [];
+  // Stand wash: floodlight spill and roof-edge lights that light the tiers at night. Each stand gets
+  // a broad, shadowless spot from high over the opposite half of the pitch.
+  const wash: THREE.SpotLight[] = [];
+  for (const [from, to, angle] of [
+    [[-25, 34, 0], [78, 12, 0], Math.PI / 4.2],
+    [[25, 34, 0], [-78, 12, 0], Math.PI / 4.2],
+    [[0, 34, -22], [0, 14, 56], Math.PI / 3.1],
+    [[0, 34, 22], [0, 14, -56], Math.PI / 3.1],
+  ] as [number[], number[], number][]) {
+    const s = new THREE.SpotLight('#ffeedd', 5200, 260, angle, 0.85, 2);
+    s.position.fromArray(from);
+    s.target.position.fromArray(to);
+    s.visible = false;
+    scene.add(s, s.target);
+    wash.push(s);
+  }
+
+  // post-processing
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(scene, camera));
+  // Ambient occlusion: gives the rakes, seat rows and soffits their contact shadows.
+  const gtao = new GTAOPass(scene, camera, 1, 1);
+  gtao.output = GTAOPass.OUTPUT.Default;
+  // Many surfaces here are DoubleSide; the depth/normal pre-pass must not cull them or AO "sees through" walls.
+  gtao.normalMaterial.side = THREE.DoubleSide;
+  gtao.blendIntensity = 0.85;
+  gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 2.0, scale: 1.0, samples: 16 });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  composer.addPass(gtao);
+  // Smoke and flares, after the AO (see fx-layer.ts) and before bloom (the flares should bloom).
+  class AfterAOPass extends Pass {
+    constructor() {
+      super();
+      this.needsSwap = false;
+    }
+    render(r: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) {
+      if (!fxLayer.users) return;
+      const gb = (gtao as unknown as { normalRenderTarget?: THREE.WebGLRenderTarget }).normalRenderTarget;
+      if (!gb?.depthTexture) return;
+      fxUniforms.uSceneDepth.value = gb.depthTexture;
+      fxUniforms.uTargetSize.value.set(read.width, read.height);
+      fxUniforms.uCamNear.value = camera.near;
+      fxUniforms.uCamFar.value = camera.far;
+      const mask = camera.layers.mask;
+      const autoClear = r.autoClear;
+      const bg = scene.background;
+      const shadows = r.shadowMap.autoUpdate;
+      camera.layers.set(FX_LAYER);
+      scene.background = null;
+      r.shadowMap.autoUpdate = false; // already drawn this frame
+      r.autoClear = false;
+      r.setRenderTarget(read);
+      r.render(scene, camera);
+      r.autoClear = autoClear;
+      r.shadowMap.autoUpdate = shadows;
+      scene.background = bg;
+      camera.layers.mask = mask;
+    }
+  }
+  composer.addPass(new AfterAOPass());
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.12, 0.6, 0.92);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  const resize = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  window.addEventListener('resize', resize);
+  resize();
+
+  let floodlights: Floodlights | null = null;
+  let emissives: THREE.MeshStandardMaterial[] = [];
+
+  function setLight(mode: LightMode) {
+    const night = mode === 'night';
+    sky.visible = !night;
+    stars.visible = night;
+    if (!night) {
+      const [az, el] = mode === 'day' ? [215, 52] : [287, 6.5];
+      const dir = sunVector(spec, az, el);
+      su.sunPosition.value.copy(dir);
+      su.turbidity.value = mode === 'golden' ? 2.4 : 3.2;
+      su.rayleigh.value = mode === 'golden' ? 1.6 : 1.1;
+      su.mieCoefficient.value = mode === 'golden' ? 0.0025 : 0.004;
+      su.mieDirectionalG.value = mode === 'golden' ? 0.7 : 0.82;
+      sun.position.copy(dir).multiplyScalar(350);
+      sun.target.position.set(0, 0, 0);
+      sun.color.set(mode === 'golden' ? '#ffc58a' : '#fff4e2');
+      sun.intensity = mode === 'golden' ? 4.2 : 6.0;
+      sun.visible = true;
+      hemi.intensity = mode === 'golden' ? 1.0 : 0.8;
+      hemi.color.set(mode === 'golden' ? '#ffd9b8' : '#cfe3ff');
+      // environment from the sky
+      envRT?.dispose();
+      const skyScene = new THREE.Scene();
+      const s2 = new Sky();
+      s2.scale.setScalar(3000);
+      Object.entries(su).forEach(([k, v]) => ((s2.material.uniforms as Record<string, { value: unknown }>)[k].value = (v as { value: unknown }).value));
+      skyScene.add(s2);
+      envRT = pmrem.fromScene(skyScene, 0.02);
+      scene.environment = envRT.texture;
+      // The Sky shader's radiance is ~10x physical; scale its environment down to match the sun.
+      scene.environmentIntensity = mode === 'golden' ? 0.35 : 0.22;
+      scene.background = null;
+      scene.fog = new THREE.Fog(mode === 'golden' ? '#e9c7a8' : '#c9d9ea', 600, 2600);
+      renderer.toneMappingExposure = mode === 'golden' ? 0.75 : 0.5;
+      bloom.enabled = false;
+      bloom.strength = 0.12;
+      bloom.radius = 0.3;
+      bloom.threshold = 2.5;
+    } else {
+      sun.visible = false;
+      hemi.intensity = 0.22;
+      hemi.color.set('#ffe9d6');
+      scene.background = nightSky;
+      envRT?.dispose();
+      envRT = null;
+      scene.environment = null;
+      scene.fog = new THREE.Fog('#0b1024', 500, 2200);
+      renderer.toneMappingExposure = 0.9;
+      bloom.enabled = true;
+      bloom.strength = 0.55;
+      bloom.radius = 0.35;
+      bloom.threshold = 3.0;
+    }
+    if (floodlights) (floodlights.heads.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 40 : 0;
+    spots.forEach((s) => (s.visible = night));
+    wash.forEach((s) => (s.visible = night));
+    for (const m of emissives) m.userData.setNight?.(night);
+  }
+
+  function attachFloodlights(f: Floodlights) {
+    floodlights = f;
+    // A handful of real lights stand in for ~140 floodlight heads: neighbouring rigs are merged in
+    // pairs (same total light, from their average place and aim). Every forward-shaded pixel loops
+    // over every light, and at night the crowd covers much of the screen: 18 lights ran at half the
+    // frame rate of 11, with no visible difference from these wide, soft spots.
+    const PER = 2;
+    for (let i = 0; i < f.rigs.length; i += PER) {
+      const group = f.rigs.slice(i, i + PER);
+      const s = new THREE.SpotLight('#fff3e0', 11000 * group.length, 320, Math.PI / 5.5, 0.6, 2);
+      group.forEach((r) => {
+        s.position.addScaledVector(r.pos, 1 / group.length);
+        s.target.position.addScaledVector(r.target, 1 / group.length);
+      });
+      s.visible = false;
+      s.castShadow = (i / PER) % 3 === 0;
+      if (s.castShadow) {
+        s.shadow.mapSize.set(2048, 2048);
+        s.shadow.bias = -0.0003;
+      }
+      scene.add(s, s.target);
+      spots.push(s);
+    }
+  }
+
+  function registerEmissive(m: THREE.MeshStandardMaterial, day: number, night: number) {
+    m.userData.setNight = (n: boolean) => (m.emissiveIntensity = n ? night : day);
+    emissives.push(m);
+  }
+
+  // Hard bounds, applied every frame after controls.update().
+  const BOUND = { x: 100, z: 100, yMin: 0, yMax: 40, camYMin: 1.2 };
+  const off = new THREE.Vector3();
+  // The view the user asked for (orbit distance and tilt), kept apart from what the bounds allow:
+  // when the structure pushes the camera up, zooming back in returns it to exactly where it was.
+  const nav = { radius: 0, phi: 0, valid: false, shown: new THREE.Spherical(), mode: 'free' as NavMode };
+  const navSph = new THREE.Spherical();
+
+  /**
+   * Spectator navigation ('interior': the stand, TV and pitch views). A spectator stands in one
+   * place and looks around, so that is all this does: the camera's position never moves. Drag turns
+   * the head (the scene follows the pointer, as in a street-level panorama), the wheel, a pinch or
+   * +/− zoom the lens, the arrows look around. Nothing can carry the camera out of the stadium or
+   * into a wall, because nothing moves it. To stand somewhere else, pick another view.
+   */
+  const look = {
+    valid: false,
+    pos: new THREE.Vector3(),
+    yaw: 0, // turning left increases it
+    pitch: 0,
+    tan: 0.5, // tan(fov / 2), what the input asks for…
+    yawS: 0, // …and what is shown, eased toward it
+    pitchS: 0,
+    tanS: 0.5,
+  };
+  const LOOK_DIST = 20; // the orbit target sits this far ahead of the eye (camera.near follows it)
+  const PITCH_MIN = THREE.MathUtils.degToRad(-80);
+  const PITCH_MAX = THREE.MathUtils.degToRad(60);
+  const TAN_MIN = Math.tan(THREE.MathUtils.degToRad(18) / 2);
+  const TAN_MAX = Math.tan(THREE.MathUtils.degToRad(90) / 2);
+  const lookDir = (yaw: number, pitch: number, out: THREE.Vector3) =>
+    out.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw));
+  let flying = false; // a preset flight is under way (clampView(reset = true)): input waits for it
+
+  /** Forget the remembered view (after a preset flight or a pinned pose). */
+  const resetNav = () => {
+    nav.valid = false;
+    look.valid = false;
+  };
+  const setNavMode = (m: NavMode) => {
+    nav.mode = m;
+    resetNav();
+    controls.enabled = m === 'free';
+  };
+  const spectating = () => nav.mode === 'interior' && look.valid && !flying;
+
+  // spectator input
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinch0 = 0;
+  const radPerPx = () => (2 * Math.atan(look.tanS)) / Math.max(1, canvas.clientHeight);
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!spectating()) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    canvas.setPointerCapture(e.pointerId);
+    if (pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      pinch0 = Math.hypot(p.x - q.x, p.y - q.y);
+    }
+    controls.dispatchEvent({ type: 'start' } as never); // as OrbitControls does: cancels a flight, hides overlays
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev || !spectating()) return;
+    const k = radPerPx();
+    if (pointers.size === 1) {
+      look.yaw += (e.clientX - prev.x) * k;
+      look.pitch = THREE.MathUtils.clamp(look.pitch + (e.clientY - prev.y) * k, PITCH_MIN, PITCH_MAX);
+    }
+    prev.x = e.clientX;
+    prev.y = e.clientY;
+    if (pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (pinch0 > 0 && d > 0) look.tan = THREE.MathUtils.clamp(look.tan * (pinch0 / d), TAN_MIN, TAN_MAX);
+      pinch0 = d;
+    }
+  });
+  const release = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    pinch0 = 0;
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('contextmenu', (e) => nav.mode === 'interior' && e.preventDefault());
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (nav.mode !== 'interior') return;
+      e.preventDefault();
+      if (!spectating()) return;
+      const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      // a mouse notch (~100 px) is ~7% of lens: ~25 notches from widest to tightest. A trackpad
+      // pinch arrives as small ctrlKey wheel steps.
+      look.tan = THREE.MathUtils.clamp(look.tan * Math.exp(px * (e.ctrlKey ? 0.004 : 0.0006)), TAN_MIN, TAN_MAX);
+      controls.dispatchEvent({ type: 'start' } as never);
+    },
+    { passive: false },
+  );
+
+  const lastPos = new THREE.Vector3();
+  const lv = new THREE.Vector3();
+  let wasPushed = false;
+  function clampView(reset = false, dt = 1 / 60) {
+    flying = reset;
+    const t = controls.target;
+    if (nav.mode === 'interior' && !reset) {
+      if (!look.valid) {
+        // start from what is on screen
+        look.pos.copy(camera.position);
+        lv.copy(t).sub(camera.position).normalize();
+        look.yaw = look.yawS = Math.atan2(lv.x, lv.z);
+        look.pitch = look.pitchS = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(lv.y, -1, 1)), PITCH_MIN, PITCH_MAX);
+        look.tan = look.tanS = THREE.MathUtils.clamp(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), TAN_MIN, TAN_MAX);
+        look.valid = true;
+      }
+      // ease what is shown toward what was asked: smooth, and fully caught up in a fraction of a second
+      const e = 1 - Math.exp(-dt / 0.05);
+      look.yawS += (look.yaw - look.yawS) * e;
+      look.pitchS += (look.pitch - look.pitchS) * e;
+      look.tanS *= Math.pow(look.tan / look.tanS, 1 - Math.exp(-dt / 0.07));
+      camera.position.copy(look.pos);
+      t.copy(look.pos).addScaledVector(lookDir(look.yawS, look.pitchS, lv), LOOK_DIST);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(t);
+      const fov = THREE.MathUtils.radToDeg(2 * Math.atan(look.tanS));
+      if (Math.abs(camera.fov - fov) > 1e-4) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+      lastPos.copy(camera.position);
+      return;
+    }
+
+    // free orbit (aerial, outside, plan)
+    const cx = THREE.MathUtils.clamp(t.x, -BOUND.x, BOUND.x);
+    const cy = THREE.MathUtils.clamp(t.y, BOUND.yMin, BOUND.yMax);
+    const cz = THREE.MathUtils.clamp(t.z, -BOUND.z, BOUND.z);
+    if (cx !== t.x || cy !== t.y || cz !== t.z) {
+      // move camera with the target so the view direction is kept
+      off.set(cx - t.x, cy - t.y, cz - t.z);
+      t.add(off);
+      camera.position.add(off);
+    }
+    navSph.setFromVector3(off.copy(camera.position).sub(t));
+    if (reset || !nav.valid) {
+      nav.radius = navSph.radius;
+      nav.phi = navSph.phi;
+      nav.valid = !reset;
+    } else {
+      // what the controls changed since the last frame, applied to the remembered view
+      nav.radius *= navSph.radius / Math.max(1e-6, nav.shown.radius);
+      let dphi = navSph.phi - nav.shown.phi;
+      if (Math.abs(dphi) < 1e-5) dphi = 0; // round-off, not a tilt
+      // tilting up starts from what is on screen, so there is no dead zone after a push
+      nav.phi = (dphi < 0 ? Math.min(nav.phi, nav.shown.phi) : nav.phi) + dphi;
+      nav.radius = THREE.MathUtils.clamp(nav.radius, MIN_DIST, MAX_DIST);
+      nav.phi = THREE.MathUtils.clamp(nav.phi, 0.01, controls.maxPolarAngle);
+      navSph.radius = nav.radius;
+      navSph.phi = nav.phi;
+      camera.position.copy(t).add(off.setFromSpherical(navSph));
+    }
+    if (camera.position.y < BOUND.camYMin) camera.position.y = BOUND.camYMin;
+    // keep out of the structure and keep the orbit point in sight (render/camera-bounds.ts)
+    const free = camera.position.y;
+    bounds?.constrain(camera.position, t);
+    const settled = camera.position.y;
+    const pushed = camera.position.y - free > 0.01;
+    // A bound can jump a long way at once (out from under the canopy the camera must clear its
+    // front edge): glide there like a crane instead of cutting. Only jumps the bounds cause, and
+    // only through open air: if the glide would show the inside of the structure, cut.
+    const jump = camera.position.y - lastPos.y;
+    if (!reset && (pushed || wasPushed) && Math.abs(jump) > 1.5) {
+      camera.position.y = lastPos.y + jump * (1 - Math.exp(-dt / 0.12));
+      if (bounds?.solid(camera.position)) camera.position.y = settled;
+    }
+    wasPushed = pushed;
+    lastPos.copy(camera.position);
+    nav.shown.setFromVector3(off.copy(camera.position).sub(t));
+  }
+  let bounds: CameraBounds | null = null;
+  const setCameraBounds = (b: CameraBounds | null) => (bounds = b);
+
+  // Keyboard: arrows orbit / tilt (look around, spectating), +/− zoom, smooth while held.
+  // (OrbitControls' own key handling pans.)
+  const held = new Set<string>();
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '=', '+', '-', '_'].includes(e.key)) {
+      held.add(e.key);
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', (e) => held.delete(e.key));
+  window.addEventListener('blur', () => held.clear());
+  const sph = new THREE.Spherical();
+  function keyNav(dt: number) {
+    if (!held.size) return;
+    const turn = 0.9 * dt; // rad/s
+    // exponential, so zooming out and back in for the same time gives back the same view
+    const zoom = held.has('=') || held.has('+') ? Math.exp(-0.9 * dt) : held.has('-') || held.has('_') ? Math.exp(0.9 * dt) : 1;
+    if (nav.mode === 'interior') {
+      if (!spectating()) return;
+      const k = turn * Math.min(1, look.tanS / 0.5); // slower when zoomed in
+      if (held.has('ArrowLeft')) look.yaw += k;
+      if (held.has('ArrowRight')) look.yaw -= k;
+      if (held.has('ArrowUp')) look.pitch = Math.min(PITCH_MAX, look.pitch + k * 0.6);
+      if (held.has('ArrowDown')) look.pitch = Math.max(PITCH_MIN, look.pitch - k * 0.6);
+      look.tan = THREE.MathUtils.clamp(look.tan * zoom, TAN_MIN, TAN_MAX);
+      return;
+    }
+    off.copy(camera.position).sub(controls.target);
+    sph.setFromVector3(off);
+    if (held.has('ArrowLeft')) sph.theta -= turn;
+    if (held.has('ArrowRight')) sph.theta += turn;
+    if (held.has('ArrowUp')) sph.phi -= turn * 0.6;
+    if (held.has('ArrowDown')) sph.phi += turn * 0.6;
+    sph.radius *= zoom;
+    sph.phi = THREE.MathUtils.clamp(sph.phi, 0.05, controls.maxPolarAngle);
+    sph.radius = THREE.MathUtils.clamp(sph.radius, MIN_DIST, MAX_DIST * 2);
+    camera.position.copy(controls.target).add(off.setFromSpherical(sph));
+  }
+
+  // Objects whose shape comes from a vertex shader (the posed crowd, waving cloth) would be drawn
+  // at their rest shape by GTAO's override-material normal pass. Keep them out of it.
+  // GTAO renders the scene's normals and depth with one override material, so anything shaped in
+  // its vertex shader (crowd poses, cloth) or cut out by alpha would occlude as its raw mesh. Such
+  // objects are hidden from that pass (excludeFromAO) — but then the AO of whatever stands behind
+  // them is darkened onto them. Objects that can draw their own normals (a material with the same
+  // vertex shaping, see tifo/cloth.ts) register it with setAOStandIn and are drawn into the pass.
+  const noAO: THREE.Object3D[] = [];
+  const aoStandIns = new Map<THREE.Mesh, THREE.Material>();
+  const gtaoAny = gtao as unknown as { _renderOverride: (...a: unknown[]) => void };
+  const renderOverride = gtaoAny._renderOverride.bind(gtao);
+  gtaoAny._renderOverride = (...a: unknown[]) => {
+    const hidden = [...noAO, ...aoStandIns.keys()];
+    const was = hidden.map((o) => o.visible);
+    hidden.forEach((o) => (o.visible = false));
+    renderOverride(...a);
+    hidden.forEach((o, i) => (o.visible = was[i]));
+    if (a[1] !== gtao.normalMaterial || !aoStandIns.size) return;
+    const r = a[0] as THREE.WebGLRenderer;
+    r.setRenderTarget(a[2] as THREE.WebGLRenderTarget);
+    const autoClear = r.autoClear;
+    r.autoClear = false;
+    for (const [mesh, mat] of aoStandIns) {
+      let shown = mesh.visible && !!mesh.parent;
+      for (let o = mesh.parent; o && shown; o = o.parent) shown = o.visible;
+      if (!shown) continue;
+      const m0 = mesh.material;
+      mesh.material = mat;
+      r.render(mesh, camera);
+      mesh.material = m0;
+    }
+    r.autoClear = autoClear;
+  };
+  function excludeFromAO(o: THREE.Object3D) {
+    if (!noAO.includes(o)) noAO.push(o);
+  }
+  function setAOStandIn(mesh: THREE.Mesh, material: THREE.Material | null) {
+    if (material) aoStandIns.set(mesh, material);
+    else aoStandIns.delete(mesh);
+  }
+
+  return { renderer, scene, camera, controls, composer, setLight, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds };
+}
+
+/** Plaza, bowl floor and the surrounding city blocks from OSM footprints. */
+export function buildSurroundings(spec: StadiumSpec, context: { footprint: [number, number][]; height: number | null }[]): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'surroundings';
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(1400, 96), new THREE.MeshStandardMaterial({ color: '#9d9890', roughness: 0.95 }));
+  plaza.rotation.x = -Math.PI / 2;
+  plaza.receiveShadow = true;
+  g.add(plaza);
+  // run-off / bowl floor inside the stands: dark artificial turf
+  const inner = spec.envelope.outline.map(([x, z]) => new THREE.Vector2(x * 0.86, -z * 0.86));
+  const floor = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(inner)), new THREE.MeshStandardMaterial({ color: '#2f5b37', roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.004;
+  floor.receiveShadow = true;
+  g.add(floor);
+
+  const mat = new THREE.MeshStandardMaterial({ color: '#cfc6b8', roughness: 0.9 });
+  const geos: THREE.BufferGeometry[] = [];
+  for (const b of context) {
+    if (b.footprint.length < 3) continue;
+    const shape = new THREE.Shape(b.footprint.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const h = b.height ?? 11;
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);
+    geos.push(geo);
+  }
+  for (const geo of geos) {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+  return g;
+}

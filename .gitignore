@@ -1,0 +1,28 @@
+node_modules/
+dist/
+# Reference photos are re-downloadable with scripts/fetch-commons-photos.py
+# (titles + licences are kept in commons-titles.txt and _meta.json).
+stadiums/*/reference/*.jpg
+stadiums/*/reference/*.jpeg
+stadiums/*/reference/*.JPG
+stadiums/*/reference/*.png
+# Raw capture of the ticketing site (their page + JS bundles); re-create with scripts/capture-page.mjs.
+stadiums/*/reference/leaan/
+# Tifo tooling: Python venv, source videos and everything re-derivable from them.
+tools/.venv/
+tifos/*/media/video/
+tifos/*/analysis/*/frames/
+tifos/*/analysis/*/sheets/
+tifos/*/analysis/*/seatcolors/*-samples.npz
+asset-sources/.lock
+asset-sources/.import-*/
+tools/asset-library/__pycache__/
+# Not published: third-party research images ("research originals, not cleared textures";
+# asset-sources/web/README.md) and the raw ticketing-site capture. The app needs neither at
+# runtime; index.json keeps every source URL and credit, so they can be re-fetched.
+asset-sources/web/**/*.jpg
+asset-sources/web/**/*.jpeg
+asset-sources/web/**/*.png
+asset-sources/web/**/*.webp
+asset-sources/uh-against-the-scum-red/original.png
+stadiums/*/reference/vivenu/

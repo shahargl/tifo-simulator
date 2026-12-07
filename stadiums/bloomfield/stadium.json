@@ -1,0 +1,1245 @@
+{
+  "specVersion": "0.1",
+  "id": "bloomfield",
+  "name": {
+    "en": "Bloomfield Stadium",
+    "he": "אצטדיון בלומפילד"
+  },
+  "status": {
+    "describes": "As rebuilt 2016–2019 (Mansfeld-Kehat), seat plan as sold for the 2026/27 season",
+    "asOf": "2026-12-06"
+  },
+  "location": {
+    "lat": 32.0517704,
+    "lon": 34.7615772,
+    "address": {
+      "en": "5 HaTkuma St, Tel Aviv-Yafo",
+      "he": "רחוב התקומה 5, תל אביב-יפו"
+    },
+    "city": "Tel Aviv-Yafo",
+    "country": "IL",
+    "timezone": "Asia/Jerusalem"
+  },
+  "frame": {
+    "plusX": "north end (Gates 4/5)",
+    "plusZ": "east stand (Gates 7/8)",
+    "plusXBearingDeg": 15.88
+  },
+  "stands": {
+    "west": {
+      "name": {
+        "en": "Gate 2–13",
+        "he": "שער 2-13"
+      },
+      "short": "2–13",
+      "role": "Main stand along the touchline (VIP, press, players' tunnel)"
+    },
+    "north": {
+      "name": {
+        "en": "Gate 4–5",
+        "he": "שער 4-5"
+      },
+      "short": "4–5",
+      "role": "Behind the goal — Ultras Hapoel"
+    },
+    "east": {
+      "name": {
+        "en": "Gate 7–8",
+        "he": "שער 7-8"
+      },
+      "short": "7–8",
+      "role": "Across the field, two tiers"
+    },
+    "south": {
+      "name": {
+        "en": "Gate 10–11",
+        "he": "שער 10-11"
+      },
+      "short": "10–11",
+      "role": "Behind the goal — Maccabi ultras"
+    }
+  },
+  "facts": {
+    "capacity": 29400,
+    "executiveSuites": 10,
+    "opened": "1962-10-13",
+    "rebuilt": "2016–2019",
+    "architects": [
+      "Mansfeld-Kehat Architects (2019)",
+      "M. Galpaz & S. Shvartz (1962)"
+    ],
+    "owner": "Tel Aviv-Yafo Municipality",
+    "operator": "Sport Palaces Tel Aviv-Yafo (היכלי הספורט)",
+    "tenants": [
+      {
+        "club": "Hapoel Tel Aviv",
+        "homeEnd": "north",
+        "ultras": "Ultras Hapoel — Gate 5"
+      },
+      {
+        "club": "Maccabi Tel Aviv",
+        "homeEnd": "south",
+        "ultras": "Maccabi Fanatics — Gate 11"
+      },
+      {
+        "club": "Bnei Yehuda"
+      }
+    ],
+    "costNIS": 500000000
+  },
+  "pitch": {
+    "length": 105,
+    "width": 68,
+    "grass": {
+      "length": 112.2,
+      "width": 72.3
+    },
+    "surface": "hybrid grass",
+    "mowing": {
+      "pattern": "transverse-stripes",
+      "stripes": 18
+    },
+    "lineWidth": 0.12
+  },
+  "seatPlan": {
+    "source": "vivenu",
+    "file": "derived/seatplan.json",
+    "build": "node scripts/fetch-vivenu-seatmap.mjs 6a1fcae68a44aa41bad134c1 stadiums/bloomfield/reference/vivenu && node scripts/build-seatmap.mjs stadiums/bloomfield",
+    "calibration": {
+      "unitsPerBackgroundPx": 6,
+      "goalLinesPx": [
+        794.5,
+        1960.5
+      ],
+      "touchLinesPx": [
+        811.5,
+        1582.5
+      ],
+      "flipX": false,
+      "flipZ": false,
+      "excludeSections": [
+        "-313-"
+      ],
+      "squashedRowDepth": 0.55,
+      "repairRowDepth": 0.75,
+      "stairMargin": 0.55,
+      "maxSeatPitch": 0.56
+    },
+    "vomitories": {
+      "minGap": 3.8,
+      "maxGap": 8.5,
+      "minRows": 3,
+      "tierStartRows": [
+        7,
+        27
+      ]
+    },
+    "rowNumbering": "Rows count from the pitch per stand: 1–5 = the front 'silver' strip (2xx blocks), row 6 = lateral gangway, 7+ = main tier (3xx). East upper tier continues at row 27 (row 26 = concourse).",
+    "seatNumbering": "Seat numbers run continuously across all blocks served by one entrance (e.g. entrance 46 → seats 160–189 in row 33), as printed on the stair risers ('197-185').",
+    "standOfGate": {
+      "13": "west",
+      "1": "west",
+      "VIP": "west",
+      "עיתונאים": "west",
+      "2": "west",
+      "4": "north",
+      "5": "north",
+      "7": "east",
+      "7/8": "east",
+      "8": "east",
+      "10": "south",
+      "11": "south"
+    }
+  },
+  "profiles": {
+    "stands": {
+      "west": [
+        {
+          "rows": [
+            1,
+            6
+          ],
+          "y0": 0.9,
+          "riser": 0.3
+        },
+        {
+          "rows": [
+            7,
+            49
+          ],
+          "y0": 3.0,
+          "riser": 0.43
+        }
+      ],
+      "north": [
+        {
+          "rows": [
+            1,
+            6
+          ],
+          "y0": 0.9,
+          "riser": 0.32
+        },
+        {
+          "rows": [
+            7,
+            42
+          ],
+          "y0": 3.0,
+          "riser": 0.45
+        }
+      ],
+      "south": [
+        {
+          "rows": [
+            1,
+            6
+          ],
+          "y0": 0.9,
+          "riser": 0.32
+        },
+        {
+          "rows": [
+            7,
+            42
+          ],
+          "y0": 3.0,
+          "riser": 0.45
+        }
+      ],
+      "east": [
+        {
+          "rows": [
+            1,
+            6
+          ],
+          "y0": 0.9,
+          "riser": 0.32
+        },
+        {
+          "rows": [
+            7,
+            25
+          ],
+          "y0": 3.0,
+          "riser": 0.42
+        },
+        {
+          "rows": [
+            27,
+            56
+          ],
+          "y0": 14.8,
+          "riser": 0.56
+        }
+      ]
+    },
+    "sectionOverrides": [
+      {
+        "sections": [
+          "304",
+          "305",
+          "306"
+        ],
+        "rows": [
+          1,
+          9
+        ],
+        "y0": 9.9,
+        "riser": 0.42,
+        "note": "Platinum/Premium deck"
+      },
+      {
+        "sections": [
+          "Premium BOX 1",
+          "Premium BOX 2",
+          "Premium BOX 3",
+          "Premium BOX 4",
+          "Premium BOX 5",
+          "Premium BOX 6",
+          "Premium BOX 7",
+          "Premium BOX 8",
+          "Premium BOX 9",
+          "Premium BOX 10"
+        ],
+        "rows": [
+          1,
+          3
+        ],
+        "y0": 14.0,
+        "riser": 0.35,
+        "note": "Skybox balconies"
+      },
+      {
+        "sections": [
+          "MEDIA",
+          "VIP A",
+          "VIP B"
+        ],
+        "rows": [
+          1,
+          7
+        ],
+        "y0": 17.8,
+        "riser": 0.4,
+        "note": "Press tribune under the canopy"
+      },
+      {
+        "sections": [
+          "216"
+        ],
+        "rows": [
+          6,
+          9
+        ],
+        "y0": 2.45,
+        "riser": 0.12,
+        "note": "The official map draws 216 rows 6–9 (100 seats, entrance 45) squeezed into the 1.8 m between the front strip and 316 row 7 — 4 rows at 0.3 m. Kept where drawn, on low steps; real arrangement unconfirmed."
+      }
+    ]
+  },
+  "gates": [
+    {
+      "id": "13",
+      "entrances": "21–23",
+      "stand": "west",
+      "blocks": [
+        "201",
+        "202",
+        "203",
+        "300",
+        "301",
+        "302",
+        "303"
+      ],
+      "planGates": [
+        "13"
+      ],
+      "seats": 3149,
+      "use": "Hapoel and Maccabi"
+    },
+    {
+      "id": "1",
+      "entrances": "24–27",
+      "stand": "west",
+      "blocks": [
+        "204",
+        "205",
+        "206",
+        "304",
+        "305",
+        "306"
+      ],
+      "planGates": [
+        "1",
+        "VIP",
+        "עיתונאים"
+      ],
+      "seats": 1316,
+      "split": {
+        "Gold": 470,
+        "Platinum": 458,
+        "Boxes": 150,
+        "Press": 238
+      },
+      "use": "Gold, Platinum, press tribune, skyboxes"
+    },
+    {
+      "id": "2",
+      "entrances": "28–30",
+      "stand": "west",
+      "blocks": [
+        "207",
+        "208",
+        "209",
+        "307",
+        "308",
+        "309",
+        "310"
+      ],
+      "planGates": [
+        "2"
+      ],
+      "seats": 3130,
+      "use": "Hapoel and Maccabi"
+    },
+    {
+      "id": "4/5",
+      "entrances": "41–48",
+      "stand": "north",
+      "blocks": [
+        "214",
+        "215",
+        "216",
+        "217",
+        "311",
+        "312",
+        "313",
+        "314",
+        "315",
+        "316",
+        "317",
+        "318"
+      ],
+      "planGates": [
+        "4",
+        "5"
+      ],
+      "seats": 4842,
+      "use": "Hapoel home end (Ultras Hapoel); away fans in Maccabi matches"
+    },
+    {
+      "id": "7",
+      "entrances": "71–74",
+      "stand": "east",
+      "blocks": [
+        "221",
+        "222",
+        "223",
+        "224",
+        "319",
+        "320",
+        "321",
+        "322",
+        "323",
+        "324",
+        "419",
+        "420",
+        "421",
+        "422",
+        "423",
+        "424"
+      ],
+      "planGates": [
+        "7"
+      ],
+      "seats": 5338,
+      "use": "Hapoel and Maccabi; family area 419–422"
+    },
+    {
+      "id": "7/8",
+      "entrances": "75–76",
+      "stand": "east",
+      "blocks": [
+        "225",
+        "325",
+        "425"
+      ],
+      "planGates": [
+        "7/8"
+      ],
+      "seats": 1130,
+      "use": "Hapoel and Maccabi"
+    },
+    {
+      "id": "8",
+      "entrances": "77–80",
+      "stand": "east",
+      "blocks": [
+        "226",
+        "227",
+        "228",
+        "229",
+        "326",
+        "327",
+        "328",
+        "329",
+        "330",
+        "331",
+        "426",
+        "427",
+        "428",
+        "429",
+        "430",
+        "431"
+      ],
+      "planGates": [
+        "8"
+      ],
+      "seats": 5342,
+      "use": "Maccabi and Hapoel"
+    },
+    {
+      "id": "10/11",
+      "entrances": "101–108",
+      "stand": "south",
+      "blocks": [
+        "233",
+        "234",
+        "235",
+        "236",
+        "332",
+        "333",
+        "334",
+        "335",
+        "336",
+        "337",
+        "338",
+        "339"
+      ],
+      "planGates": [
+        "10",
+        "11"
+      ],
+      "seats": 4861,
+      "use": "Maccabi home end (Maccabi Fanatics); away fans in Hapoel matches"
+    }
+  ],
+  "seating": {
+    "seatSize": {
+      "width": 0.44,
+      "backHeight": 0.42,
+      "depth": 0.4
+    },
+    "palette": [
+      {
+        "id": "violet",
+        "name": "Violet",
+        "hex": "#4e3f97"
+      },
+      {
+        "id": "ivory",
+        "name": "Ivory",
+        "hex": "#e4dccd"
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "hex": "#3c3c46"
+      },
+      {
+        "id": "silver",
+        "name": "Silver grey",
+        "hex": "#9a99a0"
+      }
+    ],
+    "pattern": {
+      "type": "stochastic-gradient",
+      "seed": 1962,
+      "stops": [
+        {
+          "t": 0.0,
+          "weights": {
+            "violet": 34,
+            "graphite": 30,
+            "silver": 20,
+            "ivory": 16
+          }
+        },
+        {
+          "t": 0.55,
+          "weights": {
+            "violet": 26,
+            "graphite": 14,
+            "silver": 22,
+            "ivory": 38
+          }
+        },
+        {
+          "t": 1.0,
+          "weights": {
+            "violet": 12,
+            "graphite": 4,
+            "silver": 14,
+            "ivory": 70
+          }
+        }
+      ]
+    }
+  },
+  "envelope": {
+    "outline": [
+      [
+        86.9,
+        -32.8
+      ],
+      [
+        87.5,
+        -23.1
+      ],
+      [
+        88.8,
+        1.8
+      ],
+      [
+        86.0,
+        25.7
+      ],
+      [
+        84.4,
+        40.1
+      ],
+      [
+        80.4,
+        56.4
+      ],
+      [
+        74.7,
+        67.4
+      ],
+      [
+        70.8,
+        74.9
+      ],
+      [
+        52.5,
+        88.3
+      ],
+      [
+        22.4,
+        92.4
+      ],
+      [
+        -8.8,
+        93.2
+      ],
+      [
+        -33.3,
+        91.1
+      ],
+      [
+        -54.3,
+        87.4
+      ],
+      [
+        -70.1,
+        78.5
+      ],
+      [
+        -82.4,
+        60.3
+      ],
+      [
+        -88.0,
+        19.9
+      ],
+      [
+        -89.4,
+        -9.8
+      ],
+      [
+        -83.6,
+        -44.2
+      ],
+      [
+        -71.9,
+        -71.4
+      ],
+      [
+        -53.7,
+        -88.4
+      ],
+      [
+        -32.8,
+        -94.0
+      ],
+      [
+        -8.0,
+        -95.7
+      ],
+      [
+        21.5,
+        -95.2
+      ],
+      [
+        52.8,
+        -89.3
+      ],
+      [
+        67.9,
+        -77.8
+      ],
+      [
+        79.5,
+        -60.5
+      ]
+    ],
+    "outlineSource": "OpenStreetMap way 1019033128 (leisure=stadium), transformed by scripts/osm-to-frame.mjs",
+    "soffitHeight": 9.5,
+    "soffitInset": 3.5,
+    "girdleHeight": {
+      "ends": 15.0,
+      "sides": 18.0,
+      "zigzag": 2.2
+    },
+    "crownHeight": {
+      "ends": 19.0,
+      "sides": 29.0
+    },
+    "crownClearance": 2.2,
+    "colonnade": {
+      "spacing": 8.5,
+      "diameter": 1.1,
+      "inset": 4.5
+    },
+    "balcony": {
+      "height": 5.6,
+      "depth": 3.0
+    },
+    "groundFloorInset": 7.5,
+    "colors": {
+      "skin": "#f2f1ee",
+      "soffit": "#d9d8d4",
+      "columns": "#f4f4f2",
+      "glazing": "#2c3138"
+    }
+  },
+  "structures": {
+    "pylons": [
+      {
+        "id": "NW",
+        "at": [
+          74.0,
+          -60.0
+        ],
+        "diameter": 6.0,
+        "height": 27.0
+      },
+      {
+        "id": "NE",
+        "at": [
+          75.0,
+          58.0
+        ],
+        "diameter": 6.0,
+        "height": 27.0
+      },
+      {
+        "id": "SE",
+        "at": [
+          -76.0,
+          58.0
+        ],
+        "diameter": 6.0,
+        "height": 27.0
+      },
+      {
+        "id": "SW",
+        "at": [
+          -76.0,
+          -60.0
+        ],
+        "diameter": 6.0,
+        "height": 27.0
+      }
+    ],
+    "arches": [
+      {
+        "id": "west-arch",
+        "side": "west",
+        "from": [
+          -76.0,
+          -60.0
+        ],
+        "to": [
+          74.0,
+          -60.0
+        ],
+        "springHeight": 27.0,
+        "crownHeight": 38.0,
+        "flatLength": 70.0,
+        "depth": 8.0,
+        "width": 3.2,
+        "panel": 6.0,
+        "floodlights": 56
+      },
+      {
+        "id": "east-arch",
+        "side": "east",
+        "from": [
+          75.0,
+          58.0
+        ],
+        "to": [
+          -76.0,
+          58.0
+        ],
+        "springHeight": 27.0,
+        "crownHeight": 38.0,
+        "flatLength": 70.0,
+        "depth": 8.0,
+        "width": 3.2,
+        "panel": 6.0,
+        "floodlights": 64
+      }
+    ],
+    "canopies": [
+      {
+        "id": "west-canopy",
+        "side": "west",
+        "x": [
+          -27.0,
+          27.0
+        ],
+        "z": [
+          -46.0,
+          -84.0
+        ],
+        "height": [
+          29.5,
+          27.5
+        ],
+        "depth": 2.6
+      }
+    ],
+    "lounges": [
+      {
+        "id": "west-hospitality",
+        "x": [
+          -21.5,
+          21.0
+        ],
+        "z": [
+          -49.0,
+          -58.2
+        ],
+        "floor": 4.9,
+        "top": 9.6,
+        "glazingSetback": 1.6
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "players-tunnel",
+        "x": [
+          -4.8,
+          2.0
+        ],
+        "z": [
+          -42.4,
+          -49.0
+        ],
+        "height": 4.9,
+        "opening": {
+          "width": 4.6,
+          "height": 3.0
+        }
+      }
+    ],
+    "stages": [
+      {
+        "id": "ultras-hapoel-capo",
+        "entrance": "44",
+        "near": [
+          66.0,
+          -7.7
+        ],
+        "railHeight": 1.15,
+        "banner": {
+          "text": "ULTRAS HAPOEL",
+          "color": "#ffffff",
+          "background": "#141414"
+        },
+        "note": "Gate 5 capo stage: the flat roof of vomitory 44 (between blocks 314 and 315), railed, with the group's banner on the front wall"
+      }
+    ],
+    "screens": [
+      {
+        "id": "south-screen",
+        "at": [
+          -80.5,
+          19.4,
+          44.6
+        ],
+        "facing": [
+          0.97,
+          -0.24
+        ],
+        "width": 12.0,
+        "height": 6.75
+      },
+      {
+        "id": "north-screen",
+        "at": [
+          80.5,
+          19.4,
+          -44.6
+        ],
+        "facing": [
+          -0.97,
+          0.24
+        ],
+        "width": 12.0,
+        "height": 6.75
+      }
+    ],
+    "boards": {
+      "height": 0.9,
+      "offset": 3.6
+    },
+    "dugouts": [
+      {
+        "centreX": -12.0,
+        "length": 14.0,
+        "z": -37.4
+      },
+      {
+        "centreX": 12.0,
+        "length": 14.0,
+        "z": -37.4
+      }
+    ],
+    "goals": {
+      "width": 7.32,
+      "height": 2.44,
+      "depth": 2.2
+    }
+  },
+  "fanZones": [
+    {
+      "id": "ultras-hapoel",
+      "name": "Ultras Hapoel",
+      "gate": "4/5",
+      "blocks": [
+        "216",
+        "316",
+        "317",
+        "318"
+      ],
+      "color": "#d71920",
+      "note": "Gate 5 — Hapoel's home end core (exact block extent to confirm)"
+    },
+    {
+      "id": "maccabi-fanatics",
+      "name": "Maccabi Fanatics",
+      "gate": "10/11",
+      "blocks": [
+        "236",
+        "336",
+        "337",
+        "338",
+        "339"
+      ],
+      "color": "#ffd200",
+      "note": "Gate 11 — Maccabi's home end core (exact block extent to confirm)"
+    },
+    {
+      "id": "family",
+      "name": "Family stand",
+      "gate": "7",
+      "blocks": [
+        "419",
+        "420",
+        "421",
+        "422"
+      ],
+      "color": "#7b64ff",
+      "note": "Per Maccabi club site and the vivenu category '419-422 מזרחי - יציע משפחות'"
+    }
+  ],
+  "references": {
+    "sources": [
+      {
+        "id": "vivenu",
+        "title": "Official seat map (vivenu, sold via tickets.leaan.net) — Hapoel Tel Aviv 26/27 season ticket event",
+        "url": "https://tickets.leaan.net/event/-26-27-4alcn4",
+        "retrieved": "2026-12-06"
+      },
+      {
+        "id": "enwiki",
+        "title": "Bloomfield Stadium — English Wikipedia (gates table, capacity)",
+        "url": "https://en.wikipedia.org/wiki/Bloomfield_Stadium",
+        "retrieved": "2026-12-06",
+        "license": "CC BY-SA 4.0"
+      },
+      {
+        "id": "hewiki",
+        "title": "אצטדיון בלומפילד — Hebrew Wikipedia (pitch, VIP split)",
+        "url": "https://he.wikipedia.org/wiki/%D7%90%D7%A6%D7%98%D7%93%D7%99%D7%95%D7%9F_%D7%91%D7%9C%D7%95%D7%9E%D7%A4%D7%99%D7%9C%D7%93",
+        "retrieved": "2026-12-06",
+        "license": "CC BY-SA 4.0"
+      },
+      {
+        "id": "osm",
+        "title": "OpenStreetMap — stadium way 1019033128, pitch way 852310281, context buildings",
+        "url": "https://www.openstreetmap.org/way/1019033128",
+        "retrieved": "2026-12-06",
+        "license": "ODbL 1.0"
+      },
+      {
+        "id": "maccabi",
+        "title": "Maccabi Tel Aviv — Bloomfield Stadium seating sections",
+        "url": "https://www.maccabi-tlv.co.il/en/the-club/bloomfield-stadium/",
+        "retrieved": "2026-12-06"
+      },
+      {
+        "id": "commons",
+        "title": "Wikimedia Commons — Category:Bloomfield Stadium (photos in reference/)",
+        "url": "https://commons.wikimedia.org/wiki/Category:Bloomfield_Stadium",
+        "retrieved": "2026-12-06"
+      },
+      {
+        "id": "photos",
+        "title": "Measurements read off the reference photos (see references.photos)",
+        "url": "stadiums/bloomfield/reference/",
+        "retrieved": "2026-12-06"
+      },
+      {
+        "id": "fans",
+        "title": "Local knowledge from Hapoel fans (the project owner)",
+        "url": "",
+        "retrieved": "2026-12-06"
+      },
+      {
+        "id": "tifo-video-solve",
+        "title": "Camera solve of tifo video frame t0182 (tifos/2025-26-r01-baim-litrof, YouTube 8vND3kSn0Wk): rays through the screen corners intersected with x = 80.5",
+        "url": "https://www.youtube.com/watch?v=8vND3kSn0Wk",
+        "retrieved": "2026-12-07"
+      }
+    ],
+    "photos": [
+      {
+        "file": "New_Bloomfield_Panorama.jpeg",
+        "shows": "Whole bowl from the north end: west canopy + arch, east lower/upper tiers + floodlight arch, south end + screen",
+        "viewpoint": "north stand, low",
+        "date": "2019",
+        "license": "Public domain",
+        "url": "https://commons.wikimedia.org/wiki/File:New_Bloomfield_Panorama.jpeg"
+      },
+      {
+        "file": "בלומפילד_2019_-_מושבים_א.jpg",
+        "shows": "Seat colours close up, corner pylon carrying the arch foot, screen on legs, white wave of the end wall, stair marker 'row 29 / seats 197–185'",
+        "viewpoint": "SE corner, upper rows",
+        "date": "2019-09-19",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/Category:Bloomfield_Stadium"
+      },
+      {
+        "file": "Bloomfield_Stadium_Maccabi_2019_1.jpg",
+        "shows": "Card tifo in the south end; SE screen position; east tiers and boxes",
+        "viewpoint": "east upper tier looking south",
+        "date": "2019-09-21",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bloomfield_Stadium_Maccabi_2019_1.jpg"
+      },
+      {
+        "file": "Hapoel_Bloomfield_2019_c.jpg",
+        "shows": "North end full; NW screen next to the NW pylon",
+        "viewpoint": "lower west, looking north",
+        "date": "2019-08-26",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_c.jpg"
+      },
+      {
+        "file": "Bloomfield_Stadium_January_2022_-_29.jpg",
+        "shows": "West stand elevation: arch, canopy, press/boxes stack",
+        "viewpoint": "east lower tier",
+        "date": "2022-01-21",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bloomfield_Stadium,_January_2022_-_29.jpg"
+      },
+      {
+        "file": "Bloomfield_Stadium_January_2022_-_07.jpg",
+        "shows": "Exterior west facade: faceted white shell, colonnade, gate 2 stair",
+        "viewpoint": "west plaza",
+        "date": "2022-01-21",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Bloomfield_Stadium,_January_2022_-_07.jpg"
+      },
+      {
+        "file": "בלומפילד_2019_-_גשר_תאורה_א.jpg",
+        "shows": "Lighting bridge: triangular truss, floodlights and speakers on the bottom chord",
+        "viewpoint": "upper tier under the arch",
+        "date": "2019-09-19",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/Category:Bloomfield_Stadium"
+      }
+    ]
+  },
+  "provenance": {
+    "/facts": {
+      "status": "verified",
+      "sources": [
+        "enwiki",
+        "hewiki",
+        "maccabi"
+      ]
+    },
+    "/frame/plusXBearingDeg": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ],
+      "note": "Mean bearing of the OSM pitch polygon's long edges"
+    },
+    "/location": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ],
+      "note": "Centre of the OSM pitch polygon"
+    },
+    "/pitch/length": {
+      "status": "verified",
+      "sources": [
+        "hewiki"
+      ]
+    },
+    "/pitch/width": {
+      "status": "verified",
+      "sources": [
+        "hewiki"
+      ]
+    },
+    "/pitch/grass": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ]
+    },
+    "/pitch/mowing": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Stripe count read off 2022 photos; changes with groundskeeping"
+    },
+    "/seatPlan": {
+      "status": "verified",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "Every seat's block, entrance, row, number and plan position comes from the official seat map"
+    },
+    "/seatPlan/calibration/goalLinesPx": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "Pixel columns of the goal lines in the seat map background, found by scanning for the white line"
+    },
+    "/seatPlan/calibration/touchLinesPx": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ]
+    },
+    "/seatPlan/calibration/excludeSections": {
+      "status": "estimated",
+      "note": "'-313-' (62 seats, gate 4) is a hidden designer section drawn on the goal line, which is physically impossible; excluded"
+    },
+    "/seatPlan/calibration/maxSeatPitch": {
+      "status": "estimated",
+      "note": "The map packs seat dots at ≈0.37–0.46 m; rows are respread to fill their official block outline (median result 0.47 m)"
+    },
+    "/seatPlan/calibration/repairRowDepth": {
+      "status": "estimated",
+      "note": "Blocks 214–216 and MEDIA are drawn with rows squashed to 0.3–0.5 m; spread to 0.75 m"
+    },
+    "/profiles": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Row heights (rake) are not published. Read off photos: front strip ≈17°, main tiers ≈28–30°, east upper ≈34°. Replace with section drawings when available."
+    },
+    "/gates": {
+      "status": "verified",
+      "sources": [
+        "enwiki"
+      ],
+      "note": "Gate totals sum to 29,108 (Wikipedia) vs 29,820 seats in the 2026 seat map; the seat map is authoritative for geometry"
+    },
+    "/gates/1/split": {
+      "status": "verified",
+      "sources": [
+        "hewiki"
+      ],
+      "note": "470 + 458 + 150 + 238 = 1,316 exactly"
+    },
+    "/seating/palette": {
+      "status": "derived",
+      "sources": [
+        "photos"
+      ],
+      "note": "Colour sampling of sunlit seats in the 2019 and 2024 photos"
+    },
+    "/seating/pattern": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Random 'pixel' mix getting lighter toward the top of each stand, as in photos. The real per-seat colour layout is unknown."
+    },
+    "/seating/seatSize": {
+      "status": "estimated"
+    },
+    "/envelope/outline": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ]
+    },
+    "/envelope": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Facet heights, soffit, colonnade spacing read off exterior photos; no elevations published"
+    },
+    "/structures": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Pylon, arch, canopy and screen positions/heights read off photos; no drawings published"
+    },
+    "/fanZones": {
+      "status": "estimated",
+      "sources": [
+        "enwiki",
+        "maccabi",
+        "vivenu"
+      ]
+    },
+    "/structures/tunnels": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "Gold block 205 skips seats 34–42 in every row (x −5.2…2.4 m) on the halfway line between the dugouts: the players' tunnel. Height/opening estimated."
+    },
+    "/structures/lounges": {
+      "status": "estimated",
+      "sources": [
+        "vivenu",
+        "photos"
+      ],
+      "note": "The seat map leaves a 9.5 m gap between Gold row 11 (z −48.6, y 4.7) and Premium row 1 (z −58.4, y 9.9) while blocks 303/307 fill it with rows 12–22; photos show a glazed hospitality level there. Façade position and heights estimated."
+    },
+    "/structures/stages": {
+      "status": "verified",
+      "sources": [
+        "photos"
+      ],
+      "note": "Position from the seat plan (vomitory 44 = 314|315 gap, rows 7–12); form from fan photos supplied by the user (railed vomitory roof, banner below)."
+    },
+    "/seatPlan/vomitories": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "Tunnel mouths are where the official seat map leaves ≥3.8 m between neighbouring seats for ≥3 rows from the front of a tier."
+    },
+    "/stands": {
+      "status": "verified",
+      "sources": [
+        "fans"
+      ],
+      "note": "How the stands are called by fans: by their gates (user)"
+    },
+    "/structures/screens": {
+      "status": "derived",
+      "sources": [
+        "tifo-video-solve"
+      ],
+      "note": "North screen face centre (80.5, 19.4, −44.6) measured from the solved camera (RMS 1.1 px), assuming the face lies near x = 80.5; outer frame height 7.5 m matches 6.75 m + frame. South screen placed by point symmetry — not yet measured."
+    }
+  },
+  "crowds": [
+    {
+      "id": "hapoel-home",
+      "file": "crowds/hapoel-home.json"
+    }
+  ]
+}

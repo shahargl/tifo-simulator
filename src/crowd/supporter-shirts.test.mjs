@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+import {isSupporterShirt, loadSupporterShirts} from './supporter-shirts.ts';
+import {buildSeatStore} from '../geometry/seatplan.ts';
+import {buildFanGeometry, PART} from './body.ts';
+import {generateCrowd} from './generate.ts';
+
+const read = p => JSON.parse(readFileSync(new URL(p,import.meta.url)));
+const catalog = read('../../public/supporter-wear/shirts/manifest.json').shirts;
+const names = catalog.map(s => s.id);
+const plain = new Set(['red-tee', 'white-tee', 'black-tee', 'casual-jacket', 'red-hoodie']);
+
+test('all photographed kits keep their own torso when foreground actors are selected',()=>{
+  assert.deepEqual(names.slice(0,3),['uh-against-the-scum-red','uh-ten-years-black','uh-red-army-star']);
+  assert.ok(names.includes('club-fc-home-2021-22') && names.includes('uh-shop-ultras-99-striped'));
+  assert.equal(new Set(names).size,names.length);
+  assert.ok(names.every(isSupporterShirt));
+  assert.ok([...plain,'hapoel-home','ultras-tee','unknown-kit','__proto__'].every(id=>!isSupporterShirt(id)));
+});
+
+test('a missing garment falls back independently; plain fabric is drawn before any artwork',async t=>{
+  const rows=names.map((id,i)=>({id,name:id,texture:`/supporter-wear/shirts/${i}.png`,sleeveColor:'#880022'}));
+  t.mock.method(globalThis,'fetch',async()=>Response.json({version:1,shirts:rows}));
+  const orig=Object.getOwnPropertyDescriptor(globalThis,'Image');
+  Object.defineProperty(globalThis,'Image',{configurable:true,value:class {
+    async decode(){if(this.src.endsWith('/1.png')) throw Error('missing');}
+  }});
+  t.after(()=>{if(orig)Object.defineProperty(globalThis,'Image',orig);else delete globalThis.Image;});
+  t.mock.method(console,'warn',()=>{});
+  const shirts=await loadSupporterShirts();
+  for(const [i,s] of shirts.entries()){
+    const calls=[];
+    const ctx={fillRect(){calls.push('fabric');},drawImage(img){calls.push(img.src);}};
+    s.draw(ctx,256,256,0);
+    assert.equal(s.id,names[i]);
+    assert.equal(ctx.fillStyle,rows[i].sleeveColor);
+    assert.deepEqual(calls,i===1?['fabric']:['fabric',rows[i].texture]);
+  }
+});
+
+test('a missing manifest preserves every outfit slot and its actual sleeve colour',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));
+  t.mock.method(console,'warn',()=>{});
+  const shirts=await loadSupporterShirts();
+  assert.deepEqual(shirts.map(s=>s.id),names);
+  assert.deepEqual(shirts.map(s=>s.sleeveColor),catalog.map(s=>s.sleeveColor));
+});
+
+test('a cached three-shirt manifest does not substitute the first kit for new IDs',async t=>{
+  const cached=catalog.slice(0,3);
+  t.mock.method(globalThis,'fetch',async()=>Response.json({version:1,shirts:cached}));
+  const orig=Object.getOwnPropertyDescriptor(globalThis,'Image');
+  Object.defineProperty(globalThis,'Image',{configurable:true,value:class {async decode(){}}});
+  t.after(()=>{if(orig)Object.defineProperty(globalThis,'Image',orig);else delete globalThis.Image;});
+  const shirts=await loadSupporterShirts();
+  assert.deepEqual(shirts.map(s=>s.id),names);
+  const draws=[];
+  shirts.forEach(shirt=>shirt.draw({fillRect(){},drawImage(img){draws.push(img.src);}},256,256,0));
+  assert.deepEqual(draws,cached.map(s=>s.texture));
+  assert.deepEqual(shirts.map(s=>s.sleeveColor),catalog.map(s=>s.sleeveColor));
+});
+
+test('deterministic home match assignment follows stand rules rather than redressing the whole stadium',()=>{
+  const path='../../stadiums/bloomfield/';
+  const store=buildSeatStore(read(path+'stadium.json'),read(path+'derived/seatplan.json'));
+  const profile=read(path+'crowds/hapoel-home.json'), fans=generateCrowd(store,profile);
+  const ids=new Set(names);
+  // Check configured possibilities too: a rare made-up design might not be sampled by seed 1.
+  for(const outfitWeights of [profile.base,...profile.zones].map(z=>z.outfits).filter(Boolean)){
+    assert.ok(Object.keys(outfitWeights).every(id=>isSupporterShirt(id) || plain.has(id)));
+    assert.ok(Math.abs(Object.values(outfitWeights).reduce((a,b)=>a+b,0)-1)<1e-8);
+  }
+  const summary=scope=>{
+    const section=fans.filter(f=>f.present && scope(f.seat));
+    const worn=section.filter(f=>ids.has(f.outfit));
+    return {share:worn.length/section.length,designs:new Set(worn.map(f=>f.outfit))};
+  };
+  const north=summary(i=>store.stand[i]==='north');
+  const rest=summary(i=>store.stand[i]!=='north');
+  assert.deepEqual(north.designs,ids);
+  assert.ok(north.share>.75 && north.share<.85);
+  assert.ok(rest.share>.5 && rest.share<.65);
+  assert.equal(summary(i=>store.sections[store.section[i]].name==='MEDIA').share,0);
+  assert.deepEqual(generateCrowd(store,profile).map(f=>f.outfit),fans.map(f=>f.outfit));
+});
+
+test('rear-seam triangles do not pull the front print across the back at near or far LOD',()=>{
+  for(const lod of [0,1]){
+    const body=buildFanGeometry(lod),{uv,aPart,position}=body.attributes;
+    for(let i=0;i<body.index.count;i+=3){
+      const tri=[i,i+1,i+2].map(j=>body.index.getX(j));
+      if(tri.some(j=>aPart.getX(j)!==PART.shirt || position.getZ(j)>=-.001))continue;
+      const u=tri.map(j=>uv.getX(j));
+      assert.ok(Math.max(...u)-Math.min(...u)<=.5);
+    }
+    body.dispose();
+  }
+});

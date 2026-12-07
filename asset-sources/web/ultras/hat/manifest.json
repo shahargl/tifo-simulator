@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-shop-europe-bucket",
+      "kind": "hat",
+      "name": "UH 99 On Tour — red bucket hat",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “סט אירופה - כובע”.",
+      "images": [
+        {
+          "file": "uh-shop-europe-bucket/front.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/סט-אירופה-כובע",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_4c34415101f34f61b3950396da166502~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "d3a2560ac8beb913d674a6f34ac560313d80d6a6f561ad5e3c82566baf78d6a6",
+          "view": "front",
+          "quality": "Isolated front; brim shape and small white supporter silhouette clearly visible."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-reversible-embroidered-bucket",
+      "kind": "hat",
+      "name": "Reversible embroidered bucket hat — black / red",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “כובע דו צדדי רקום”. Two distinct embroidered faces of one reversible hat.",
+      "images": [
+        {
+          "file": "uh-shop-reversible-embroidered-bucket/black-side.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/כובע-דו-צדדי-רקום",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_671dafc4b0f4489e8ea62405917f8f83~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1391,
+          "height": 1131,
+          "sha256": "5fe2bf74e82a1cd179b7026d1128edb6997b41f8a6bf1346a8059875459d9204",
+          "view": "black side",
+          "quality": "Oblique shop photo with Hapoel Ultras band and brim visible."
+        },
+        {
+          "file": "uh-shop-reversible-embroidered-bucket/red-side.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/כובע-דו-צדדי-רקום",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_749dcaae04ed4566a12269a633a03655~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1321,
+          "height": 1191,
+          "sha256": "76fd7c18bf52f7ecc8b7034d74fcad4f2fe6871ccad297d36de814119d892f28",
+          "view": "red side",
+          "quality": "Opposite fabric side with embroidered UH shield at front."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-bucket",
+      "kind": "hat",
+      "name": "Ten Years — black bucket hat",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “כובע טמבל; 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-bucket/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/tembel-10years.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "72c472241bab502b479aff72628b891254d1becd57702ae58333a4ba239d486c",
+          "view": "front back and details",
+          "quality": "Distinct skull side and round club badge side, each with a close-up."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-cap",
+      "kind": "hat",
+      "name": "Ten Years — black baseball cap",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “כובע; 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-cap/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/hat-10years.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "a39170031ba665b86949080341729f36bc404468ed4926587865f7b5d4a8cd9b",
+          "view": "front back and details",
+          "quality": "Curved brim, skull embroidery and reverse circular patch shown."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-laurel-beanie",
+      "kind": "hat",
+      "name": "Black laurel-crest beanie",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “כובע גרב”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-laurel-beanie/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/cova_gerev.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 564,
+          "sha256": "27901f2e7d5bf4a654d9d8fae041246ac1b2167de6ef835c25aa4ea79dec9d6c",
+          "view": "front and detail",
+          "quality": "Whole knit hat and enlarged red embroidered laurel patch."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-embroidered-bucket-black",
+      "kind": "hat",
+      "name": "Roundel bucket hat — black",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “כובע טמבל שחור”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-embroidered-bucket-black/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/cova_tembel_black.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "64ebe7c605ecedb92e62dc09cb94ce1cad943f47f00ddcde428283025312f998",
+          "view": "front back and details",
+          "quality": "Round front patch and rear embroidery shown on black fabric."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-embroidered-bucket-red",
+      "kind": "hat",
+      "name": "Roundel bucket hat — red",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “כובע טמבל אדום”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-embroidered-bucket-red/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/cova_tembel_red.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "86ad4649099835f1fce6ab02b923d4a24f0611d3d625b169b20397b9ff7672b8",
+          "view": "front back and details",
+          "quality": "Red colorway and distinct reverse lettering; both embroideries enlarged."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-che-cap",
+      "kind": "hat",
+      "name": "Che portrait — black baseball cap",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “כובע צ'ה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-che-cap/front-back-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/Kova_Che.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "79bc41a9ee0a220fd0bf85ee11c35ccda52da96937335c5864ffe0d866839c45",
+          "view": "front back and detail",
+          "quality": "Front and rear; round portrait detail inset."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-working-class-cap",
+      "kind": "hat",
+      "name": "Working Class embroidered baseball cap",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “כובע בייסבול”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-working-class-cap/front-sides-and-back.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/cap08-09.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 788,
+          "sha256": "95158341f663de587fa639c981ce48702963c80439794a03e17144e2ed8101df",
+          "view": "front sides and back",
+          "quality": "Multi-angle embroidery views; mannequin is not part of product."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-dual-patch-red-bucket",
+      "kind": "hat",
+      "name": "Red bucket hat with round supporter patches",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “כובע טמבל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-dual-patch-red-bucket/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/tembel-red.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1320,
+          "sha256": "180ca25f29bb8781422ab5c85a8efa858bf73f2224b189e0c556d2dbdf9f2878",
+          "view": "front back and details",
+          "quality": "Two round patches enlarged; unworn and mannequin views."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-uhta-cap",
+      "kind": "hat",
+      "name": "UHTA shield — black cap",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “כובע בייסבול”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-uhta-cap/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/cap07-08.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "72f7d471c2bc0e5ac74beb85f30b242e99477b5f73b7aa9f7fedfb7198f26a13",
+          "view": "front back and details",
+          "quality": "Front shield and rear lettering shown in detail."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-uhta-beanie",
+      "kind": "hat",
+      "name": "UHTA shield — red knit hat",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “כובע צמר”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-uhta-beanie/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/wool_hat.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 564,
+          "sha256": "94aa5c7c395ce3da569c7dbd29ee4a1f323dd40757c81fd2ac745cabd8e6fa52",
+          "view": "front and detail",
+          "quality": "Clear enlarged quartered UHTA shield."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-uhta-bucket",
+      "kind": "hat",
+      "name": "UHTA shield — black bucket hat",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “כובע טמבל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-uhta-bucket/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/bob.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 877,
+          "height": 944,
+          "sha256": "e5b302896a52e13dc792a98fc5ed1a6972c2cee3a6f67f8f889e90fd3098b3d8",
+          "view": "front back and details",
+          "quality": "Block-letter shield and reverse lettering with brim visible."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2005-2006-devil-bucket",
+      "kind": "hat",
+      "name": "Black devil bucket hat",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2005/2006 merchandise archive as “כובע טמבל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2005-2006-devil-bucket/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/tembel.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 877,
+          "height": 944,
+          "sha256": "ea880959117888d977b7fb9fea46083f6536a4f0ecc636b57c8fea29ca05e930",
+          "view": "front back and details",
+          "quality": "Dark fabric and rear embroidery are low-contrast, but separate bright devil detail is clear."
+        }
+      ]
+    }
+  ]
+}

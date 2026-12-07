@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gate 4–5 · Supporter lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202021;color:white;font:14px/1.35 system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}aside{position:fixed;inset:auto 12px 12px;max-width:760px;margin:auto;padding:10px 14px;border:1px solid #ffffff36;border-radius:12px;background:#17171bf2;box-shadow:0 3px 20px #0003}
+header,nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:7px}b{letter-spacing:.04em}
+output{color:#e0d9ce;font-size:12px;font-variant-numeric:tabular-nums}button,select{background:#38373b;color:#faf8f4;border:1px solid #ffffff38;border-radius:7px;padding:6px 9px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#922134}button:focus-visible,select:focus-visible{outline:2px solid #f6bf80}
+label{display:flex;gap:5px;align-items:center}#status{position:fixed;inset:12px auto auto 12px;background:#211e20dd;padding:8px 12px;border-radius:8px}#status:empty{display:none}
+#stage{position:absolute;inset:0;margin:auto;width:100vw;height:100dvh}#stage canvas{width:100%;height:100%}
+body.photo{background:#121315}.photo #stage{width:min(100vw,219.74249dvh);height:min(45.5078125vw,100dvh)}
+#source-image,#wipe-line{position:absolute;inset:0;pointer-events:none}#source-image{width:100%;height:100%}#wipe-line{width:1px;background:white;box-shadow:0 0 3px #111}
+#comparison{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;border-top:1px solid #ffffff25;padding-top:7px}.photo #comparison{display:flex}
+#reference-file{max-width:180px;font-size:12px}#photo-note{font-size:12px;color:#ccc}
+@media(max-width:540px){aside{inset:auto 5px 5px;padding:8px}nav{gap:4px}button,select{font-size:12px;padding:5px}}
+</style></head>
+<body>
+<div id="stage"><canvas id="view" aria-label="Three-dimensional supporter preview, drag to orbit"></canvas>
+<img id="source-image" alt="Local reference photograph, clipped by the comparison slider" hidden><span id="wipe-line" hidden></span></div>
+<div id="status" role="status">Loading Gate 4–5…</div>
+<aside><header><b>Gate 4–5 / Supporter lab</b><output id="metrics">Block 315 · entrance 44</output></header>
+<nav aria-label="Preview controls">
+<label>View <select id="camera"><option value="photo">Match photograph</option><option value="seat">My seat</option><option value="next">Next seat</option><option value="front">Facing fans</option><option value="wide">Whole patch</option></select></label>
+<button id="compare" aria-pressed="false">Original bodies</button>
+<button id="crowd" aria-pressed="false">Fill stadium</button>
+<button id="chant" aria-pressed="false">Chant</button>
+<button id="pause" aria-pressed="false">Pause</button>
+<button id="seed">New cast</button>
+</nav><div id="comparison"><button id="reset-shot">Reset shot</button><label>Reference <input id="reference-file" type="file" accept="image/*"></label>
+<label>Wipe <input type="range" id="wipe" min="0" max="100" value="0" disabled></label><span id="photo-note">Optional · stays on this device</span></div></aside>
+<script type="module" src="./preview.ts"></script></body></html>

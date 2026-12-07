@@ -1,0 +1,98 @@
+# Tifo spec
+
+A tifo is one directory under `tifos/`. It holds everything needed to re-simulate a display that
+really happened, plus the evidence it was rebuilt from:
+
+```
+tifos/<season>-<round>-<slug>/          e.g. 2025-26-r01-baim-litrof
+  tifo.json             the spec (below)
+  media/
+    photos/             stills, any source; credited in tifo.json → sources.photos
+    video/              source videos (git-ignored: re-download from the URL in tifo.json)
+  analysis/<video-stem>/   working material from tools/tifo (see TIFO_ANALYSIS.md)
+    shots.json          shot boundaries
+    frames/, sheets/    extracted frames and contact sheets (git-ignored, re-creatable)
+    poses/<frame>.json  hand-picked landmarks + solved camera for a frame
+    masks/              banner masks in a pose's frame
+    triangulated/       hand-matched banner features in two solved frames (<element>-pairs.json)
+    seatcolors/         per-seat readings
+  design/               what the app loads
+    seats.json          palette class per seat (flags/cards)
+    <element>.png       banner artwork (RGBA)
+    <element>.mesh.json banner geometry in the pitch frame
+```
+
+The app lists every directory that has a `tifo.json` (the dev server and the build both generate
+`tifos/index.json`) and loads `?tifo=<id>`. A build ships `tifo.json`, `design/` and the solved
+poses only, never `media/` or `analysis/`.
+
+## tifo.json
+
+| Field | Meaning |
+|---|---|
+| `id`, `title{he,en}` | Directory name; the display's own slogan as the title. |
+| `stadium` | Stadium id under `stadiums/`. Seat ids and the pitch frame come from there. |
+| `stands` | Stands the display covers (`north`, `south`, `east`, `west`). Seats in them show the crowd colour while the tifo is on. |
+| `by`, `match` | Who made it; competition, teams, score, date (null if unknown; say why in `dateNote`). |
+| `palette[]` | Colours in the display. `color` is what the cloth/card really is (used to render). `observed` is how it looked in the footage. `match` is the colour rule the analysis uses to classify video samples; exactly one entry has no `match` and is the fallback ("no display here": bare crowd, gaps). |
+| `elements[]` | The parts of the display, below. |
+| `notOurs[]` | Things in the footage that are not part of the tifo (league ceremony, screen content), so nobody models them by mistake. |
+| `timeline[]` | `{video, t, event}`: what happens when, in source-video seconds. |
+| `sources` | `videos[]` (url, channel, upload date, file, the seconds the tifo spans, camera position, shots file) and `photos[]` (file, viewpoint, credit). |
+| `analysis` | Inputs for tools/tifo: `poses`, `banners[]` (segmentation seeds per drop banner), `occluders[]` (hand-drawn polygons of things in front of seats), `overlayBoxes` (broadcaster logos to keep out of matching), `minVoteShare`, `openIssues`. |
+| `wanted[]` | Material that would make the rebuild better. Ask for it. |
+| `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
+
+### Elements
+
+Every element has `id`, `kind`, `description`, `colors` (palette ids) and a `status`: `designed`
+(from the organisers' own file), `measured` (from footage, with a method), `observed` (seen, not
+yet measured) or `estimated`. A `provisional: true` flag and a `note` say what is still wrong.
+
+| `kind` | What it is | Data |
+|---|---|---|
+| `handFlags` | Flags, one per person | `seatMap` → `design/seats.json` |
+| `cards` | Card display | `seatMap` → `design/seats.json` |
+| `dropBanner` | A large banner or cut-out over the crowd | `artwork` (RGBA png), `mesh` (geometry), `anchor`, `rigging`, `size` |
+| `frontBanner` | Banner hung on a balustrade | `text`, `span {fromEntrance, toEntrance}` |
+| `drape` | Plain cloths over vomitory portals | `entrances[]`, `size`, one colour |
+| `streamers` | Long plastic strips passed down the stand over the fans' heads | `rows [front, back]`, `span`, `strip {widthM, gapM, heldM, hangM}`; colours alternate in `colors` order |
+| `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, count, heldM}`, `colors: [flare]`, optional `from` (video seconds) |
+| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM}` (where the smoke pots stand; `forwardM` sets them down in front of the seats), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `wind` [x, y, z] m/s |
+
+Streamers, pyro and smoke are placed in stand terms (rows and entrance numbers), resolved against the
+stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds
+needs data only. `from` is recorded but not yet played: the app shows a display fully deployed
+(backlog #11).
+
+### design/seats.json
+
+```json
+{ "source": "analysis/<stem>/seatcolors/shot3.json",
+  "palette": { "red": "#d3121f", "white": "#f2efe9", "dark": "#1c1a1d" },
+  "seats":   { "314-12-7": "red", "315-20-3": "white", … },
+  "covered": { "figure": ["315-14-2", …], "banner-baim": [ … ] } }
+```
+
+Keys are seat ids as `seatId()` prints them (`<block>-<row>-<seat>`), so a map survives a rebuild
+of the seat plan. Seats with no entry show the fallback. A hand-made design (for a tifo that has not
+happened yet) is the same file without `source`.
+
+### design/&lt;element&gt;.mesh.json
+
+Written by `extract_banner.py`, for drop and front banners alike:
+
+| field | |
+|---|---|
+| `kind` | `dropBanner` or `frontBanner` |
+| `positions`, `indices` | the measured sheet, pitch frame, metres; quads wound to face the pitch |
+| `uvs` | into `texture` (RGBA: the artwork as paint reflectance, alpha = the sheet's outline) |
+| `st` | sheet coordinates in metres (across, up): the cloth's folds, seams and weave are laid out in them |
+| `support` | per vertex, 1 where the fans hold the sheet, 0 where it hangs free: the app casts the fans nearest the held edge as holders and makes the cloth jiggle there and billow elsewhere |
+| `ropes` | rigging segments `[x0,y0,z0, x1,y1,z1]`; empty when the footage doesn't show any |
+| `size` | `widthM` across, `lengthM` up the sheet, `bottomY`/`topY` |
+| `source` | the pose, frames used and, if measured, the `surface` pairs file |
+
+The app renders it as cloth (`src/tifo/cloth.ts`): the measured shape plus hanging folds, a slow
+billow and hand jiggle, all done in the vertex shader. A fabric normal map with strip seams is laid out in `st`, the back is
+white cloth with the paint glowing through, and the shadow and AO passes see the same shape.

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "club-fc-red-crest-flag",
+      "kind": "flag",
+      "name": "Red two-star crest flag",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Archived product listing for the club flag. A real, wrinkled rectangle with side seams; no flagpole shown.",
+      "images": [
+        {
+          "file": "club-fc-red-crest-flag/front-flat.jpg",
+          "sourcePage": "https://web.archive.org/web/20250523091242/https://shop.htafc.co.il/product/hapoel-flag/",
+          "imageUrl": "https://web.archive.org/web/20250626043323id_/https://shop.htafc.co.il/wp-content/uploads/2025/04/hapoel-flag.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 800,
+          "height": 800,
+          "sha256": "83e1d1da4c409b66ac4cbf083adb6c786610c8d5d674fc1f4436c6c3103b2503",
+          "view": "front flat",
+          "quality": "White club roundel, stars and red field fully visible. Slight perspective and folds."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-hanging-car-pennant",
+      "kind": "flag",
+      "name": "Fringed crest car pennant",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Small cord-hung car ornament, not a stand-sized waving flag. Hand provides scale.",
+      "images": [
+        {
+          "file": "club-fc-hanging-car-pennant/front-suspended.png",
+          "sourcePage": "https://web.archive.org/web/20211001154343/https://shop.htafc.co.il/product/%D7%93%D7%92%D7%9C%D7%95%D7%9F-%D7%95%D7%90%D7%A7%D7%95%D7%9D-%D7%9C%D7%90%D7%95%D7%98%D7%95/",
+          "imageUrl": "https://web.archive.org/web/20210910143932id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/flag1.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1000,
+          "height": 999,
+          "sha256": "6274852a398c016da196e5b1e42c721b20c1fa7e03a5a903dcd18a5d6cbc3053",
+          "view": "front suspended",
+          "quality": "Crest, red-on-white diagonal stripes, fringe and cord are all in frame."
+        }
+      ]
+    }
+  ]
+}

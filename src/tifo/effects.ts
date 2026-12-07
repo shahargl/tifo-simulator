@@ -1,0 +1,655 @@
+/**
+ * The parts of a tifo that aren't cloth on a measured mesh: streamers passed down the stand, hand
+ * flares, and smoke. Each is placed from the spec in stand terms (rows, entrances), so a new tifo
+ * needs data, not code:
+ *
+ *   streamers  { rows: [front, back], span: {fromEntrance, toEntrance}, strip: {widthM, gapM, heldM, hangM}, colors }
+ *   pyro       { placement: {row, fromEntrance, toEntrance, count, heldM}, colors: [flare] }
+ *   smoke      { region: {rows, fromEntrance, toEntrance}, density, riseMps, litBy: [pyro ids], colors: [smoke] }
+ *
+ * Billboards (flares, smoke) live on FX_LAYER: drawn after the AO pass, depth-tested in their own
+ * shaders with a soft fade (render/fx-layer.ts). The streamers are real geometry and take AO.
+ */
+import * as THREE from 'three';
+import type { SeatStore } from '../geometry/seatplan';
+import type { Vomitory } from '../geometry/vomitories';
+import type { StandSide } from '../spec/types';
+import type { TifoElement, TifoSpan, TifoSpec } from './types';
+import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer';
+
+export interface TifoEffects {
+  group: THREE.Group;
+  update(t: number): void;
+  setNight(night: boolean): void;
+  dispose(): void;
+}
+
+// ── the stand's own frame: depth into the stand (away from the pitch) and lateral along it ──
+const OUTWARD: Record<StandSide, { axis: 0 | 2; sign: 1 | -1 }> = {
+  north: { axis: 0, sign: 1 },
+  south: { axis: 0, sign: -1 },
+  east: { axis: 2, sign: 1 },
+  west: { axis: 2, sign: -1 },
+};
+interface StandFrame {
+  axis: 0 | 2;
+  lat: 0 | 2;
+  sign: number;
+}
+const frameOf = (stand: StandSide): StandFrame => {
+  const o = OUTWARD[stand];
+  return { axis: o.axis, lat: o.axis === 0 ? 2 : 0, sign: o.sign };
+};
+const depthOf = (f: StandFrame, p: ArrayLike<number>, k = 0) => f.sign * p[k + f.axis];
+const latOf = (f: StandFrame, p: ArrayLike<number>, k = 0) => p[k + f.lat];
+function world(f: StandFrame, d: number, y: number, s: number, out: number[] | Float32Array, k: number) {
+  out[k + f.axis] = f.sign * d;
+  out[k + f.lat] = s;
+  out[k + 1] = y;
+}
+
+function mulberry32(a: number) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Lateral range between two entrances (their vomitory mouths), or null if either is unknown. */
+function spanRange(span: TifoSpan | undefined, voms: Vomitory[], stand: StandSide, f: StandFrame): [number, number] | null {
+  if (!span) return null;
+  const at = (e: string) => voms.filter((v) => v.stand === stand && v.entrance === e).map((v) => v.mouth[f.lat]);
+  const s = [...at(span.fromEntrance), ...at(span.toEntrance)];
+  if (!at(span.fromEntrance).length || !at(span.toEntrance).length) {
+    console.warn(`tifo: entrance span ${span.fromEntrance}–${span.toEntrance} not found in the ${stand} stand`);
+    return null;
+  }
+  return [Math.min(...s), Math.max(...s)];
+}
+
+function seatsWhere(store: SeatStore, stand: StandSide, f: StandFrame, rows: [number, number] | null, range: [number, number] | null) {
+  const out: number[] = [];
+  for (let i = 0; i < store.count; i++) {
+    if (store.stand[i] !== stand) continue;
+    const r = parseInt(store.row[i], 10);
+    if (rows && !(r >= rows[0] && r <= rows[1])) continue;
+    const s = store.position[3 * i + f.lat];
+    if (range && (s < range[0] || s > range[1])) continue;
+    out.push(i);
+  }
+  return out;
+}
+
+const median = (a: number[]) => {
+  const b = [...a].sort((x, y) => x - y);
+  return b.length ? b[b.length >> 1] : NaN;
+};
+
+// ── streamers ──
+interface Strip {
+  /** rest positions along the strip (n × across × 3), and per-vertex along-distance / across offset */
+  rest: Float32Array;
+  along: Float32Array;
+  start: number; // first vertex in the merged geometry
+  count: number;
+  phase: number;
+  tail: Float32Array; // 0 on the held part, rising to 1 down the loose front end
+}
+
+function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide) {
+  const f = frameOf(stand);
+  const range = spanRange(el.span, voms, stand, f);
+  const rows = el.rows ?? [1, 999];
+  const seats = seatsWhere(store, stand, f, rows, range);
+  const W = el.strip?.widthM ?? 1.6;
+  const gap = el.strip?.gapM ?? 0.35;
+  const held = el.strip?.heldM ?? 2.1;
+  const hang = el.strip?.hangM ?? 1.5;
+  const colors = (el.colors?.length ? el.colors : ['red', 'white']).map(
+    (id) => new THREE.Color(spec.palette.find((p) => p.id === id)?.color ?? id),
+  );
+  if (!seats.length) return null;
+  const lats = seats.map((i) => store.position[3 * i + f.lat]);
+  const s0 = range?.[0] ?? Math.min(...lats);
+  const s1 = range?.[1] ?? Math.max(...lats);
+  const pitch = W + gap;
+  const nStrips = Math.max(1, Math.floor((s1 - s0 + gap) / pitch));
+  const margin = (s1 - s0 - (nStrips * pitch - gap)) / 2;
+  const ACROSS = 3;
+  const STEP = 0.5;
+  const strips: Strip[] = [];
+  const pos: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  const rnd = mulberry32(7);
+  for (let k = 0; k < nStrips; k++) {
+    const sc = s0 + margin + k * pitch + W / 2;
+    // the rake under this strip: per row, the median depth and tread height of its seats
+    const byRow = new Map<number, { d: number[]; y: number[] }>();
+    for (const i of seats) {
+      if (Math.abs(store.position[3 * i + f.lat] - sc) > W / 2 + 0.5) continue;
+      const r = parseInt(store.row[i], 10);
+      const e = byRow.get(r) ?? { d: [], y: [] };
+      e.d.push(depthOf(f, store.position, 3 * i));
+      e.y.push(store.position[3 * i + 1]);
+      byRow.set(r, e);
+    }
+    const prof = [...byRow.entries()].sort((a, b) => a[0] - b[0]).map(([, e]) => [median(e.d), median(e.y) + held]);
+    if (prof.length < 3) continue;
+    // the loose front end hangs down over the first row
+    const [d0, y0] = prof[0];
+    const pts = [[d0 - 0.45, y0 - hang], [d0 - 0.25, y0 - hang * 0.45], ...prof, [prof[prof.length - 1][0] + 0.4, prof[prof.length - 1][1]]];
+    // resample by arc length
+    const cum = [0];
+    for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
+    const L = cum[cum.length - 1];
+    const n = Math.max(2, Math.ceil(L / STEP) + 1);
+    const tailEnd = cum[2];
+    const start = pos.length / 3;
+    const rest = new Float32Array(n * ACROSS * 3);
+    const along = new Float32Array(n * ACROSS);
+    const tail = new Float32Array(n * ACROSS);
+    let seg = 0;
+    const c = colors[k % colors.length];
+    // plastic: a little variation in shade per strip
+    const shade = 0.9 + 0.1 * rnd();
+    for (let j = 0; j < n; j++) {
+      const u = (j / (n - 1)) * L;
+      while (seg < cum.length - 2 && cum[seg + 1] < u) seg++;
+      const a = (u - cum[seg]) / Math.max(1e-6, cum[seg + 1] - cum[seg]);
+      const d = pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * a;
+      const y = pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * a;
+      for (let q = 0; q < ACROSS; q++) {
+        const s = sc + (q / (ACROSS - 1) - 0.5) * W;
+        const v = j * ACROSS + q;
+        world(f, d, y, s, rest, 3 * v);
+        along[v] = u;
+        tail[v] = u < tailEnd ? 1 - u / tailEnd : 0;
+        pos.push(rest[3 * v], rest[3 * v + 1], rest[3 * v + 2]);
+        col.push(c.r * shade, c.g * shade, c.b * shade);
+      }
+    }
+    for (let j = 0; j < n - 1; j++)
+      for (let q = 0; q < ACROSS - 1; q++) {
+        const a = start + j * ACROSS + q;
+        const b = a + ACROSS;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    strips.push({ rest, along, start, count: n * ACROSS, phase: rnd() * Math.PI * 2, tail });
+  }
+  if (!strips.length) return null;
+  const g = new THREE.BufferGeometry();
+  const P = new THREE.Float32BufferAttribute(pos, 3);
+  P.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position', P);
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.name = `tifo-${el.id}`;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  const arr = P.array as Float32Array;
+  const fz = frameOf(stand);
+  let frame = 0;
+  function update(t: number) {
+    // shaken overhead: travelling ripples down each strip, a sideways flutter, the front end swinging
+    for (const st of strips) {
+      for (let v = 0; v < st.count; v++) {
+        const k3 = 3 * (st.start + v);
+        const u = st.along[v];
+        const q = (v % ACROSS) / (ACROSS - 1) - 0.5;
+        const w = Math.sin(u * 1.55 - t * 3.1 + st.phase) * 0.22 + Math.sin(u * 0.6 + t * 1.3 + st.phase * 2.1) * 0.12;
+        const flutter = Math.sin(t * 5.3 + u * 2.2 + st.phase) * 0.12 * q;
+        const swing = st.tail[v] * Math.sin(t * 1.7 + st.phase) * 0.35;
+        arr[k3] = st.rest[3 * v];
+        arr[k3 + 1] = st.rest[3 * v + 1] + w * (1 - st.tail[v]) + flutter;
+        arr[k3 + 2] = st.rest[3 * v + 2];
+        arr[k3 + fz.axis] += fz.sign * swing;
+      }
+    }
+    P.needsUpdate = true;
+    if ((frame++ & 1) === 0) g.computeVertexNormals();
+  }
+  return { mesh, update };
+}
+
+const FLARE_VS = /* glsl */ `
+  uniform float uTime;
+  uniform float uSize;
+  attribute vec3 aOffset;
+  attribute float aSeed;
+  varying vec2 vUv;
+  varying float vFlick;
+  void main() {
+    float fl = 0.78 + 0.22 * sin(uTime * 23.0 + aSeed * 17.0) * sin(uTime * 13.7 + aSeed * 5.0);
+    vFlick = fl;
+    vec4 mv = modelViewMatrix * vec4(aOffset, 1.0);
+    mv.xy += position.xy * uSize * (0.85 + 0.3 * fl);
+    gl_Position = projectionMatrix * mv;
+    vUv = uv;
+  }`;
+const FLARE_FS = /* glsl */ `
+  ${FX_DEPTH_GLSL}
+  uniform vec3 uColor;
+  uniform float uGain;
+  varying vec2 vUv;
+  varying float vFlick;
+  void main() {
+    float r = length(vUv - 0.5) * 2.0;
+    float core = exp(-r * r * 90.0);
+    float halo = exp(-r * r * 7.0) * 0.32;
+    vec3 c = mix(uColor, vec3(1.0, 0.95, 0.82), core) * (core * 3.5 + halo) * vFlick * uGain;
+    float soft = fxSoft(0.4);
+    c *= soft;
+    float a = clamp(core + halo, 0.0, 1.0) * soft;
+    if (a < 0.004) discard;
+    gl_FragColor = vec4(c, a);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+// ── smoke: a puff atlas with depth, so a puff shades like a cloud and not like a disc ──
+/** 2 × 2 atlas of puffs: RG = normal (xy, up = +y), B = thickness, A = coverage. Each puff is a
+ * thickness field (domain-warped noise minus distance), its normals from the field's slope. */
+function puffAtlas() {
+  const T = 128;
+  const N = 2 * T;
+  const data = new Uint8Array(N * N * 4);
+  const hash = (x: number, y: number, s: number) => {
+    const h = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
+    return h - Math.floor(h);
+  };
+  const vnoise = (x: number, y: number, s: number) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (x: number, y: number, s: number) => {
+    let v = 0, amp = 0.5, f = 1;
+    for (let o = 0; o < 4; o++, amp *= 0.5, f *= 2.03) v += amp * vnoise(x * f, y * f, s + o);
+    return v;
+  };
+  for (let variant = 0; variant < 4; variant++) {
+    // a soft, lumpy blob: domain-warped fBm minus distance from the centre, so the rim is ragged
+    // and the inside billows; the top bulges more than the bottom (rising smoke)
+    const H = new Float32Array(T * T);
+    for (let j = 0; j < T; j++)
+      for (let i = 0; i < T; i++) {
+        const x = ((i + 0.5) / T) * 2 - 1, y = ((j + 0.5) / T) * 2 - 1;
+        const wx = fbm(x * 1.6 + 3.1, y * 1.6, variant * 5.3) - 0.5;
+        const wy = fbm(x * 1.6, y * 1.6 + 7.7, variant * 5.3 + 2) - 0.5;
+        const n = fbm(x * 1.8 + wx * 1.2 + 11, y * 1.8 + wy * 1.2, variant * 9.1);
+        const r = Math.hypot(x, y * (y < 0 ? 1.25 : 0.95));
+        H[j * T + i] = Math.max(0, n * 1.25 + 0.42 - r * 1.2);
+      }
+    // normals from a blurred copy: broad billows, not a crumpled surface
+    const B = new Float32Array(T * T);
+    const R = 4;
+    for (let j = 0; j < T; j++)
+      for (let i = 0; i < T; i++) {
+        let acc = 0, cnt = 0;
+        for (let dj = -R; dj <= R; dj += 2)
+          for (let di = -R; di <= R; di += 2) {
+            const jj = Math.min(T - 1, Math.max(0, j + dj)), ii = Math.min(T - 1, Math.max(0, i + di));
+            acc += H[jj * T + ii];
+            cnt++;
+          }
+        B[j * T + i] = acc / cnt;
+      }
+    const ox = (variant % 2) * T, oy = Math.floor(variant / 2) * T;
+    for (let j = 0; j < T; j++)
+      for (let i = 0; i < T; i++) {
+        const h = H[j * T + i];
+        const hx = (B[j * T + Math.min(T - 1, i + 1)] - B[j * T + Math.max(0, i - 1)]) * T * 0.3;
+        const hy = (B[Math.min(T - 1, j + 1) * T + i] - B[Math.max(0, j - 1) * T + i]) * T * 0.3;
+        const l = Math.hypot(hx, hy, 1);
+        // no hard edge at the tile border
+        const edge = Math.min(i, j, T - 1 - i, T - 1 - j) / (T * 0.08);
+        const cover = THREE.MathUtils.smoothstep(h, 0.02, 0.2) * Math.min(1, edge);
+        const p = 4 * ((oy + j) * N + ox + i);
+        data[p] = Math.round((-hx / l * 0.5 + 0.5) * 255);
+        data[p + 1] = Math.round((-hy / l * 0.5 + 0.5) * 255);
+        data[p + 2] = Math.round(Math.min(1, h / 0.6) * 255);
+        data[p + 3] = Math.round(cover * 255);
+      }
+  }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.colorSpace = THREE.NoColorSpace;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+const SMOKE_VS = /* glsl */ `
+  attribute vec3 aPos;
+  attribute vec4 aData;     // size (m), opacity, flare glow, rotation
+  attribute float aVariant;
+  varying vec2 vUv;
+  varying float vAlpha;
+  varying float vGlow;
+  varying vec2 vRot;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(aPos, 1.0);
+    float c = cos(aData.w), s = sin(aData.w);
+    mv.xy += mat2(c, s, -s, c) * position.xy * aData.x;
+    gl_Position = projectionMatrix * mv;
+    vUv = (uv + vec2(mod(aVariant, 2.0), floor(aVariant / 2.0))) * 0.5;
+    vAlpha = aData.y;
+    vGlow = aData.z;
+    vRot = vec2(c, s);
+  }`;
+const SMOKE_FS = /* glsl */ `
+  ${FX_DEPTH_GLSL}
+  uniform sampler2D uMap;
+  uniform vec3 uLightDir;   // view space, toward the key light
+  uniform vec3 uKey;
+  uniform vec3 uAmbient;
+  uniform vec3 uSmoke;
+  uniform vec3 uGlowColor;
+  uniform float uGlowGain;
+  uniform float uGlowMix;
+  varying vec2 vUv;
+  varying float vAlpha;
+  varying float vGlow;
+  varying vec2 vRot;
+  void main() {
+    vec4 t = texture2D(uMap, vUv);
+    float a = t.a * vAlpha * fxSoft(2.5);
+    if (a < 0.004) discard;
+    vec2 nxy = mat2(vRot.x, vRot.y, -vRot.y, vRot.x) * (t.rg * 2.0 - 1.0);
+    vec3 n = normalize(vec3(nxy, sqrt(max(0.0, 1.0 - dot(nxy, nxy)))));
+    float thick = t.b;
+    // smoke scatters: wrapped key light, and a strong ambient term for the light bounced inside it
+    float wrap = clamp((dot(n, uLightDir) + 0.5) / 1.5, 0.0, 1.0);
+    // where the flares' light dominates, it replaces the floodlit white rather than adding to it
+    float lit = clamp(vGlow, 0.0, 1.0) * uGlowMix;
+    vec3 c = uSmoke * (uAmbient * (0.7 + 0.3 * thick) + uKey * wrap) * (1.0 - 0.6 * lit);
+    // the flares are underneath: they light the undersides and glow through the thin edges
+    float under = clamp(0.55 - 0.55 * n.y, 0.0, 1.0);
+    c += uGlowColor * vGlow * uGlowGain * (0.3 + 0.7 * under) * (1.25 - 0.6 * thick);
+    gl_FragColor = vec4(c, a);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+function quadGeometry(count: number) {
+  const g = new THREE.InstancedBufferGeometry();
+  const base = new THREE.PlaneGeometry(1, 1);
+  g.index = base.index;
+  g.setAttribute('position', base.getAttribute('position'));
+  g.setAttribute('uv', base.getAttribute('uv'));
+  g.instanceCount = count;
+  return g;
+}
+
+interface Flare {
+  pos: THREE.Vector3;
+}
+
+function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide) {
+  const pl = el.placement;
+  if (!pl) return null;
+  const f = frameOf(stand);
+  const range = spanRange(pl, voms, stand, f);
+  const seats = seatsWhere(store, stand, f, [pl.row, pl.row], range).sort(
+    (a, b) => store.position[3 * a + f.lat] - store.position[3 * b + f.lat],
+  );
+  if (!seats.length) return null;
+  const held = pl.heldM ?? 2.0;
+  const flares: Flare[] = [];
+  for (let k = 0; k < pl.count; k++) {
+    const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / pl.count) * seats.length))];
+    const fx = store.facing[2 * i];
+    const fz = store.facing[2 * i + 1];
+    // held up at arm's length, a little in front of the holder
+    flares.push({ pos: new THREE.Vector3(store.position[3 * i] + fx * 0.3, store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * 0.3) });
+  }
+  const color = new THREE.Color(spec.palette.find((p) => p.id === el.colors?.[0])?.color ?? '#ff3b1c');
+  const g = quadGeometry(flares.length);
+  g.setAttribute('aOffset', new THREE.InstancedBufferAttribute(new Float32Array(flares.flatMap((q) => q.pos.toArray())), 3));
+  g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((_, k) => (k * 0.618) % 1 * 10)), 1));
+  const uniforms = { ...fxUniforms, uTime: { value: 0 }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 } };
+  const mat = new THREE.ShaderMaterial({
+    uniforms, vertexShader: FLARE_VS, fragmentShader: FLARE_FS,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.name = `tifo-${el.id}`;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  mesh.layers.set(FX_LAYER);
+  // A few lights stand in for the whole row (each added light costs every lit material a shader
+  // variant): one per group of about five flares, at the group's centre.
+  const lights: THREE.PointLight[] = [];
+  const nl = Math.min(4, Math.max(1, Math.round(flares.length / 5)));
+  for (let k = 0; k < nl; k++) {
+    const grp = flares.slice(Math.floor((k / nl) * flares.length), Math.floor(((k + 1) / nl) * flares.length));
+    const c = grp.reduce((a, q) => a.add(q.pos), new THREE.Vector3()).divideScalar(grp.length);
+    const light = new THREE.PointLight(color, 0, 32, 2);
+    light.position.copy(c).add(new THREE.Vector3(0, 0.4, 0));
+    light.userData.n = grp.length;
+    lights.push(light);
+  }
+  let night = true;
+  return {
+    mesh,
+    lights,
+    flares,
+    color,
+    update(t: number) {
+      uniforms.uTime.value = t;
+      lights.forEach((l, k) => {
+        const fl = 0.8 + 0.2 * Math.sin(t * 19 + k * 2.3) * Math.sin(t * 11.3 + k);
+        l.intensity = (night ? 45 : 12) * l.userData.n * fl;
+      });
+    },
+    setNight(n: boolean) {
+      night = n;
+      uniforms.uGain.value = n ? 1 : 0.7;
+    },
+  };
+}
+
+/**
+ * Smoke as plumes: every flare in `litBy` and `emitters` smoke pots in the region each send up a
+ * stream of puffs that rise fast, slow down, spread and drift with the wind. A puff's state is a
+ * function of the show clock alone, so seeking and shared links give the same frame. Puffs are
+ * sorted far to near each frame (dense smoke blends wrongly otherwise) and lit: key light from
+ * above, ambient, and the flares' red from below by distance.
+ */
+function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide, flares: Flare[], glowColor: THREE.Color | null) {
+  const rg = el.region;
+  const f = frameOf(stand);
+  const range = spanRange(rg, voms, stand, f);
+  const seats = seatsWhere(store, stand, f, rg?.rows ?? null, range);
+  if (!seats.length && !flares.length) return null;
+  const density = el.density ?? 0.6;
+  const rnd = mulberry32(23 + el.id.length);
+  // sources: the flares, plus smoke pots on random seats of the region
+  const lat = seats.map((i) => latOf(f, store.position, 3 * i));
+  const area = seats.length ? (Math.max(...lat) - Math.min(...lat)) * 12 : 0;
+  const pots = el.emitters ?? Math.round((density * area) / 120);
+  const src: { p: THREE.Vector3; seed: number; h: number; strength: number }[] = flares.map((q) => ({
+    p: q.pos.clone(), seed: rnd(), h: 8 + 5 * rnd(), strength: 0.32,
+  }));
+  for (let k = 0; k < pots && seats.length; k++) {
+    const i = seats[Math.floor(rnd() * seats.length)];
+    const fw = rg?.forwardM ?? 0; // pots set down in front of the seats (the walkway, the front wall)
+    src.push({
+      p: new THREE.Vector3(store.position[3 * i] + store.facing[2 * i] * fw, store.position[3 * i + 1] + 1.4, store.position[3 * i + 2] + store.facing[2 * i + 1] * fw),
+      seed: rnd(), h: 9 + 5 * rnd(), strength: 1,
+    });
+  }
+  const M = 26; // puffs alive per source
+  const LIFE = 14; // s
+  const TAU = 3.2; // s: how quickly the rise slows
+  const n = src.length * M;
+  const wind = new THREE.Vector3(...(el.wind ?? [0.15, 0, 0.35]));
+  const glowR = el.glowRadiusM ?? 3.2; // how far a flare's light carries through the smoke
+  const glowK = 1 / (2 * glowR * glowR);
+  // per puff constants
+  const heading = new Float32Array(n), spread = new Float32Array(n), rot0 = new Float32Array(n), spin = new Float32Array(n), variant = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    heading[k] = rnd() * Math.PI * 2;
+    spread[k] = 0.2 + 0.35 * rnd();
+    rot0[k] = rnd() * Math.PI * 2;
+    spin[k] = (rnd() - 0.5) * 0.25;
+    variant[k] = Math.floor(rnd() * 4);
+  }
+  const g = quadGeometry(n);
+  const aPos = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  const aData = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+  const aVariant = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+  for (const a of [aPos, aData, aVariant]) a.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('aPos', aPos);
+  g.setAttribute('aData', aData);
+  g.setAttribute('aVariant', aVariant);
+  const map = puffAtlas();
+  const smoke = new THREE.Color(spec.palette.find((p) => p.id === el.colors?.[0])?.color ?? '#e9e6e2');
+  const uniforms = {
+    ...fxUniforms,
+    uMap: { value: map }, uLightDir: { value: new THREE.Vector3(0, 1, 0) },
+    uKey: { value: new THREE.Color(0.55, 0.55, 0.58) }, uAmbient: { value: new THREE.Color(0.18, 0.18, 0.2) },
+    uSmoke: { value: smoke }, uGlowColor: { value: glowColor ?? new THREE.Color(0) }, uGlowGain: { value: 1.6 }, uGlowMix: { value: 1 },
+  };
+  const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: SMOKE_VS, fragmentShader: SMOKE_FS, transparent: true, depthWrite: false, depthTest: false });
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.name = `tifo-${el.id}`;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 4;
+  mesh.layers.set(FX_LAYER);
+  const P = new Float32Array(n * 3), D = new Float32Array(n * 4), depth = new Float32Array(n);
+  const order = new Uint32Array(n);
+  const key = new THREE.Vector3(0.25, 1, -0.15).normalize(); // floodlights from the roof, toward the pitch
+  const camPos = new THREE.Vector3(), camDir = new THREE.Vector3();
+  let time = 0;
+  let night = true;
+  let simulated = NaN;
+  function simulate(t: number) {
+    for (let e = 0; e < src.length; e++) {
+      const s = src[e];
+      for (let j = 0; j < M; j++) {
+        const k = e * M + j;
+        const age = (((t / LIFE + j / M + s.seed) % 1) + 1) % 1 * LIFE;
+        const rise = s.h * (1 - Math.exp(-age / TAU));
+        const r = spread[k] * Math.sqrt(age) * 1.4;
+        const x = s.p.x + Math.cos(heading[k]) * r + wind.x * age;
+        const y = s.p.y + rise + wind.y * age;
+        const z = s.p.z + Math.sin(heading[k]) * r + wind.z * age;
+        P[3 * k] = x; P[3 * k + 1] = y; P[3 * k + 2] = z;
+        let glow = 0;
+        for (const q of flares) glow += Math.exp(-((q.pos.x - x) ** 2 + (q.pos.y - y) ** 2 + (q.pos.z - z) ** 2) * glowK);
+        const fadeIn = THREE.MathUtils.smoothstep(age, 0, 0.7);
+        const fadeOut = 1 - THREE.MathUtils.smoothstep(age, LIFE * 0.55, LIFE);
+        D[4 * k] = 1.9 + 1.2 * Math.sqrt(age); // size grows as it spreads
+        D[4 * k + 1] = Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut / (1 + 0.05 * age);
+        D[4 * k + 2] = Math.min(1.5, glow);
+        D[4 * k + 3] = rot0[k] + spin[k] * age;
+      }
+    }
+  }
+  mesh.onBeforeRender = (_r, _s, camera) => {
+    if (time !== simulated) {
+      simulate(time);
+      simulated = time;
+    }
+    camera.getWorldPosition(camPos);
+    camera.getWorldDirection(camDir);
+    for (let k = 0; k < n; k++) {
+      depth[k] = (P[3 * k] - camPos.x) * camDir.x + (P[3 * k + 1] - camPos.y) * camDir.y + (P[3 * k + 2] - camPos.z) * camDir.z;
+      order[k] = k;
+    }
+    order.sort((a, b) => depth[b] - depth[a]);
+    const ap = aPos.array as Float32Array, ad = aData.array as Float32Array, av = aVariant.array as Float32Array;
+    for (let o = 0; o < n; o++) {
+      const k = order[o];
+      ap[3 * o] = P[3 * k]; ap[3 * o + 1] = P[3 * k + 1]; ap[3 * o + 2] = P[3 * k + 2];
+      ad[4 * o] = D[4 * k]; ad[4 * o + 1] = D[4 * k + 1]; ad[4 * o + 2] = D[4 * k + 2]; ad[4 * o + 3] = D[4 * k + 3];
+      av[o] = variant[k];
+    }
+    aPos.needsUpdate = aData.needsUpdate = aVariant.needsUpdate = true;
+    uniforms.uLightDir.value.copy(key).transformDirection(camera.matrixWorldInverse);
+  };
+  return {
+    mesh,
+    map,
+    update(t: number) {
+      time = t;
+    },
+    setNight(nt: boolean) {
+      night = nt;
+      // in the scene's own units: the sun (6.0, exposure 0.5) lights a white surface to about 1.9;
+      // the floodlights at night (exposure 0.9) to about 0.6 (render/scene.ts setLight)
+      uniforms.uKey.value.setRGB(night ? 0.62 : 1.75, night ? 0.61 : 1.72, night ? 0.62 : 1.62);
+      uniforms.uAmbient.value.setRGB(night ? 0.4 : 0.85, night ? 0.4 : 0.88, night ? 0.42 : 0.95);
+      uniforms.uGlowGain.value = night ? 1.7 : 0.6;
+      uniforms.uGlowMix.value = night ? 1 : 0.25;
+    },
+  };
+}
+
+export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[]): TifoEffects {
+  const group = new THREE.Group();
+  group.name = 'tifo-effects';
+  const stand = spec.stands[0];
+  const parts: { update(t: number): void; setNight?(n: boolean): void }[] = [];
+  const textures: THREE.Texture[] = [];
+  const pyro = new Map<string, NonNullable<ReturnType<typeof buildPyro>>>();
+  for (const el of spec.elements) {
+    if (el.kind === 'streamers') {
+      const s = buildStreamers(store, spec, el, voms, stand);
+      if (s) {
+        group.add(s.mesh);
+        parts.push(s);
+      }
+    } else if (el.kind === 'pyro') {
+      const p = buildPyro(store, spec, el, voms, stand);
+      if (p) {
+        group.add(p.mesh, ...p.lights);
+        parts.push(p);
+        pyro.set(el.id, p);
+      }
+    }
+  }
+  for (const el of spec.elements) {
+    if (el.kind !== 'smoke') continue;
+    const lit = (el.litBy ?? []).map((id) => pyro.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
+    const s = buildSmoke(store, spec, el, voms, stand, lit.flatMap((p) => p.flares), lit[0]?.color ?? null);
+    if (s) {
+      group.add(s.mesh);
+      parts.push(s);
+      textures.push(s.map);
+    }
+  }
+  let fxCount = 0;
+  group.traverse((o) => {
+    if (o.layers.isEnabled(FX_LAYER)) fxCount++;
+  });
+  fxLayer.users += fxCount;
+  return {
+    group,
+    update: (t) => parts.forEach((p) => p.update(t)),
+    setNight: (n) => parts.forEach((p) => p.setNight?.(n)),
+    dispose: () => {
+      fxLayer.users -= fxCount;
+      fxCount = 0;
+      group.removeFromParent();
+      group.traverse((o) => {
+        if (o instanceof THREE.Mesh) {
+          o.geometry.dispose();
+          (o.material as THREE.Material).dispose();
+        }
+        if (o instanceof THREE.PointLight) o.dispose();
+      });
+      textures.forEach((t) => t.dispose());
+    },
+  };
+}

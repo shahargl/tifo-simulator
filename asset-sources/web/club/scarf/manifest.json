@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "club-fc-hebrew-crest-fringe-scarf",
+      "kind": "scarf",
+      "name": "Red Hebrew crest scarf with white fringe",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Physical scarf photographed for the historic football store. The specific SKU is unconfirmed: sourcePage links the capture history of the original store photograph, not a guessed product page.",
+      "images": [
+        {
+          "file": "club-fc-hebrew-crest-fringe-scarf/folded-front.jpg",
+          "sourcePage": "https://web.archive.org/web/*/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_scarf2.jpg",
+          "imageUrl": "https://web.archive.org/web/20210910165351id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_scarf2.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1000,
+          "height": 999,
+          "sha256": "e14c89b9f960a8405bb4672c0648dfd008fe13a30f663100505ae909ffc0080f",
+          "view": "folded front",
+          "quality": "High-contrast Hebrew block letters, two-star crests and both fringed ends; folded fabric hides the middle of the inscription."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-promotion-squad-2025",
+      "kind": "scarf",
+      "name": "2025 promotion squad scarf",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Archived store listing commemorating the return to the top division. Player portrait cards are printed across the face.",
+      "images": [
+        {
+          "file": "club-fc-promotion-squad-2025/front-flat.jpg",
+          "sourcePage": "https://web.archive.org/web/20250625010127/https://shop.htafc.co.il/product/aliyah-scarf-with-the-entire-staff/",
+          "imageUrl": "https://web.archive.org/web/20250527193134id_/https://shop.htafc.co.il/wp-content/uploads/2025/05/aliyah-scarf.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 800,
+          "height": 800,
+          "sha256": "0596320c348cf842c6e522e57d83d899477d4a95472cc897c9f49c2ff44d0b5d",
+          "view": "front flat",
+          "quality": "Complete red textile, white fringe and portrait layout; scarf is roughly 700 pixels wide within the square image. Fine individual names are small."
+        }
+      ]
+    },
+    {
+      "id": "club-bc-red-bilingual-crest-scarf",
+      "kind": "scarf",
+      "name": "Red bilingual basketball crest scarf",
+      "affiliation": "Hapoel Tel Aviv BC (official club merchandise)",
+      "sport": "basketball",
+      "notes": "The basketball club uses this image to link its store’s Accessories collection. The basketball mark differs from the football club’s two-star FC badge.",
+      "images": [
+        {
+          "file": "club-bc-red-bilingual-crest-scarf/draped-front.png",
+          "sourcePage": "https://hapoelbc.com/en/homepage-new-en/",
+          "imageUrl": "https://hapoelbc.com/wp-content/uploads/2025/11/image-7.png",
+          "credit": "Hapoel Tel Aviv BC, official club publication; photographer not separately credited.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 400,
+          "height": 400,
+          "sha256": "b797cc8ca97464cdf1ae6cf9af7a64eb725074347c83fe1aaf01367653df4a6e",
+          "view": "draped front",
+          "quality": "Storefront cutout with white fringe, mirrored ends, English and Hebrew lettering; only 400 px wide."
+        }
+      ]
+    }
+  ]
+}

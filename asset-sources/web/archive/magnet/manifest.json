@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-magnet-2007-08",
+      "name": "UH graffiti monogram – fridge magnet",
+      "kind": "magnet",
+      "season": "2007/08",
+      "affiliation": "Ultras Hapoel",
+      "sport": "Hapoel Tel Aviv supporter culture",
+      "notes": "Bottom-left inset shows the block graphic; upper picture confirms how the sticker-shaped magnet looks in use.",
+      "images": [
+        {
+          "file": "magnet.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/magnet.jpg",
+          "width": 865,
+          "height": 842,
+          "sha256": "ad40dbbe66a8fdfdf822b954e35ae7154ad9ceecb83451ee25b72abd15357442",
+          "credit": "Ultras Hapoel official product archive (photographer not identified).",
+          "rights": "Archive reference only; no reuse licence identified.",
+          "view": "catalogue sheet",
+          "quality": "Bottom-left inset shows the block graphic; upper picture confirms how the sticker-shaped magnet looks in use."
+        }
+      ]
+    }
+  ]
+}

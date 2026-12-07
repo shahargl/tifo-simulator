@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-shop-clockwork-orange",
+      "kind": "hoodie",
+      "name": "A Clockwork Orange — black hoodie",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “A Clockwork Orange קפוצ׳ון שחור”.",
+      "images": [
+        {
+          "file": "uh-shop-clockwork-orange/front-back-and-hood.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/a-clockwork-orange-קפוצ-ון-שחור",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_050b3b92b8064c85b5e5f10de0daf956~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 2048,
+          "height": 1093,
+          "sha256": "eb999edc55d11565ef1a6c05e54341b54b89b7ec49d70f2947fe3a14b69bbf03",
+          "view": "front back and hood",
+          "quality": "Three product renderings show chest wordmark, large illustrated back and side of hood."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-hoodie",
+      "kind": "hoodie",
+      "name": "Ten Years — red anniversary hoodie",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “קפוצ'ון; 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-hoodie/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/sweatshirt-10years.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "d39302af624f43899ffc18ae183c34e83555053667a1895ad518e8ddb6a3d39d",
+          "view": "front back and details",
+          "quality": "Both sides and enlarged anniversary chest shield and back stripe."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ninja",
+      "kind": "hoodie",
+      "name": "Ninja hoodie — black",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “קפוצ'ון נינג'ה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ninja/front-and-back-worn.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/ninja.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1582,
+          "sha256": "738d9825d5ecc3014a7cc6ef516d1d604bec4e74c8fc4259d70a6a0ca04c9d76",
+          "view": "front and back worn",
+          "quality": "Worn paired views and enlarged roundel and sleeve marking."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-goldstar-hoodie",
+      "kind": "hoodie",
+      "name": "Goldstar-style red hoodie",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “קפוצ'ון גולדסטאר”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-goldstar-hoodie/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/Goldstar_sweatshirt.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1775,
+          "height": 1124,
+          "sha256": "a5a839628195995280ec230310bfa1986499525c7dcf3c1e05cacd6521b8a75c",
+          "view": "front back and details",
+          "quality": "Visible chest crest and large oval label parody on rear, plus lifestyle still."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-workers",
+      "kind": "hoodie",
+      "name": "Workers red hoodie",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “סווטשרט 'פועלים'”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-workers/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/sweatshirt07-08.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1681,
+          "sha256": "cd86d98fb6eb09ec92154e2633042ddc6dbe0fee0692bfd976db69f4d74e30bd",
+          "view": "front back and details",
+          "quality": "Front and reverse prints, including reference to actual fit."
+        }
+      ]
+    }
+  ]
+}

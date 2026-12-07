@@ -1,0 +1,39 @@
+{
+ "video": "youtube-8vND3kSn0Wk.mp4",
+ "fps": 25.0,
+ "start": 70.0,
+ "end": 313.0,
+ "sampleFps": 1.0,
+ "shots": [
+  {
+   "start": 70.0,
+   "end": 73.64,
+   "frames": 4,
+   "representative": "t0072.00.jpg"
+  },
+  {
+   "start": 73.64,
+   "end": 128.36,
+   "frames": 55,
+   "representative": "t0101.00.jpg"
+  },
+  {
+   "start": 128.36,
+   "end": 138.84,
+   "frames": 10,
+   "representative": "t0134.00.jpg"
+  },
+  {
+   "start": 138.84,
+   "end": 306.2,
+   "frames": 168,
+   "representative": "t0223.00.jpg"
+  },
+  {
+   "start": 306.2,
+   "end": 313.0,
+   "frames": 7,
+   "representative": "t0310.00.jpg"
+  }
+ ]
+}

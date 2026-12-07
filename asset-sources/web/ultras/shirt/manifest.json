@@ -1,0 +1,791 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-shop-against-the-scum-red",
+      "kind": "shirt",
+      "name": "Against the Scum — red three-symbol T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football",
+      "notes": "Listed by Ultras Hapoel Shop as “Against the scum”. Same garment design as the supplied 420×280 starter photo (uh-against-the-scum-red). Shop front is a separate photo/mockup, not an enlargement of the supplied exposure.",
+      "images": [
+        {
+          "file": "uh-shop-against-the-scum-red/front.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/against-the-scum",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_0537caaccb6648eca4ebbaea0a4c19ac~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 940,
+          "height": 1024,
+          "sha256": "c72768f9bbeaaaabced4b36411d437f1e2ef16e4f84f6fa6539052ac7b9f3857",
+          "view": "front",
+          "quality": "Shop’s straight-on catalog rendering; complete lettering and all three crossed-out emblems, undistorted."
+        },
+        {
+          "file": "uh-shop-against-the-scum-red/back.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/against-the-scum",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_530cd1e7df53444da7566adab722b59f~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1018,
+          "height": 1024,
+          "sha256": "be4aa1831129336bbe2c5d9ac8d6c97c2701279937d8ca4dae884017e7b67948",
+          "view": "back",
+          "quality": "Shop reverse showing small white graphic below collar; separate original, not inferred from the front."
+        },
+        {
+          "file": "uh-shop-against-the-scum-red/front-held-up.webp",
+          "sourcePage": "https://sports.walla.co.il/item/3802720",
+          "imageUrl": "https://images.wcdn.co.il/3/9/8/9/3989042-46.jpg",
+          "credit": "Danny Maron (דני מרון), credited by Walla Sport, 20 December 2025.",
+          "rights": "Editorial photograph; no reuse or redistribution license supplied.",
+          "width": 3724,
+          "height": 2479,
+          "sha256": "8082077fd47545d211688d76164440f1c8ce7271a318c2000585aaa9ff6e7b9c",
+          "view": "front held up",
+          "quality": "Stadium photograph; supporter stretches the shirt outward, showing real fabric and the print largely free of folds."
+        },
+        {
+          "file": "uh-shop-against-the-scum-red/front-worn.webp",
+          "sourcePage": "https://sports.walla.co.il/item/3802720",
+          "imageUrl": "https://images.wcdn.co.il/3/9/8/9/3989034-46.jpg",
+          "credit": "Danny Maron (דני מרון), credited by Walla Sport, 20 December 2025.",
+          "rights": "Editorial photograph; no reuse or redistribution license supplied.",
+          "width": 2420,
+          "height": 2031,
+          "sha256": "c3f6a2b7d6688f3cd014b74d193f366f33e95415cac43bf5628f2200e8c7c80d",
+          "view": "front worn",
+          "quality": "Worn front on multiple supporters in the stands; central shirt is a useful scale and ink-on-fabric reference."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-skull-laurel-sleeveless",
+      "kind": "shirt",
+      "name": "Skull and laurels — sleeveless shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “גופיה שחורה”. The two shop listings depict the same main design and are grouped here.",
+      "images": [
+        {
+          "file": "uh-shop-skull-laurel-sleeveless/front-black.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/גופיה-שחורה",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_27088b81d33c4b2cbec77ca7a63f3e8d~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1536,
+          "height": 1513,
+          "sha256": "9647aeab035b0addf928cad71be33d00ee2e7764ca1ba08972b95d9f0696b7ad",
+          "view": "front black",
+          "quality": "Black fabric with a white Hebrew logotype, skull and laurels."
+        },
+        {
+          "file": "uh-shop-skull-laurel-sleeveless/front-red.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/גופייה-אדומה",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_fbdc33233cef41dea45614d91eb696e1~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1165,
+          "height": 1135,
+          "sha256": "939d4a76e2c264c9065d2f1e5e6cc8920fc1182cf90fd7c9f5e8a6726f38456d",
+          "view": "front red",
+          "quality": "Red fabric with the same design; distinct colorway in the shop."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-fight-for-red-white",
+      "kind": "shirt",
+      "name": "Fight for Red & White — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “Fight for red & white”.",
+      "images": [
+        {
+          "file": "uh-shop-fight-for-red-white/front-and-back.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/fight-for-red-white",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_aebc05d547e449dc91083170a993e58b~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 4724,
+          "height": 2481,
+          "sha256": "d042c7a333c368fa377d784d75cf3974c914c1f996cd1561659e9e6a831574ea",
+          "view": "front and back",
+          "quality": "Large paired product views; block front lettering and circular back insignia both clear."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-graffiti-red",
+      "kind": "shirt",
+      "name": "Premium graffiti T-shirt — red",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “טישירט פרימיום גרפיטי - אדום”.",
+      "images": [
+        {
+          "file": "uh-shop-graffiti-red/front-and-back.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/טישירט-פרימיום-גרפיטי-אדום",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_f5987d6eee344c4db6283f7f1fdc1482~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "52f7d8cfb876dfdce9225c4555016a901e88659d61eee6ef6a20a4a74ac4afcf",
+          "view": "front and back",
+          "quality": "Flat front/back comparison; small chest mark and large white graffiti are both visible."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-ultras-99-striped",
+      "kind": "shirt",
+      "name": "Ultras 99 — pinstriped supporter football shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football",
+      "notes": "Listed by Ultras Hapoel Shop as “חולצת כדורגל אולטראס הפועל”. Group shop release; not a club player kit.",
+      "images": [
+        {
+          "file": "uh-shop-ultras-99-striped/front-and-back.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/חולצת-כדורגל-אולטראס-הפועל",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_071dfd2ed6af4dbdbdf8ac2da50d0c44~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 800,
+          "sha256": "9b44e30c361ca0cb1f4cc0e689610ad0b3525f4460b10ff86f0afb0a97d5a108",
+          "view": "front and back",
+          "quality": "Full two-sided layout: front crest and pinstripes; Gothic 99 on back."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-red-wordmark",
+      "kind": "shirt",
+      "name": "Red Ultras Hapoel wordmark T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “Red Ultras Hapoel T-shirt”.",
+      "images": [
+        {
+          "file": "uh-shop-red-wordmark/front.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/red-ultras-hapoel-t-shirt",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_27432f27b72244649f1c2f4178e490b4~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1048,
+          "height": 1048,
+          "sha256": "fc18d8380d7b7bb8c373e37081b162cf3e28807fd2f29eb2a3c518a66cea94cc",
+          "view": "front",
+          "quality": "Flat laid-out shirt with stitched-looking dark outlined lettering and visible folds."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-ultras-and-sons",
+      "kind": "shirt",
+      "name": "Ultras Hapoel and Sons — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “אולטראס הפועל ובניו”.",
+      "images": [
+        {
+          "file": "uh-shop-ultras-and-sons/front.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/אולטראס-הפועל-ובניו",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_ec30a827e3354e099f3b6cb67464cc97~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1202,
+          "height": 1202,
+          "sha256": "eb179ee7cc14f9687490804d987575857704d64e8aa0d279a06508a467f3b1fc",
+          "view": "front",
+          "quality": "Centered Hebrew lettering and skull motif, unobstructed shop view."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-terrace-drinkers",
+      "kind": "shirt",
+      "name": "The Terrace Drinkers — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “השיכורים מהטריבונה”.",
+      "images": [
+        {
+          "file": "uh-shop-terrace-drinkers/front.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/השיכורים-מהטריבונה",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_2363b193c59149a08967531bc71d6b6a~mv2.jpeg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1365,
+          "height": 1600,
+          "sha256": "4a5f7b7a5dddef8ebd6f5a0510fd9c3483dfd842b1ef617f7f77bd9722e341b0",
+          "view": "front",
+          "quality": "Clean upright shop view with compact multicolor chest graphic."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-europe-on-tour",
+      "kind": "shirt",
+      "name": "UH 99 On Tour — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “סט אירופה - חולצה”.",
+      "images": [
+        {
+          "file": "uh-shop-europe-on-tour/front.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/סט-אירופה-חולצה",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_f19ff2ae75684c3ea53becd52d19e73f~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 940,
+          "height": 788,
+          "sha256": "bfe24a58594f75376a0105aef127361f687c7eda5800a345cb89bab80b4e6c58",
+          "view": "front",
+          "quality": "Shop view: broad black silhouette and lettering across chest."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-kids-99",
+      "kind": "shirt",
+      "name": "Youth Hapoel 99 — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “חולצת ילדים שרוף על הפועל תל אביב”.",
+      "images": [
+        {
+          "file": "uh-shop-kids-99/front-and-back.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/חולצת-ילדים-שרוף-על-הפועל-תל-אביב",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_38684859c87a401e8686322feeb34a37~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1312,
+          "height": 1199,
+          "sha256": "a5c2d9684856c5146ac71add26ff7c2dead0c05330103ef54bbb2e573caf1ae4",
+          "view": "front and back",
+          "quality": "Outdoor paired shop photo; 99 on reverse easily readable, front logo much smaller."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-diffidati",
+      "kind": "shirt",
+      "name": "Diffidati Con Noi / Unbreakable — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “Diffidati con noi”.",
+      "images": [
+        {
+          "file": "uh-shop-diffidati/front.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/diffidati-con-noi",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_476a67de88c647fe8c886f1c8f806756~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 849,
+          "height": 1192,
+          "sha256": "9266f1a0a200d0dec086a2d3031d7506a8a158dec4d78af7b9ea22cb41cfdf8f",
+          "view": "front",
+          "quality": "Straight-on chest crop with block lettering, emblem and red inset."
+        },
+        {
+          "file": "uh-shop-diffidati/back.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/diffidati-con-noi",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_01936cec54614aeda810f0a5d801788f~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 696,
+          "height": 928,
+          "sha256": "3f14499021bd0f0089171c673747c608d126316197c323bfee6228bc5adc5eb1",
+          "view": "back",
+          "quality": "Distinct close view of UNBREAKABLE back print."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-red-long-sleeve",
+      "kind": "shirt",
+      "name": "Red long-sleeve shirt — illustrated panels",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “חולצה ארוכה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-red-long-sleeve/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/fotna.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1538,
+          "sha256": "52c29fb26681c7a10692209dcd2ab20aba2ba17e572ab80f758685491841d1c5",
+          "view": "front back and details",
+          "quality": "Two flat garment views, enlarged graphics and additional illustrative inserts."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-red-tank",
+      "kind": "shirt",
+      "name": "Red sleeveless shirt — circular back crest",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “גופיה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-red-tank/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/gofia09-10.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1128,
+          "sha256": "4aaf206ba3dec26ae7c22154f96fed084c4cb8fbfd096c3153e1cc38a0b51eeb",
+          "view": "front back and details",
+          "quality": "Flat views and inset chest and back graphics."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-red-army-star",
+      "kind": "shirt",
+      "name": "Red Army Ultras — white star T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “חולצה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-red-army-star/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/redstar.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "1d2657b7fdd05ec694594453994c0b22de96d19435982cc602b62295c30a856b",
+          "view": "front back and details",
+          "quality": "Flat red garment; enlarged star and reverse skull emblems."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-love-hapoel",
+      "kind": "shirt",
+      "name": "Love Hapoel — black Antifa T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “חולצת אנטיפה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-love-hapoel/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/lovehapoel.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "e8ed5e9797e859d9c5025e60a5349e2e0791d99f9e3e4ab355ec6edc99905be6",
+          "view": "front back and details",
+          "quality": "Enlarged red/black chest roundel and white reverse illustration."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-shirt",
+      "kind": "shirt",
+      "name": "Ten Years — black anniversary T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “חולצה; 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-shirt/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/19992009.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1634,
+          "sha256": "a3c41ce346198b09225265a7846c5699ffe8b33941512bfcb77b3e7ccadc9907",
+          "view": "front back and details",
+          "quality": "Historic shop sheet includes both prints and a matching stage banner at the bottom."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-metallica",
+      "kind": "shirt",
+      "name": "Metallica-style Ultras Hapoel T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “'חולצת 'מטאליקה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-metallica/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/metallica.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1716,
+          "sha256": "1ed2a3991059237f1cd565a1c20c581f568a89df3eb7124042a320f6f6c950ad",
+          "view": "front back and details",
+          "quality": "Both sides of black shirt, enlarged prints and contextual banner."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-antifa-red",
+      "kind": "shirt",
+      "name": "Antifa Hapoel — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “חולצת אנטיפה אדומה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-antifa-red/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/antifared.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "e55f0c9a12a1cd0c03ce18364e2b8d2d8f49cb0539aed245d22c8941ebf54213",
+          "view": "front back and details",
+          "quality": "Enlarged white typographic front and circular back print."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-goldstar-shirt",
+      "kind": "shirt",
+      "name": "Goldstar-style red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “חולצת גולדסטאר”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-goldstar-shirt/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/Goldstar-T.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "328d6ec8862c7c1c2f5cb6a38e1ad94406d12fc1e36b2ac1d08be90c9967fb99",
+          "view": "front back and details",
+          "quality": "Enlarged front crest and oval Hebrew back label."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-antira-raglan",
+      "kind": "shirt",
+      "name": "Antira — red-sleeved supporter raglan",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “חולצת הפועל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-antira-raglan/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/antira_hapoel.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 788,
+          "sha256": "38eca449a82dc087ea74408e7cd6b2c20eb0ffe9825460005310d509eab9055a",
+          "view": "front and detail",
+          "quality": "High-contrast chest graphic and worn group inset."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-fear-and-loathing",
+      "kind": "shirt",
+      "name": "Fear and Loathing in Bloomfield — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “פחד ותיעוב בבלומפילד”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-fear-and-loathing/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/fearandloathing.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 788,
+          "sha256": "8e48f9af9716d6c1195ee59bec4b2e82ff9cd84c7a504828913a2c700d32b831",
+          "view": "front and detail",
+          "quality": "Flat shirt, enlarged print and a terrace graphic for context."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-gray-skull",
+      "kind": "shirt",
+      "name": "Hapoel Tel Aviv — grey skull T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “חולצת הפועל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-gray-skull/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/hapoel-tel-aviv-shirt.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "ef1a64ed6602fa434731f33475048ea8b1eb8967cde6f094706bb37511d03aac",
+          "view": "front back and details",
+          "quality": "Front wordmark and small rear skull enlarged in separate panels."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-terrace-silhouette",
+      "kind": "shirt",
+      "name": "Red terrace silhouette T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “חולצת הפועל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-terrace-silhouette/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/shirt_hapoel.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 788,
+          "sha256": "4ecb0662ae131947fa6d954d0bce85eef6b7d364aaec58554141a778efca588e",
+          "view": "front and detail",
+          "quality": "High-contrast emblem/crowd print and matching panorama inset."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-antifa-figure",
+      "kind": "shirt",
+      "name": "Antifa Hapoel — black illustrated T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “חולצת אנטיפה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-antifa-figure/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/antifa_1.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "9ff573af146c31670f18c491e7afa8973e5ed52ee6f805e50206f4c872e49011",
+          "view": "front back and details",
+          "quality": "White typographic chest, distinct costumed-figure reverse graphic."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-usishkin-polo",
+      "kind": "shirt",
+      "name": "Hapoel Ussishkin — red polo",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “פולו 'הפועל אוסישקין'”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-usishkin-polo/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/polo_huta.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 894,
+          "height": 490,
+          "sha256": "43b927d18a2fd3911a6162beab67a06f24e4d2109f5c4762dba02ed848844d6c",
+          "view": "front and detail",
+          "quality": "Polo front and enlarged chest patch."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2006-2007-eighty-years",
+      "kind": "shirt",
+      "name": "80 Years red commemorative shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2006/2007 merchandise archive as “חולצת '80 שנה'”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2006-2007-eighty-years/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/80years.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 894,
+          "height": 975,
+          "sha256": "1c53b5b9451bbeb48d883db550b5051a83ffb94e7ab016c5847dbcf21c833053",
+          "view": "front back and details",
+          "quality": "White chest stripes, small roundel and text-heavy back enlarged."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2006-2007-usishkin",
+      "kind": "shirt",
+      "name": "Ussishkin red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "basketball",
+      "notes": "Listed in Ultras Hapoel’s 2006/2007 merchandise archive as “חולצת אוסישקין”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2006-2007-usishkin/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/usishkin.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 894,
+          "height": 975,
+          "sha256": "5b16c4e989fc0865cb4500b9ffbe4cde95894390bf04cd59b0546952fed215a1",
+          "view": "front back and details",
+          "quality": "Printed emblems on chest and back; Hebrew type enlarged."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2006-2007-che-red",
+      "kind": "shirt",
+      "name": "Che portrait — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2006/2007 merchandise archive as “חולצת צ'ה אדומה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2006-2007-che-red/front-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/che-red.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 639,
+          "sha256": "86a259981992256e473fd5015184dd0184c1680a8f9432bc4ff4c531d1a06734",
+          "view": "front and detail",
+          "quality": "Frontal laid-out garment and high-contrast large print panel."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2005-2006-cup",
+      "kind": "shirt",
+      "name": "Cup trophy — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2005/2006 merchandise archive as “חולצה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2005-2006-cup/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/shirtcupbig.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 894,
+          "height": 975,
+          "sha256": "45808905c6ff56db94771d4fc1549fc980fad7ac6488f3f4951b0817e54efb88",
+          "view": "front back and details",
+          "quality": "Historic red shirt and clearly presented cup illustration."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2005-2006-gate-five",
+      "kind": "shirt",
+      "name": "Gate Five Red Forever — T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2005/2006 merchandise archive as “חולצה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2005-2006-gate-five/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/shirtgate.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 500,
+          "height": 550,
+          "sha256": "c8548bbdc92166b461319e394aa03522ff2c711f2e5a442e9bc2b05c2464232f",
+          "view": "front back and details",
+          "quality": "Historic montage with enlarged Hebrew print and devil reverse, modest resolution."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2003-2004-hooded-tank",
+      "kind": "shirt",
+      "name": "Red sleeveless hooded top",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2003/2004 merchandise archive as “גופיה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2003-2004-hooded-tank/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/gufia.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1375,
+          "height": 1500,
+          "sha256": "c4aca7edc806ced731e232a2b564f381e8b72306f47ac9600205ec5d0745f546",
+          "view": "front back and details",
+          "quality": "Front and back, enlarged lettering and bold back illustration."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2002-2003-devil-roundel",
+      "kind": "shirt",
+      "name": "Ultras Hapoel devil / club roundel — red T-shirt",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2002/2003 merchandise archive as “חולצה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2002-2003-devil-roundel/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/shirtold.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 894,
+          "height": 983,
+          "sha256": "eaa8912f7ab29d9332ae2fafc6a229fa1800be0378a8807d6fb135c4f1e28fad",
+          "view": "front back and details",
+          "quality": "Front devil mark and contrasting round rear emblem enlarged."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2001-2002-satan",
+      "kind": "shirt",
+      "name": "Children of the Devil shirt — 2001/02",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2001/2002 merchandise archive as “חולצה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2001-2002-satan/front-back-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/shirtsatan.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 500,
+          "height": 550,
+          "sha256": "3641082e14db7d9fbb0bcf3a2ff6d795b5b16c2e903d8bc39e05e470e10ab3e5",
+          "view": "front back and details",
+          "quality": "Archived fabric photo faint; use the larger clear devil illustration and rear view."
+        }
+      ]
+    }
+  ]
+}

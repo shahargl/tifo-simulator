@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-posterderby-2005-06",
+      "name": "Derby posters – devil and angel",
+      "kind": "poster",
+      "season": "2005/06",
+      "affiliation": "Ultras Hapoel",
+      "sport": "Hapoel Tel Aviv supporter culture",
+      "notes": "Both character posters visible side by side. They are separate paper designs photographed at an angle.",
+      "images": [
+        {
+          "file": "posterderby.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/posterderby.jpg",
+          "width": 894,
+          "height": 610,
+          "sha256": "9a1348d92e18581fb3294f60f13b855bdaf0124df91f5f85413b9caaf54ed2c4",
+          "credit": "Ultras Hapoel official product archive (photographer not identified).",
+          "rights": "Archive reference only; no reuse licence identified.",
+          "view": "catalogue sheet",
+          "quality": "Both character posters visible side by side. They are separate paper designs photographed at an angle."
+        }
+      ]
+    }
+  ]
+}

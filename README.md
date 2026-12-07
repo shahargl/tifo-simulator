@@ -1,0 +1,79 @@
+# Tifo Simulator
+
+A 3D stadium simulator, built as the base for planning and previewing tifos (choreographed card
+and flag displays). It starts with **Bloomfield Stadium, Tel Aviv**. All 29,820 sellable seats
+are placed from the official seat map, each carrying its real block, entrance, row and number.
+
+![Aerial](docs/img/aerial-day.png)
+
+| | |
+|---|---|
+| ![Hapoel end, golden hour](docs/img/north-golden.png) | ![Night match](docs/img/tv-night.png) |
+
+## Run
+
+```bash
+npm install
+npm run dev          # http://127.0.0.1:5173
+```
+
+Things to try in the app:
+- Open **Asset library** to compare the [first Ultras Hapoel shirt](http://127.0.0.1:5173/?asset=uh-against-the-scum-red) with its source photo. [Import another shirt, scarf, hat, flag or banner offline](docs/ASSET_LIBRARY.md).
+- Click any seat to see its block, row, seat, entrance and gate.
+- Use the camera presets and the day / golden-hour / night lighting.
+- Choose **Tifo → Gate 4–5 streamers** for the [reconstructed display](http://127.0.0.1:5173/s/bloomfield/tifos/gate-4-5-streamers). **View → Panorama · Gate 4–5** is just a lens: it works with any tifo, crowd and lighting. Orbit, reset, play, or choose **Compare photo** for a local wipe. The source photograph isn't part of the build.
+- Colour the seats by their real colours, by gate, by tier, or by fan zone.
+
+**Copy view link** saves the stadium, tifo, camera (including manual orbit, pan and zoom), light, seat colours, crowd and animation time. Select **Hide controls in link** for a screenshot-style view. The Gate 4–5 shot is [here](http://127.0.0.1:5173/s/bloomfield/views/photo?ui=0); [Baim Litrof at night](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r01-baim-litrof?light=night) opens from its solved video camera. A local comparison photo is never included.
+
+The address bar follows changes without adding a history entry for each click. Old query links (e.g. `?cam=tv&light=night&mode=gate&ui=0`) still work. Links use the origin where the app is running: use its hosted address to share across machines, not `127.0.0.1`. When hosting `dist`, serve `/s/*` from `/index.html` (Vite already does this; a `_redirects` rule is included for compatible static hosts).
+
+| command | what it does |
+|---|---|
+| `npm run spec:check` | Checks each stadium spec for consistency and prints what is still estimated |
+| `npm run shot -- <dir> aerial:day tv:night:gate …` | Renders views headlessly (needs the dev server and Chrome) |
+| `npm run build` | Builds the static site into `dist/`, including the stadium data the app loads |
+
+## How it's organised
+
+- [`docs/STADIUM_SPEC.md`](docs/STADIUM_SPEC.md) — the per-stadium spec: pitch frame,
+  provenance rules, and how to add a stadium.
+- [`stadiums/bloomfield/`](stadiums/bloomfield/) — Bloomfield's spec, derived data, sources,
+  and [its open questions](stadiums/bloomfield/README.md).
+- `src/geometry/seatplan.ts` — turns the seat plan and the spec into a flat seat store
+  (positions, facing, ids).
+- `src/render/` — pitch, stands (seats are one `InstancedMesh` with per-seat colour), facade
+  shell, structures, and the stage (lighting, sky, post-processing).
+
+## Crowd
+
+Every seat can hold a person in a real Hapoel shirt (or another outfit), standing or sitting,
+posed, moving, and carrying flags, cards or scarves. Who is there is data: crowd profiles in
+`stadiums/<id>/crowds/`, the outfit registry in `src/crowd/outfits.ts`, and one `Fan` object per
+seat. [`docs/CROWD.md`](docs/CROWD.md) explains how to change any of it.
+
+[See supporter wear in the front row](http://127.0.0.1:5173/s/bloomfield/views/supporters?crowd=hapoel-home). **View → Front row · Supporter wear** looks into the regular home crowd. Eight photo-sourced shirts, including the 2021–22 home kit, the striped UH 99 and archive Gate Five shirts, mix with plain clothing. The [offline Hapoel reference bank](asset-sources/web/README.md) contains originals and attribution; the stadium loads a prebuilt shirt sheet and reusable, fitted body models. See the [build steps](docs/CROWD.md#how-it-draws-and-what-a-new-body-must-keep) when adding artwork.
+
+The native crowd draws up to 80 nearby visible supporters using six instanced MakeHuman meshes, including seated fans, flag holders and sheet carriers. Their poses and props share the stadium shader. More distant seats use cheaper bodies. [Inspect historical flag holders in block 313](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r01-baim-litrof?cam=north&pose=70.4,11,-21.6,74.9,10.45,-25.9,40&t=7). `node scripts/check-shared-crowd.mjs` checks detailed bodies and flags against the historical seat map and captures that view.
+
+The streamer reconstruction adds cloth and a small foreground cast to those same terraces; it doesn't replace the stadium, pitch, crowd renderer or lighting. The panoramic camera uses the measured lens from the [calibration](labs/fan-engine/calibration/README.md), positioned over the native tread rather than the lab's estimated photo-only rake. Switching cameras never selects a different tifo. `node scripts/check-native-supporters.mjs` checks this and captures the full-resolution frame.
+
+## Tifos
+
+Each real tifo is a directory under [`tifos/`](tifos/), with its source photos and videos, the
+analysis, and the design files the app re-simulates. Pick one in the panel's **Tifo** section, or
+open `?tifo=2025-26-r01-baim-litrof&light=night&cam=video`. The second, `2026-27-r01-vs-beitar`, has two displays (phases): [the devil at the grill](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night) and [Notorious since 1999](http://127.0.0.1:5173/s/bloomfield/tifos/2026-27-r01-vs-beitar__1999?light=night), with streamers, flares and smoke.
+
+- [`docs/TIFO_SPEC.md`](docs/TIFO_SPEC.md): the directory layout and `tifo.json`.
+- [`docs/TIFO_ANALYSIS.md`](docs/TIFO_ANALYSIS.md): rebuilding a tifo from video. It covers camera
+  solving against the stadium model, homographies through a shot, measuring a banner's shape in
+  two views, rectifying its artwork, and per-seat colour voting. It also covers what is still provisional.
+- `tools/tifo/`: the Python tools (`frames.py`, `solve_camera.py`, `triangulate.py`,
+  `joint_solve.py`, `extract_banner.py`, `sample_seats.py`, `flag_field.py`). `scripts/export-seats.ts`
+  gives them the seats in 3D, `scripts/render-pose.mjs` overlays the model on a solved frame, and
+  `scripts/shots.mjs` renders a list of views (including the solved video cameras) for checking.
+- `scripts/zoom-test.mjs`: the camera navigation test. It drives drags, wheel, pinch and zoom keys
+  from every preset and checks every frame. It fails if the camera enters structure, a stand view's
+  camera moves at all, or a zoom does not reverse. The stand, TV and pitch views are *spectator*
+  views (`src/render/scene.ts`, `setNavMode('interior')`). You stand in one place: drag looks around,
+  and the wheel, pinch or +/− zoom the lens (18–90°). Aerial, Outside and Plan orbit freely.

@@ -1,0 +1,192 @@
+{
+ "frame": "t0182.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Pixel positions read off a 4-8x zoomed grid; 3D in the pitch frame. Goal post centrelines z=\u00b13.72, crossbar centre 2.50 m. Hypothesis test (plates on a trench back wall vs above front mouths): front mouths fit at 1.1 px RMS vs 3.5 px, and only they give a physically possible camera.",
+ "points": [
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    1018.5,
+    660.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    1254.5,
+    660.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    1254.5,
+    740.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    1018.5,
+    740.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    -3.72
+   ],
+   "weight": 0.5,
+   "note": "hidden by a player; assumed level with the right base"
+  }
+ ],
+ "lines": [
+  {
+   "id": "halfway-line",
+   "px": [
+    [
+     0,
+     920
+    ],
+    [
+     1919,
+     947
+    ]
+   ],
+   "xyz": [
+    [
+     0,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ],
+   "weight": 1.0
+  },
+  {
+   "id": "plate-43",
+   "px": [
+    [
+     610.6,
+     537.5
+    ],
+    [
+     610.6,
+     657.5
+    ]
+   ],
+   "xyz": [
+    [
+     63.09,
+     3.5,
+     -21.08
+    ],
+    [
+     63.09,
+     7,
+     -21.08
+    ]
+   ],
+   "note": "vomitory entrance plate above the front-facing mouth; plan position from the seat map, height unknown \u2192 used as a vertical line"
+  },
+  {
+   "id": "plate-45",
+   "px": [
+    [
+     1395.4,
+     550.0
+    ],
+    [
+     1395.4,
+     670.0
+    ]
+   ],
+   "xyz": [
+    [
+     64.96,
+     3.5,
+     5.85
+    ],
+    [
+     64.96,
+     7,
+     5.85
+    ]
+   ],
+   "note": "vomitory entrance plate above the front-facing mouth; plan position from the seat map, height unknown \u2192 used as a vertical line"
+  },
+  {
+   "id": "plate-46",
+   "px": [
+    [
+     1815.4,
+     543.0
+    ],
+    [
+     1815.4,
+     663.0
+    ]
+   ],
+   "xyz": [
+    [
+     63.31,
+     3.5,
+     19.31
+    ],
+    [
+     63.31,
+     7,
+     19.31
+    ]
+   ],
+   "note": "vomitory entrance plate above the front-facing mouth; plan position from the seat map, height unknown \u2192 used as a vertical line"
+  }
+ ],
+ "solution": {
+  "rmsPx": 1.11,
+  "focalPx": 3624.3,
+  "vfovDeg": 16.949,
+  "position": [
+   -53.11,
+   5.88,
+   25.9
+  ],
+  "forward": [
+   0.95882,
+   0.00241,
+   -0.28401
+  ],
+  "up": [
+   0.00261,
+   0.99985,
+   0.01727
+  ],
+  "errorsPx": {
+   "goal-N-left-top": 3.8,
+   "goal-N-right-top": 2.9,
+   "goal-N-right-base": 3.6,
+   "goal-N-left-base": 3.2
+  }
+ }
+}

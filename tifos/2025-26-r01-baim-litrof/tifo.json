@@ -1,0 +1,726 @@
+{
+ "specVersion": "0.1",
+ "id": "2025-26-r01-baim-litrof",
+ "title": {
+  "he": "באים לטרוף!",
+  "en": "Coming to devour!"
+ },
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "match": {
+  "competition": "Ligat Ha'Al 2025/26, round 1",
+  "home": "Hapoel Tel Aviv",
+  "away": "Ironi Kiryat Shmona",
+  "score": "2–1",
+  "date": null,
+  "dateNote": "Not in the sources; the video was uploaded 2025-08-24, so the match was on or just before that day.",
+  "kickoffLight": "night"
+ },
+ "summary": "A giant cut-out figure (long-haired monster in a Hapoel shirt, clawed hands raised) is hoisted from the front rows of Gate 4–5, centred on the capo stage at vomitory 44. The rest of the stand holds red and white hand flags, and two front banners read באים (east half) and לטרוף! (west half) across the vomitory fronts.",
+ "palette": [
+  {
+   "id": "red",
+   "color": "#d3121f",
+   "observed": "#b3202c",
+   "note": "hand flags",
+   "match": {
+    "hue": [
+     -45,
+     60
+    ],
+    "minChroma": 14
+   }
+  },
+  {
+   "id": "white",
+   "color": "#f2efe9",
+   "observed": "#d8d2d0",
+   "note": "hand flags; read as mid-grey at night (L* 30–60 with dark gaps between flags). minLAboveMedian: brighter than the frame's stand median by this much (exposure differs between shots); flag_field.py only.",
+   "match": {
+    "maxChroma": 10,
+    "minL": 30,
+    "minLAboveMedian": 12
+   }
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "observed": "#3a2c30",
+   "note": "no flag: bare crowd, clothing, gaps, banner shadow"
+  }
+ ],
+ "elements": [
+  {
+   "id": "figure",
+   "kind": "dropBanner",
+   "description": "Cut-out figure banner: monster with long dark hair, open mouth, clawed hands raised either side of the head, white Hapoel shirt with the crest.",
+   "anchor": {
+    "entrance": "44",
+    "note": "Centred on the capo stage; the bottom edge is held by the front rows of blocks 315–316."
+   },
+   "rigging": "Hoisted on ropes from the roof edge (lines visible from 1:23); the bottom edge is held by hand in the front rows.",
+   "size": {
+    "widthM": 39.5,
+    "drapedLengthM": 45.3,
+    "topY": 24.7
+   },
+   "sizeNote": "Measured by projecting the cut-out from the solved video camera onto the stand (tools/tifo/extract_banner.py). Inherits the north-stand height error below.",
+   "artwork": "design/figure.png",
+   "colors": [
+    "white",
+    "dark"
+   ],
+   "status": "measured",
+   "mesh": "design/figure.mesh.json"
+  },
+  {
+   "id": "flags",
+   "kind": "handFlags",
+   "description": "Red and white hand flags (about 0.75 × 0.5 m on short sticks) on every seat of Gate 4–5 not behind the figure, in zones: a white band across the upper stand, red low on the left and mixed red/white low on the right.",
+   "colors": [
+    "red",
+    "white"
+   ],
+   "seatMap": "design/seats.json",
+   "status": "measured",
+   "note": "Colour per seat from tools/tifo/flag_field.py: shot 2 (52 frames, accurate camera) and the long Gate 10–11 shot (167 frames, camera depth-corrected by fitting it to shot 2: the two shots agree at r = 0.83), pooled over 1.4 m and dithered so every patch keeps the measured mix. Every seat holds a flag: in the footage the end is solid flags. Seats right behind the figure hold none. Earlier reading (sample_seats.py, shot 3 alone) left most seats flagless and read the rear wall as white.",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5,
+    "stickM": 0.9
+   }
+  },
+  {
+   "id": "portal-drapes",
+   "kind": "drape",
+   "description": "Red cloths hung over the front of the vomitory portals, just below the entrance number plates.",
+   "entrances": [
+    "43",
+    "44",
+    "45",
+    "46",
+    "47"
+   ],
+   "size": {
+    "widthM": 3.0,
+    "heightM": 1.2
+   },
+   "colors": [
+    "red"
+   ],
+   "status": "observed",
+   "note": "Seen in shot 2 (t0133) at 43, 45, 46 and 47 with the plate number just above each; 44 is behind the figure (assumed like its neighbours). About 3 × 1.2–1.3 m at shot 2's scale (~19 px/m)."
+  },
+  {
+   "id": "banner-baim",
+   "kind": "frontBanner",
+   "text": "באים",
+   "description": "Dark banner, red outlined letters, Hapoel crest at its east end.",
+   "span": {
+    "fromEntrance": "45",
+    "toEntrance": "46"
+   },
+   "colors": [
+    "dark",
+    "red"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "banner-litrof",
+   "kind": "frontBanner",
+   "text": "לטרוף!",
+   "description": "Dark banner, red outlined letters, a winged-devil emblem at its west end.",
+   "span": {
+    "fromEntrance": "42",
+    "toEntrance": "43"
+   },
+   "colors": [
+    "dark",
+    "red"
+   ],
+   "status": "observed"
+  }
+ ],
+ "notOurs": [
+  {
+   "what": "Round league banner held on the centre circle by stewards",
+   "note": "Pre-match ceremony; not part of the tifo."
+  },
+  {
+   "what": "Scoreboard animation",
+   "note": "Club content on the screens."
+  }
+ ],
+ "timeline": [
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 70,
+   "event": "Fans march outside with smoke (prelude, not in the stadium bowl)."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 74,
+   "event": "Static wide shot of Gate 4–5 from the Gate 10–11 camera."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 78,
+   "event": "The figure starts to rise from the front rows."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 102,
+   "event": "Figure fully raised."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 106,
+   "event": "Red and white flags across the stand."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 115,
+   "event": "Front banners באים / לטרוף! hung."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 139,
+   "event": "Long static wide shot begins; full display held through kick-off."
+  },
+  {
+   "video": "youtube-8vND3kSn0Wk",
+   "t": 306,
+   "event": "Credits."
+  }
+ ],
+ "sources": {
+  "videos": [
+   {
+    "id": "youtube-8vND3kSn0Wk",
+    "url": "https://www.youtube.com/watch?v=8vND3kSn0Wk",
+    "title": "Ultras Hapoel - !באים לטרוף",
+    "channel": "ULTRAS HAPOEL",
+    "uploaded": "2025-08-24",
+    "file": "media/video/youtube-8vND3kSn0Wk.mp4",
+    "format": "1920x1080, 25 fps",
+    "tifoFrom": 75,
+    "tifoTo": 306,
+    "camera": "Main broadcast-style position in the lower rows of Gate 10–11 (solved: x −53.1, y 5.9, z 25.9).",
+    "shots": "analysis/youtube-8vND3kSn0Wk/shots.json"
+   }
+  ],
+  "photos": [
+   {
+    "file": "media/photos/user-01-wide-from-7-8.png",
+    "from": "Gate 7–8",
+    "credit": "Supplied by the project owner",
+    "shows": "Whole display at full height, from across the field."
+   }
+  ]
+ },
+ "analysis": {
+  "overlayBoxes": [
+   [
+    0.89,
+    0.0,
+    1.0,
+    0.2
+   ]
+  ],
+  "overlayNote": "Channel logo, top right (fractions of the frame: x0, y0, x1, y1). Kept out of feature matching.",
+  "poses": [
+   "analysis/youtube-8vND3kSn0Wk/poses/t0182.00.json"
+  ],
+  "banners": [
+   {
+    "element": "figure",
+    "pose": "analysis/youtube-8vND3kSn0Wk/poses/t0182.00.json",
+    "box": [
+     500,
+     60,
+     1560,
+     700
+    ],
+    "sure": [
+     [
+      800,
+      450,
+      1000,
+      650
+     ],
+     [
+      900,
+      120,
+      1050,
+      330
+     ],
+     [
+      1180,
+      370,
+      1340,
+      450
+     ],
+     [
+      1030,
+      560,
+      1165,
+      650
+     ],
+     [
+      1030,
+      664,
+      1165,
+      686
+     ]
+    ],
+    "wallSample": [
+     380,
+     250,
+     480,
+     320
+    ],
+    "redBelow": 600,
+    "heldAt": 2.25,
+    "note": "Seeds for tools/tifo/extract_banner.py, in pixels of the pose's frame; texFrames are video seconds of the same camera to read the artwork from.",
+    "hangM": 2.5,
+    "texFrames": [
+     [
+      224,
+      266
+     ],
+     [
+      272,
+      306
+     ]
+    ],
+    "boxes": {
+     "t0182.00": [
+      500,
+      60,
+      1560,
+      700
+     ],
+     "t0133.00": [
+      300,
+      20,
+      1120,
+      560
+     ]
+    },
+    "surface": {
+     "pairs": "analysis/youtube-8vND3kSn0Wk/triangulated/figure-pairs.json"
+    },
+    "notBanner": [
+     [
+      [
+       1121,
+       292
+      ],
+      [
+       1180,
+       300
+      ],
+      [
+       1240,
+       316
+      ],
+      [
+       1295,
+       340
+      ],
+      [
+       1330,
+       370
+      ],
+      [
+       1342,
+       388
+      ],
+      [
+       1140,
+       388
+      ],
+      [
+       1136,
+       360
+      ],
+      [
+       1128,
+       320
+      ]
+     ],
+     [
+      [
+       1110,
+       156
+      ],
+      [
+       1120,
+       158
+      ],
+      [
+       1131,
+       178
+      ],
+      [
+       1140,
+       212
+      ],
+      [
+       1144,
+       244
+      ],
+      [
+       1140,
+       249
+      ],
+      [
+       1134,
+       243
+      ],
+      [
+       1124,
+       206
+      ],
+      [
+       1113,
+       168
+      ]
+     ],
+     [
+      [
+       1012,
+       698
+      ],
+      [
+       1262,
+       698
+      ],
+      [
+       1262,
+       760
+      ],
+      [
+       1012,
+       760
+      ]
+     ]
+    ],
+    "inpaint": [
+     [
+      [
+       1011,
+       650
+      ],
+      [
+       1263,
+       650
+      ],
+      [
+       1263,
+       663
+      ],
+      [
+       1011,
+       663
+      ]
+     ],
+     [
+      [
+       1011,
+       650
+      ],
+      [
+       1026,
+       650
+      ],
+      [
+       1026,
+       748
+      ],
+      [
+       1011,
+       748
+      ]
+     ],
+     [
+      [
+       1248,
+       650
+      ],
+      [
+       1263,
+       650
+      ],
+      [
+       1263,
+       748
+      ],
+      [
+       1248,
+       748
+      ]
+     ]
+    ],
+    "seeThrough": [
+     [
+      [
+       1024,
+       662
+      ],
+      [
+       1250,
+       662
+      ],
+      [
+       1250,
+       748
+      ],
+      [
+       1024,
+       748
+      ]
+     ]
+    ],
+    "occludersNote": "The north goal stands in front of the sheet's bottom in t0182: the posts and crossbar are inpainted, the net is treated as see-through (de-meshed, brightness matched). t0133 can't fill it: its crossbar crosses the sheet's lowest half metre.",
+    "notBannerNote": "Sky and wall seen through the sheet: the gap between the right forearm and upper arm, and the loop between the right hand's finger and thumb.",
+    "surePolys": [
+     [
+      [
+       1086,
+       152
+      ],
+      [
+       1105,
+       151
+      ],
+      [
+       1112,
+       170
+      ],
+      [
+       1123,
+       210
+      ],
+      [
+       1131,
+       250
+      ],
+      [
+       1118,
+       254
+      ],
+      [
+       1102,
+       216
+      ],
+      [
+       1092,
+       182
+      ]
+     ]
+    ]
+   }
+  ],
+  "seatColors": [
+   "analysis/youtube-8vND3kSn0Wk/seatcolors/shot3.json"
+  ],
+  "occluders": [
+   {
+    "element": "banner-litrof",
+    "pose": "analysis/youtube-8vND3kSn0Wk/poses/t0182.00.json",
+    "polygon": [
+     [
+      40,
+      600
+     ],
+     [
+      738,
+      605
+     ],
+     [
+      738,
+      688
+     ],
+     [
+      40,
+      686
+     ]
+    ],
+    "texFrames": [
+     [
+      272,
+      306
+     ]
+    ],
+    "planeD": 60.4
+   },
+   {
+    "element": "banner-baim",
+    "pose": "analysis/youtube-8vND3kSn0Wk/poses/t0182.00.json",
+    "polygon": [
+     [
+      1212,
+      616
+     ],
+     [
+      1832,
+      608
+     ],
+     [
+      1832,
+      702
+     ],
+     [
+      1212,
+      704
+     ]
+    ],
+    "texFrames": [
+     [
+      272,
+      306
+     ]
+    ],
+    "planeD": 60.4,
+    "inpaint": [
+     [
+      [
+       1248,
+       600
+      ],
+      [
+       1263,
+       600
+      ],
+      [
+       1263,
+       748
+      ],
+      [
+       1248,
+       748
+      ]
+     ]
+    ],
+    "seeThrough": [
+     [
+      [
+       1200,
+       600
+      ],
+      [
+       1250,
+       600
+      ],
+      [
+       1250,
+       748
+      ],
+      [
+       1200,
+       748
+      ]
+     ]
+    ]
+   }
+  ],
+  "occludersNote": "Front banners hang in a plane held up by the front rows, in front of the row 1 fans (planeD 60.4). Triangulating the letters of ליטרוף in t0182 + t0133 gives x 61.0-62.3, but t0182's camera carries a ~1 m bias along its view (front-banner epipolar error grows to 43 px at the right edge), and behind row 1 (x 60.8) is physically impossible for a banner the front rows hold up. The north goal's right post and net stand in front of the left end of באים: repaired like the figure.",
+  "minVoteShare": 0.3,
+  "openIssues": [
+   "North stand geometry: top rows project 1.3 m (west end) to 3.3 m (east end) above the real crowd line in frame t0182; ad boards align with no tilt, so it is the stand (height or depth), not camera roll. Needs a two-view fit — shot 2 (128–139 s) is a second camera, high on the west side.",
+   "Seat colours at night are weak (median L* 23); white flags read as mid-grey. Shot 2 is brighter and steeper, and should be read too.",
+   "The capo-stage railing and its banner poke through the figure's lower edge in the re-simulation."
+  ],
+  "flagField": {
+   "element": "flags",
+   "height": 1.3,
+   "smoothM": 1.4,
+   "minSupport": 3.0,
+   "note": "tools/tifo/flag_field.py. Shot 2 (high, from outside the south end) has the accurate camera; the long Gate 10–11 shot is many more frames, closer, but its camera is biased in depth, so it is fitted to shot 2 (depthFit).",
+   "shots": [
+    {
+     "pose": "analysis/youtube-8vND3kSn0Wk/poses/t0133.00.json",
+     "from": 128.5,
+     "to": 138.8,
+     "fps": 5,
+     "weight": 1.0,
+     "train": {
+      "t": 133.0,
+      "boxes": {
+       "white": [
+        [
+         0,
+         170,
+         90,
+         240
+        ],
+        [
+         1310,
+         195,
+         1510,
+         290
+        ]
+       ],
+       "red": [
+        [
+         0,
+         340,
+         300,
+         420
+        ]
+       ]
+      },
+      "note": "Patches of t0133 that clearly show one flag colour: the white band (left edge, upper right) and the red (lower left). A dark top-left patch first taken for maroon flags measured neutral (a* 4): white/grey flags at night, not red."
+     }
+    },
+    {
+     "pose": "analysis/youtube-8vND3kSn0Wk/poses/t0182.00.json",
+     "from": 139.0,
+     "to": 306.0,
+     "fps": 1,
+     "weight": 1.0,
+     "depthFit": true,
+     "train": {
+      "t": 250.0,
+      "boxes": {
+       "white": [
+        [
+         20,
+         420,
+         180,
+         560
+        ],
+        [
+         430,
+         600,
+         640,
+         690
+        ]
+       ],
+       "red": [
+        [
+         0,
+         610,
+         280,
+         740
+        ]
+       ]
+      },
+      "note": "Patches of t0250 (same shot, zoomed in, flags fully up): white upper left and lower middle; red lower left."
+     }
+    }
+   ]
+  }
+ },
+ "wanted": [
+  "Photos from inside Gate 4–5 or from Gate 7–8 / 2–13 at any stage of the display (more angles = the figure's real shape and size).",
+  "Other videos, especially from the east or west stands, to measure the figure's depth and tilt.",
+  "The organisers' design file for the figure, if they ever publish it.",
+  "The match date."
+ ]
+}

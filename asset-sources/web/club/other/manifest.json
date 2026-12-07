@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "club-fc-mini-kit-ornament",
+      "kind": "ornament",
+      "name": "Hanging miniature home kit",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Miniature shirt and shorts on a cord for display in a car; not full-size clothing or a flag.",
+      "images": [
+        {
+          "file": "club-fc-mini-kit-ornament/front-suspended.png",
+          "sourcePage": "https://web.archive.org/web/20211001154424/https://shop.htafc.co.il/product/%D7%97%D7%9C%D7%99%D7%A4%D7%95%D7%AA-%D7%95%D7%95%D7%90%D7%A7%D7%95%D7%9D-%D7%9C%D7%90%D7%95%D7%98%D7%95/",
+          "imageUrl": "https://web.archive.org/web/20210910143954id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/flag2.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1000,
+          "height": 999,
+          "sha256": "18582f34e0dd4e92f5d3603b269320e2198b99309e3f1fa8e6a926f4c8208404",
+          "view": "front suspended",
+          "quality": "Crest, red shirt and shorts are visible together; hand shows scale."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-mini-shirt-ornament",
+      "kind": "ornament",
+      "name": "Hanging miniature crest shirt",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Shirt-only display ornament with a hanging cord and white collar and sleeve accents.",
+      "images": [
+        {
+          "file": "club-fc-mini-shirt-ornament/front-suspended.png",
+          "sourcePage": "https://web.archive.org/web/20211001123056/https://shop.htafc.co.il/product/%D7%97%D7%95%D7%9C%D7%A6%D7%95%D7%AA-%D7%95%D7%90%D7%A7%D7%95%D7%9D-%D7%9C%D7%90%D7%95%D7%98%D7%95/",
+          "imageUrl": "https://web.archive.org/web/20210910143945id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/flag3.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1000,
+          "height": 999,
+          "sha256": "6d67696027624e4873515ec1672965689809395307e58d1c19d2b73c529b9fad",
+          "view": "front suspended",
+          "quality": "Entire miniature shirt and suspension cord visible against white."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-crest-neck-warmer",
+      "kind": "neck-warmer",
+      "name": "Red drawcord neck warmer",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Football club crest and HAPOEL wordmark on the red body; white bands and a cinch cord.",
+      "images": [
+        {
+          "file": "club-fc-crest-neck-warmer/front-flat.jpg",
+          "sourcePage": "https://web.archive.org/web/20210929152008/https://shop.htafc.co.il/product/%D7%97%D7%9D-%D7%A6%D7%95%D7%95%D7%90%D7%A8/",
+          "imageUrl": "https://web.archive.org/web/20210909043956id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_winter.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "fea5b462a21e66c328846d1565f9c7980a6253c2bd075b252b8792d05908261a",
+          "view": "front flat",
+          "quality": "Isolated textile with the drawstring, crest and hem visible."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-bear-backpack",
+      "kind": "backpack",
+      "name": "Red-and-white teddy backpack",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Plush bear and club badge on a small bag, distinct from a conventional kit bag.",
+      "images": [
+        {
+          "file": "club-fc-bear-backpack/front.jpg",
+          "sourcePage": "https://web.archive.org/web/20211002014404/https://shop.htafc.co.il/product/%D7%AA%D7%99%D7%A7-%D7%92%D7%91-%D7%A4%D7%A8%D7%95%D7%95%D7%94-%D7%A8%D7%90%D7%A9-%D7%93%D7%95%D7%91%D7%99/",
+          "imageUrl": "https://web.archive.org/web/20210423082432id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_fan_bag.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "ca5cef8d7f52d9aef3a9e9cf26f175f4312075bd50d192b2224f502581bb17fb",
+          "view": "front",
+          "quality": "Entire item shown, including ears, crest pocket and lettering near the base."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-white-crest-drawstring-bag",
+      "kind": "drawstring-bag",
+      "name": "White crest drawstring bag",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Red roundel and the Hebrew text for “You will never walk alone” on a white drawstring bag.",
+      "images": [
+        {
+          "file": "club-fc-white-crest-drawstring-bag/front.jpg",
+          "sourcePage": "https://web.archive.org/web/20210926151629/https://shop.htafc.co.il/product/%D7%AA%D7%99%D7%A7-%D7%A9%D7%A8%D7%95%D7%9A/",
+          "imageUrl": "https://web.archive.org/web/20211007034624id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_bag.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "d5937026d93f3702cd3f7df8fd51f226ecacd27bd3f74560de2deda4736221d6",
+          "view": "front",
+          "quality": "Clear frontal product photograph; gathering at the top indicates the closure."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-red-hebrew-wristband",
+      "kind": "wristband",
+      "name": "Red Hebrew slogan wristband",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Red silicone loop printed with white Hebrew lettering.",
+      "images": [
+        {
+          "file": "club-fc-red-hebrew-wristband/three-quarter.png",
+          "sourcePage": "https://web.archive.org/web/20211002082846/https://shop.htafc.co.il/product/%D7%A6%D7%9E%D7%99%D7%93-%D7%A1%D7%99%D7%9C%D7%99%D7%A7%D7%95%D7%9F/",
+          "imageUrl": "https://web.archive.org/web/20210910165347id_/https://shop.htafc.co.il/wp-content/uploads/2017/11/900x900_bracelet.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "61c3547ea7671d3ee1a65f449937a031c1b6716ed0674a3e41e17c2a43f557d7",
+          "view": "three-quarter",
+          "quality": "Entire ring and readable exterior lettering, with a small shadow on white."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-red-supporter-sunglasses",
+      "kind": "eyewear",
+      "name": "Red supporter sunglasses",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Official shop photographs of the red frames being worn. The shirt is not the subject of this listing.",
+      "images": [
+        {
+          "file": "club-fc-red-supporter-sunglasses/front-worn.jpg",
+          "sourcePage": "https://web.archive.org/web/20210928202129/https://shop.htafc.co.il/product/%D7%9E%D7%A9%D7%A7%D7%A4%D7%99-%D7%A9%D7%9E%D7%A9/",
+          "imageUrl": "https://web.archive.org/web/20211007114757id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_gruper2.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "72ccdf80a3d65f6b016494501235d31707a4bd2c4d7413f1e906f08527a20596",
+          "view": "front worn",
+          "quality": "Head-on view shows frame shape and lens proportions."
+        },
+        {
+          "file": "club-fc-red-supporter-sunglasses/side-worn.jpg",
+          "sourcePage": "https://web.archive.org/web/20210928202129/https://shop.htafc.co.il/product/%D7%9E%D7%A9%D7%A7%D7%A4%D7%99-%D7%A9%D7%9E%D7%A9/",
+          "imageUrl": "https://web.archive.org/web/20210929041749id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_gruper1.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "693f4857c68bd451693db72bdfbca0650dafb2da474cab596e62749a6f5c3e16",
+          "view": "side worn",
+          "quality": "Temple of the glasses is visible from the side."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-wrapped-supporter-towel",
+      "kind": "towel",
+      "name": "Sweet-wrapped supporter towel",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "A red towel packaged like a wrapped sweet; included as a material and packaging reference, not a full textile pattern.",
+      "images": [
+        {
+          "file": "club-fc-wrapped-supporter-towel/wrapped.jpg",
+          "sourcePage": "https://web.archive.org/web/20211002014251/https://shop.htafc.co.il/product/%D7%9E%D7%92%D7%91%D7%AA-%D7%A1%D7%95%D7%9B%D7%A8%D7%99%D7%99%D7%94/",
+          "imageUrl": "https://web.archive.org/web/20210423074034id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_Towel_1.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "52caa1dbb703eb368f3c1af19006b5fae810072fcac2093092c1cf9216293439",
+          "view": "wrapped",
+          "quality": "Close-up shows the pile, lettering and club badge through clear wrapping; towel is rolled."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-crest-gloves-and-beanie",
+      "kind": "glove-set",
+      "name": "Matching gloves and striped beanie set",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "The archived listing is for a set; the gloves and striped cap are one item.",
+      "images": [
+        {
+          "file": "club-fc-crest-gloves-and-beanie/set-flat.jpg",
+          "sourcePage": "https://web.archive.org/web/20210927055856/https://shop.htafc.co.il/product/%D7%A1%D7%98-%D7%9B%D7%A4%D7%A4%D7%95%D7%AA-%D7%95%D7%9B%D7%95%D7%91%D7%A2/",
+          "imageUrl": "https://web.archive.org/web/20211007114220id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_hat_Gloves.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "fa8f013bbf5792bdf02b38b09ab302907eb2ef5549871299171402df39f6ae4c",
+          "view": "set flat",
+          "quality": "Club crests, stripes, cuff and glove shape are clear; glove pair overlaps."
+        }
+      ]
+    }
+  ]
+}

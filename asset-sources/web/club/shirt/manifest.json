@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "club-fc-home-2021-22",
+      "kind": "shirt",
+      "name": "2021/22 striped home shirt",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Macron match shirt from the archived official 2021/22 home listing. Both references are photographs of the shirt being worn.",
+      "images": [
+        {
+          "file": "club-fc-home-2021-22/front-studio.png",
+          "sourcePage": "https://web.archive.org/web/20211105113038/https://shop.htafc.co.il/product/%D7%97%D7%95%D7%9C%D7%A6%D7%AA-%D7%91%D7%99%D7%AA-21-22-%D7%90%D7%93%D7%95%D7%9E%D7%94/",
+          "imageUrl": "https://web.archive.org/web/20211105151006id_/https://shop.htafc.co.il/wp-content/uploads/2021/08/RED_1.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "85377fda4c1dd061ace019f768bbfcd735490fb19b0ccadbef0a2a1bc87a11aa",
+          "view": "front studio",
+          "quality": "Light background; central body, crest and sponsor are unobstructed."
+        },
+        {
+          "file": "club-fc-home-2021-22/front-full-length.jpg",
+          "sourcePage": "https://web.archive.org/web/20211105113038/https://shop.htafc.co.il/product/%D7%97%D7%95%D7%9C%D7%A6%D7%AA-%D7%91%D7%99%D7%AA-21-22-%D7%90%D7%93%D7%95%D7%9E%D7%94/",
+          "imageUrl": "https://web.archive.org/web/20211105113134id_/https://shop.htafc.co.il/wp-content/uploads/2021/09/1-05435-scaled.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1707,
+          "height": 2560,
+          "sha256": "f28e2b21b69c093424e54996e3cacf7c9c8516bf0b91a263cd6ed2cff9d6c529",
+          "view": "front full length",
+          "quality": "Shows hem, garment fit and stripes into shorts; darker locker-room setting."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-away-2021-22",
+      "kind": "shirt",
+      "name": "2021/22 white away shirt",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Worn Macron away kit from the archived official 2021/22 listing.",
+      "images": [
+        {
+          "file": "club-fc-away-2021-22/front-studio.png",
+          "sourcePage": "https://web.archive.org/web/20211120182944/https://shop.htafc.co.il/product/%D7%97%D7%95%D7%9C%D7%A6%D7%AA-%D7%97%D7%95%D7%A5-21-22-%D7%9C%D7%91%D7%A0%D7%94/",
+          "imageUrl": "https://web.archive.org/web/20211112064627id_/https://shop.htafc.co.il/wp-content/uploads/2021/11/%D7%91%D7%9F-%D7%91%D7%99%D7%98%D7%95%D7%9F-%D7%9E%D7%93%D7%99%D7%9D-%D7%9C%D7%91%D7%A0%D7%99%D7%9D.png",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "812512bf47b43f9ef3f4be5c312228852184e65214c594f6fbac2f8e12f0f8ce",
+          "view": "front studio",
+          "quality": "Chest crest and sleeve detail are clear; folded arms cover the central sponsor."
+        },
+        {
+          "file": "club-fc-away-2021-22/front-full-length.jpg",
+          "sourcePage": "https://web.archive.org/web/20211120182944/https://shop.htafc.co.il/product/%D7%97%D7%95%D7%9C%D7%A6%D7%AA-%D7%97%D7%95%D7%A5-21-22-%D7%9C%D7%91%D7%A0%D7%94/",
+          "imageUrl": "https://web.archive.org/web/20211125133431id_/https://shop.htafc.co.il/wp-content/uploads/2021/11/1-0528-scaled.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 2048,
+          "height": 2560,
+          "sha256": "b9eefe91a2cc08f3932f4922ef4b27fc7f432b1cfbf19c7d9ac9fa4babc78bcf",
+          "view": "front full length",
+          "quality": "Locker-room photograph with hands clear of the main torso; useful for sponsor and hem placement."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-pink-october-2026",
+      "kind": "shirt",
+      "name": "Pink October campaign shirt, 2026",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Club-published campaign photos of the physical pink Nike match shirt sold by the football store. The full official promotional photographs are preserved.",
+      "images": [
+        {
+          "file": "club-fc-pink-october-2026/front-worn.webp",
+          "sourcePage": "https://www.htafc.co.il/%d7%90%d7%95%d7%a7%d7%98%d7%95%d7%91%d7%a8-%d7%94%d7%95%d7%a8%d7%95%d7%93/",
+          "imageUrl": "https://www.htafc.co.il/wp-content/uploads/2026/10/hta-17-1.png",
+          "credit": "Hapoel Tel Aviv FC, official club publication; photographer not separately credited.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 2048,
+          "height": 1638,
+          "sha256": "9dc8ff85f375527e7b22c97d00aa9d4051a5616276c165c99788f42bbef6a63a",
+          "view": "front worn",
+          "quality": "Two full torsos show the chest print, crest, sleeves and hem without obstructions."
+        },
+        {
+          "file": "club-fc-pink-october-2026/three-quarter-worn.webp",
+          "sourcePage": "https://www.htafc.co.il/%d7%90%d7%95%d7%a7%d7%98%d7%95%d7%91%d7%a8-%d7%94%d7%95%d7%a8%d7%95%d7%93/",
+          "imageUrl": "https://www.htafc.co.il/wp-content/uploads/2026/10/hta-108-1.png",
+          "credit": "Hapoel Tel Aviv FC, official club publication; photographer not separately credited.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 2048,
+          "height": 1638,
+          "sha256": "05e2471225b2ea6ff768418f32f4f41415625be5da4e908b623b634d2eaac898",
+          "view": "three-quarter worn",
+          "quality": "Closer view of the Nike mark, crest, sponsor and garment label; minor occlusion by a hand."
+        }
+      ]
+    },
+    {
+      "id": "club-bc-white-pinstripe-basketball-jersey",
+      "kind": "shirt",
+      "name": "White pinstriped EuroLeague basketball jersey",
+      "affiliation": "Hapoel Tel Aviv BC (official club merchandise)",
+      "sport": "basketball",
+      "notes": "Worn jersey used by the basketball club as its Official Wear store link; season and commercial SKU not assumed.",
+      "images": [
+        {
+          "file": "club-bc-white-pinstripe-basketball-jersey/front-worn.webp",
+          "sourcePage": "https://hapoelbc.com/en/homepage-new-en/",
+          "imageUrl": "https://hapoelbc.com/wp-content/uploads/2025/11/9696d5dca955844015ff67f55b4634bc4b2ea113.png",
+          "credit": "Hapoel Tel Aviv BC, official club publication; photographer not separately credited.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 899,
+          "height": 1600,
+          "sha256": "2190a9b533ba9240bb0b97638204b850d5489a037af0f00355ec96461c866832",
+          "view": "front worn",
+          "quality": "Tall photographic portrait; upper chest, neckline and fine pinstripes visible. Ball obscures part of the central lettering."
+        }
+      ]
+    },
+    {
+      "id": "club-bc-black-third-basketball-jersey",
+      "kind": "shirt",
+      "name": "Limited-edition black third jersey",
+      "affiliation": "Hapoel Tel Aviv BC (official club merchandise)",
+      "sport": "basketball",
+      "notes": "Club homepage’s “The black jersey” shop promotion. This is a composite marketing graphic, not an unaltered straight-on photo.",
+      "images": [
+        {
+          "file": "club-bc-black-third-basketball-jersey/front-and-chest-composite.webp",
+          "sourcePage": "https://hapoelbc.com/en/homepage-new-en/",
+          "imageUrl": "https://hapoelbc.com/wp-content/uploads/2026/01/1.png",
+          "credit": "Hapoel Tel Aviv BC, official club publication; photographer not separately credited.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 1900,
+          "height": 550,
+          "sha256": "747e5c6ef8dafbabac22e1ada04b0a8f4ed15b4c157c2f68de6aca88a3250125",
+          "view": "front and chest composite",
+          "quality": "Complete front with number zero plus enlarged fabric/crest detail at left; graphic background fills the right side."
+        }
+      ]
+    }
+  ]
+}

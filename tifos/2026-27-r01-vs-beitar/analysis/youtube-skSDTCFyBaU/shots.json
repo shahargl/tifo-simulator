@@ -1,0 +1,57 @@
+{
+ "video": "youtube-skSDTCFyBaU.mp4",
+ "fps": 25.0,
+ "start": 0,
+ "end": 172.24,
+ "sampleFps": 1.0,
+ "shots": [
+  {
+   "start": 0,
+   "end": 60.0,
+   "frames": 60,
+   "representative": "t0030.00.jpg"
+  },
+  {
+   "start": 60.0,
+   "end": 66.64,
+   "frames": 7,
+   "representative": "t0063.00.jpg"
+  },
+  {
+   "start": 66.64,
+   "end": 100.96,
+   "frames": 34,
+   "representative": "t0084.00.jpg"
+  },
+  {
+   "start": 100.96,
+   "end": 112.72,
+   "frames": 12,
+   "representative": "t0107.00.jpg"
+  },
+  {
+   "start": 112.72,
+   "end": 126.36,
+   "frames": 14,
+   "representative": "t0120.00.jpg"
+  },
+  {
+   "start": 126.36,
+   "end": 144.68,
+   "frames": 18,
+   "representative": "t0136.00.jpg"
+  },
+  {
+   "start": 144.68,
+   "end": 167.0,
+   "frames": 22,
+   "representative": "t0156.00.jpg"
+  },
+  {
+   "start": 167.0,
+   "end": 172.2,
+   "frames": 6,
+   "representative": "t0170.00.jpg"
+  }
+ ]
+}

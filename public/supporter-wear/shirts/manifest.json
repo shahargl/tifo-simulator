@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "shirts": [
+    {
+      "id": "uh-against-the-scum-red",
+      "name": "Ultras Hapoel · Against the Scum",
+      "sleeveColor": "#cf2437",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-against-the-scum-red.png"
+    },
+    {
+      "id": "uh-ten-years-black",
+      "name": "Ultras Hapoel · Ten Years (1999–2009)",
+      "sleeveColor": "#222828",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-ten-years-black.png"
+    },
+    {
+      "id": "uh-red-army-star",
+      "name": "Ultras Hapoel · Red Army Star",
+      "sleeveColor": "#dc3234",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-red-army-star.png"
+    },
+    {
+      "id": "club-fc-home-2021-22",
+      "name": "Hapoel Tel Aviv FC · 2021/22 home",
+      "sleeveColor": "#ad2236",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/club-fc-home-2021-22.png"
+    },
+    {
+      "id": "uh-shop-ultras-99-striped",
+      "name": "Ultras Hapoel · striped 99 supporter football shirt",
+      "sleeveColor": "#c52c40",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-shop-ultras-99-striped.png"
+    },
+    {
+      "id": "uh-archive-2008-2009-gray-skull",
+      "name": "Ultras Hapoel · grey skull, 2008/09",
+      "sleeveColor": "#a5a4a4",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2008-2009-gray-skull.png"
+    },
+    {
+      "id": "uh-archive-2009-2010-love-hapoel",
+      "name": "Ultras Hapoel · Love Hapoel, 2009/10",
+      "sleeveColor": "#242b2c",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2009-2010-love-hapoel.png"
+    },
+    {
+      "id": "uh-archive-2005-2006-gate-five",
+      "name": "Ultras Hapoel · Gate Five, 2005/06",
+      "sleeveColor": "#b9aaa1",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2005-2006-gate-five.png"
+    }
+  ]
+}

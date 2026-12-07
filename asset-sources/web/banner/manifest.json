@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-devil-travel-banner",
+      "kind": "banner",
+      "name": "U–devil–H traveling banner",
+      "affiliation": "Ultras Hapoel",
+      "sport": "football and basketball",
+      "notes": "Large black serif U and H flank the group’s outlined crouching devil on red. A portable banner, not the longer ULTRAS HAPOEL wordmark version. Seen carried to Atalanta (2026/27 football) and at Ulm (2024/25 EuroCup basketball).",
+      "images": [
+        {
+          "file": "uh-devil-travel-banner/bergamo-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/europe/regel-26-27-conference-league-play-off-round-atalanta-away-0-0/Image6341",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/europe/regel-26-27-conference-league-play-off-round-atalanta-away-0-0/Image6341.jpg?m=1787745575",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 1600,
+          "height": 1126,
+          "sha256": "12422ff1e539b21558496bfba9897c23e878bc9906632cfa153e8b86e44e2cfc",
+          "view": "bergamo-front",
+          "quality": "Full front on the march; a hand overlaps the upper H and the cloth sags slightly."
+        },
+        {
+          "file": "uh-devil-travel-banner/bergamo-emblem.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/europe/regel-26-27-conference-league-play-off-round-atalanta-away-0-0/Image48332",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/europe/regel-26-27-conference-league-play-off-round-atalanta-away-0-0/Image48332.jpg?m=1787740622",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 1600,
+          "height": 1212,
+          "sha256": "fbe7f38fe852a760df602189d3e7afc062d920d220b95f3ff5b1021ec335a051",
+          "view": "bergamo-emblem",
+          "quality": "Close detail of the central devil, outline and cloth. Ends are cut off or blocked."
+        },
+        {
+          "file": "uh-devil-travel-banner/ulm-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/europe/sal-24-25-eurocup-18-ulm-away-90-97/Image54",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/europe/sal-24-25-eurocup-18-ulm-away-90-97/Image54.jpg?m=1739019599",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 2268,
+          "height": 1500,
+          "sha256": "41986c0f690889f3dab94bdc59fcfe222519e6be97327c997c699671ed77772b",
+          "view": "ulm-front",
+          "quality": "Nighttime group photo. Companion scarf overlaps the U; do not copy the neighboring groups’ gear."
+        }
+      ]
+    },
+    {
+      "id": "ultras-hapoel-devil-wordmark",
+      "kind": "banner",
+      "name": "ULTRAS HAPOEL long devil wordmark",
+      "affiliation": "Ultras Hapoel",
+      "sport": "football",
+      "notes": "Black wordmarks on either side of the red devil. Same graphic layout in Hapoel’s end away at Akko in 2009/10, Kiryat Shmona and Jerusalem in 2026/27; the archive does not establish that the same piece of cloth survived. Not the short U–H banner.",
+      "images": [
+        {
+          "file": "ultras-hapoel-devil-wordmark/entire-layout.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-09-10-m13-hapoel-akko-away-1-1/7125_G",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-09-10-m13-hapoel-akko-away-1-1/7125_G.jpg?m=1640696748",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher). Photograph watermarked © hapoelta-fc.co.il.",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 570,
+          "height": 383,
+          "sha256": "fcd3bd8b0534b1d8dfbc3067af642ecd918cf82200d1cf45f4a95613ddc069b7",
+          "view": "entire-layout",
+          "quality": "Complete wordmark square-on at the front of the stand; no major occlusion. Horizontal reference, with little vertical detail at original resolution."
+        },
+        {
+          "file": "ultras-hapoel-devil-wordmark/left-and-center.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m6-ironi-kiryat-shmona-away-1-3/IMG_8749-5-1-03",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m6-ironi-kiryat-shmona-away-1-3/IMG_8749-5-1-03.jpg?m=1791674364",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 1935,
+          "height": 1290,
+          "sha256": "a3de6287cadb9193daa53b5e8ba62fc440f249129e852170cd49f4bdb70455ce",
+          "view": "left-and-center",
+          "quality": "Nearly square-on rail view with ULTRAS, center emblem and much of HAPOEL; rightmost letters outside the frame."
+        },
+        {
+          "file": "ultras-hapoel-devil-wordmark/devil-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m8-hapoel-jerusalem-away-0-3/Image30",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m8-hapoel-jerusalem-away-0-3/Image30.jpg?m=1793102722",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 1046,
+          "height": 648,
+          "sha256": "465eb43d2ba4dd241e278380bd5a71e04af9d2d92a21987bf586bddff77390ee",
+          "view": "devil-detail",
+          "quality": "Close emblem detail only; lettering extends beyond both sides. Tops of the fabric and a small piece draped over the rail interrupt the upper edge."
+        }
+      ]
+    },
+    {
+      "id": "ussishkin-hebrew-rail",
+      "kind": "banner",
+      "name": "אוסישקין / Ussishkin rail banner",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "basketball",
+      "notes": "White Hebrew lettering on a red rail banner. The foreground item at the 2024/25 Elitzur Netanya away match, not the adjacent U–H banner.",
+      "images": [
+        {
+          "file": "ussishkin-hebrew-rail/front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/basketball/sal-24-25-m11-elitzur-ironi-netanya-away-70-96/545",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/basketball/sal-24-25-m11-elitzur-ironi-netanya-away-70-96/545.jpg?m=1736100656",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 1280,
+          "height": 813,
+          "sha256": "f3e4b7ff5c64c79d0f866d292d3e74e9e32e7b92c17b34082c11acc5d59a52c0",
+          "view": "front",
+          "quality": "Almost square-on left of the basket: all letters readable; spectators touch the upper edge and a person overlaps the lower left corner."
+        }
+      ]
+    },
+    {
+      "id": "makhur-elayikh",
+      "kind": "banner",
+      "name": "מכור אלייך / Addicted to you",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "basketball",
+      "notes": "Red illustrated banner with a grinning, spiral-eyed cartoon face between the Hebrew words. Hapoel away to Holon, 2024/25.",
+      "images": [
+        {
+          "file": "makhur-elayikh/side-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/basketball/sal-24-25-m7-hapoel-holon-away-68-72/27692029_120",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/basketball/sal-24-25-m7-hapoel-holon-away-68-72/27692029_120.jpg?m=1736098074",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 720,
+          "height": 389,
+          "sha256": "f50ab8777e9c6a98433eacc918e0647893816e2532a63ebbb8f1740298366afb",
+          "view": "side-front",
+          "quality": "Full width at an angle; seam or sag at the lower edge through the grin. No basket over the face."
+        },
+        {
+          "file": "makhur-elayikh/straight-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/basketball/sal-24-25-m7-hapoel-holon-away-68-72/27692028_121",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/basketball/sal-24-25-m7-hapoel-holon-away-68-72/27692028_121.jpg?m=1736098075",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 988,
+          "height": 540,
+          "sha256": "15f6f3bc8a504d36deed3941f3254f55cab28eef7fd0ac3d829c3d3107e2822b",
+          "view": "straight-front",
+          "quality": "Square-on lettering and paint pattern. The backboard covers the middle of the face; the far left edge is trimmed."
+        }
+      ]
+    },
+    {
+      "id": "ein-od-yom-ein-od-daka",
+      "kind": "banner",
+      "name": "אין עוד יום, אין עוד דקה!",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "football",
+      "notes": "White outlined block lettering on black with a narrow red outer contour. Hapoel end in the 2026/27 Toto Cup derby final. Distinct from the different slogan in the same display.",
+      "images": [
+        {
+          "file": "ein-od-yom-ein-od-daka/straight-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-toto-cup-final-maccabi-tel-aviv-home-3-2/img_5349-4",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-toto-cup-final-maccabi-tel-aviv-home-3-2/img_5349-4.jpg?m=1793639414",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 2149,
+          "height": 1361,
+          "sha256": "5dc87e12414162830440655170bd4f9288556a709d56949b45aa0a9fff6b8e2b",
+          "view": "straight-front",
+          "quality": "The full slogan is visible across the rail; a goal and fine netting cross the bottom center."
+        },
+        {
+          "file": "ein-od-yom-ein-od-daka/left-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-toto-cup-final-maccabi-tel-aviv-home-3-2/img_5349-10",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-toto-cup-final-maccabi-tel-aviv-home-3-2/img_5349-10.jpg?m=1793639420",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 2149,
+          "height": 1498,
+          "sha256": "c1ab1d471d0593e3592139c515ebe9c6e1fbe909a11e710b35d5bac755d191e6",
+          "view": "left-detail",
+          "quality": "Close oblique detail of the exclamation mark and last words; smoke hides the opposite end."
+        }
+      ]
+    },
+    {
+      "id": "yalla-balagan",
+      "kind": "banner",
+      "name": "יאללה בלאגן! / Yalla balagan!",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "football",
+      "notes": "Slanted white lettering on red fabric, Hapoel Tel Aviv’s home end against Maccabi Haifa, 2026/27. Distinguish from the separate אדום display.",
+      "images": [
+        {
+          "file": "yalla-balagan/whole-banner.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m9-maccabi-haifa-home-2-1/img_4346-7",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m9-maccabi-haifa-home-2-1/img_4346-7.jpg?m=1793733619",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 2149,
+          "height": 1407,
+          "sha256": "a952d7db6111c368c5546cf4be11f58f36a162b1c87cd548308dd66f30d6d5b3",
+          "view": "whole-banner",
+          "quality": "Full wording across the rail. The goal, netting and players interrupt the lowest edge."
+        },
+        {
+          "file": "yalla-balagan/lettering-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m9-maccabi-haifa-home-2-1/img_4346-45",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m9-maccabi-haifa-home-2-1/img_4346-45.jpg?m=1793733801",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 2149,
+          "height": 1487,
+          "sha256": "0ff9b2ed2f5d5f5124ab42b4bb2f0ec68ef46a43d0b2765e1ef80b0239f57de8",
+          "view": "lettering-detail",
+          "quality": "Close view of the word בלאגן and the exclamation mark; player, rail cable and goal frame overlap the fabric."
+        }
+      ]
+    },
+    {
+      "id": "philharmonic-of-madness",
+      "kind": "banner",
+      "name": "פילהרמונית של טירוף / Philharmonic of madness",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "basketball",
+      "notes": "Black banner with white Hebrew lettering behind the basket, explicitly captioned by the group’s gallery. Hapoel Tel Aviv against Maccabi Tel Aviv, game two of the 2023/24 finals.",
+      "images": [
+        {
+          "file": "philharmonic-of-madness/basket-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/basketball/sal-23-24-playoffs-finals-m2-maccabi-tel-aviv-home-85-67/B0mage17264",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/basketball/sal-23-24-playoffs-finals-m2-maccabi-tel-aviv-home-85-67/B0mage17264.jpg?m=1718887535",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 1600,
+          "height": 1067,
+          "sha256": "73e28ea023b2da03c76e340144871766d5065d1348a9c642a9fffaa5fe14849e",
+          "view": "basket-front",
+          "quality": "Most lettering visible, but the hoop support, several people and a small fold interrupt the center/lower edge. Flare light gives the cloth a warm cast."
+        }
+      ]
+    },
+    {
+      "id": "retzach-baeynayim",
+      "kind": "banner",
+      "name": "רצח בעיניים / Murder in the eyes",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "basketball",
+      "notes": "Red, white-outlined Hebrew block letters on black. The archive identifies this as the other slogan in game two of the 2023/24 Tel Aviv finals.",
+      "images": [
+        {
+          "file": "retzach-baeynayim/basket-front.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/basketball/sal-23-24-playoffs-finals-m2-maccabi-tel-aviv-home-85-67/A3",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/basketball/sal-23-24-playoffs-finals-m2-maccabi-tel-aviv-home-85-67/A3.jpg?m=1718887536",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 2048,
+          "height": 1365,
+          "sha256": "b9bccefe91feb16b6a987cd34bae117a3a786a36b0ee15efa1ed19a9f4e67d0a",
+          "view": "basket-front",
+          "quality": "Readable front panel; backboard, net pole and sideline personnel obscure narrow parts of its middle and bottom."
+        }
+      ]
+    },
+    {
+      "id": "one-hundred-percent-anti-maccabi",
+      "kind": "banner",
+      "name": "100% Anti Maccabi",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "football and basketball",
+      "notes": "Black hand-lettering on a white rail banner. Matching layout, lettering and border at the Ussishkin basketball game against Beitar Bnei Bavli and the football match at Maccabi Netanya, both 2007/08. Other art to the right is not part of this design.",
+      "images": [
+        {
+          "file": "one-hundred-percent-anti-maccabi/home-rail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/basketball/sal-07-08-m1-beitar-bnei-bavli-home-63-37/Image7",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/basketball/sal-07-08-m1-beitar-bnei-bavli-home-63-37/Image7.jpg?m=1640686531",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 800,
+          "height": 533,
+          "sha256": "c1d4e39d40832247ae8cbf202f298956413d656fbb58e513e39ef1ea78ba2ffc",
+          "view": "home-rail",
+          "quality": "Whole rectangle at lower left; lower edge rippled, banner strings at upper rail."
+        },
+        {
+          "file": "one-hundred-percent-anti-maccabi/netanya-lettering.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-07-08-m1-maccabi-netanya-away-0-0/3_G",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-07-08-m1-maccabi-netanya-away-0-0/3_G.jpg?m=1640699291",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 800,
+          "height": 437,
+          "sha256": "48db8bc629ff56c711158b99bbb0f3198ff1f35cfc3c21cce4f1fb25f8e34352",
+          "view": "netanya-lettering",
+          "quality": "Close-up of distinctive ANTΙ and MACCABI letterforms. Mesh crosses the face; post and yellow rail obscure the right and lower margins."
+        }
+      ]
+    },
+    {
+      "id": "painting-jerusalem-red-scroll",
+      "kind": "banner",
+      "name": "צובעים את ירושלים באדום / Painting Jerusalem red",
+      "affiliation": "Ultras Hapoel",
+      "sport": "football",
+      "notes": "Long white scroll with hand-painted Hebrew lettering, black and red ink. Held above the individual Jerusalem-symbol flags by the Tel Aviv away fans at Teddy, 2005/06; the flags are separate items.",
+      "images": [
+        {
+          "file": "painting-jerusalem-red-scroll/full-scroll.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-05-06-m6-beitar-jerusalem-away-0-2/HE325",
+          "imageUrl": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-05-06-m6-beitar-jerusalem-away-0-2/HE325.jpg?m=1640698769",
+          "credit": "Ultras Hapoel Tel Aviv, official match photo archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 704,
+          "height": 434,
+          "sha256": "388dcf61ce3ab9166c434638d27b01427e2b75cf5278c4cadbbea7eec0213096",
+          "view": "full-scroll",
+          "quality": "Full-width, nearly square-on layout including the black scroll ends; slightly wrinkled across the middle."
+        },
+        {
+          "file": "painting-jerusalem-red-scroll/scroll-paint-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/english/preparations-tedi_05-06.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/preparations-tedi_05-06/18.jpg",
+          "credit": "Ultras Hapoel Tel Aviv, official choreography preparations archive (publisher).",
+          "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+          "width": 575,
+          "height": 272,
+          "sha256": "602c78d0eb3e9864be8218bf53fda27ef1bf49e33ca8ce1004f674502be6ba0a",
+          "view": "scroll-paint-detail",
+          "quality": "Preparation photo looking lengthwise down the scroll: strong foreshortening. Clear near/right scroll end and letter brushwork; not a flat template."
+        }
+      ]
+    }
+  ]
+}

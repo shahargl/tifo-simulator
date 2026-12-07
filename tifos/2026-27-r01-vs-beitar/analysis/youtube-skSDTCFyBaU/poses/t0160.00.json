@@ -1,0 +1,215 @@
+{
+ "frame": "t0160.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Shot 6 (in the match, the 1999 pyro banner): the same camera position as shot 0, high off the south end, zoomed a little wider. Pixel positions read off 4-10x zoomed grids; 3D in the pitch frame. Goal post centrelines z=\u00b13.72, crossbar centre 2.50 m. Plates: white digits on a dark plate, above the front mouths.",
+ "points": [
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    913.0,
+    698.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    1196.0,
+    692.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    913.0,
+    791.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    1196.0,
+    785.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    3.72
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "box-N-front",
+   "px": [
+    [
+     20,
+     1034
+    ],
+    [
+     1220,
+     1000
+    ]
+   ],
+   "xyz": [
+    [
+     36,
+     0,
+     -20.16
+    ],
+    [
+     36,
+     0,
+     20.16
+    ]
+   ],
+   "note": "ridge-traced; ends outside the frame"
+  },
+  {
+   "id": "plate-43",
+   "px": [
+    [
+     279.0,
+     580.5
+    ],
+    [
+     279.0,
+     700.5
+    ]
+   ],
+   "xyz": [
+    [
+     63.09,
+     3.5,
+     -21.08
+    ],
+    [
+     63.09,
+     7,
+     -21.08
+    ]
+   ],
+   "note": "plan position from the seat map, height unknown -> vertical line"
+  },
+  {
+   "id": "plate-44",
+   "px": [
+    [
+     760.5,
+     582.0
+    ],
+    [
+     760.5,
+     702.0
+    ]
+   ],
+   "xyz": [
+    [
+     65.26,
+     3.5,
+     -7.65
+    ],
+    [
+     65.26,
+     7,
+     -7.65
+    ]
+   ],
+   "weight": 0.5,
+   "note": "the capo-stage portal: plate face ~0.36 m behind the mouth"
+  },
+  {
+   "id": "plate-45",
+   "px": [
+    [
+     1228.0,
+     574.0
+    ],
+    [
+     1228.0,
+     694.0
+    ]
+   ],
+   "xyz": [
+    [
+     64.96,
+     3.5,
+     5.85
+    ],
+    [
+     64.96,
+     7,
+     5.85
+    ]
+   ]
+  },
+  {
+   "id": "plate-46",
+   "px": [
+    [
+     1710.0,
+     552.0
+    ],
+    [
+     1710.0,
+     672.0
+    ]
+   ],
+   "xyz": [
+    [
+     63.31,
+     3.5,
+     19.31
+    ],
+    [
+     63.31,
+     7,
+     19.31
+    ]
+   ]
+  }
+ ],
+ "solution": {
+  "rmsPx": 1.11,
+  "focalPx": 4516.2,
+  "vfovDeg": 13.637,
+  "position": [
+   -60.48,
+   35.23,
+   -6.66
+  ],
+  "forward": [
+   0.96901,
+   -0.2443,
+   0.03656
+  ],
+  "up": [
+   0.24353,
+   0.96959,
+   0.02411
+  ],
+  "errorsPx": {
+   "goal-N-left-top": 2.0,
+   "goal-N-right-top": 0.4,
+   "goal-N-left-base": 0.2,
+   "goal-N-right-base": 1.4
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "hapoel-home",
+  "name": { "en": "Hapoel home match", "he": "משחק בית של הפועל" },
+  "description": "A full house for a Hapoel Tel Aviv home league match. Gate 4–5 (Ultras Hapoel) all standing and moving; the rest mostly seated in red. Shares are first estimates, to be tuned against match footage.",
+  "people": {
+    "skin": [0.02, 0.42],
+    "skinDark": 0.05,
+    "hair": { "short": 0.68, "bald": 0.12, "long": 0.2 },
+    "hairColors": { "black": 0.42, "darkBrown": 0.3, "brown": 0.14, "lightBrown": 0.05, "blond": 0.03, "ginger": 0.01, "grey": 0.05 },
+    "beard": 0.32,
+    "hat": 0.06,
+    "hatColors": { "red": 0.5, "black": 0.4, "white": 0.1 },
+    "pants": { "jeans": 0.35, "darkJeans": 0.25, "black": 0.25, "grey": 0.1, "khaki": 0.05 },
+    "height": { "mean": 1.74, "sd": 0.075 }
+  },
+  "base": {
+    "occupancy": 0.88,
+    "stance": { "sit": 0.8, "stand": 0.2 },
+    "outfits": {
+      "club-fc-home-2021-22": 0.21, "uh-shop-ultras-99-striped": 0.12, "red-tee": 0.1,
+      "uh-against-the-scum-red": 0.06, "uh-red-army-star": 0.055, "uh-archive-2008-2009-gray-skull": 0.06,
+      "uh-archive-2009-2010-love-hapoel": 0.035, "uh-archive-2005-2006-gate-five": 0.035,
+      "red-hoodie": 0.06, "black-tee": 0.06, "uh-ten-years-black": 0.035, "white-tee": 0.075, "casual-jacket": 0.095
+    },
+    "motion": { "still": 0.45, "sway": 0.35, "clap": 0.2 },
+    "pose": { "rest": 0.92, "phone": 0.08 },
+    "energy": [0.3, 0.8]
+  },
+  "zones": [
+    {
+      "note": "Gate 4–5 behind the north goal: Ultras Hapoel's end. Everybody stands.",
+      "match": { "stands": ["north"] },
+      "occupancy": 0.97,
+      "stance": { "stand": 1 },
+      "outfits": {
+        "club-fc-home-2021-22": 0.18, "uh-shop-ultras-99-striped": 0.1, "uh-archive-2009-2010-love-hapoel": 0.06,
+        "uh-ten-years-black": 0.14, "uh-against-the-scum-red": 0.14, "uh-red-army-star": 0.09,
+        "red-tee": 0.06, "black-tee": 0.085, "red-hoodie": 0.055,
+        "uh-archive-2008-2009-gray-skull": 0.05, "uh-archive-2005-2006-gate-five": 0.04
+      },
+      "motion": { "jump": 0.35, "bounce": 0.35, "clap": 0.15, "pump": 0.15 },
+      "pose": { "rest": 0.8, "fist": 0.2 },
+      "energy": [0.6, 1]
+    },
+    {
+      "note": "The organised core behind the goal (fanZones: ultras-hapoel).",
+      "match": { "blocks": ["216", "316", "317", "318"] },
+      "motion": { "jump": 0.5, "bounce": 0.3, "pump": 0.2 },
+      "energy": [0.8, 1]
+    },
+    {
+      "note": "Gate 1 hospitality (Gold, Platinum, boxes) and press: seated, fewer shirts.",
+      "match": { "blocks": ["204", "205", "206", "VIP A", "VIP B", "Premium BOX 1", "Premium BOX 2", "Premium BOX 3", "Premium BOX 4", "Premium BOX 5", "Premium BOX 6", "Premium BOX 7", "Premium BOX 8", "Premium BOX 9", "Premium BOX 10"] },
+      "stance": { "sit": 1 },
+      "outfits": { "casual-jacket": 0.45, "white-tee": 0.15, "black-tee": 0.15, "club-fc-home-2021-22": 0.18, "red-tee": 0.07 },
+      "motion": { "still": 0.6, "sway": 0.4 },
+      "energy": [0.2, 0.5]
+    },
+    {
+      "match": { "blocks": ["MEDIA"] },
+      "occupancy": 0.35,
+      "stance": { "sit": 1 },
+      "outfits": { "casual-jacket": 0.6, "black-tee": 0.4 },
+      "motion": { "still": 1 },
+      "pose": { "rest": 0.7, "phone": 0.3 }
+    }
+  ]
+}

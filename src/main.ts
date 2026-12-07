@@ -1,0 +1,559 @@
+import * as THREE from 'three';
+import type { StadiumSpec } from './spec/types';
+import { buildSeatStore, seatId, seatPaletteId, type SeatPlanFile, type SeatStore } from './geometry/seatplan';
+import { buildPitch } from './render/pitch';
+import { buildSeats, buildTerraces } from './render/stands';
+import { buildShell } from './render/shell';
+import { buildStructures } from './render/structures';
+import { buildPodiums } from './render/podiums';
+import { detectVomitories } from './geometry/vomitories';
+import { buildSurroundings, createStage, type LightMode, type NavMode } from './render/scene';
+import { buildCameraBounds } from './render/camera-bounds';
+import { buildTifo, loadTifo, type TifoView } from './tifo/render';
+import type { TifoIndexEntry } from './tifo/types';
+import { buildCrowd, type CrowdLayer } from './crowd/layer';
+import { loadWardrobe } from './crowd/baked-wardrobe';
+import { generateCrowd } from './crowd/generate';
+import type { CrowdProfile, Fan } from './crowd/types';
+import {matchPanel} from './match-day/panel';
+import type {PhotoCamera} from './match-day/camera';
+import {createForeground} from './crowd/foreground';
+import {readView, STREAMERS, type Orbit} from './view-link';
+import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
+
+initAssetLibrary();
+const initial = readView(new URL(location.href));
+const STADIUM = initial.stadium;
+
+interface CameraPreset {
+  id: string;
+  label: string;
+  pos: [number, number, number];
+  target: [number, number, number];
+  fov?: number;
+  /** 'interior': a spectator's view, kept inside the stadium (render/scene.ts setNavMode). Default 'free'. */
+  nav?: NavMode;
+}
+
+const CAMERAS: CameraPreset[] = [
+  { id: 'aerial', label: 'Aerial', pos: [-175, 125, 195], target: [0, 6, 0] },
+  { id: 'tv', label: 'TV camera (2–13)', pos: [0, 21, -74], target: [0, 0, 8], fov: 38, nav: 'interior' },
+  { id: 'north', label: 'From 4–5', pos: [76, 13, 2], target: [-30, 6, 0], fov: 55, nav: 'interior' },
+  { id: 'supporters', label: 'Front row · Supporter wear', pos: [58.12,2.52,-4.18], target: [60.86,2.23,-4.87], fov: 28, nav: 'interior' },
+  { id: 'photo', label: 'Panorama · Gate 4–5', pos: [84.77,15.26,27.69], target:[37.94,5.06,13.43] },
+  { id: 'south', label: 'From 10–11', pos: [-76, 13, -2], target: [30, 6, 0], fov: 55, nav: 'interior' },
+  { id: 'east', label: 'From 7–8 upper', pos: [-6, 30, 80], target: [0, 8, -20], fov: 50, nav: 'interior' },
+  { id: 'pitch', label: 'Centre circle', pos: [4, 1.7, 6], target: [-60, 9, -8], fov: 60, nav: 'interior' },
+  { id: 'outside', label: 'Outside', pos: [-240, 22, -170], target: [-93, 19.6, -66], fov: 40 }, // orbits the facade
+  { id: 'top', label: 'Plan', pos: [0, 330, 0.01], target: [0, 0, 0], fov: 40 },
+];
+
+async function load<T>(path: string): Promise<T> {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`${r.status} loading ${path}`);
+  return r.json() as Promise<T>;
+}
+
+async function main() {
+  const base = `/stadiums/${STADIUM}`;
+  const [spec, plan, osm, wardrobe] = await Promise.all([
+    load<StadiumSpec>(`${base}/stadium.json`),
+    load<SeatPlanFile>(`${base}/derived/seatplan.json`),
+    load<{ contextBuildings: { footprint: [number, number][]; height: number | null }[] }>(`${base}/derived/osm-frame.json`),
+    loadWardrobe(),
+  ]);
+  const store = buildSeatStore(spec, plan);
+  if (store.warnings.length) console.warn(`seat plan: ${store.warnings.join('; ')}`);
+
+  const canvas = document.getElementById('view') as HTMLCanvasElement;
+  const stage = createStage(canvas, spec);
+  const { scene, camera, controls, composer, renderer } = stage;
+
+  const surroundings = buildSurroundings(spec, osm.contextBuildings);
+  const pitch = buildPitch(spec, renderer);
+  const terraces = buildTerraces(store);
+  const seats = buildSeats(spec, store);
+  const shell = buildShell(spec, store);
+  scene.add(surroundings, pitch, terraces, seats.mesh, shell);
+  const vomitories = detectVomitories(spec, store);
+  const podiums = buildPodiums(spec, vomitories);
+  scene.add(podiums.group);
+  const st = buildStructures(spec, store);
+  scene.add(st.group);
+  // the camera stays inside the bowl or above it, never inside the structure
+  const cameraBounds = buildCameraBounds(renderer, scene, [surroundings, pitch, terraces, seats.mesh, shell, podiums.group, st.group], {
+    bowl: [terraces, seats.mesh, shell, podiums.group, st.group],
+  });
+  stage.setCameraBounds(cameraBounds);
+  stage.attachFloodlights(st.floodlights);
+  stage.registerEmissive(st.boards.material, 0.55, 1.6);
+  for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
+  const screenTex = scoreboardTexture(spec);
+  for (const s of st.screens) {
+    const m = s.material as THREE.MeshStandardMaterial;
+    m.emissiveMap = screenTex;
+    m.color.set('#000');
+    stage.registerEmissive(m, 0.9, 1.4);
+  }
+
+  let tifoView: TifoView | null = null;
+  // ── crowd ──
+  const outfitNames = wardrobe.names;
+  const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas);
+  scene.add(crowd.group);
+  const foreground=createForeground(store,scene,crowd,true);
+  let photo:PhotoCamera|undefined,photoLoad:Promise<PhotoCamera>|undefined;
+  let streamerLoad:AbortController|undefined;
+  let selection=0,photoPending=false,currentTifo='';
+  let sceneRevision=0;
+  let activeCam = 'aerial', seatMode = 'real', presetOrbit: Orbit | undefined;
+  let cleanView=initial.clean;
+  let linksReady = false, linkTimer = 0, lastShowTime = 0;
+  const orbit = (): Orbit => [camera.position.x, camera.position.y, camera.position.z,
+    controls.target.x, controls.target.y, controls.target.z, camera.fov];
+  const tools=matchPanel(()=>{photo?.reset();queueLink();},()=>{
+    const playing=photo?.togglePlay()??false;queueLink();return playing;
+  });
+  // Capture the settled orbit (including damping, keyboard movement, and bounds)
+  // without writing browser history or touching the URL on every animation frame.
+  controls.addEventListener('change', queueLink);
+  function queueLink() {
+    if (!linksReady) return;
+    clearTimeout(linkTimer);
+    linkTimer = window.setTimeout(() => {
+      if (!photoPending) replaceAddress(sharedURL(cleanView, false));
+    }, 350);
+  }
+  function sharedURL(clean: boolean, snapshot: boolean) {
+    const p = orbit();
+    const custom = !presetOrbit || p.some((n, i) => Math.abs(n-presetOrbit![i]) > .00005);
+    return viewURL(location.origin, {
+      stadium: STADIUM, cam: activeCam, tifo: currentTifo, light: lightMode, mode: seatMode, crowd: crowdId,
+      pose: custom ? p : undefined, time: photo?.active ? photo.time : snapshot ? lastShowTime : undefined,
+      playing: !!photo?.playing, clean,
+    });
+  }
+  function replaceAddress(url: URL) {
+    if (location.href !== url.href) history.replaceState(history.state, '', url.href);
+  }
+  const share = document.querySelector<HTMLButtonElement>('#share-view')!;
+  const shareStatus = document.getElementById('share-status')!;
+  const shareField = document.querySelector<HTMLInputElement>('#share-url')!;
+  const cleanLink = document.querySelector<HTMLInputElement>('#share-clean')!;
+  share.onclick = async () => {
+    const url = sharedURL(cleanLink.checked, true);
+    clearTimeout(linkTimer);
+    replaceAddress(sharedURL(cleanView, true));
+    shareField.hidden = true;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      shareStatus.textContent = 'View link copied.';
+    } catch {
+      shareField.value = url.href; shareField.hidden = false; shareField.focus(); shareField.select();
+      shareStatus.textContent = 'Copy the selected link.';
+    }
+  };
+  controls.addEventListener('start',()=>tools.hideOverlay());
+  for (const [mesh, mat] of crowd.aoStandIns) stage.setAOStandIn(mesh, mat); // posed in the shader: AO must see the pose
+  const profiles = new Map<string, CrowdProfile>();
+  let crowdId = 'none';
+  let crowdRequest=0,tifoRequest=0;
+  let baseFans: Fan[] = [];
+  async function applyCrowd(id: string) {
+    const request=++crowdRequest;
+    crowdId = id;
+    if (id === 'none') baseFans = [];
+    else {
+      const entry = spec.crowds?.find((c) => c.id === id);
+      if (!entry) throw new Error(`no crowd profile ${id}`);
+      if (!profiles.has(id)) profiles.set(id, await load<CrowdProfile>(`${base}/${entry.file}`));
+      if(request!==crowdRequest)return;
+      baseFans = generateCrowd(store, profiles.get(id)!);
+    }
+    refreshCrowd();
+    setOn('crowds', 'crowd', id);
+    queueLink();
+  }
+  /** The crowd as shown: the profile's fans, with the active tifo's roles applied on top. */
+  function refreshCrowd() {
+    // Choreographed fans use the native instanced GLB bodies with their exact
+    // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
+    foreground.suspend(!!tifoView);
+    foreground.setRoster(tifoView ? tifoView.casting(baseFans) : baseFans);
+  }
+
+  // ── seat colouring ──
+  const palette = new Map(spec.seating.palette.map((p) => [p.id, new THREE.Color(p.hex)]));
+  const gateColor = new Map<string, THREE.Color>();
+  const gatePalette = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#46f0f0', '#f032e6', '#bcf60c', '#fabebe', '#008080', '#e6beff'];
+  const tierColor = (name: string) => (name.startsWith('2') ? '#f2c14e' : name.startsWith('3') ? '#4fa3f7' : name.startsWith('4') ? '#ef6f6c' : '#b48cf2');
+  const fanOf = new Map<string, string>();
+  for (const f of spec.fanZones) for (const b of f.blocks) fanOf.set(b, f.color);
+  const c = new THREE.Color();
+  function colorSeats(mode: string) {
+    for (let i = 0; i < store.count; i++) {
+      const sec = store.sections[store.section[i]];
+      if (mode === 'real') c.copy(palette.get(seatPaletteId(spec, store, i))!);
+      else if (mode === 'gate') {
+        const g = sec.gate ?? '?';
+        if (!gateColor.has(g)) gateColor.set(g, new THREE.Color(gatePalette[gateColor.size % gatePalette.length]));
+        c.copy(gateColor.get(g)!);
+      } else if (mode === 'tier') c.set(tierColor(sec.name));
+      else if (mode === 'fans') c.set(fanOf.get(sec.name) ?? '#5a5866');
+      seats.setColor(i, c);
+    }
+    seats.commit();
+  }
+
+  // ── UI ──
+  const camBox = document.getElementById('cams')!;
+  for (const p of CAMERAS) {
+    if (p.id==='photo' && STADIUM!=='bloomfield') continue;
+    const b = document.createElement('button');
+    b.textContent = p.label;
+    b.dataset.cam = p.id;
+    b.onclick = () => flyTo(p);
+    camBox.appendChild(b);
+  }
+  const setOn = (box: string, attr: string, v: string) =>
+    document.querySelectorAll<HTMLButtonElement>(`#${box} button`).forEach((b) => b.classList.toggle('on', b.dataset[attr] === v));
+  document.querySelectorAll<HTMLButtonElement>('#light button').forEach((b) => (b.onclick = () => applyLight(b.dataset.light as LightMode)));
+  document.querySelectorAll<HTMLButtonElement>('#modes button').forEach((b) => (b.onclick = () => applyMode(b.dataset.mode!)));
+  let lightMode: LightMode = 'day';
+  function applyLight(m: LightMode) {
+    lightMode = m;
+    sceneRevision++;
+    stage.setLight(m);
+    tifoView?.setNight(m === 'night');
+    crowd.setNight(m === 'night');
+    setOn('light', 'light', m);
+    queueLink();
+  }
+
+  // ── tifos: tifos/index.json lists every tifo directory (the vite plugin writes it) ──
+  const tifoBox = document.getElementById('tifos')!;
+  const tifoInfo = document.getElementById('tifo-info')!;
+  let videoCam: CameraPreset | null = null;
+  async function applyTifo(id: string, fillEmpty = true) {
+    const request=++tifoRequest;
+    sceneRevision++;
+    streamerLoad?.abort();streamerLoad=undefined;
+    currentTifo=id;
+    if(activeCam==='video'){activeCam='north';presetOrbit=undefined;setOn('cams','cam',activeCam);}
+    if (tifoView) {
+      for (const [mesh] of tifoView.aoStandIns) stage.setAOStandIn(mesh, null);
+      scene.remove(tifoView.group);
+      tifoView.dispose();
+      tifoView = null;
+    }
+    videoCam = null;
+    tifoInfo.innerHTML = '';
+    setOn('tifos', 'tifo', id);
+    if (id===STREAMERS && STADIUM==='bloomfield') {
+      const loading=streamerLoad=new AbortController();
+      refreshCrowd();
+      tifoInfo.textContent='Loading streamers…';
+      try {
+        const {createStreamerDisplay}=await import('./match-day/streamers');
+        const display=await createStreamerDisplay(store,loading.signal);
+        if(request!==tifoRequest){display.dispose();return;}
+        tifoView=display;
+        scene.add(display.group);
+        display.setNight(lightMode==='night');
+        tifoInfo.textContent='Red and white streamers · reconstruction from the Gate 4–5 photograph.';
+      } catch(error) {
+        if(loading.signal.aborted)return;
+        currentTifo='';setOn('tifos','tifo','');
+        tifoInfo.textContent='Could not load the streamers. Select the display to retry.';
+        console.error('Loading streamer display:',error);
+      }
+    } else if (id) {
+      const t = await loadTifo(id);
+      if(request!==tifoRequest)return;
+      tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
+      tifoView.setNight(lightMode === 'night');
+      scene.add(tifoView.group);
+      for (const [mesh, mat] of tifoView.aoStandIns) stage.setAOStandIn(mesh, mat);
+      // a tifo needs its people
+      if (fillEmpty && crowdId === 'none' && spec.crowds?.length) await applyCrowd(spec.crowds[0].id);
+      if(request!==tifoRequest)return;
+      const sol = t.pose?.solution;
+      if (sol) {
+        const pos = sol.position as [number, number, number];
+        const tgt = pos.map((v, k) => v + sol.forward[k] * 100) as [number, number, number];
+        videoCam = { id: 'video', label: 'Video camera', pos, target: tgt, fov: sol.vfovDeg };
+      }
+      const m = t.spec.match;
+      tifoInfo.innerHTML = `<div class="tifo-title">${t.spec.title.he ?? ''} <span>${t.spec.title.en}</span></div>
+        <div class="row"><span>By</span><b>${t.spec.by ?? '—'}</b></div>
+        ${m ? `<div class="row"><span>Match</span><b>${m.home} – ${m.away} ${m.score ?? ''}</b></div>` : ''}
+        <div class="row"><span>Stand</span><b>${t.spec.stands.map((s) => spec.stands[s].name.en).join(', ')}</b></div>
+        ${videoCam ? '<button id="tifo-cam">View from the video camera</button>' : ''}`;
+      document.getElementById('tifo-cam')?.addEventListener('click', () => videoCam && flyTo(videoCam));
+    }
+    refreshCrowd();
+    queueLink();
+  }
+  const tifoList = load<TifoIndexEntry[]>('/tifos/index.json').then(list => list.filter(x => x.stadium === STADIUM));
+  if(STADIUM==='bloomfield'){
+    const b=document.createElement('button');b.dataset.tifo=STREAMERS;b.textContent='Gate 4–5 streamers';
+    b.onclick=()=>applyTifo(STREAMERS);tifoBox.appendChild(b);
+  }
+  tifoList.then((list) => {
+      for (const t of list) {
+        const b = document.createElement('button');
+        b.textContent = t.title.he ? `${t.title.he} · ${t.title.en}` : t.title.en;
+        b.dataset.tifo = t.id;
+        b.onclick = () => applyTifo(t.id);
+        tifoBox.appendChild(b);
+      }
+    })
+    .catch(() => {}); // local reconstructed display is still available
+  tifoBox.querySelector<HTMLButtonElement>('button[data-tifo=""]')!.onclick = () => applyTifo('');
+  const crowdBox = document.getElementById('crowds')!;
+  for (const cp of spec.crowds ?? []) {
+    const b = document.createElement('button');
+    b.dataset.crowd = cp.id;
+    b.textContent = cp.id;
+    load<CrowdProfile>(`${base}/${cp.file}`).then((p) => (b.textContent = p.name.en)).catch(() => {});
+    b.onclick = () => applyCrowd(cp.id);
+    crowdBox.appendChild(b);
+  }
+  crowdBox.querySelector<HTMLButtonElement>('button[data-crowd="none"]')!.onclick = () => applyCrowd('none');
+  function applyMode(m: string) {
+    seatMode=m;
+    sceneRevision++;
+    colorSeats(m);
+    setOn('modes', 'mode', m);
+    queueLink();
+  }
+  renderStats(spec, store);
+
+  let fly: { from: THREE.Vector3; to: THREE.Vector3; tf: THREE.Vector3; tt: THREE.Vector3; f0: number; f1: number; t: number } | null = null;
+  const view = { frozen: false };
+  controls.addEventListener('start', () => (fly = null)); // grabbing the view cancels a preset flight
+  function leavePhoto() {
+    selection++;photoPending=false;share.disabled=false;tools.show(false);delete canvas.dataset.photoReady;
+    if(!photo?.active)return;
+    photo.deactivate();
+  }
+  async function showPhoto() {
+    if(STADIUM!=='bloomfield')return;
+    const request=++selection;photoPending=true;
+    share.disabled=true;
+    tools.show(true,'Loading panoramic lens…');
+    try {
+      photoLoad??=import('./match-day/camera').then(m=>m.createPhotoCamera(stage,store,seats.mesh))
+        .catch(e=>{photoLoad=undefined;throw e;});
+      photo=await photoLoad;
+      if(request!==selection)return;
+      fly=null;view.frozen=false;stage.setNavMode('free');
+      photo.activate();canvas.dataset.photoReady='true';
+      activeCam='photo';presetOrbit=orbit();
+      setOn('cams','cam','photo');
+      tools.show(true);
+    } catch(e) {
+      if(request===selection){leavePhoto();tools.show(true,'Could not load the panorama. Select the view to retry.');}
+      console.error('Loading photo match:',e);
+    } finally {if(request===selection){photoPending=false;share.disabled=false;queueLink();}}
+  }
+  function flyTo(p: CameraPreset, instant = false) {
+    if(p.id==='photo'){void showPhoto();return;}
+    leavePhoto();if(instant)fly=null;
+    const to = new THREE.Vector3(...p.pos);
+    const tt = new THREE.Vector3(...p.target);
+    const f1 = p.fov ?? 42;
+    activeCam=p.id;presetOrbit=[...p.pos,...p.target,f1];
+    stage.setNavMode(p.nav ?? 'free');
+    if (instant) {
+      camera.position.copy(to);
+      controls.target.copy(tt);
+      camera.fov = f1;
+      camera.updateProjectionMatrix();
+      stage.resetNav();
+    } else fly = { from: camera.position.clone(), to, tf: controls.target.clone(), tt, f0: camera.fov, f1, t: 0 };
+    setOn('cams', 'cam', p.id);
+    queueLink();
+  }
+
+  // inspector
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const insp = document.getElementById('inspector')!;
+  let down: [number, number] | null = null;
+  canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
+  canvas.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+    let i:number|undefined;
+    if(photo?.active) i=photo.pick(e.clientX,e.clientY);
+    else {
+      ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      i=ray.intersectObject(seats.mesh, false)[0]?.instanceId;
+    }
+    if (i === undefined) {
+      insp.hidden = true;
+      return;
+    }
+    const sec = store.sections[store.section[i]];
+    const col = new THREE.Color();
+    seats.mesh.getColorAt(i, col);
+    insp.innerHTML = `<div class="big">Block ${sec.name}</div>
+      <div class="row"><span>Row</span><b>${store.row[i]}</b></div>
+      <div class="row"><span>Seat</span><b>${store.seat[i]}</b></div>
+      <div class="row"><span>Entrance</span><b>${store.group[i]}</b></div>
+      <div class="row"><span>Gate</span><b>${sec.gate ?? '—'}</b></div>
+      <div class="row"><span>Stand</span><b>${spec.stands[store.stand[i]].name.en}</b></div>
+      <div class="row"><span>Height</span><b>${store.position[i * 3 + 1].toFixed(1)} m</b></div>
+      <div class="row"><span>Colour</span><b><span class="swatch" style="background:#${col.getHexString()}"></span>${seatId(store, i)}</b></div>`;
+    const fan = crowd.fans()[i];
+    if (fan?.present) {
+      const row = document.createElement('div'), label = document.createElement('span'), name = document.createElement('b');
+      const gear = [outfitNames.get(fan.outfit) ?? fan.outfit];
+      if (fan.beanie) gear.push('UHTA beanie');
+      if (fan.neckScarf) gear.push(fan.neckScarf === 'graffiti' ? 'Graffiti scarf' : 'Lyric scarf');
+      row.className = 'row'; label.textContent = 'Wearing'; name.textContent = gear.join(' · ');
+      row.append(label, name); insp.append(row);
+    }
+    insp.hidden = false;
+  });
+
+  // Restore selections before the orbit: loading the photo view or solved video
+  // camera later would otherwise overwrite a shared hand-framed shot.
+  applyMode(initial.mode);
+  applyLight(initial.light);
+  const initialCamera=CAMERAS.find(p => p.id===initial.cam && (p.id!=='photo'||STADIUM==='bloomfield')) ?? CAMERAS[0];
+  flyTo(initialCamera.id==='photo'?CAMERAS[0]:initialCamera,true);
+  const requestedCrowd=initial.crowd;
+  await applyCrowd(requestedCrowd==='none'||spec.crowds?.some(c=>c.id===requestedCrowd) ? requestedCrowd! : spec.crowds?.[0]?.id ?? 'none');
+  if ((initial.tifo===STREAMERS && STADIUM==='bloomfield') ||
+      (initial.tifo && (await tifoList.catch(()=>[])).some(t=>t.id===initial.tifo))) {
+    await applyTifo(initial.tifo,requestedCrowd!=='none');
+    if (initial.cam==='video' && videoCam) flyTo(videoCam, true);
+  }
+  if(initialCamera.id==='photo')await showPhoto();
+  if(photo?.active) {
+    photo.restorePlayback(initial.time ?? 7,initial.playing);
+    tools.setPlaying(initial.playing);
+  }
+  if (initial.pose) {
+    const [x,y,z,tx,ty,tz,fov]=initial.pose;
+    camera.position.set(x,y,z);controls.target.set(tx,ty,tz);camera.fov=fov;
+    camera.updateProjectionMatrix();controls.update();stage.resetNav();
+  }
+  const panel=document.getElementById('panel')!;
+  panel.hidden=false;
+  if(cleanView){
+    panel.remove();
+    window.addEventListener('keydown',e=>{
+      if(e.key!=='Escape' || !cleanView)return;
+      document.body.insertBefore(panel,insp);cleanView=false;
+      replaceAddress(sharedURL(false,true));
+      share.focus({preventScroll:true});
+    });
+  }
+
+  // A solved video camera (tools/tifo/solve_camera.py) can be pinned with setPose(); orbiting is
+  // suspended until unfreeze().
+  function setPose(p: { position: number[]; forward: number[]; up: number[]; vfovDeg: number }) {
+    leavePhoto();
+    view.frozen = true;
+    fly = null;
+    camera.position.fromArray(p.position);
+    camera.up.fromArray(p.up);
+    camera.lookAt(camera.position.clone().add(new THREE.Vector3().fromArray(p.forward)));
+    camera.fov = p.vfovDeg;
+    camera.near = 1;
+    camera.updateProjectionMatrix();
+  }
+  function unfreeze() {
+    view.frozen = false;
+    stage.resetNav();
+    camera.up.set(0, 1, 0);
+  }
+  const timer = new THREE.Timer();
+  const timeOffset = initial.cam === 'photo' ? 0 : initial.time ?? 0;
+  let frames = 0;
+  renderer.setAnimationLoop(() => {
+    timer.update();
+    const dt = timer.getDelta();
+    if (fly) {
+      fly.t = Math.min(1, fly.t + dt / 1.6);
+      const k = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
+      camera.position.lerpVectors(fly.from, fly.to, k);
+      controls.target.lerpVectors(fly.tf, fly.tt, k);
+      camera.fov = fly.f0 + (fly.f1 - fly.f0) * k;
+      camera.updateProjectionMatrix();
+      if (fly.t >= 1) fly = null;
+    } else if (!view.frozen) stage.keyNav(dt);
+    if (!view.frozen) {
+      controls.update();
+      if(!photo?.active)stage.clampView(fly !== null, dt);
+    }
+    // keep depth precision where the camera is looking (GTAO and shadows need it)
+    const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.3, 6);
+    if (!photo?.active && !view.frozen && Math.abs(near - camera.near) > 0.05) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
+    lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
+    tifoView?.update(lastShowTime);
+    foreground.update(lastShowTime,camera,canvas.clientHeight);
+    // The panorama renders several directions from this eye, not just camera.frustum.
+    crowd.update(lastShowTime,camera,photo?.active?0:canvas.height);
+    if(photo?.active)photo.draw(sceneRevision+crowd.revision);
+    else composer.render();
+    if (++frames === 3) {
+      linksReady=true;
+      document.getElementById('loading')!.classList.add('done');
+      (window as unknown as { __ready: boolean }).__ready = true;
+    }
+  });
+  const cam = (id: string, instant = true) => {
+    const p = CAMERAS.find((c) => c.id === id) ?? (id === 'video' ? videoCam : null);
+    if (p) flyTo(p, instant);
+  };
+  Object.assign(window, { stadium: { spec, store, seats, stage, vomitories, setPose, unfreeze, applyTifo, applyCrowd, crowd, cam, cameraBounds } });
+}
+
+function renderStats(spec: StadiumSpec, store: SeatStore) {
+  const el = document.getElementById('stats')!;
+  const byStand = new Map<string, number>();
+  for (let i = 0; i < store.count; i++) byStand.set(store.stand[i], (byStand.get(store.stand[i]) ?? 0) + 1);
+  const rows: [string, string][] = [
+    ['Seats modelled', store.count.toLocaleString()],
+    ['Official capacity', spec.facts.capacity.toLocaleString()],
+    ['Blocks', String(store.sections.length)],
+    ...(['north', 'east', 'south', 'west'] as const).map((s): [string, string] => [spec.stands[s].name.en, (byStand.get(s) ?? 0).toLocaleString()]),
+  ];
+  el.innerHTML = rows.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+}
+
+function scoreboardTexture(spec: StadiumSpec): THREE.CanvasTexture {
+  const cv = document.createElement('canvas');
+  cv.width = 1024;
+  cv.height = 576;
+  const c = cv.getContext('2d')!;
+  const g = c.createLinearGradient(0, 0, 1024, 576);
+  g.addColorStop(0, '#24145a');
+  g.addColorStop(1, '#5a3fc0');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 1024, 576);
+  c.fillStyle = '#fff';
+  c.textAlign = 'center';
+  c.font = 'bold 92px -apple-system, Helvetica, Arial';
+  c.fillText(spec.name.he ?? spec.name.en, 512, 250);
+  c.font = '600 54px -apple-system, Helvetica, Arial';
+  c.fillStyle = '#d9d2ff';
+  c.fillText(spec.name.en.toUpperCase(), 512, 340);
+  c.font = '500 40px -apple-system, Helvetica, Arial';
+  c.fillText(`${spec.facts.capacity.toLocaleString()} SEATS`, 512, 420);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+main().catch((e) => {
+  console.error(e);
+  document.getElementById('loading-text')!.textContent = `Failed: ${e.message}`;
+});

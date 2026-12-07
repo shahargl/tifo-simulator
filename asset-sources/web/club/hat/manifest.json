@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "club-fc-cuffed-crest-beanie",
+      "kind": "hat",
+      "name": "Red crest beanie with white lettering cuff",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "The same archived store listing includes HTA and Hebrew-letter cuff versions. They are variants, not opposite views.",
+      "images": [
+        {
+          "file": "club-fc-cuffed-crest-beanie/front-hta-cuff.jpg",
+          "sourcePage": "https://web.archive.org/web/20210929211644/https://shop.htafc.co.il/product/%D7%9B%D7%95%D7%91%D7%A2-%D7%A6%D7%9E%D7%A8/",
+          "imageUrl": "https://web.archive.org/web/20210909090056id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_stocking_cap.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "a1900977e2376239db66abbb7dcd1fafb59261e1e250cda1b9a8e3793fa710f9",
+          "view": "front hta cuff",
+          "quality": "Isolated photograph with ribbed crown, crest and Latin initials clearly separated."
+        },
+        {
+          "file": "club-fc-cuffed-crest-beanie/front-hebrew-cuff-variant.jpg",
+          "sourcePage": "https://web.archive.org/web/20210929211644/https://shop.htafc.co.il/product/%D7%9B%D7%95%D7%91%D7%A2-%D7%A6%D7%9E%D7%A8/",
+          "imageUrl": "https://web.archive.org/web/20211007162041id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_stocking_cap2.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "26de17c76c1c04fc30b3e4d8d7c64d083b6da59919d1457a9c64a0e3ffd47ba1",
+          "view": "front hebrew cuff variant",
+          "quality": "Hebrew-letter cuff alternate, photographed at the same angle."
+        }
+      ]
+    },
+    {
+      "id": "club-fc-earflap-pom-hat",
+      "kind": "hat",
+      "name": "Red earflap hat with white pom-pom",
+      "affiliation": "Hapoel Tel Aviv FC (official club merchandise)",
+      "sport": "football",
+      "notes": "Rounded ear panels and white binding distinguish this design from the straight-cuff beanie.",
+      "images": [
+        {
+          "file": "club-fc-earflap-pom-hat/front.jpg",
+          "sourcePage": "https://web.archive.org/web/20210929181820/https://shop.htafc.co.il/product/%D7%9B%D7%95%D7%91%D7%A2%D7%99-%D7%90%D7%95%D7%96%D7%A0%D7%99%D7%99%D7%9D/",
+          "imageUrl": "https://web.archive.org/web/20210909044016id_/https://shop.htafc.co.il/wp-content/uploads/2019/10/900x900_stocking_cap3.jpg",
+          "credit": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified.",
+          "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+          "width": 900,
+          "height": 900,
+          "sha256": "351ba3526a4b828c01355144f65e125380eb1be9fed83987a9505c663e6de538",
+          "view": "front",
+          "quality": "Full earflap outline and crest visible on a light studio background."
+        }
+      ]
+    }
+  ]
+}

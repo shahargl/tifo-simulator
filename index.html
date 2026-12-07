@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0a12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icon.svg" />
+    <title>Tifo Simulator — Bloomfield</title>
+    <link rel="icon" href="%BASE_URL%icon.svg">
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/mobile.css" />
+  </head>
+  <body>
+    <script type="module" src="/src/base-path.ts"></script>
+    <canvas id="view"></canvas>
+    <div id="rotate" role="dialog" aria-label="Rotate your phone"><div class="rotate-phone" aria-hidden="true"></div>
+      <h2>Turn your phone sideways</h2><p>Bloomfield needs the whole width. Rotate to landscape to step into the stadium.</p></div>
+    <button type="button" id="panel-toggle" aria-controls="panel"></button>
+    <button type="button" id="fullscreen" aria-label="Full screen" hidden>⤢</button>
+    <div id="photo-overlay" aria-hidden="true" hidden><img alt=""><i></i></div>
+    <div id="loading"><div class="spinner"></div><div id="loading-text">Building Bloomfield…</div></div>
+    <aside id="panel" hidden>
+      <header>
+        <div class="title">Bloomfield Stadium</div>
+        <div class="subtitle">אצטדיון בלומפילד · Tel Aviv-Yafo</div>
+        <div class="buttons share-actions">
+          <button type="button" id="share-view">Copy view link</button>
+          <button type="button" id="open-assets" aria-haspopup="dialog" aria-controls="asset-library">Asset library</button>
+          <label><input id="share-clean" type="checkbox"> Hide controls in link</label>
+        </div>
+        <small id="share-status" role="status"></small>
+        <input id="share-url" aria-label="View link to copy" readonly hidden>
+      </header>
+      <section>
+        <h3>View</h3>
+        <div class="buttons" id="cams"></div>
+        <div id="photo-tools" hidden>
+          <div class="buttons"><button id="photo-reset">Reset shot</button><button id="photo-play">Play</button>
+            <button id="photo-compare">Compare photo</button></div>
+          <input id="photo-file" type="file" accept="image/*" hidden>
+          <label id="photo-wipe-label" hidden>Photo ↔ 3D <input type="range" min="0" max="100" value="0" id="photo-wipe"></label>
+          <small id="photo-note" role="status">Gate 4–5 panoramic lens · current stadium and tifo</small>
+        </div>
+      </section>
+      <section>
+        <h3>Light</h3>
+        <div class="buttons" id="light">
+          <button data-light="day">Day</button>
+          <button data-light="golden">Golden hour</button>
+          <button data-light="night">Night match</button>
+        </div>
+      </section>
+      <section>
+        <h3>Seats</h3>
+        <div class="buttons" id="modes">
+          <button data-mode="real">Real colours</button>
+          <button data-mode="gate">By gate</button>
+          <button data-mode="tier">By tier</button>
+          <button data-mode="fans">Fan zones</button>
+        </div>
+      </section>
+      <section>
+        <h3>Crowd</h3>
+        <div class="buttons" id="crowds"><button data-crowd="none">Empty</button></div>
+      </section>
+      <section>
+        <h3>Tifo</h3>
+        <div class="buttons" id="tifos"><button data-tifo="">None</button></div>
+        <div id="tifo-info"></div>
+      </section>
+      <section class="stats" id="stats"></section>
+      <footer>Click any seat to inspect it. Drag to orbit, scroll to zoom, right-drag to pan.</footer>
+    </aside>
+    <div id="inspector" hidden></div>
+    <dialog id="asset-library" aria-labelledby="asset-library-title">
+      <header class="al-header">
+        <div><small class="al-eyebrow">Stadium archive</small><h1 id="asset-library-title">Asset library</h1></div>
+        <form method="dialog">
+          <button type="button" id="asset-copy">Copy link</button>
+          <button autofocus>Close</button>
+        </form>
+      </header>
+      <div class="al-share">
+        <span id="asset-copy-status" role="status"></span>
+        <input id="asset-link" aria-label="Asset library link to copy" readonly hidden>
+      </div>
+      <div class="al-body">
+        <nav class="al-browser" aria-label="Browse assets">
+          <label for="asset-kind">Browse by kind</label>
+          <select id="asset-kind" disabled><option value="">All kinds</option></select>
+          <ul id="asset-list" aria-label="Matching assets"></ul>
+        </nav>
+        <div class="al-main">
+          <p id="asset-status" role="status" aria-live="polite"></p>
+          <button id="asset-retry" type="button" hidden>Retry loading catalog</button>
+          <article id="asset-detail" aria-labelledby="asset-name" hidden>
+            <p class="al-eyebrow" id="asset-class"></p>
+            <h2 id="asset-name"></h2>
+            <div class="al-meta">
+              <span><i id="asset-swatch" aria-hidden="true"></i>Base: <span id="asset-base"></span></span>
+              <span id="asset-size"></span>
+            </div>
+            <p id="asset-notes"></p>
+            <p id="asset-wear-link" hidden><a href="/s/bloomfield/views/supporters?crowd=hapoel-home">See this shirt on fans in the front row →</a></p>
+            <div class="al-controls">
+              <label>Image zoom
+                <select id="asset-zoom">
+                  <option value="0">Fit to frame</option>
+                  <option value="1">100% · native pixels</option>
+                  <option value="2">200%</option>
+                  <option value="4">400%</option>
+                </select>
+              </label>
+              <small>Scroll within an enlarged image to inspect it. Zoom does not add detail.</small>
+            </div>
+            <div class="al-comparison" id="asset-comparison"></div>
+            <details id="asset-texture" hidden>
+              <summary>Inspect the shirt texture template</summary>
+              <div id="asset-template"></div>
+            </details>
+          </article>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/mobile.ts"></script>
+  </body>
+</html>

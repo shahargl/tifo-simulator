@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-archive-2005-2006-devil",
+      "kind": "flag",
+      "name": "Ultras Hapoel Since 1999 devil flag",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2005/2006 merchandise archive as “דגל”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2005-2006-devil/colorways-and-artwork-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/flag.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1375,
+          "height": 938,
+          "sha256": "1c8d9b4e8cc69d104bf7b7aa769c40c5487e2cc9d2ba80729142b0662916cbe1",
+          "view": "colorways and artwork detail",
+          "quality": "Red and white fabric colorways together with a high-contrast illustration inset."
+        }
+      ]
+    }
+  ]
+}

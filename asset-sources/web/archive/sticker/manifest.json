@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-stickers2-2007-08",
+      "name": "UH stickers – second archive assortment",
+      "kind": "sticker",
+      "season": "2007/08",
+      "affiliation": "Ultras Hapoel",
+      "sport": "Hapoel Tel Aviv supporter culture",
+      "notes": "Use the separate central product panels for artwork; refrigerator and window photographs show scale only.",
+      "images": [
+        {
+          "file": "stickers2.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/stickers2.jpg",
+          "width": 865,
+          "height": 1653,
+          "sha256": "413b8341871e2fe7e3dfef88bc3e5741a601f88a38668fbde41e3cd854b693b7",
+          "credit": "Ultras Hapoel official product archive (photographer not identified).",
+          "rights": "Archive reference only; no reuse licence identified.",
+          "view": "catalogue sheet",
+          "quality": "Use the separate central product panels for artwork; refrigerator and window photographs show scale only."
+        }
+      ]
+    },
+    {
+      "id": "uh-stikerslarge-2005-06",
+      "name": "Ultras Hapoel and anti-derby horizontal stickers",
+      "kind": "sticker",
+      "season": "2005/06",
+      "affiliation": "Ultras Hapoel",
+      "sport": "Hapoel Tel Aviv supporter culture",
+      "notes": "Four horizontal panels photographed separately. Use the individual panels, not the catalogue borders.",
+      "images": [
+        {
+          "file": "stikerslarge.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/stikerslarge.jpg",
+          "width": 623,
+          "height": 988,
+          "sha256": "dbc6fe3e2172b8e7087d3dd19aba6ac8db6949f2ba1a2a7efdc6fad8e5080f43",
+          "credit": "Ultras Hapoel official product archive (photographer not identified).",
+          "rights": "Archive reference only; no reuse licence identified.",
+          "view": "catalogue sheet",
+          "quality": "Four horizontal panels photographed separately. Use the individual panels, not the catalogue borders."
+        }
+      ]
+    }
+  ]
+}

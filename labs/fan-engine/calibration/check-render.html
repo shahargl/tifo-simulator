@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<script type="module">
+import * as T from 'three';
+import {applyReferenceCamera, createReferencePanorama, projectReferencePoint, referenceCamera, referenceRay} from '../reference-camera.ts';
+try {
+  const {width:w, height:h} = referenceCamera.panorama;
+  const source = new T.Scene();
+  source.background = new T.Color(0);
+  const r = new T.WebGLRenderer();
+  r.setSize(w,h,false);
+  const out = new T.WebGLRenderTarget(w,h);
+  const eye = new T.Vector3(...referenceCamera.position);
+  // Independent expected coordinates emitted by the Python model, not derived
+  // using the TS projector under test. Peripheral probes catch mirrored faces.
+  const marks = [
+    [new T.Vector3(52.5,2.44,3.66),1288.919,546.468],
+    [new T.Vector3(-52.5,2.44,-3.66),970.892,383.066],
+    [new T.Vector3(-36,.01,20.16),848.213,410.942],
+    ...[[75,95],[1935,105],[1786,821],[135,801]].map(([u,v])=>
+      [eye.clone().addScaledVector(referenceRay(u,v),30),u,v]),
+  ];
+  const material = new T.MeshBasicMaterial({color:0xffffff});
+  for (const [pos,u,v] of marks) {
+    if(projectReferencePoint(pos).distanceTo(new T.Vector2(u,v))>.01) throw Error(`CPU projection ${u},${v}`);
+    const m=new T.Mesh(new T.SphereGeometry(pos.distanceTo(eye)*.005,16,12),material);
+    m.position.copy(pos); source.add(m);
+  }
+  const cam = new T.PerspectiveCamera();
+  applyReferenceCamera(cam);
+  const ray = new T.Vector3(...referenceCamera.target).sub(eye).normalize();
+  if(ray.distanceTo(cam.getWorldDirection(new T.Vector3()))>1e-8) throw Error('fallback optical axis');
+  // Starts from a non-default render target: CubeCamera must restore it.
+  const pass=createReferencePanorama(1024);
+  r.setRenderTarget(out);
+  pass.capture(r,source);
+  if (r.getRenderTarget()!==out) throw Error('lost output target');
+  pass.present(r, w/h);
+  const px=new Uint8Array(4*w*h);
+  r.readRenderTargetPixels(out,0,0,w,h,px);
+  const residuals=[];
+  for (const [,u,v] of marks) {
+    let m=0,xsum=0,ysum=0;
+    for(let y=Math.round(v)-12;y<=Math.round(v)+12;y++) for(let x=Math.round(u)-12;x<=Math.round(u)+12;x++){
+      const b=px[4*((h-1-y)*w+x)]/255;
+      m+=b; xsum+=(x+.5)*b; ysum+=(y+.5)*b;
+    }
+    if(m<5) throw Error(`missing WebGL landmark at ${u},${v}`);
+    const e=Math.hypot(xsum/m-u,ysum/m-v);
+    if(e>1.2) throw Error(`GPU projection miss ${e} at ${u},${v}`);
+    residuals.push(+e.toFixed(3));
+  }
+  pass.dispose(); out.dispose(); r.dispose();
+  window.outcome={residuals};
+} catch(e) {window.outcome={error:String(e?.stack || e)};}
+</script>

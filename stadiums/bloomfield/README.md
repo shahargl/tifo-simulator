@@ -1,0 +1,130 @@
+# Bloomfield Stadium (אצטדיון בלומפילד), Tel Aviv–Yafo
+
+The stadium as rebuilt in 2016–2019 (Mansfeld-Kehat), with the seat plan as sold for the
+2026/27 season. Home of Hapoel Tel Aviv, Maccabi Tel Aviv and Bnei Yehuda.
+
+Run `npm run spec:check -- bloomfield` for the live version of everything below.
+
+## What is exact
+
+| | value | source |
+|---|---|---|
+| Seats | **29,820** individual seats in 93 blocks (published capacity 29,400) | Official seat map: vivenu, sold via tickets.leaan.net |
+| Seat identity | block, entrance, row and seat number for every seat, as printed on tickets | same |
+| Seat plan positions | each seat's plan position, accurate to the seat map drawing, calibrated on the pitch lines | same + `seatPlan.calibration` |
+| Pitch | 105 × 68 m, grass 112.2 × 72.3 m, bearing 15.9° | he.wikipedia, OSM |
+| Facade outline | 26-point footprint | OSM way 1019033128 |
+| Gate 1/VIP split | Gold 470 + Platinum 458 + boxes 150 + press 238 = 1,316 | he.wikipedia |
+| Surroundings | 81 nearby buildings | OSM |
+
+Stands are named by their gates, as fans name them (`stands` in the spec):
+
+| Side | Name | |
+|---|---|---|
+| North | **Gate 4–5** (שער 4-5) | Behind the goal: Ultras Hapoel |
+| East | **Gate 7–8** (שער 7-8) | Across the field, two tiers |
+| South | **Gate 10–11** (שער 10-11) | Behind the goal: Maccabi ultras |
+| West | **Gate 2–13** (שער 2-13) | Main stand: VIP, press, TV camera |
+
+How the gates reconcile:
+
+| Gate | Published (Wikipedia) | Seat plan | Δ |
+|---|---|---|---|
+| 13 | 3,149 | 3,113 | −36 |
+| 1/VIP | 1,316 | 1,439 | +123 |
+| 2 | 3,130 | 3,078 | −52 |
+| 4/5 | 4,842 | 5,183 | +341 |
+| 7 | 5,338 | 5,403 | +65 |
+| 7/8 | 1,130 | 1,099 | −31 |
+| 8 | 5,342 | 5,411 | +69 |
+| 10/11 | 4,861 | 5,094 | +233 |
+| **Total** | **29,108** | **29,820** | **+712** |
+
+The seat map is newer and is what gets sold, so it is the authority. The two ends seem to have
+gained seats since the Wikipedia figures were written.
+
+Seat-map quirks the build handles:
+
+- `-313-` is 62 seats in a hidden designer section drawn on the goal line. It is excluded.
+- Blocks 214–216 and MEDIA are drawn with rows squashed to 0.3–0.5 m deep. They are spread to 0.75 m.
+- Seat dots are drawn packed at 0.37–0.46 m. Rows are spread back out across their block
+  outline, giving a median pitch of 0.47 m.
+- Accessible platforms 217 and 233 are drawn perpendicular to their stands. They are kept as drawn.
+- Premium boxes and MEDIA have row letters, not numbers. Their heights come from `sectionOverrides`.
+- Blocks 201, 214–217 and 233 have no outline in the map. Their concrete is built around their seats instead.
+- **The players' tunnel** is read straight from the map. Gold block 205 skips seats 34–42 in
+  every row, on the halfway line between the dugouts.
+- **Vomitories** (19) are detected wherever the map leaves at least 3.8 m between neighbouring seats
+  for 3 or more rows from the front of a tier. The ends come out as 42–47 (north) and 102–107
+  (south). Each is built as a portal at the front of the tier: a mouth at the gangway with its
+  entrance number above it, and a short landing with a handrail. A solved video frame settled
+  this: the plates sit over the front mouths (1.1 px RMS), not on a back wall (3.5 px).
+- **The Gate 5 capo stage** is the railed roof of vomitory 44 (blocks 314|315, rows 7–12, roof
+  ≈5.7 m), with the Ultras Hapoel banner on its front. Its form comes from fan photos.
+- **The West hospitality level** is the glazed lounge between Gold row 11 and Premium row 1. The
+  map leaves a 9.5 m gap there, which blocks 303 and 307 fill with rows 12–22 on either side.
+  Its façade line and heights are estimated.
+
+## What is estimated, and what would make it exact
+
+These values were read off the photos in `reference/` (Commons, CC-licensed). They look right
+from every angle the photos cover, but none of them is measured. In order of visual impact:
+
+1. **Row heights / rake** (`profiles`). Nothing published. Current values: front strip ≈17°,
+   main tiers 28–30°, east upper tier ≈34°, highest tread 31 m.
+   *Would fix it:* a section drawing through each stand, from the architect (Mansfeld-Kehat),
+   the municipality building-permit file (תיק בניין) or a structural-engineering article. Even
+   one dimensioned section per stand would do.
+2. **Floodlight arches and corner pylons** (`structures.arches`, `pylons`). Positions come from
+   the panorama and plan views. Heights (pylons 27 m, arch crown 38 m) and the truss depth
+   (8 m) are judgement.
+   *Would fix it:* an elevation drawing, or a published height for the arches or pylons. A
+   drone photo taken square-on from the side would also work.
+3. **West canopy** over the VIP and press area: currently 54 × 38 m at 27.5–29.5 m.
+   *Would fix it:* a photo from directly below, or a drawing.
+4. **Envelope heights** (soffit 9.5 m, girdle 15–18 m, crown 19–29 m, colonnade spacing 8.5 m).
+   *Would fix it:* an exterior elevation, or a dimensioned street-level photo with a known
+   reference such as a door or a person.
+5. **Seat colours.** The palette is sampled from photos: violet #4e3f97, ivory #e4dccd,
+   graphite #3c3c46, silver #9a99a0. The *layout* is a seeded random "pixel" mix that gets
+   lighter toward the top, which matches the photos statistically but not seat by seat.
+   *Would fix it:* a high-resolution, straight-on photo of each stand while empty. The
+   colour of every seat can then be read off and stored per seat. This matters for tifo
+   work, because the seat colour is the background of every card display.
+6. **Screens.** Two LED screens, about 12 × 6.75 m. The **north** screen's position is
+   *measured*: face centre (80.5, 19.4, −44.6), from rays through its corners in a solved video
+   frame (tifo 2025-26-r01-baim-litrof, t0182). The south screen is placed by symmetry.
+   *Would fix it:* a solved frame that shows the south end; the screen size from the manufacturer or the club.
+7. **Fan zones** (`fanZones`). Ultras Hapoel at Gate 5 (blocks 216, 316–318). Maccabi Fanatics
+   at Gate 11 (236, 336–339). Family zone in 419–422.
+   *Would fix it:* confirmation from someone who stands there, or from the clubs' season-ticket maps.
+
+### Measured problem: Gate 4–5 is too high at the back
+
+In the solved video frame, the model's top rows of Gate 4–5 land 1.3 m (west end) to 3.3 m (east
+end) above the real crowd line, and at the front the vomitory plates are 0.5–1.3 m lower than the
+model's. The ad boards across the whole frame line up with no tilt, so the camera is right. The
+stand's height (`profiles.stands.north`) or its depth (the drawn row spacing) is off, and one view
+can't separate the two. *Would fix it:* a second solved view. Shot 2 of the same video (high, west
+side) is the next step; see `docs/TIFO_ANALYSIS.md`. A full-resolution copy of the Gate 7–8 photo
+in `tifos/2025-26-r01-baim-litrof/media/photos/` would help too.
+
+### Open question: block 216 rows 6–9
+
+The map draws 100 seats (entrance 45, rows 6–9) squeezed into the 1.8 m between the front
+strip and block 316's row 7. That is four rows at 0.3 m, which is physically impossible. They are
+kept where drawn, on low steps. *Would fix it:* anyone who has stood in Gate 5 can say what is
+actually there, whether a deeper front section, a standing area, or something else.
+
+## Reference material
+
+- `reference/vivenu/` — raw seat map. Re-fetch with
+  `node scripts/fetch-vivenu-seatmap.mjs 6a1fcae68a44aa41bad134c1 stadiums/bloomfield/reference/vivenu`.
+- `reference/osm_bloomfield.json` — the Overpass extract.
+- `reference/*.jpg` — 83 Commons photos, listed with author and licence in `_meta.json`.
+  Re-download with
+  `python3 scripts/fetch-commons-photos.py stadiums/bloomfield/reference 1920 stadiums/bloomfield/reference/commons-titles.txt`.
+  Two of them show the **old** stadium and are flagged in `_meta.json`: `Bloomfield_Stadium_Outside.jpg`
+  (2008) and the 2013 aerial.
+- `reference/leaan/` — the ticketing page as captured. It is git-ignored because it contains
+  the site's own scripts.

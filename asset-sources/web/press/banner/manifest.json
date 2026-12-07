@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "ein-dibur-hooded-figure",
+      "kind": "banner",
+      "name": "אין דיבור – hooded shushing figure and upper lettering",
+      "affiliation": "Hapoel Tel Aviv supporters",
+      "sport": "football",
+      "notes": "Separate upper lettering banner and main illustrated cloth. Use as a paired display, not lettering printed on the hood. Original article caption identifies the display.",
+      "images": [
+        {
+          "file": "ein-dibur-hooded-figure/in-stand.webp",
+          "sourcePage": "https://sports.walla.co.il/item/3801562",
+          "imageUrl": "https://images.wcdn.co.il/3/9/8/6/3986230-46.jpg",
+          "credit": "Udi Tsitiat / Walla Sport (אודי ציטיאט), per image caption.",
+          "rights": "Editorial source; no redistribution licence established.",
+          "width": 1367,
+          "height": 911,
+          "sha256": "846d91675fb14a40fe8d806367f8def7dbce14c931aefb639e79bd466a7bad65",
+          "view": "in-stand front",
+          "quality": "Near-frontal and highly legible face, hand and lettering. Cloth is draped and foreground figures interrupt the bottom edge.",
+          "artworkBoundsPx": [
+            70,
+            84,
+            1126,
+            770
+          ]
+        }
+      ]
+    }
+  ]
+}

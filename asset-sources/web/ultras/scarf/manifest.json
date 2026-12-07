@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "uh-shop-not-coming-yad-eliyahu",
+      "kind": "scarf",
+      "name": "Not Coming to Yad Eliyahu — red scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “צעיף לא באים ליד אליהו”.",
+      "images": [
+        {
+          "file": "uh-shop-not-coming-yad-eliyahu/face.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/צעיף-לא-באים-ליד-אליהו",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_996fa5b799cb4f6cbb4036b842a45a88~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "12f7d710ca4961f9a0a99539ca4a3b193147040f16598096c641c04a09830333",
+          "view": "face",
+          "quality": "Whole scarf and fringe, horizontal Hebrew text; large white margins around the product."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-graffiti",
+      "kind": "scarf",
+      "name": "Graffiti summer scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “צעיף דק גרפיטי”.",
+      "images": [
+        {
+          "file": "uh-shop-graffiti/both-faces.jpg",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/צעיף-דק-גרפיטי",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_9e9a54bddb1e442da9fb36787116e8f8~mv2.jpg",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 630,
+          "sha256": "eba3dfedf538f4a299708b4040df47dc5a18304b33202ac1b2bf4338347386f7",
+          "view": "both faces",
+          "quality": "Flat horizontal shop image with both dense graphic faces visible."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-no-money",
+      "kind": "scarf",
+      "name": "Ein Li Grush — double-sided lyric scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “צעיף אין לי גרוש”.",
+      "images": [
+        {
+          "file": "uh-shop-no-money/both-faces.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/צעיף-אין-לי-גרוש",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_39ddfe147aaa4251a4b6b1e3d3f1ae66~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 1200,
+          "height": 630,
+          "sha256": "d1b7ad07983336f47b43db7171bcf8ddc678251d5ea36e427aeaa41e91147987",
+          "view": "both faces",
+          "quality": "Two complete horizontal faces with central artwork and legible Hebrew lyrics."
+        }
+      ]
+    },
+    {
+      "id": "uh-shop-100-percent",
+      "kind": "scarf",
+      "name": "100% Anti Maccabi scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed by Ultras Hapoel Shop as “צעיף 100%”.",
+      "images": [
+        {
+          "file": "uh-shop-100-percent/face.png",
+          "sourcePage": "https://www.store.ultrashapoel.com/product-page/צעיף-100",
+          "imageUrl": "https://static.wixstatic.com/media/bbef5f_27661214d88147689cd95cff542988a5~mv2.png",
+          "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+          "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+          "width": 942,
+          "height": 789,
+          "sha256": "d713cb508257018d7370aaa86bd45376b80b3ae69991c5501e159431c1d5697f",
+          "view": "face",
+          "quality": "Whole light scarf, bold black lettering and both fringed ends."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2009-2010-ten-years-scarf",
+      "kind": "scarf",
+      "name": "Ten Years scarf — 1999–2009",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2009/2010 merchandise archive as “צעיף 10 שנים”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2009-2010-ten-years-scarf/both-faces-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf-10years.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1527,
+          "sha256": "831828956710c827323f12357b288612cf81f51a09ef6fd370c0cec763e2d60e",
+          "view": "both faces and details",
+          "quality": "Whole draped and horizontal scarf views with magnified end designs."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-working-class",
+      "kind": "scarf",
+      "name": "Ultras Hapoel / Working Class scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “'צעיף 'וורקינג קלאס”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-working-class/both-faces-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/WC.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 856,
+          "sha256": "3ba29af9e204a326a7ba7645feb8e013698a22b7468e12c4ce17b2bd0a907801",
+          "view": "both faces and details",
+          "quality": "Full-length horizontal faces plus hand-and-tool motif details."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2008-2009-che",
+      "kind": "scarf",
+      "name": "Ultras Hapoel Tel Aviv — red Che portrait scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2008/2009 merchandise archive as “צעיף צ'ה”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2008-2009-che/face-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf-che.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1091,
+          "height": 720,
+          "sha256": "1be69d248917d67da6618bad06a7cbf40273e6305fe2fa4bd9b6ba192c7a76b5",
+          "view": "face and details",
+          "quality": "Long red scarf; end crest and black/red portrait enlarged."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2007-2008-hoops",
+      "kind": "scarf",
+      "name": "Red and cream hooped scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2007/2008 merchandise archive as “צעיף”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2007-2008-hoops/face-and-detail.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf0708.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1028,
+          "height": 1125,
+          "sha256": "43b3e03ff5f24b045cb629cb31c823ae739661fb4699d496f6c1611aa23ecce4",
+          "view": "face and detail",
+          "quality": "Large alternating bands, fringe, red shield and end lettering."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2006-2007-never-surrender",
+      "kind": "scarf",
+      "name": "Never Surrender — Ultras Hapoel scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2006/2007 merchandise archive as “צעיף”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2006-2007-never-surrender/both-faces-and-details.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf0607.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 715,
+          "height": 390,
+          "sha256": "854124f0884be8b0fc82666d75b66e6bfeceb72d1964993606896d3022f8f114",
+          "view": "both faces and details",
+          "quality": "Dark reverse and red Hebrew face; both crests along bottom."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2005-2006-red-or-dead",
+      "kind": "scarf",
+      "name": "Red or Dead / Fuck Maccabi scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2005/2006 merchandise archive as “צעיף”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2005-2006-red-or-dead/both-faces.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf06.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1100,
+          "height": 600,
+          "sha256": "9437b588a020e25a0d95fb032bed19558c95b83a2b4c94774aebbdbfceaf3d42",
+          "view": "both faces",
+          "quality": "Two flat horizontal faces with dark typography; some fabric bends."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2004-2005-workers-unite",
+      "kind": "scarf",
+      "name": "Workers of the World Unite / Ultras Hapoel scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2004/2005 merchandise archive as “צעיף”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2004-2005-workers-unite/both-faces.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf2.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1100,
+          "height": 600,
+          "sha256": "3f6953c5f93d758896d851691c5b856f9a482122fbddaafd2605a7a1e49343b7",
+          "view": "both faces",
+          "quality": "Both long faces, Hebrew slogan and Gothic Ultras Hapoel typography."
+        }
+      ]
+    },
+    {
+      "id": "uh-archive-2002-2003-gate-five",
+      "kind": "scarf",
+      "name": "Gate 5 / Ultras Hapoel — early scarf",
+      "affiliation": "Ultras Hapoel, Hapoel Tel Aviv",
+      "sport": "football / basketball",
+      "notes": "Listed in Ultras Hapoel’s 2002/2003 merchandise archive as “צעיף”. Single original archive sheet; inset details are not separate camera files.",
+      "images": [
+        {
+          "file": "uh-archive-2002-2003-gate-five/both-faces.jpg",
+          "sourcePage": "https://www.ultrashapoel.com/store.html",
+          "imageUrl": "https://www.ultrashapoel.com/images/store/scarf.jpg",
+          "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+          "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+          "width": 1100,
+          "height": 600,
+          "sha256": "3d1318b7802acfb66ef94daad91a93e6b76c3c5059868b165c1b55eb31fbbd1d",
+          "view": "both faces",
+          "quality": "Two distinct horizontal faces and 100% anti-Maccabi text."
+        }
+      ]
+    }
+  ]
+}
