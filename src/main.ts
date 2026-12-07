@@ -209,7 +209,7 @@ async function main() {
   // ── UI ──
   const camBox = document.getElementById('cams')!;
   for (const p of CAMERAS) {
-    if (p.id==='photo' && STADIUM!=='bloomfield') continue;
+    if (p.id==='photo') continue; // retired from the menu; old photo links open From 4–5 (below)
     const b = document.createElement('button');
     b.textContent = p.label;
     b.dataset.cam = p.id;
@@ -423,7 +423,8 @@ async function main() {
   // camera later would otherwise overwrite a shared hand-framed shot.
   applyMode(initial.mode);
   applyLight(initial.light);
-  const initialCamera=CAMERAS.find(p => p.id===initial.cam && (p.id!=='photo'||STADIUM==='bloomfield')) ?? CAMERAS[0];
+  const initialCam=initial.cam==='photo'?'north':initial.cam;
+  const initialCamera=CAMERAS.find(p => p.id===initialCam && p.id!=='photo') ?? CAMERAS[0];
   flyTo(initialCamera.id==='photo'?CAMERAS[0]:initialCamera,true);
   const requestedCrowd=initial.crowd;
   await applyCrowd(requestedCrowd==='none'||spec.crowds?.some(c=>c.id===requestedCrowd) ? requestedCrowd! : spec.crowds?.[0]?.id ?? 'none');

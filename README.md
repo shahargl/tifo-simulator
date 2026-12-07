@@ -23,10 +23,10 @@ Things to try in the app:
 - Open **Asset library** to compare the [first Ultras Hapoel shirt](http://127.0.0.1:5173/?asset=uh-against-the-scum-red) with its source photo. [Import another shirt, scarf, hat, flag or banner offline](docs/ASSET_LIBRARY.md).
 - Click any seat to see its block, row, seat, entrance and gate.
 - Use the camera presets and the day / golden-hour / night lighting.
-- Choose **Tifo → Gate 4–5 streamers** for the [reconstructed display](http://127.0.0.1:5173/s/bloomfield/tifos/gate-4-5-streamers). **View → Panorama · Gate 4–5** is just a lens: it works with any tifo, crowd and lighting. Orbit, reset, play, or choose **Compare photo** for a local wipe. The source photograph isn't part of the build.
+- Choose **Tifo → Gate 4–5 streamers** for the [reconstructed display](http://127.0.0.1:5173/s/bloomfield/tifos/gate-4-5-streamers). **View → From 4–5** looks at it from the opposite end.
 - Colour the seats by their real colours, by gate, by tier, or by fan zone.
 
-**Copy view link** saves the stadium, tifo, camera (including manual orbit, pan and zoom), light, seat colours, crowd and animation time. Select **Hide controls in link** for a screenshot-style view. The Gate 4–5 shot is [here](http://127.0.0.1:5173/s/bloomfield/views/photo?ui=0); [Baim Litrof at night](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r01-baim-litrof?light=night) opens from its solved video camera. A local comparison photo is never included.
+**Copy view link** saves the stadium, tifo, camera (including manual orbit, pan and zoom), light, seat colours, crowd and animation time. Select **Hide controls in link** for a screenshot-style view. [Baim Litrof at night](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r01-baim-litrof?light=night) opens from its solved video camera. A local comparison photo is never included.
 
 The address bar follows changes without adding a history entry for each click. Old query links (e.g. `?cam=tv&light=night&mode=gate&ui=0`) still work. Links use the origin where the app is running: use its hosted address to share across machines, not `127.0.0.1`. When hosting `dist`, serve `/s/*` from `/index.html` (Vite already does this; a `_redirects` rule is included for compatible static hosts).
 

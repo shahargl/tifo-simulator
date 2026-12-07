@@ -1,7 +1,7 @@
-/* Phones: the stadium needs the width, so they're landscape-only, with the desktop layout compacted
-   and a panel that folds away. Tablets and desktops are unaffected. (src/mobile.ts) */
-#rotate, #panel-toggle, #fullscreen { display: none; }
-#fullscreen[hidden], #panel-toggle[hidden] { display: none !important; }
+/* Phones: the stadium needs the width, so they're landscape-only, and the desktop panel gives way to a
+   bottom dock of the main choices (src/mobile.ts). Tablets and desktops are unaffected. */
+#rotate, #fullscreen, #dock, #dock-sheet, #dock-title { display: none; }
+#fullscreen[hidden], #dock[hidden], #dock-sheet[hidden], #dock-title[hidden] { display: none !important; }
 
 /* ── a phone held upright: ask for landscape ── */
 @media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
@@ -12,7 +12,7 @@
   }
   #rotate h2 { margin: 0; font-size: 20px; font-weight: 650; }
   #rotate p { margin: 0; color: var(--dim); font-size: 14px; max-width: 260px; }
-  #panel, #inspector, #panel-toggle, #fullscreen { display: none !important; }
+  #panel, #inspector, #fullscreen, #dock, #dock-sheet, #dock-title { display: none !important; }
 }
 .rotate-phone {
   width: 50px; height: 88px; border: 3px solid var(--fg); border-radius: 11px; position: relative;
@@ -23,31 +23,66 @@
 @keyframes rotate-hint { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .rotate-phone { animation: none; transform: rotate(-90deg); } }
 
-/* ── a phone held sideways: the desktop layout, compacted ── */
+/* ── a phone held sideways: the stadium full screen, a dock along the bottom ── */
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
-  :root { --edge-l: max(8px, env(safe-area-inset-left)); --edge-r: max(8px, env(safe-area-inset-right)); --edge-t: max(8px, env(safe-area-inset-top)); }
-  #panel {
-    top: var(--edge-t); left: var(--edge-l); bottom: 8px; right: auto; width: 236px; max-height: none;
-    padding: 10px 12px; border-radius: 12px; font-size: 12px;
-    transition: transform .25s ease, opacity .25s ease; overscroll-behavior: contain;
+  :root {
+    --edge-l: max(10px, env(safe-area-inset-left)); --edge-r: max(10px, env(safe-area-inset-right));
+    --edge-t: max(10px, env(safe-area-inset-top)); --edge-b: max(8px, env(safe-area-inset-bottom));
+    --glass: rgba(16, 14, 26, 0.78);
   }
-  #panel header { margin-bottom: 4px; }
-  .title { font-size: 15px; }
-  #panel h3 { margin: 10px 0 5px; }
-  .buttons { gap: 4px; }
-  .buttons button { min-height: 32px; padding: 6px 9px; }   /* finger-sized */
-  #panel .stats { display: none; }
-  body.panel-closed #panel { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
-  #panel-toggle, #fullscreen {
-    display: grid; place-content: center; position: fixed; z-index: 6; width: 40px; height: 40px;
-    border-radius: 11px; background: var(--panel); border: 1px solid #ffffff22; color: var(--fg);
-    font: 600 17px/1 inherit; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    transition: left .25s ease;
+  #panel { display: none !important; }
+
+  #dock {
+    display: flex; position: fixed; z-index: 7; left: 50%; bottom: var(--edge-b); transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - var(--edge-l) - var(--edge-r) - 100px);
+    gap: 2px; padding: 4px; border-radius: 16px; background: var(--glass); border: 1px solid #ffffff1f;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 6px 24px #0007;
   }
-  #panel-toggle { top: var(--edge-t); left: calc(var(--edge-l) + 244px); }
-  body.panel-closed #panel-toggle { left: var(--edge-l); }
-  #fullscreen { top: var(--edge-t); right: var(--edge-r); }
-  #inspector { top: auto; bottom: 8px; right: var(--edge-r); min-width: 170px; padding: 8px 11px; font-size: 12px; }
+  #dock button {
+    appearance: none; border: 0; background: transparent; color: var(--fg); font: inherit; cursor: pointer;
+    display: grid; gap: 1px; text-align: left; padding: 6px 14px; border-radius: 12px; min-width: 88px; max-width: 220px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #dock button small { font-size: 9.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  #dock button b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dock button[aria-expanded="true"] { background: #ffffff1c; }
+  #dock button[aria-expanded="true"] small { color: var(--accent); }
+  #dock .dock-share { min-width: 0; border-left: 1px solid #ffffff14; border-radius: 0 12px 12px 0; }
+
+  #dock-sheet {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; position: fixed; z-index: 7;
+    left: 50%; bottom: calc(var(--edge-b) + 60px); transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - var(--edge-l) - var(--edge-r) - 100px);
+    max-height: calc(100dvh - var(--edge-t) - var(--edge-b) - 76px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px; border-radius: 16px; background: var(--glass); border: 1px solid #ffffff1f;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 6px 24px #0007;
+    animation: sheet-in .16s ease-out;
+  }
+  #dock-sheet button {
+    appearance: none; font: inherit; color: var(--fg); cursor: pointer; display: grid; justify-items: start; gap: 1px;
+    min-height: 40px; padding: 7px 13px; border-radius: 11px; border: 1px solid #ffffff1c; background: #ffffff0d;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #dock-sheet button b { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  #dock-sheet button span { font-size: 11px; color: var(--dim); }
+  #dock-sheet button.on { background: var(--accent); border-color: transparent; }
+  #dock-sheet button.on span { color: #ffffffcc; }
+  @keyframes sheet-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+  #dock-title {
+    display: flex; align-items: baseline; gap: 8px; position: fixed; z-index: 6; top: var(--edge-t); left: var(--edge-l);
+    max-width: 52vw; padding: 7px 12px; border-radius: 12px; background: var(--glass); border: 1px solid #ffffff14;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); pointer-events: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #dock-title b { font-size: 14px; font-weight: 650; }
+  #dock-title span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+
+  #fullscreen {
+    display: grid; place-content: center; position: fixed; z-index: 6; top: var(--edge-t); right: var(--edge-r);
+    width: 40px; height: 40px; border-radius: 12px; background: var(--glass); border: 1px solid #ffffff1f; color: var(--fg);
+    font: 600 17px/1 inherit; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  #inspector { top: calc(var(--edge-t) + 48px); right: var(--edge-r); min-width: 170px; padding: 8px 11px; font-size: 12px; }
   #inspector .big { font-size: 17px; }
-  #photo-wipe-label input { width: 100px; }
 }

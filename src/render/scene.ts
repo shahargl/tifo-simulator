@@ -192,15 +192,27 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  // Size from the canvas's own box: right after a phone rotates, iOS still reports the old
+  // innerWidth/innerHeight, which drew a portrait-shaped frame stretched across a landscape screen.
+  // Wider than 16:9 (a phone held sideways is ~2.2:1), hold the horizontal field of view instead of
+  // the vertical one: a fixed vertical fov there means a ~95° wide-angle that flattens the stands.
+  // camera.zoom crops top and bottom; presets keep setting camera.fov as on any desktop.
+  const WIDEST = 16 / 9;
+  let size = '';
   const resize = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    if (`${w}x${h}` === size) return;
+    size = `${w}x${h}`;
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
     camera.aspect = w / h;
+    camera.zoom = Math.max(1, camera.aspect / WIDEST);
     camera.updateProjectionMatrix();
   };
   window.addEventListener('resize', resize);
+  window.visualViewport?.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(canvas);
   resize();
 
   let floodlights: Floodlights | null = null;
