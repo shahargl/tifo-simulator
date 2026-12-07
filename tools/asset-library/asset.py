@@ -121,6 +121,12 @@ def render(r, blob):
     im = decode(blob)
     h, w = im.shape[:2]
     require([w, h] == [r['source']['width'], r['source']['height']], 'Source dimensions changed')
+    if r.get('method') == 'standard-artwork':
+        # Already-flat national flag plates: no perspective correction or invented fabric.
+        require(r['kind'] == 'flag' and blob.startswith(b'\x89PNG\r\n\x1a\n'), 'Expected a PNG flag plate')
+        return {**{k:r[k] for k in ('id','kind','name','side','notes','provenance','rights','method')},
+                'width':w, 'height':h, 'baseColor':'#ffffff',
+                'sourceSize':[w,h], 'sourceSha256':digest(blob)}, {'artwork':blob}
     q = np.array(r['quad'], np.float32)
     require(q.shape == (4, 2) and np.isfinite(q).all() and (q >= 0).all() and
             (q <= [w-1, h-1]).all(), 'Quad must contain four in-image pixel centres')
@@ -230,6 +236,8 @@ def export(root, check=False, incoming=None):
                 require(not check, f'Missing/stale {dest}')
                 atomic_file(dest,data)
             meta[field]='/asset-library/'+path.as_posix()
+        if meta['method'] == 'standard-artwork':
+            meta['reference'] = meta['artwork']  # unchanged original; no duplicate download
         if r['kind'] in ('banner','flag'):
             # The stadium can load one mounted or hand-held print by stable ID without
             # loading the gallery catalog, source crop, or historical filename.

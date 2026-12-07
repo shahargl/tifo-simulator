@@ -98,6 +98,8 @@ export interface TifoSpec {
   title: Localized;
   stadium: string;
   stands: StandSide[];
+  /** Stand cloth IDs whose usual mounting is visibly bare in this match's footage. */
+  absentStandCloths?: string[];
   by?: string;
   match?: { competition?: string; home?: string; away?: string; score?: string; date?: string | null; kickoffLight?: string };
   summary?: string;

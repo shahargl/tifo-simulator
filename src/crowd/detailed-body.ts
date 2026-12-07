@@ -1,5 +1,5 @@
 /**
- * Adapt the six CC0 MakeHuman/photo rigs ONCE, not once per occupied seat.
+ * Adapt the CC0 MakeHuman/photo rigs ONCE, not once per occupied seat.
  * The GLBs are metres, +Z forward, identity bind axes (see the asset README).
  * Rebind each source limb to the native shoulder/elbow/wrist and hip/knee;
  * preserve the artist's weights, UVs and indexed surfaces. The stadium shader
@@ -19,6 +19,8 @@ const urls = [
   new URL('../../labs/fan-engine/assets/supporter-05.glb', import.meta.url).href,
   new URL('../../labs/fan-engine/assets/supporter-06.glb', import.meta.url).href,
 ];
+const summerURL = new URL('../../labs/fan-engine/assets/summer/supporter.glb', import.meta.url).href;
+export type DetailFamily = 'clothed' | 'summer';
 
 export const SOURCE_PART = { Shirt: PART.shirt, Trim: 12, Skin: PART.skin, Eyes: 13,
   Pants: PART.pants, Shoes: PART.shoes, Hair: PART.hair } as const;
@@ -105,14 +107,14 @@ function bindings(sk: T.Skeleton, scale: number, style: number) {
 
 export interface DetailedBody {
   geometry: T.BufferGeometry;
-  maps: Record<Exclude<SourcePart, 'Trim'>, T.Texture>;
+  maps: Record<Exclude<SourcePart, 'Trim' | 'Shirt'>, T.Texture> & {Shirt?: T.Texture};
   shoes: T.Color;
   complexion: T.Color;
   eyes: T.Vector3;
 }
 
 /** Source geometry is in the rig's world bind frame; no posed skeleton survives this conversion. */
-export function adaptSupporter(root: T.Object3D, style=0): DetailedBody {
+export function adaptSupporter(root: T.Object3D, style=0, family:DetailFamily='clothed'): DetailedBody {
   root.updateMatrixWorld(true);
   const pieces: T.SkinnedMesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
   root.traverse(o => {
@@ -180,7 +182,8 @@ export function adaptSupporter(root: T.Object3D, style=0): DetailedBody {
     if (name==='Skin') complexion.copy(mesh.material.color);
     if (name==='Shoes') shoes.copy(mesh.material.color);
   }
-  if (Object.keys(maps).length!==6) throw new Error('Incomplete supporter materials');
+  if (!maps.Skin || !maps.Eyes || !maps.Hair || !maps.Pants || !maps.Shoes ||
+    (family==='clothed' ? !maps.Shirt : maps.Shirt || surfaces.Trim)) throw new Error(`Invalid ${family} supporter materials`);
   // Hat is optional per seat. Fit to the sculpt (not its haircut or a generic spherical head).
   const hat=new T.SphereGeometry(1,16,7,0,Math.PI*2,0,Math.PI*.50);
   const size=scalp.getSize(v()), center=scalp.getCenter(v());
@@ -205,7 +208,19 @@ export function adaptSupporter(root: T.Object3D, style=0): DetailedBody {
   hat.setAttribute('aPart',new T.Uint8BufferAttribute(new Uint8Array(count).fill(PART.hat),1));
   hat.setAttribute('aVar',new T.Uint8BufferAttribute(new Uint8Array(count).fill(VAR.hat),1));
   hat.setAttribute('aArmT',new T.Float32BufferAttribute(new Float32Array(count),1));
-  const fittedScarf=fitScarfToShirt(surfaces.Shirt!,surfaces.Trim);
+  // On the summer sculpt the anatomical chest, shoulders and head form one
+  // surface. A collar ray from above must hit the shoulders, not the skull.
+  let chest:T.BufferGeometry|undefined;
+  if(family==='summer'){
+    const skin=surfaces.Skin!.geometry, idx=skin.index!, pos=skin.getAttribute('position'), triangles:number[]=[];
+    for(let i=0;i<idx.count;i+=3){
+      const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
+      if(Math.max(pos.getY(a),pos.getY(b),pos.getY(c))<=1.53)triangles.push(a,b,c);
+    }
+    chest=new T.BufferGeometry().setAttribute('position',pos).setIndex(triangles);
+  }
+  const fittedScarf=fitScarfToShirt(chest ? new T.Mesh(chest,fitMaterial) : surfaces.Shirt!,surfaces.Trim);
+  chest?.dispose();
   fitMaterial.dispose();
   const geometry=mergeGeometries([...geometries,hat,fittedScarf])!;
   geometry.computeBoundingSphere(); geometry.boundingSphere!.radius=2.6;
@@ -214,7 +229,7 @@ export function adaptSupporter(root: T.Object3D, style=0): DetailedBody {
 
 // Share the adaptation AND the decoded maps if two native crowd layers coexist.
 // Each renderer owns a separate instance stream, never an animated skeleton.
-let shared: Promise<DetailedBody[]> | undefined, owners=0;
+const shared = new Map<DetailFamily,{ready:Promise<DetailedBody[]>;owners:number}>();
 function dispose(b: DetailedBody) {
   b.geometry.dispose();
   for (const t of Object.values(b.maps)) {
@@ -222,10 +237,10 @@ function dispose(b: DetailedBody) {
     if (typeof ImageBitmap!=='undefined' && t.image instanceof ImageBitmap) t.image.close();
   }
 }
-async function load(url:string, style:number) {
+async function load(url:string, style:number, family:DetailFamily) {
   const {scene}=await new GLTFLoader().loadAsync(url);
   let result: DetailedBody | undefined;
-  try { return result=adaptSupporter(scene,style); }
+  try { return result=adaptSupporter(scene,style,family); }
   finally {
     const kept=new Set(result?Object.values(result.maps):[]);
     scene.traverse(o=>{
@@ -237,25 +252,27 @@ async function load(url:string, style:number) {
     });
   }
 }
-export function acquireDetailedBodies() {
-  owners++;
-  shared??=Promise.allSettled(urls.map(async(url,index)=>{
-    try {return await (await import('./baked-bodies')).loadBakedBody(index);}
+async function loadFamily(family:DetailFamily) {
+  const results=await Promise.allSettled((family==='summer' ? [summerURL] : urls).map(async(url,index)=>{
+    try {return await (await import('./baked-bodies')).loadBakedBody(family==='summer' ? 'summer' : index);}
     catch(error) {
-      console.warn('Using source rig for supporter '+(index+1),error);
-      return load(url,index);
+      console.warn(`Using source rig for ${family} supporter ${index+1}`,error);
+      return load(url,index,family);
     }
-  })).then(results=>{
-    const loaded=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
-    const err=results.find(r=>r.status==='rejected');
-    if (err) { loaded.forEach(dispose); throw err.reason; }
-    return loaded;
-  });
-  const ready=shared;
+  }));
+  const loaded=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
+  const err=results.find(r=>r.status==='rejected');
+  if (err) { loaded.forEach(dispose); throw err.reason; }
+  return loaded;
+}
+export function acquireDetailedBodies(family:DetailFamily='clothed') {
+  const entry=shared.get(family)??{ready:loadFamily(family),owners:0};
+  shared.set(family,entry);
+  entry.owners++;
   let released=false;
-  return { ready, release() {
+  return { ready:entry.ready, release() {
     if (released) return;
     released=true;
-    if (--owners===0) { shared=undefined; void ready.then(b=>b.forEach(dispose),()=>{}); }
+    if (--entry.owners===0) { shared.delete(family); void entry.ready.then(b=>b.forEach(dispose),()=>{}); }
   }};
 }

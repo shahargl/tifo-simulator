@@ -58,7 +58,9 @@ export function initAssetLibrary(extend:(curated:Asset[])=>Inventory|Promise<Inv
   function referenceFigures(asset:Asset){
     const comparison=within('asset-comparison');
     if(!comparison.childElementCount && asset.reference && asset.artwork){
-      const pair=[
+      const pair=asset.method==='standard-artwork' ? [
+        imageFigure('National flag artwork','Original flat design, used unchanged on the stadium cloth.',asset.artwork),
+      ] : [
         imageFigure('Source photograph','Observed crop, including perspective, lighting and folds.',asset.reference),
         imageFigure('Extracted artwork',`Rectified ${asset.side} artwork on the sampled base colour.`,asset.artwork,asset.baseColor),
       ];
@@ -142,7 +144,7 @@ export function initAssetLibrary(extend:(curated:Asset[])=>Inventory|Promise<Inv
     within('asset-swatch').style.backgroundColor = asset.baseColor;
     within('asset-base').textContent = asset.baseColor;
     const n=asset.photos?.length??0;
-    within('asset-size').textContent = study ? `Rectified ${asset.side}: ${asset.width} × ${asset.height} px` :
+    within('asset-size').textContent = study ? `${asset.method==='standard-artwork'?'Source artwork':`Rectified ${asset.side}`}: ${asset.width} × ${asset.height} px` :
       n ? `${n} source photograph${n===1?'':'s'}` : '';
     within('asset-notes').textContent = asset.notes;
     within('asset-source').textContent = [asset.provenance,asset.rights].filter(s=>typeof s==='string' && s!=='Unspecified').join(' · ');

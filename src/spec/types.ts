@@ -309,6 +309,11 @@ export interface StandBannerSpec {
   /** Width on an existing stage front, centred between its side rails, or two
    * fixed top tie points (left/right as viewed from the pitch) in pitch frame. */
   mount: { stage: string; width: number; offset?: number } | { rail: [Vec3, Vec3] }
+    /** Existing top tube over the main, numbered portal, without additional posts. */
+    | { entrance: string; width: number; offset?: number }
+    /** A small cloth fixed to the inside of the actual rear wall. The ray from
+     * the centre spot through `toward` selects a facet; dimensions in metres. */
+    | { wall: { toward: Vec2; belowLip: number; width: number } }
     /** Metres along a shared fence; physical drop is independent of photographic foreshortening. */
     | { fence: string; span: [number, number]; drop: number };
   placement: 'observed' | 'estimated';

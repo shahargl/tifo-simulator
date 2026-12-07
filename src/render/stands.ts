@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { StadiumSpec } from '../spec/types';
 import type { SeatStore } from '../geometry/seatplan';
 import { surveyedRake, surveyedTreads } from '../geometry/terrace-survey';
+import { stairMarkCollector, type StairMark } from '../geometry/stair-marks';
 import type { Vomitory } from '../geometry/vomitories';
 
 type V2 = [number, number];
@@ -66,6 +67,41 @@ class GeoBuilder {
 }
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** A tread end guarantees floor under the shoes, but a skew neighbouring row
+ * or a block's sloping base can protrude *above* it. Reject intersections
+ * with the actual built triangles. Only cells with a proposed body are tested. */
+function blockedStandingRoom(marks: StairMark[], builders: GeoBuilder[]) {
+  const blocked = new Set<StairMark>();
+  const cells = new Map<string, {mark: StairMark; feet: THREE.Box3; body: THREE.Box3}[]>();
+  const cell = (v: number) => Math.floor(v / 3);
+  const radius = .32;
+  for (const mark of marks) {
+    const [x,y,z] = mark.position;
+    const [fx,fz] = mark.facing;
+    // Both soles: .22 either side, heel .12 back and toe .22 forward.
+    const cx=x+.05*fx, cz=z+.05*fz;
+    const hx=.17*Math.abs(fx)+.22*Math.abs(fz), hz=.17*Math.abs(fz)+.22*Math.abs(fx);
+    const feet = new THREE.Box3(V(cx-hx,y+.005,cz-hz), V(cx+hx,y+.3,cz+hz));
+    const body = new THREE.Box3(V(x-.28,y+.3,z-.28), V(x+.28,y+1.9,z+.28));
+    const key = `${cell(x)},${cell(z)}`;
+    if (!cells.has(key)) cells.set(key,[]);
+    cells.get(key)!.push({mark,feet,body});
+  }
+  const tri = new THREE.Triangle(), bounds = new THREE.Box3();
+  for (const {pos} of builders) for (let i=0;i<pos.length;i+=9) {
+    tri.a.fromArray(pos,i); tri.b.fromArray(pos,i+3); tri.c.fromArray(pos,i+6);
+    bounds.makeEmpty().expandByPoint(tri.a).expandByPoint(tri.b).expandByPoint(tri.c);
+    for (let a=cell(bounds.min.x-radius);a<=cell(bounds.max.x+radius);a++)
+      for (let b=cell(bounds.min.z-radius);b<=cell(bounds.max.z+radius);b++)
+        for (const {mark,feet,body} of cells.get(`${a},${b}`) ?? []) {
+          if (blocked.has(mark)) continue;
+          if ((feet.intersectsBox(bounds) && feet.intersectsTriangle(tri)) ||
+              (body.intersectsBox(bounds) && body.intersectsTriangle(tri))) blocked.add(mark);
+        }
+  }
+  return blocked;
+}
 
 /** Concrete with faint horizontal step lines, so aisles and slabs read as stairs. */
 function concreteMaterial(color: string, stepEvery: number): THREE.MeshStandardMaterial {
@@ -167,6 +203,8 @@ export interface TerraceOptions {
   fences?: { top: [number, number, number][] }[];
   /** Vomitories: rows under a portal's landing stop at the seats, not across the tunnel mouth. */
   vomitories?: Vomitory[];
+  /** Optional caller-owned output: standing sites on the internal Gate 4/5 stairs. */
+  stairMarks?: StairMark[];
 }
 
 export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THREE.Group {
@@ -179,6 +217,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
   const rails: THREE.BufferGeometry[] = [];
   const fences = (opts.fences ?? []).map((f) => fenceLine(f.top));
   const grid = seatGrid(store);
+  const marks = opts.stairMarks && stairMarkCollector(store, opts.vomitories ?? [], grid.near);
 
   // Aisles: a row's tread runs on past its end seat, half way to the same row of the block across
   // the aisle (or across a vomitory's covered stair), so aisles are steps rather than a smooth ramp.
@@ -187,10 +226,12 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
   const reach = (seat: V2, out: V2, y: number) => {
     let best = Infinity;
     let bi = -1;
+    let from = -1;
     grid.near(seat[0] + out[0] * 3.75, seat[1] + out[1] * 3.75, 4.2, (i) => {
       if (Math.abs(store.position[i * 3 + 1] - y) > 0.12) return;
       const vx = store.position[i * 3] - seat[0];
       const vz = store.position[i * 3 + 2] - seat[1];
+      if (marks && vx === 0 && vz === 0 && store.position[i*3+1] === y) from = i;
       const t = vx * out[0] + vz * out[1];
       if (t < 0.3 || t > 7.5 || t >= best) return;
       if (Math.abs(vx * out[1] - vz * out[0]) > 0.9) return;
@@ -218,7 +259,9 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
       const k = `${Math.round(mx * 4)},${Math.round(mz * 4)},${Math.round(y * 10)}`;
       if (!aisleMids.has(k)) aisleMids.set(k, { x: mx, z: mz, y, fx: store.facing[bi * 2], fz: store.facing[bi * 2 + 1] });
     }
-    return Math.max(0.32, best / 2);
+    const extension = Math.max(0.32, best / 2);
+    marks?.end(from, bi, out, extension);
+    return extension;
   };
 
   const bySection = new Map<number, number[]>();
@@ -354,6 +397,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
   // Aisle handrails: a galvanised tube down the middle of each stair, posts every few rows.
   const mids = [...aisleMids.values()].sort((p, q) => p.y - q.y);
   const tube = (a: THREE.Vector3, b: THREE.Vector3, r: number) => {
+    marks?.rail([a.x,a.y,a.z], [b.x,b.y,b.z]);
     const d = b.clone().sub(a);
     const g = new THREE.CylinderGeometry(r, r, d.length(), 6, 1, true);
     g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)));
@@ -404,6 +448,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
     railMesh.userData.cameraSolid = false;
     group.add(railMesh);
   }
+  if (marks && opts.stairMarks) marks.finish(opts.stairMarks, blockedStandingRoom(marks.candidates, [slabs,treads,walls,glass]));
   return group;
 }
 

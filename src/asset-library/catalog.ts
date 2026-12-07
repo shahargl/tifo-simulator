@@ -8,6 +8,7 @@ export interface Asset {
   name: string;
   kind: string; // Keep future catalog kinds browsable without a simulator release.
   side: string;
+  method?: 'photo-rectified'|'standard-artwork';
   hoist?: 'left'|'right';
   baseColor: string;
   artwork?: string;

@@ -96,7 +96,7 @@ function clearLane(store: SeatStore, v: Vomitory, run: number, half: number, min
   return best;
 }
 
-export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatStore) {
+export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatStore, crown?: readonly THREE.Vector3[]) {
   const group = new THREE.Group();
   group.name = 'podiums';
   const kit = new Kit();
@@ -201,6 +201,10 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
       // handrail across the front edge of the landing (a drop to the gangway)
       for (const x of [-(w / 2 + 0.2), w / 2 + 0.2]) kit.add(mMetal, new THREE.BoxGeometry(0.05, 1.0, 0.05), at(F, x, top + 0.5, L / 2 - 0.1));
       kit.add(mMetal, new THREE.BoxGeometry(w + 0.45, 0.05, 0.05), at(F, 0, top + 1.0, L / 2 - 0.1));
+      if(labelled.get(v.entrance)===v)stageRails.set(`portal:${v.entrance}`,{
+        center:new THREE.Vector3(0,top+1.0,L/2-.055).applyMatrix4(F),
+        right:new THREE.Vector3(1,0,0).transformDirection(F),width:w+.45
+      });
       continue;
     }
 
@@ -363,7 +367,7 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
   }
 
   kit.build(group);
-  const banners = buildStandBanners(S.standBanners ?? [], stageRails, S.supporterFences);
+  const banners = buildStandBanners(S.standBanners ?? [], stageRails, S.supporterFences, crown);
   group.add(banners.group);
   return { group, glazing, banners };
 }

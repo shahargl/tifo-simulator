@@ -2,21 +2,24 @@ import * as T from 'three';
 import {loadClothPrint} from '../asset-library/cloth-print';
 import type { StandBannerSpec, StructuresSpec } from '../spec/types';
 import { fenceRun, type FenceRun } from '../geometry/supporter-fence';
+import {wallTies} from '../geometry/wall-ties';
 
 type Ends = [T.Vector3, T.Vector3];
 export interface StageRail { center: T.Vector3; right: T.Vector3; width: number }
 
-function bannerTies(mount: Exclude<StandBannerSpec['mount'],{fence:string}>, stages: Map<string, StageRail>): Ends {
+function bannerTies(mount: Exclude<StandBannerSpec['mount'],{fence:string}>, stages: Map<string, StageRail>, crown: readonly T.Vector3[]): Ends {
+  if ('wall' in mount) return wallTies(crown,mount.wall);
   if ('rail' in mount) return mount.rail.map(p => new T.Vector3(...p)) as Ends;
-  const rail = stages.get(mount.stage);
+  const key='entrance' in mount ? `portal:${mount.entrance}` : mount.stage;
+  const rail = stages.get(key);
   const offset=mount.offset??0;
-  if (!rail || !(mount.width > 0 && Math.abs(offset)+mount.width/2 <= rail.width/2)) throw Error(`Invalid banner mount on ${mount.stage}`);
+  if (!rail || !(mount.width > 0 && Math.abs(offset)+mount.width/2 <= rail.width/2)) throw Error(`Invalid banner mount on ${key}`);
   return [-1,1].map(s => rail.center.clone().addScaledVector(rail.right, offset+s * mount.width / 2)) as Ends;
 }
 
 /** Vertical drape with fixed ties and small folds; no per-frame animation. UV
  * (0,1) is the pitch-viewer's top left. The back is unprinted. */
-export function hungCloth([left, right]: Ends, aspect: number, mount?:{drop:number; at:(u:number)=>T.Vector3}) {
+export function hungCloth([left, right]: Ends, aspect: number, mount?:{drop:number; at:(u:number)=>T.Vector3}, hemOutset=0) {
   const span = right.clone().sub(left);
   const width = Math.hypot(span.x, span.z);
   if (!(width > 0 && aspect > 0 && Number.isFinite(aspect))) throw Error('Invalid rail span or artwork dimensions');
@@ -30,7 +33,7 @@ export function hungCloth([left, right]: Ends, aspect: number, mount?:{drop:numb
     const u=i/cols, v=j/rows, envelope=Math.sin(Math.PI*u);
     const p=mount ? mount.at(u).addScaledVector(normal,.055) : left.clone().lerp(right,u);
     p.y -= drop*v + Math.min(.09,.03*width)*envelope;
-    p.addScaledVector(normal, .035 * v * envelope * (1 + Math.cos(5*Math.PI*u+.8*v)));
+    p.addScaledVector(normal, hemOutset*v + .035 * v * envelope * (1 + Math.cos(5*Math.PI*u+.8*v)));
     pos.setXYZ(j*(cols+1)+i,p.x,p.y,p.z);
   }
   geometry.computeVertexNormals();
@@ -74,7 +77,7 @@ function fenceMesh(run:FenceRun) {
   return mesh;
 }
 
-export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<string, StageRail>, fences:StructuresSpec['supporterFences']=[]) {
+export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<string, StageRail>, fences:StructuresSpec['supporterFences']=[], crown: readonly T.Vector3[]=[]) {
   const group = new T.Group(); group.name='fixed-stand-banners';
   const study = new T.Group(); study.name='unverified-rail-positions'; study.visible=false;
   group.add(study);
@@ -84,6 +87,8 @@ export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<strin
     mesh.name=fence.id;group.add(mesh);runs.set(fence.id,run);
   }
   const prints = new Map<string, ReturnType<typeof loadClothPrint>>();
+  const faces=new Map<string,T.Mesh>();
+  let absent=new Set<string>();
   const ready = Promise.all(fixtures.map(async f => {
     try {
       let ties:Ends, cloth:Parameters<typeof hungCloth>[2];
@@ -92,11 +97,15 @@ export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<strin
         if(!run || !(b>a)) throw Error(`Invalid banner bay on ${fence}`);
         ties=[run.at(a),run.at(b)];
         cloth={drop,at:u=>run.at(a+(b-a)*u)};
-      } else ties=bannerTies(f.mount,stages);
+      } else ties=bannerTies(f.mount,stages,crown);
       if (!prints.has(f.asset)) prints.set(f.asset,loadClothPrint(f.asset));
       const {texture,aspect} = await prints.get(f.asset)!;
-      const geometry = hungCloth(ties,aspect,cloth);
-      const face=printedCloth(geometry,texture);
+      // The portal's concrete coping projects beyond its top tube. Draping
+      // the hem over that ledge keeps the bottom stripe outside the concrete.
+      const geometry = hungCloth(ties,aspect,cloth,'entrance' in f.mount ? .14 : 0);
+      // The reverse of a wall cloth can never be seen.
+      const face='wall' in f.mount ? new T.Mesh(geometry,new T.MeshStandardMaterial({map:texture,roughness:.98})) : printedCloth(geometry,texture);
+      face.receiveShadow=true;
       face.name=f.id; face.userData={asset:f.asset,placement:f.placement,cameraSolid:false};
       if ('rail' in f.mount) {
         // A pitch-side segment with a top tube and uprights behind the ties.
@@ -117,7 +126,13 @@ export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<strin
         }
       }
       (f.placement==='estimated'?study:group).add(face);
+      faces.set(f.id,face);
+      face.visible=!absent.has(f.id);
     } catch (e) { console.warn(`Stand banner ${f.id} omitted:`,e); }
   }));
-  return {group,study,ready};
+  function setAbsent(ids:readonly string[]=[]){
+    absent=new Set(ids);
+    for(const [id,face] of faces)face.visible=!absent.has(id);
+  }
+  return {group,study,ready,setAbsent};
 }

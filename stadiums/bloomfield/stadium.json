@@ -836,6 +836,13 @@
     ],
     "standBanners": [
       {
+        "id": "north-bulgarian-flag",
+        "asset": "national-bulgaria",
+        "mount": { "wall": { "toward": [85,-35.5], "belowLip": 1.95, "width": 1.5 } },
+        "placement": "observed",
+        "note": "Gate 4–5 rear wall, just above the highest heads to the right of the north scoreboard, in the sightline of 43. Ashdod, Hapoel Jerusalem, Petah Tikva and Netanya home originals in reference/stand-ensigns/bulgaria.md. Size and ties estimated."
+      },
+      {
         "id": "capo-twin-crest",
         "asset": "uh-twin-crest-home-rail",
         "mount": { "stage": "ultras-hapoel-capo", "width": 1.77, "offset": 0.53 },
@@ -1261,7 +1268,7 @@
     "/structures/standBanners": {
       "status": "derived",
       "sources": ["photos"],
-      "note": "Cloth identities and pitch-view order from home photographs. See reference/gate45-rail/matchday-anchors.md for the registered lateral bounds. Tie points and physical drops are estimated, not surveyed."
+      "note": "Gate 4–5 cloth identities and pitch-view order from home photographs (reference/gate45-rail/matchday-anchors.md). For the Bulgarian rear-wall flag see reference/stand-ensigns/bulgaria.md. Tie points and physical drops are estimated, not surveyed."
     },
     "/matchdayFlags": {
       "status": "estimated",

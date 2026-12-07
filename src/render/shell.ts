@@ -29,7 +29,7 @@ function skinMaterial(color: string): THREE.MeshStandardMaterial {
   return m;
 }
 
-export function buildShell(spec: StadiumSpec, store: SeatStore): THREE.Group {
+export function buildShell(spec: StadiumSpec, store: SeatStore) {
   const env = spec.envelope;
   const group = new THREE.Group();
   group.name = 'envelope';
@@ -255,5 +255,5 @@ export function buildShell(spec: StadiumSpec, store: SeatStore): THREE.Group {
   cols.castShadow = true;
   cols.receiveShadow = true;
   group.add(cols);
-  return group;
+  return Object.assign(group, {crown});
 }

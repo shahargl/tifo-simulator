@@ -7,10 +7,10 @@ import type { CrowdLayer } from './layer';
 import { OUTFITS } from './outfits';
 import { isSupporterShirt } from './supporter-shirts';
 import { HAIR_COLORS, HAT_COLORS, PANTS_COLORS, SKIN_TONES } from './palette';
-import type { Fan } from './types';
+import type { Fan, StairSupporter } from './types';
 
 // Vite fingerprints these in the stadium build. Constructing URLs doesn't fetch the GLBs.
-// The summer/photo costume is not part of the ordinary crowd.
+// The bare-torso costume stays in CrowdLayer's instanced summer-body batch.
 const templates = [
   new URL('../../labs/fan-engine/assets/supporter.glb', import.meta.url).href,
   new URL('../../labs/fan-engine/assets/supporter-02.glb', import.meta.url).href,
@@ -111,11 +111,11 @@ export function createForeground(store: SeatStore, scene: Scene, crowd: CrowdLay
     } finally { loading = false; }
   }
 
-  function setRoster(fullCast: Fan[], reserved?: ReadonlySet<number>) {
+  function setRoster(fullCast: Fan[], reserved?: ReadonlySet<number>,stairs?:readonly StairSupporter[]) {
     if (disposed) return;
     // updateFan replaces a list element. Copy references once per cast so masking a
     // render slot never changes the caller's Fan or roster. No second crowd renderer.
-    crowd.setFans(fullCast.slice());
+    crowd.setFans(fullCast.slice(),stairs);
     cast = fullCast;
     active.clear(); pending = []; clearCache(); cells.clear();
     dirty = true; failed = false;
@@ -125,7 +125,7 @@ export function createForeground(store: SeatStore, scene: Scene, crowd: CrowdLay
         ['rest','clap','fist','armsUp'].includes(f.pose) && ['jump','bounce','pump','clap','still'].includes(f.motion);
       // These seats already get the rigged, instanced close-up with the actual artwork.
       // The gesture actor's generic number/crest or plain hat would erase the match kit.
-      if (!f.present || f.stance !== 'stand' || !compatible || isSupporterShirt(f.outfit) ||
+      if (!f.present || f.stance !== 'stand' || !compatible || isSupporterShirt(f.outfit) || f.outfit==='bare-torso' ||
           f.beanie || f.neckScarf ||
           f.prop !== 'none' || reserved?.has(id)) continue;
       const p = id * 3, d = id * 2, x = store.position[p], z = store.position[p + 2];

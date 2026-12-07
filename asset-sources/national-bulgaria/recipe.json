@@ -1,0 +1,8 @@
+{
+  "version": 1, "id": "national-bulgaria", "name": "Bulgaria · tricolour",
+  "kind": "flag", "side": "face", "method": "standard-artwork",
+  "notes": "Horizontal white, green and red bands, 5:3. This is the national design, not a photograph of the supporter’s cloth.",
+  "provenance": "Flagcdn / Flagpedia · https://flagcdn.com/w320/bg.png",
+  "rights": "National flag design",
+  "source": {"file":"original.png","width":320,"height":192,"sha256":"ed339369c007db474b651cb409a72dfd5ba5341fc235a9f205057596e9325ef7"}
+}

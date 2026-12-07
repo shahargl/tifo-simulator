@@ -66,6 +66,12 @@ Seat-map quirks the build handles:
   shows a tubular top rail, side uprights and a deck edge. The deck height, depth and underside
   are estimated. [Six archival originals and exact crop bounds](reference/gate45-capo/manifest.json);
   [dated rail sightings](reference/gate45-rail/photographic-evidence.md).
+- **The drummers are below the capos on the portal 44 side** (left from the pitch). Two dark shells
+  can be distinguished at once in the home galleries; the exact ticket positions and total crew size
+  are unknown. [Equipment details and video checks](reference/gate45-capo/drummers.md).
+  The surrounding shirtless crowd is a [fixture-dependent concentration](reference/gate45-capo/shirtless-density.md),
+  modelled by distance from this same stage rather than the administrative block labels.
+  [View the pocket in the simulator](http://127.0.0.1:5173/s/bloomfield/views/drumline?crowd=hapoel-home).
 - The [normal Gate 4–5 matchday fence](http://127.0.0.1:5173/s/bloomfield/views/gate45-base)
   carries **ULTRAS HAPOEL → 100% ANTI MACCABI → אוסישקין → a bare bay → ילדי השטן**, read from
   the pitch. The white advertising is in front; the elevated capo platform is behind. The shared

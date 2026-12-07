@@ -129,6 +129,26 @@
       "reference": "/asset-library/hapoel-red-athlete-flag/reference-991c01d2b2f068bd.png"
     },
     {
+      "id": "national-bulgaria",
+      "kind": "flag",
+      "name": "Bulgaria · tricolour",
+      "side": "face",
+      "notes": "Horizontal white, green and red bands, 5:3. This is the national design, not a photograph of the supporter’s cloth.",
+      "provenance": "Flagcdn / Flagpedia · https://flagcdn.com/w320/bg.png",
+      "rights": "National flag design",
+      "method": "standard-artwork",
+      "width": 320,
+      "height": 192,
+      "baseColor": "#ffffff",
+      "sourceSize": [
+        320,
+        192
+      ],
+      "sourceSha256": "ed339369c007db474b651cb409a72dfd5ba5341fc235a9f205057596e9325ef7",
+      "artwork": "/asset-library/national-bulgaria/artwork-ed339369c007db47.png",
+      "reference": "/asset-library/national-bulgaria/artwork-ed339369c007db47.png"
+    },
+    {
       "id": "one-hundred-percent-anti-maccabi",
       "kind": "banner",
       "name": "100% Anti Maccabi · Gate 4–5",

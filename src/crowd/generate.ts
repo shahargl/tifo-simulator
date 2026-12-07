@@ -3,8 +3,10 @@
  * same people in the same places, so a crowd can be regenerated instead of stored, and hand edits
  * can be kept as a small list of per-seat overrides on top.
  */
-import { seatId, type SeatStore } from '../geometry/seatplan';
-import type { CrowdProfile, CrowdZone, Fan, Weighted } from './types';
+import { hash01, seatId, type SeatStore } from '../geometry/seatplan';
+import type { StairMark } from '../geometry/stair-marks';
+import type { CrowdProfile, CrowdZone, Fan, StairSupporter, Weighted } from './types';
+import { bareTorsoShare, type TerraceAnchor } from './capo-terrace';
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -53,12 +55,14 @@ export function zoneMatches(z: CrowdZone, store: SeatStore, i: number): boolean 
   return true;
 }
 
-export function generateCrowd(store: SeatStore, profile: CrowdProfile, seed = 1): Fan[] {
+/** Share the wardrobe/gesture rules, not a neighbouring fan's appearance or ticket. */
+function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anchor?:TerraceAnchor) {
   const P = profile.people;
+  const terrace=profile.bareTorso;
   const pick=profilePicker();
-  const fans: Fan[] = [];
-  for (let i = 0; i < store.count; i++) {
-    const r = rng(hashStr(seatId(store, i)) ^ Math.imul(seed, 2654435761));
+  return (i:number, renderId:number, key:string, x:number, zPos:number):Fan=>{
+    const ticketSeed=hashStr(key) ^ Math.imul(seed, 2654435761);
+    const r = rng(ticketSeed);
     // effective rules for this seat: base, then every matching zone in order
     const z = { ...profile.base };
     for (const zone of profile.zones) {
@@ -72,8 +76,8 @@ export function generateCrowd(store: SeatStore, profile: CrowdProfile, seed = 1)
     const hair = pick(P.hair, r());
     const motion = pick(z.motion, r());
     const pose = pick(z.pose, r());
-    fans.push({
-      seat: i,
+    const fan:Fan={
+      seat: renderId,
       present,
       outfit: pick(z.outfits, r()),
       skin,
@@ -90,15 +94,49 @@ export function generateCrowd(store: SeatStore, profile: CrowdProfile, seed = 1)
       energy: z.energy[0] + r() * (z.energy[1] - z.energy[0]),
       prop: 'none',
       propColor: '#ffffff',
-    });
+    };
     // Sample merchandise AFTER all existing persona draws so the same seed
     // still yields the same seats, hats, colours, poses and match choreography.
     if (profile.id === 'hapoel-home') {
-      const fan = fans[i];
       if (fan.hat === 'red' && r() < .72) fan.beanie = 'uhta';
       if (r() < (store.stand[i] === 'north' ? .21 : .10))
         fan.neckScarf = r() < .6 ? 'graffiti' : 'lyric';
     }
+    if(terrace && anchor?.id===terrace.platform && store.stand[i]===anchor.stand){
+      const p=bareTorsoShare(terrace,anchor,x,zPos);
+      // Separate ticket draw: changing merchandise or motion never reassigns this costume,
+      // including when a historical display fills a previously empty seat.
+      if(p>0 && rng(ticketSeed ^ 0x74191bcd)()<p)fan.outfit='bare-torso';
+    }
+    return fan;
+  };
+}
+
+export function generateCrowd(store: SeatStore, profile: CrowdProfile, seed = 1, anchor?:TerraceAnchor): Fan[] {
+  const person=personGenerator(store,profile,seed,anchor);
+  return Array.from({length:store.count},(_,i)=>person(i,i,seatId(store,i),store.position[i*3],store.position[i*3+2]));
+}
+
+/** Recast on profile change only. Four-row pockets break up uniform dotted lines; lateral
+ * distance is measured along the actual terrace, not the numerical order of block ids. */
+export function generateStairCrowd(store:SeatStore,profile:CrowdProfile,marks:readonly StairMark[],
+  seed=1,anchor?:TerraceAnchor):StairSupporter[] {
+  const rule=profile.stairCrowd;
+  if(!rule || !anchor || rule.platform!==anchor.id)return [];
+  const person=personGenerator(store,profile,seed,anchor),result:StairSupporter[]=[];
+  const [inner,outer]=rule.taperMetres;
+  for(const [index,mark] of marks.entries()){
+    const i=mark.nearSeat;
+    if(store.stand[i]!==anchor.stand)continue;
+    const [x,,z]=mark.position;
+    const side=(x-anchor.front[0])*anchor.right[0]+(z-anchor.front[2])*anchor.right[1];
+    const t=Math.max(0,Math.min(1,(Math.abs(side)-inner)/(outer-inner)));
+    const mean=rule.centralShare+(rule.outerShare-rule.centralShare)*t*t*(3-2*t);
+    const band=Math.floor(Number(store.row[i])/4);
+    const pocket=(hash01(`stair-pocket:${Math.round(side/5)}:${band}`,seed)*2-1)*Math.min(.18,mean,1-mean);
+    if(hash01(`stand:${mark.key}`,seed)>=mean+pocket)continue;
+    const fan=person(i,store.count+index,`stair:${mark.key}`,x,z);
+    if(fan.present)result.push({mark,fan:{...fan,stance:'stand'}});
   }
-  return fans;
+  return result;
 }

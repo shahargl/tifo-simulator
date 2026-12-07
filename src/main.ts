@@ -7,17 +7,19 @@ import { buildShell } from './render/shell';
 import { buildStructures } from './render/structures';
 import { buildPodiums } from './render/podiums';
 import { detectVomitories } from './geometry/vomitories';
-import { capoFrame } from './geometry/capo-platform';
+import type { StairMark } from './geometry/stair-marks';
+import { terraceAnchor } from './crowd/capo-terrace';
 import { capoPair } from './crowd/capo-pair';
+import { createDrumline } from './crowd/drumline';
 import { buildSurroundings, createStage, type LightMode, type NavMode } from './render/scene';
 import { buildCameraBounds } from './render/camera-bounds';
 import { buildTifo, loadTifo, type TifoView, type TifoPlayer } from './tifo/render';
 import type { TifoIndexEntry } from './tifo/types';
 import { buildCrowd, type CrowdLayer } from './crowd/layer';
 import { loadWardrobe } from './crowd/baked-wardrobe';
-import { generateCrowd } from './crowd/generate';
+import { generateCrowd, generateStairCrowd } from './crowd/generate';
 import {castMatchdayFlags,loadMatchdayFlags} from './crowd/matchday-flags';
-import type { CrowdProfile, Fan } from './crowd/types';
+import type { CrowdProfile, Fan, StairSupporter } from './crowd/types';
 import {matchPanel} from './match-day/panel';
 import type {PhotoCamera} from './match-day/camera';
 import {createForeground} from './crowd/foreground';
@@ -78,13 +80,16 @@ async function main() {
   const surroundings = buildSurroundings(spec, osm.contextBuildings);
   const pitch = buildPitch(spec, renderer);
   const vomitories = detectVomitories(spec, store);
-  const terraces = buildTerraces(store, { fences: spec.structures.supporterFences, vomitories });
+  const stairMarks:StairMark[]=[];
+  const terraces = buildTerraces(store, { fences: spec.structures.supporterFences, vomitories,
+    stairMarks:STADIUM==='bloomfield'?stairMarks:undefined });
   const seats = buildSeats(spec, store);
   const shell = buildShell(spec, store);
   scene.add(surroundings, pitch, terraces, seats.mesh, shell);
-  const podiums = buildPodiums(spec, vomitories, store);
+  const podiums = buildPodiums(spec, vomitories, store, shell.crown);
   scene.add(podiums.group);
   const capo = spec.structures.capoPlatforms?.[0];
+  const capoAnchors=(spec.structures.capoPlatforms??[]).map(p=>terraceAnchor(p,vomitories));
   if(spec.structures.supporterFences?.some(f=>f.id==='gate45-front-fence')){
     // Fit to the photographed hanging edges and the elevated capo pair. Allow
     // some breathing room at the sides on a narrower desktop/phone viewport.
@@ -95,10 +100,16 @@ async function main() {
   const leaders=(spec.structures.capoPlatforms??[]).map(p=>capoPair(p,vomitories));
   for(const l of leaders)scene.add(l.group);
   if (capo) {
-    const c=capoFrame(capo,vomitories);
+    const c=capoAnchors[0];
     const [x,y,z]=c.front,[fx,fz]=c.facing;
     CAMERAS.push({id:'capo',label:'Capo platform · Gate 4–5',
       pos:[x+fx*20-fz*2,y+3.8,z+fz*20+fx*2],target:[x+fx*1.6,y-.38,z-1.8],fov:37,nav:'interior'});
+    if(capo.id==='ultras-hapoel-capo'){
+      const [rx,rz]=c.right;
+      CAMERAS.push({id:'drumline',label:'Gate 5 · Drummers',
+        pos:[x+fx*6.43-rx*.77,y+3.22,z+fz*6.43-rz*.77],
+        target:[x-rx*2.25,y+.22,z-rz*2.25],fov:34,nav:'interior'});
+    }
   }
   const st = buildStructures(spec, store);
   scene.add(st.group);
@@ -128,8 +139,11 @@ async function main() {
   const [wardrobe,matchFlags]=await Promise.all(dressing);
   loadStage(61, 74, 'Filling the stands…');
   const outfitNames = wardrobe.names;
-  const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas,matchFlags);
+  const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas,matchFlags,stairMarks.length);
   scene.add(crowd.group);
+  const homePlatform=spec.structures.capoPlatforms?.find(p=>p.id==='ultras-hapoel-capo');
+  const drums=homePlatform && createDrumline(store,homePlatform,vomitories,wardrobe.atlas);
+  if(drums)scene.add(drums.group);
   const foreground=createForeground(store,scene,crowd,true);
   let photo:PhotoCamera|undefined,photoLoad:Promise<PhotoCamera>|undefined;
   let streamerLoad:AbortController|undefined;
@@ -201,17 +215,21 @@ async function main() {
   let crowdId = 'none';
   let crowdRequest=0,tifoRequest=0,showSeeked=false,autoPlay:TifoPlayer|undefined;
   let baseFans: Fan[] = [];
+  let stairFans:StairSupporter[]=[];
   let ordinaryFans: Fan[] = [];
+  let finalCast: Fan[] = [], percussionSeats:ReadonlySet<number>=new Set();
   async function applyCrowd(id: string) {
     const request=++crowdRequest;
     crowdId = id;
-    if (id === 'none') baseFans = [];
+    if (id === 'none') {baseFans = [];stairFans=[];}
     else {
       const entry = spec.crowds?.find((c) => c.id === id);
       if (!entry) throw new Error(`no crowd profile ${id}`);
       if (!profiles.has(id)) profiles.set(id, await load<CrowdProfile>(`${base}/${entry.file}`));
       if(request!==crowdRequest)return;
-      baseFans = generateCrowd(store, profiles.get(id)!);
+      const profile=profiles.get(id)!;
+      baseFans = generateCrowd(store, profile, 1, capoAnchors.find(c=>c.id===profile.bareTorso?.platform));
+      stairFans=generateStairCrowd(store,profile,stairMarks,1,capoAnchors.find(c=>c.id===profile.stairCrowd?.platform));
     }
     ordinaryFans=id===spec.matchdayFlags?.crowd ? castMatchdayFlags(baseFans,matchFlags) : baseFans;
     refreshCrowd();
@@ -224,7 +242,14 @@ async function main() {
     // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
     foreground.suspend(!!tifoView);
     const roster=tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans;
-    foreground.setRoster(roster);
+    finalCast=roster;
+    const percussion=drums?.setRoster(roster,crowdId==='hapoel-home');
+    percussionSeats=percussion?.claimed??new Set();
+    // Historical casting is keyed to actual tickets. Keep stair spectators in the same scene
+    // but out of its flag/sheet assignments and the photographer's reserved foreground.
+    const stairs=tifoView && currentTifo===STREAMERS
+      ?stairFans.filter(({mark})=>roster[mark.nearSeat]?.present):stairFans;
+    foreground.setRoster(percussion?.roster??roster,percussionSeats,stairs);
     // A standing fan's folded seat shows between their legs as stray coloured blocks: leave it out.
     const standing=new Uint8Array(store.count);
     for(const f of roster)if(f.present && f.stance==='stand')standing[f.seat]=1;
@@ -293,6 +318,7 @@ async function main() {
     sceneRevision++;
     streamerLoad?.abort();streamerLoad=undefined;
     currentTifo=id;
+    podiums.banners.setAbsent();
     if(activeCam==='video'){activeCam='north';presetOrbit=undefined;setOn('cams','cam',activeCam);}
     if (tifoView) {
       for (const [mesh] of tifoView.aoStandIns) stage.setAOStandIn(mesh, null);
@@ -337,6 +363,7 @@ async function main() {
       if(!t)return;
       if(request!==tifoRequest){for(const b of t.banners)b.texture.dispose();return;}
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
+      podiums.banners.setAbsent(t.spec.absentStandCloths);
       tifoView.setNight(lightMode === 'night');
       scene.add(tifoView.group);
       for (const [mesh, mat] of tifoView.aoStandIns) stage.setAOStandIn(mesh, mat);
@@ -506,14 +533,18 @@ async function main() {
       <div class="row"><span>Stand</span><b>${spec.stands[store.stand[i]].name.en}</b></div>
       <div class="row"><span>Height</span><b>${store.position[i * 3 + 1].toFixed(1)} m</b></div>
       <div class="row"><span>Colour</span><b><span class="swatch" style="background:#${col.getHexString()}"></span>${seatId(store, i)}</b></div>`;
-    const fan = crowd.fans()[i];
+    const fan = finalCast[i];
     if (fan?.present) {
       const row = document.createElement('div'), label = document.createElement('span'), name = document.createElement('b');
-      const gear = [outfitNames.get(fan.outfit) ?? fan.outfit];
+      const gear = [fan.outfit==='bare-torso'?'Shirtless':outfitNames.get(fan.outfit) ?? fan.outfit];
       if (fan.beanie) gear.push('UHTA beanie');
       if (fan.neckScarf) gear.push(fan.neckScarf === 'graffiti' ? 'Graffiti scarf' : 'Lyric scarf');
       row.className = 'row'; label.textContent = 'Wearing'; name.textContent = gear.join(' · ');
       row.append(label, name); insp.append(row);
+      if(percussionSeats.has(i)){
+        const role=row.cloneNode(false) as HTMLDivElement, title=document.createElement('span'), value=document.createElement('b');
+        title.textContent='Role';value.textContent='Drummer';role.append(title,value);insp.append(role);
+      }
       if(fan.flagAsset){
         const id=fan.flagAsset, b=document.createElement('button');
         b.type='button';b.textContent=flagNames.get(id)??id;b.onclick=()=>openAsset(id);
@@ -611,10 +642,11 @@ async function main() {
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     tifoView?.update(lastShowTime);
     for (const l of leaders) l.update(lastShowTime,camera,baseFans.length>0,!!photo?.active);
+    drums?.update(lastShowTime,camera,!!photo?.active);
     foreground.update(lastShowTime,camera,canvas.clientHeight);
     // The panorama renders several directions from this eye, not just camera.frustum.
     crowd.update(lastShowTime,camera,photo?.active?0:canvas.height);
-    if(photo?.active)photo.draw(sceneRevision+crowd.revision);
+    if(photo?.active)photo.draw(sceneRevision+crowd.revision+(drums?.revision??0));
     else composer.render();
     if (++frames === 3) {
       linksReady=true;

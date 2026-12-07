@@ -15,6 +15,7 @@ import { detectVomitories } from '../src/geometry/vomitories';
 import { capoFrame } from '../src/geometry/capo-platform';
 import { fenceRun, type FenceRun } from '../src/geometry/supporter-fence';
 import {flagHolders} from '../src/crowd/matchday-flags';
+import type {CrowdProfile} from '../src/crowd/types';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const only = process.argv[2];
@@ -143,6 +144,28 @@ function check(id: string): boolean {
     try { capoFrame(p,voms); platforms.add(p.id); say(`capo platform     ${p.id} between ${p.between.join(' and ')}`); }
     catch(e) { errors.push(String(e)); }
   }
+  for(const entry of spec.crowds??[]){
+    try {
+      const {bareTorso,stairCrowd}=JSON.parse(fs.readFileSync(path.join(dir,entry.file),'utf8')) as CrowdProfile;
+      if(stairCrowd){
+        if(!spec.structures.capoPlatforms?.some(p=>p.id===stairCrowd.platform))
+          errors.push(`${entry.id}: unknown stair crowd platform ${stairCrowd.platform}`);
+        const range=stairCrowd.taperMetres;
+        if(!Array.isArray(range) || range.length!==2 || !range.every(Number.isFinite) || range[0]<0 || range[1]<=range[0])
+          errors.push(`${entry.id}: invalid stair crowd lateral distances`);
+        if(![stairCrowd.centralShare,stairCrowd.outerShare].every(v=>Number.isFinite(v) && v>=0 && v<=1))
+          errors.push(`${entry.id}: invalid stair occupancy`);
+      }
+      if(!bareTorso)continue;
+      if(!spec.structures.capoPlatforms?.some(p=>p.id===bareTorso.platform))errors.push(`${entry.id}: unknown bare-torso platform ${bareTorso.platform}`);
+      if(!Number.isFinite(bareTorso.peakShare) || bareTorso.peakShare<0 || bareTorso.peakShare>1)errors.push(`${entry.id}: invalid bare-torso peak share`);
+      for(const field of ['lateral','pitchward','uphill'] as const){
+        const range=bareTorso[field];
+        if(!Array.isArray(range) || range.length!==2 || !range.every(Number.isFinite) || range[0]<0 || range[1]<=range[0])
+          errors.push(`${entry.id}: invalid bare-torso ${field} taper (expected metres: 0 <= core < end)`);
+      }
+    }catch(e){errors.push(`${entry.file}: ${e}`);}
+  }
   const fences=new Map<string,FenceRun>();
   for(const f of spec.structures.supporterFences ?? []) {
     try {
@@ -152,6 +175,16 @@ function check(id: string): boolean {
   }
   for (const b of spec.structures.standBanners ?? []) {
     if ('stage' in b.mount && !platforms.has(b.mount.stage)) errors.push(`${b.id}: unknown stage mount`);
+    if ('entrance' in b.mount) {
+      const {entrance,width,offset=0}=b.mount;
+      const portal=voms.filter(v=>v.entrance===entrance).sort((a,b)=>(b.rows[1]-b.rows[0])-(a.rows[1]-a.rows[0]))[0];
+      if(!portal || !(width>0 && 2*Math.abs(offset)+width<=portal.width+.45))errors.push(`${b.id}: invalid portal rail mount`);
+    }
+    if ('wall' in b.mount) {
+      const {toward,width,belowLip}=b.mount.wall;
+      if(![...toward,width,belowLip].every(Number.isFinite) || !(Math.hypot(...toward)>0 && width>0 && belowLip>0))
+        errors.push(`${b.id}: invalid rear wall mount`);
+    }
     if ('fence' in b.mount) {
       const {fence,span:[l,r],drop}=b.mount, run=fences.get(fence);
       if(!run || !(0<=l && l<r && r<=run.length) || !(drop>0 && drop<Math.min(run.at(l).y,run.at(r).y)))

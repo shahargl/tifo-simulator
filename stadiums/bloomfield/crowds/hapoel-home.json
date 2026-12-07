@@ -2,6 +2,19 @@
   "id": "hapoel-home",
   "name": { "en": "Hapoel home match", "he": "משחק בית של הפועל" },
   "description": "A full house for a Hapoel Tel Aviv home league match. Gate 4–5 (Ultras Hapoel) all standing and moving; the rest mostly seated in red. Shares are first estimates, to be tuned against match footage.",
+  "stairCrowd": {
+    "platform": "ultras-hapoel-capo",
+    "centralShare": 0.87,
+    "outerShare": 0.44,
+    "taperMetres": [9, 34]
+  },
+  "bareTorso": {
+    "platform": "ultras-hapoel-capo",
+    "peakShare": 0.42,
+    "lateral": [4.5, 27.5],
+    "uphill": [8, 44],
+    "pitchward": [1.5, 6]
+  },
   "people": {
     "skin": [0.02, 0.42],
     "skinDark": 0.05,

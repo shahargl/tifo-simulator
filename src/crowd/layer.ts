@@ -1,5 +1,5 @@
 /**
- * The native crowd: two procedural LODs, up to six shared sculpted near-body batches, and
+ * The native crowd: three procedural LODs, shared sculpted near-body batches, and
  * instanced hand props. All read the same four texels of persona/pose data per occupied seat.
  */
 import * as THREE from 'three';
@@ -9,9 +9,9 @@ import { buildFanGeometry, buildHorizonFan, buildPropGeometry, FLAG_W, JOINT } f
 import { buildNeckScarfGeometry, loadAccessoryWear, NECK_SCARF_PART } from './accessories';
 import { buildOutfitAtlas, type OutfitAtlas } from './outfits';
 import { HAIR_COLORS, HAT_COLORS, PANTS_COLORS, SKIN_TONES } from './palette';
-import type { Fan, Motion, Pose, PropKind } from './types';
+import type { Fan, Motion, Pose, PropKind, StairSupporter } from './types';
 import type {MatchdayFlag} from './matchday-flags';
-import type { DetailedBody, acquireDetailedBodies } from './detailed-body';
+import type { DetailedBody, DetailFamily, acquireDetailedBodies } from './detailed-body';
 
 const POSES: Pose[] = ['rest', 'armsUp', 'flag', 'card', 'scarf', 'clap', 'fist', 'phone'];
 const MOTIONS: Motion[] = ['still', 'sway', 'jump', 'bounce', 'clap', 'wave', 'pump', 'hold','poleWave'];
@@ -77,16 +77,19 @@ vec4 fanTexel(float k) {
 vec3 srgbToLinear(vec3 c) {
   return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 }
-vec3 unpackColor(float f) {
+vec3 unpackLinear(float f) {
   float r = floor(f / 65536.0);
   float g = floor((f - r * 65536.0) / 256.0);
   float b = f - r * 65536.0 - g * 256.0;
+  return vec3(r,g,b)/255.;
+}
+vec3 unpackColor(float f) {
   #ifdef CROWD_DETAIL
     // pack() quantizes THREE.Color's already-linear channels. Preserve the
     // original GLB albedo response; leave the legacy LOD shading untouched.
-    return vec3(r, g, b) / 255.0;
+    return unpackLinear(f);
   #else
-    return srgbToLinear(vec3(r, g, b) / 255.0);
+    return srgbToLinear(unpackLinear(f));
   #endif
 }
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
@@ -218,7 +221,7 @@ const VERT_POSE = /* glsl */ `
   if (int(aPart + 0.5) == 10) { float x = aArmT * 2.0 - 1.0; p.y -= (1.0 - x * x) * 0.06; }
 
   #ifdef CROWD_DETAIL
-    // Seat-stable shape variation on the six shared sculpts. Deform in bind
+    // Seat-stable shape variation on the shared sculpts. Deform in bind
     // space so scalp/hat/brows move together and shirt/scarf fit the same waist.
     // Taper to zero at the shoulders, wrists and pelvis: posed grip and shoes
     // keep their original anchors. No extra meshes, textures or draw calls.
@@ -288,7 +291,8 @@ const VERT_POSE = /* glsl */ `
   mat3 B = rotZ(swayZ);
   vec3 pivot = vec3(0.0, 0.0, 0.0);
   p = B * (p - pivot) + pivot;
-  if (sit > 0.5) p += vec3(0.0, -0.42, -0.16); else p.z += 0.14;
+  if (sit > 0.5) p += vec3(0.0, -0.42, -0.16);
+  else if(sit >= 0.) p.z += 0.14; // ticket pin → ahead of chair; stairs are already foot positions
   p.y += lift;
   // body size
   float hs = f3.x;
@@ -306,7 +310,7 @@ const VERT_POSE = /* glsl */ `
   vUvC = uv;
   vRest = position;
   vTile = f0.x;
-  vSkin = unpackColor(f0.y);
+  vSkin = vTile < 0. ? unpackLinear(f0.y) : unpackColor(f0.y);
   vHair = unpackColor(f0.z);
   vPants = unpackColor(f0.w);
   vHat = hasHat ? unpackColor(f1.y) : vec3(0.0);
@@ -361,11 +365,15 @@ const FRAG_COLOR = /* glsl */ `
   int part = int(vPart + 0.5);
   vec3 col = vSkin;
   if (part == 1) {
-    if (vUvC.y < 0.11) col = vPants;
+    if (vTile < 0.) {
+      // The procedural trunk includes the pelvis. Jeans cover it up to
+      // the waist; above it the torso shares the face and both arms' skin.
+      if (vUvC.y < .20) col = vPants * (vUvC.y > .16 ? .78 : 1.);
+    } else if (vUvC.y < 0.11) col = vPants;
     else {
       col=torsoPrint(floor(vTile+.5),vec2(vUvC.x,clamp(vUvC.y,.02,.98)));
     }
-  } else if (part == 2) {
+  } else if (part == 2 && vTile >= 0.) {
     vec4 sl = uSleeves[int(floor(vTile + 0.5))];
     col = vArmT < sl.w ? sl.rgb : vSkin;
   } else if (part == 3) col = vPants;
@@ -405,11 +413,10 @@ uniform vec3 uComplexion, uModelShoes, uEyeCenter;
 `;
 const DETAIL_COLOR = /* glsl */ `
   int part = int(vPart + .5);
-  vec4 sleeve = uSleeves[int(vTile+.5)];
   // The skin map is normalized to this particular photographed complexion.
   // Mixing almost-white linear light into a dark base bleaches lips/eyelids.
   // Geometric tinting preserves its chroma and the seat's own colour variation.
-  vec3 skin = exp(mix(log(max(vSkin,vec3(.004))),log(max(uComplexion,vec3(.004))),.78));
+  vec3 skin = vTile < 0. ? vSkin : exp(mix(log(max(vSkin,vec3(.004))),log(max(uComplexion,vec3(.004))),.78));
   vec3 col=skin;
   if (part==0) {
     col = skin * texture2D(uFaceMap,vUvC).rgb;
@@ -421,8 +428,12 @@ const DETAIL_COLOR = /* glsl */ `
       // beard with a pale hole cut out around the mouth.
       col*=mix(vec3(1.),vec3(.72,.68,.66)+.22*min(vHair,vec3(.7)),jaw);
     }
-    if (vArmT>=0. && vArmT<sleeve.w) col=sleeve.rgb;
+    if (vTile>=0. && vArmT>=0.) {
+      vec4 sleeve=uSleeves[int(vTile+.5)];
+      if (vArmT<sleeve.w) col=sleeve.rgb;
+    }
   } else if (part==1 || part==12) {
+    vec4 sleeve=uSleeves[int(max(0.,vTile)+.5)];
     float u=.5+atan(vRest.x,vRest.z)/6.2831853;
     float v=clamp((vRest.y-.86)/.64,.015,.985);
     col=torsoPrint(vTile,vec2(u,v));
@@ -455,11 +466,13 @@ export interface CrowdLayer {
   /** Each mesh with the material that draws its posed shape into the AO pass (render/scene.ts setAOStandIn). */
   aoStandIns: [THREE.Mesh, THREE.Material][];
   /** Replace the whole crowd. */
-  setFans(fans: Fan[]): void;
+  setFans(fans: Fan[],stairs?:readonly StairSupporter[]): void;
   /** Change one fan in place (by its index in the last setFans list); call commit() after. */
   updateFan(k: number, fan: Fan): void;
   commit(): void;
   fans(): readonly Fan[];
+  /** Unticketed standing extras, drawn through the SAME LOD batches and detail budget. */
+  stairFans():readonly StairSupporter[];
   /** Pass the camera for frustum-aware detailed seats. A position alone uses proximity only. */
   update(time: number, camera: THREE.Camera | THREE.Vector3, singleLensPixelHeight?: number): void;
   /** Floodlit night: flags glow with the light passing through them. */
@@ -472,13 +485,15 @@ const FLAG_GLOW = { day: 0.03, night: 0.16 };
 
 /** Fans closer than this to the camera get the full body; the rest the low-detail one. */
 const NEAR_M = 42;
-/** Independent of stadium capacity. Six draws for up to 80 fully skinned
- * supporters (under 620k indexed triangles total, no CPU bone updates). */
+/** Independent of stadium capacity. Both sculpt families share this cap;
+ * adding the summer wardrobe does not add seats or CPU bone updates. */
 export const DETAILED_BUDGET = 80;
 const DETAIL_RADIUS = 15;
+const SUMMER_BATCH = 6;
 
-export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtlas(), flags:MatchdayFlag[]=[]): CrowdLayer {
-  const rows = Math.ceil((store.count * TEXELS) / TEX_W);
+export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtlas(), flags:MatchdayFlag[]=[], stairCapacity=0): CrowdLayer {
+  const capacity=store.count+stairCapacity;
+  const rows = Math.ceil((capacity * TEXELS) / TEX_W);
   const data = new Float32Array(TEX_W * rows * 4);
   const tex = new THREE.DataTexture(data, TEX_W, rows, THREE.RGBAFormat, THREE.FloatType);
   tex.needsUpdate = true;
@@ -501,7 +516,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
     const aoMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
     for (const material of [mat,aoMat]) {
-      material.customProgramCacheKey = () => `native-crowd-v5-${detail}-${flag?.width??0}-${flag?.hoist??''}-${material.type}`;
+      material.customProgramCacheKey = () => `native-crowd-v6-${detail}-${flag?.width??0}-${flag?.hoist??''}-${material.type}`;
       material.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, uniforms, detail?source:{});
         if(flag) {
@@ -548,20 +563,20 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     aoStandIns.push([mesh, pair.aoMat]);
     return { mesh, aFan };
   }
-  const near = part('near', buildFanGeometry(1), store.count);
-  const far = part('far', buildFanGeometry(0), store.count);
-  const horizon = part('horizon',buildHorizonFan(),store.count);
-  // Register these six stable colour/AO mesh pairs before the async geometry
+  const near = part('near', buildFanGeometry(1), capacity);
+  const far = part('far', buildFanGeometry(0), capacity);
+  const horizon = part('horizon',buildHorizonFan(),capacity);
+  // Register stable colour/AO mesh pairs before the async geometry
   // arrives so the host can register its AO pass just once during startup.
-  const detail = Array.from({length:6},(_,i)=>{
-    const pair=materials(true), batch=part(`detailed-${i+1}`,new THREE.BufferGeometry(),DETAILED_BUDGET,pair);
+  const detail = Array.from({length:SUMMER_BATCH+1},(_,i)=>{
+    const pair=materials(true), batch=part(i===SUMMER_BATCH?'summer':`detailed-${i+1}`,new THREE.BufferGeometry(),DETAILED_BUDGET,pair);
     batch.mesh.visible=false;
     return {...batch,...pair};
   });
   const props = {
-    flag: part('flags', buildPropGeometry('flag'), store.count),
-    card: part('cards', buildPropGeometry('card'), store.count),
-    scarf: part('scarves', buildPropGeometry('scarf'), store.count),
+    flag: part('flags', buildPropGeometry('flag'), capacity),
+    card: part('cards', buildPropGeometry('card'), capacity),
+    scarf: part('scarves', buildPropGeometry('scarf'), capacity),
   };
   const prints=new Map(flags.map(f=>{
     const pair=materials(false,f), batch=part(`matchday-flag:${f.asset}`,buildPropGeometry('flag',f),f.holders.size,pair);
@@ -572,9 +587,10 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     const p=f.prop==='flag' && f.flagAsset ? prints.get(f.flagAsset) : undefined;
     return p?.flag.holders.has(f.seat) ? p : undefined;
   };
-  const wornScarves = part('neck-scarves',buildNeckScarfGeometry(),store.count);
+  const wornScarves = part('neck-scarves',buildNeckScarfGeometry(),capacity);
 
   let current: Fan[] = [], revision=0;
+  let tickets:Fan[]=[], stairFans:readonly StairSupporter[]=[];
   const releaseWear=loadAccessoryWear(texture=>{
     uniforms.uWearMap.value=texture; uniforms.uWearReady.value=1; revision++;
   });
@@ -592,20 +608,23 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   let horizonDistance=Infinity;
   let baseNear: number[] = [];
   let selected = new Map<number, number>(); // data slot → model
-  const propIndex = new Int32Array(store.count);
-  const wearIndex = new Int32Array(store.count);
-  let source: ReturnType<typeof acquireDetailedBodies> | undefined;
-  let state: 'idle'|'loading'|'ready'|'failed' = 'idle', disposed=false, dirty=true;
+  const propIndex = new Int32Array(capacity);
+  const wearIndex = new Int32Array(capacity);
+  const sources: Partial<Record<DetailFamily,ReturnType<typeof acquireDetailedBodies>>> = {};
+  const state: Record<DetailFamily,'idle'|'loading'|'ready'|'failed'> = {clothed:'idle',summer:'idle'};
+  let disposed=false, dirty=true;
   const eye = new THREE.Vector3(), lastEye = new THREE.Vector3(Infinity,0,0);
   const rotation=new THREE.Quaternion(), lastRotation=new THREE.Quaternion();
   const clip=new THREE.Matrix4(), frustum=new THREE.Frustum(), sphere=new THREE.Sphere();
   let lastFovX=0,lastFovY=0,lastCheck=-Infinity;
 
-  function write(k: number, f: Fan) {
+  function write(k: number, f: Fan, onStair=false) {
     // Unknown/custom ids must not silently acquire a fabricated club crest.
     const tile = atlas.tiles.get(f.outfit) ?? atlas.tiles.get('red-tee') ?? atlas.tiles.values().next().value!;
     const o = k * TEXELS * 4;
-    data[o + 0] = tile.first + (f.seat % tile.count);
+    // Skin is a material, not a kit tile. Keep all existing atlas slots and
+    // four-texel persona layouts intact (including flags, hats and scarves).
+    data[o + 0] = f.outfit==='bare-torso' ? -1 : tile.first + (f.seat % tile.count);
     data[o + 1] = skinColor(f.skin);
     data[o + 2] = pack(HAIR_COLORS[f.hairColor] ?? f.hairColor);
     data[o + 3] = pack(PANTS_COLORS[f.pants] ?? f.pants);
@@ -620,7 +639,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     data[o + 11] = f.energy;
     data[o + 12] = f.height / 1.75;
     data[o + 13] = f.build;
-    data[o + 14] = f.stance === 'sit' ? 1 : 0;
+    data[o + 14] = onStair ? -1 : f.stance === 'sit' ? 1 : 0;
     data[o + 15] = pack(f.propColor);
   }
 
@@ -669,30 +688,29 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     const attr=(printFor(current[slots[slot]])??props[p]).aFan, i=propIndex[slot];
     attr.setX(i,slot+(on?.25:0)); attr.addUpdateRange(i,1); attr.needsUpdate=true;
   }
-  function install(models:DetailedBody[]) {
+  function install(models:DetailedBody[],family:DetailFamily) {
     if(disposed) return;
     models.forEach((b,i)=>{
-      const batch=detail[i],u=batch.source;
+      const batch=detail[family==='summer'?SUMMER_BATCH:i],u=batch.source;
       // Separate WebGL geometry ownership among live stadiums; each holds
       // just one copy per model, irrespective of how many seats use it.
       batch.mesh.geometry.dispose();
       batch.mesh.geometry=b.geometry.clone();
       batch.mesh.geometry.setAttribute('aFan',batch.aFan);
       u.uFaceMap.value=b.maps.Skin; u.uHairMap.value=b.maps.Hair; u.uEyeMap.value=b.maps.Eyes;
-      u.uPantsMap.value=b.maps.Pants; u.uShoeMap.value=b.maps.Shoes; u.uShirtMap.value=b.maps.Shirt;
+      u.uPantsMap.value=b.maps.Pants; u.uShoeMap.value=b.maps.Shoes; u.uShirtMap.value=b.maps.Shirt??null;
       u.uModelShoes.value.copy(b.shoes); u.uComplexion.value.copy(b.complexion); u.uEyeCenter.value.copy(b.eyes);
     });
-    state='ready'; dirty=true;
+    state[family]='ready'; dirty=true;
   }
-  function requestDetails() {
-    if(state!=='idle') return;
-    state='loading';
+  function requestDetails(family:DetailFamily) {
+    state[family]='loading';
     void import('./detailed-body').then(mod=>{
       if(disposed) return;
-      source=mod.acquireDetailedBodies();
-      return source.ready.then(install);
+      const source=sources[family]=mod.acquireDetailedBodies(family);
+      return source.ready.then(models=>install(models,family));
     }).catch(error=>{
-      state='failed';
+      state[family]='failed';
       console.warn('Native detailed supporters unavailable; keeping existing crowd LOD.',error);
     });
   }
@@ -709,14 +727,16 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       if(dist>DETAIL_RADIUS**2) continue;
       sphere.radius=f.height*.64;
       if(camera && !frustum.intersectsSphere(sphere)) continue;
-      if(state==='idle') requestDetails();
-      if(state!=='ready') break; // keep every existing body until its replacement is available
       candidates.push({slot,score:dist*(selected.has(slot)?.86:1)});
     }
     candidates.sort((a,b)=>a.score-b.score || a.slot-b.slot);
     const next=new Map<number,number>();
     for(let i=0;i<Math.min(candidates.length,DETAILED_BUDGET);i++) {
       const {slot}=candidates[i],f=current[slots[slot]],u=hash01(f.seat+19);
+      const family=f.outfit==='bare-torso'?'summer':'clothed';
+      if(state[family]==='idle') requestDetails(family);
+      if(state[family]!=='ready') continue; // keep procedural bodies until their own family is ready
+      if(family==='summer') { next.set(slot,SUMMER_BATCH);continue; }
       const tile=data[slot*TEXELS*4],longSleeve=atlas.sleeves[tile*4+3]>1;
       const model=f.hair==='long' ? (u<.52?2:4) : longSleeve && u<.66 ? 3 :
         u<.33?0:u<.67?1:5;
@@ -757,26 +777,34 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     fill(horizon,h);
   }
 
-  function setFans(fans: Fan[]) {
+  function setFans(fans: Fan[],stairs:readonly StairSupporter[]=[]) {
+    if(stairs.length>stairCapacity)throw Error('Stair cast exceeds the surveyed positions');
     revision++;
-    current = fans;
+    tickets=fans;stairFans=stairs;
+    current=stairs.length?fans.concat(stairs.map(s=>s.fan)):fans;
     slots = [];
     selected.clear();
     for(const batch of detail) { batch.mesh.count=0;batch.mesh.visible=false; }
     dirty=true;
     slotOf.clear();
-    fans.forEach((f, idx) => {
+    current.forEach((f, idx) => {
       if (!f.present) return;
       slotOf.set(idx, slots.length);
       slots.push(idx);
     });
     mats = new Float32Array(slots.length * 16);
     slots.forEach((fi, slot) => {
-      const i = fans[fi].seat;
-      q.setFromAxisAngle(up, Math.atan2(store.facing[i * 2], store.facing[i * 2 + 1]));
-      pos.set(store.position[i * 3], store.position[i * 3 + 1], store.position[i * 3 + 2]);
+      const mark=fi>=tickets.length?stairs[fi-tickets.length].mark:undefined;
+      if(mark){
+        q.setFromAxisAngle(up,Math.atan2(...mark.facing));
+        pos.fromArray(mark.position);
+      }else{
+        const i=current[fi].seat;
+        q.setFromAxisAngle(up, Math.atan2(store.facing[i * 2], store.facing[i * 2 + 1]));
+        pos.set(store.position[i * 3], store.position[i * 3 + 1], store.position[i * 3 + 2]);
+      }
       m.compose(pos, q, one).toArray(mats, slot * 16);
-      write(slot, fans[fi]);
+      write(slot, current[fi],!!mark);
     });
     cells.reset(mats);
     tex.needsUpdate = true;
@@ -793,16 +821,18 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     aoStandIns,
     setFans,
     updateFan(k, fan) {
+      if(k<0 || k>=tickets.length)return;
       const prev = current[k];
-      current[k] = fan;
+      tickets[k]=current[k]=fan;
       const s = slotOf.get(k);
-      if (s === undefined || fan.present !== prev.present || fan.seat !== prev.seat) return setFans(current);
+      if (s === undefined || fan.present !== prev.present || fan.seat !== prev.seat) return setFans(tickets,stairFans);
       write(s, fan);
       if (fan.prop !== prev.prop || fan.flagAsset!==prev.flagAsset || fan.neckScarf !== prev.neckScarf) assignProps();
       if(fan.height!==prev.height || fan.hair!==prev.hair || fan.outfit!==prev.outfit || fan.stance!==prev.stance) dirty=true;
     },
     commit: () => {tex.needsUpdate = true;revision++;},
-    fans: () => current,
+    fans: () => tickets,
+    stairFans:()=>stairFans,
     update(time, cam, singleLensPixelHeight=0) {
       uniforms.uTime.value = time;
       const camera=cam instanceof THREE.Camera ? cam : undefined;
@@ -833,7 +863,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       group.traverse(o=>{if(o instanceof THREE.InstancedMesh){o.geometry.dispose();o.dispose();}});
       for(const pair of [native,...detail,...prints.values()]) {pair.mat.dispose();pair.aoMat.dispose();}
       for(const f of flags) f.texture.dispose();
-      source?.release();
+      for(const source of Object.values(sources))source.release();
       releaseWear();
       tex.dispose();
       atlas.texture.dispose();

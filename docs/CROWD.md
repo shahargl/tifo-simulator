@@ -20,6 +20,23 @@ CrowdProfile (JSON) ──generateCrowd()──▶ Fan[] (one per seat) ──ti
   (outfit id → share), `motion`, `pose` and `energy` (range, 0–1).
 - `zones`: rules that override `base` for the seats they `match`, by `stands`, `blocks`, `gates`
   or a `rows` range. Later zones win. A zone sets only what it changes.
+- `stairCrowd`: casts standing supporters on usable Gate 4–5 stair treads between the blocks.
+  `centralShare` and `outerShare` describe the fraction of available standing positions to fill, not
+  the fraction of stadium tickets. `taperMetres` sets the lateral transition from the named platform;
+  small groups and gaps vary by flight and row. The positions come from the terrace geometry and
+  share the existing crowd's wardrobe, animation, lighting and detail budget. They do not create
+  clickable seats, alter the official capacity, or receive ticket-specific tifo flags.
+  [Photographic evidence and limits](../stadiums/bloomfield/reference/gate45-capo/stair-occupancy.md).
+  [View the stairs above 44–45](http://127.0.0.1:5173/s/bloomfield/views/pitch?crowd=hapoel-home&ui=0&t=7&pose=35,8,-11,75,9,-4,30).
+  `node scripts/check-stair-crowd.mjs` verifies the change in the rendered frame from that camera.
+- `bareTorso`: optional match-day costume anchored to a named capo platform rather than to block boundaries.
+  `peakShare` is the probability in the core. `lateral`, `uphill` and `pitchward` each specify two distances
+  in metres: where the share starts tapering, and where it reaches zero. The taper follows the actual stand
+  and only affects the outfit; seat occupancy, held flags, poses and scarves retain their own assignments.
+  [Home photographs and sampling notes](../stadiums/bloomfield/reference/gate45-capo/shirtless-density.md).
+  Bloomfield's ordinary preset peaks at 42%, stays mixed up the middle of the stand, and reaches zero
+  27.5 m to either side (past 43/46, before 42/47). This last cutoff represents the requested usual
+  matchday look, not a claim that nobody on an outer flank has ever taken their shirt off.
 
 Generation is deterministic per seat: the same profile and seed always seat the same people in the
 same places. That's why per-seat hand edits can be stored as a short list of overrides.
@@ -61,7 +78,7 @@ Hair, hat and trouser colours are named in `src/crowd/palette.ts`.
 | field | values |
 |---|---|
 | `present` | whether someone sits there |
-| `outfit` | outfit id |
+| `outfit` | wardrobe id, or `bare-torso` (the summer body rather than a printed shirt) |
 | `skin` | 0 (lightest) … 1 (darkest) |
 | `hair`, `hairColor`, `beard`, `hat` | `bald`/`short`/`long`, colour id, boolean, hat colour id or `null` |
 | `pants` | colour id |

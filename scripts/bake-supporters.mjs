@@ -11,11 +11,13 @@ const root=resolve(import.meta.dirname,'..'),out=resolve(root,'src/crowd/generat
 globalThis.self=globalThis;
 globalThis.createImageBitmap=async()=>({width:1,height:1});
 await mkdir(out,{recursive:true});
-for(let i=1;i<=6;i++){
-  const file='supporter'+(i===1?'':'-0'+i)+'.glb',input=await readFile(resolve(root,'labs/fan-engine/assets',file));
+const models=Array.from({length:6},(_,i)=>({file:'supporter'+(i?'-0'+(i+1):'')+'.glb',name:`supporter-${i+1}`,style:i,family:'clothed'}));
+models.push({file:'summer/supporter.glb',name:'summer',style:0,family:'summer'});
+for(const {file,name,style,family} of models){
+  const input=await readFile(resolve(root,'labs/fan-engine/assets',file));
   const length=input.readUInt32LE(12),source=JSON.parse(input.toString('utf8',20,20+length)),binary=input.subarray(28+length);
   const {scene}=await new GLTFLoader().parseAsync(input.buffer.slice(input.byteOffset,input.byteOffset+input.length),'');
-  const b=adaptSupporter(scene,i-1),g=b.geometry;
+  const b=adaptSupporter(scene,style,family),g=b.geometry;
   const chunks=[],views=[],accessors=[],attributes={},images=[],textures=[],maps={};let offset=0;
   function view(bytes){
     const align=(4-offset%4)%4;chunks.push(Buffer.alloc(align),bytes);offset+=align;
@@ -45,7 +47,7 @@ for(let i=1;i<=6;i++){
   const bytes=Buffer.alloc(28+jsonSize+binSize);bytes.write('glTF');bytes.writeUInt32LE(2,4);bytes.writeUInt32LE(bytes.length,8);
   bytes.writeUInt32LE(jsonSize,12);bytes.write('JSON',16);bytes.fill(32,20,20+jsonSize);json.copy(bytes,20);
   bytes.writeUInt32LE(binSize,20+jsonSize);bytes.write('BIN\0',24+jsonSize);Buffer.concat(chunks).copy(bytes,28+jsonSize);
-  const packed=gzipSync(bytes,{level:9}),path=resolve(out,`supporter-${i}.rigpack`);
+  const packed=gzipSync(bytes,{level:9}),path=resolve(out,`${name}.rigpack`);
   const old=await readFile(path).catch(()=>null);if(!old?.equals(packed))await writeFile(path,packed);
   console.log(`${file}: ${g.attributes.position.count} fitted vertices, ${(packed.length/1024).toFixed(0)} KiB`);
 }

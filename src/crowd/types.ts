@@ -4,6 +4,7 @@
  * a crowd can be generated, saved, edited per seat, and driven by a tifo, without touching render code.
  */
 import type { StandSide } from '../spec/types';
+import type { StairMark } from '../geometry/stair-marks';
 
 export type HairStyle = 'bald' | 'short' | 'long';
 export type Stance = 'stand' | 'sit';
@@ -14,10 +15,10 @@ export type Motion = 'still' | 'sway' | 'jump' | 'bounce' | 'clap' | 'wave' | 'p
 export type PropKind = 'none' | 'flag' | 'card' | 'scarf';
 
 export interface Fan {
-  /** Seat index in the SeatStore; the fan stands in front of / sits on this seat. */
+  /** Ticket index for seated/standing ticket holders. Stair-only extras use a render id after the last ticket. */
   seat: number;
   present: boolean;
-  /** Outfit id from the outfit registry (crowd/outfits.ts). */
+  /** Outfit id from the wardrobe, or 'bare-torso' for the uncropped summer body. */
   outfit: string;
   /** 0 = lightest … 1 = darkest skin tone. */
   skin: number;
@@ -49,6 +50,9 @@ export interface Fan {
 
 export type Weighted<T extends string> = Partial<Record<T, number>>;
 
+/** Separate from the ticketed roster: a supporter on a physical step has no bookable seat. */
+export interface StairSupporter { mark:StairMark; fan:Fan }
+
 /** A rule of a profile: which seats it applies to, and what to change there. Later rules win. */
 export interface CrowdZone {
   match: {
@@ -72,6 +76,17 @@ export interface CrowdProfile {
   id: string;
   name: { en: string; he?: string };
   description?: string;
+  /** Occupancy of usable stair positions, not seat occupancy or additional official capacity. */
+  stairCrowd?: {platform:string; centralShare:number; outerShare:number; taperMetres:[number,number]};
+  /** Optional match-day costume distribution; all distances are metres relative to the stage. */
+  bareTorso?: {
+    platform: string;
+    peakShare: number;
+    /** Full-density core, then the end of the taper. */
+    lateral: [number, number];
+    uphill: [number, number];
+    pitchward: [number, number];
+  };
   /** Who people are, stadium-wide. */
   people: {
     /** Skin tone sampled uniformly from this 0..1 range, then mixed with `skinDark` share. */

@@ -1,0 +1,24 @@
+# Shirtless supporters — Hapoel home football, Gate 4–5
+
+**Model a cluster around the capo between entrances 44 and 45, not a shirtless stand.** For a generic occupied crowd, a conservative starting point is **35–45%** in the central singing group, **15–25%** in the adjoining areas toward 43 and 46, and **2–5%** on the outer flanks. Let neighbouring groups differ. On an active daylight match a central pocket can reach **50–65%** and extend several rows upward; on a jacket-heavy evening even the rail can be mostly clothed. These are rendering choices, not season averages.
+
+## A same-match comparison
+
+[Hapoel Petah Tikva, 18 September 2026, 15:45 at Bloomfield – Israeli FA](https://www.football.org.il/leagues/games/game/?game_id=1120592) · [Ultras Hapoel gallery original, `IMG_8749-4.jpg`, 2037×1289](https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/IMG_8749-4.jpg?m=1789745194). Face the north stand from the pitch: **43 → 44 → capo → 45 → 46** runs left to right. The [second angle](04-petah-tikva-two-levels.jpg) fixes the two-crest rail between 44 and 45.
+
+Rough manual counts are **clear bare chests/backs ÷ classifiable supporters**. Include a person if the centre of their head is inside the box. A vest or open jacket covering the torso counts as clothed; exposed arms alone are not evidence. Exclude heads with torsos hidden by flags, scarves, nearer fans or blur; do not infer clothing from skin-coloured pixels. Use original pixels from top left, right/bottom exclusive. All five windows span **y=848–910**, just above the portal signs:
+
+- **At 43**, x=70–210: **0/10**; a flag hides much of the right half.
+- **44, on the 43 side**, x=560–700: **~7/14**; a small bare-chested group amid red and black shirts.
+- **Between 44 and 45, above the capo**, x=985–1125: **~10/15**; the central red/white flag hides other torsos.
+- **45, on the 46 side**, x=1490–1630: **~5/19**.
+- **Approaching 46**, x=1810–1950: **~3/18**. The east flank is not uniformly clothed.
+
+At the **same x as the capo** but **y=555–617**, near the rear wall, the count is **~7/15**. Distance *sideways* from the platform is a better guide here than a rule that only the front rows remove shirts. [Jonathan Tuffias's closer view](https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543) confirms bare torsos intermixed with shirts behind the capos. It is the same fixture, not another sample.
+
+## Cross-checks and limits
+
+- **13 February 2026, Hapoel Jerusalem, daylight:** [gallery original, 1980×1290](https://www.ultrashapoel.com/gallery/var/albums/football/regel-25-26-m23-hapoel-jerusalem-home-3-1/IMG_5677-1.jpg?m=1771018520) · [FA fixture](https://www.football.org.il/leagues/games/game/?game_id=1060536&season_id=27). Central box `(890,655)–(1030,717)`: **about 12–13 bare among 22–24 classifiable**. Flag edges and overlapping arms account for the range. By contrast, the [14 January 2026 cup derby](https://www.ultrashapoel.com/gallery/index.php/football/regel-25-26-cup-eighth-final-maccabi-tel-aviv-home-1-1-P-4-5/IMG_9949-24) shows one bare capo but coats, sleeves and jerseys immediately beside him. Do not extrapolate from the two leaders.
+- **Outer edge:** [4 January 2026, Ashdod, original 1940×1290](https://www.ultrashapoel.com/gallery/var/albums/football/regel-25-26-m17-fc-ashdod-home-1-0/IMG_9949.jpg?m=1767654122), directly above **42**, `(60,842)–(235,937)`: **0/~9**. The [August 2019 Netanya home photo](https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg) also shows clothed groups among empty seats at the far pitch-view right, before kickoff. Neither photo measures every corner or establishes a percentage for 47–48.
+- **Actual video:** [28 January 2023 derby, Adi Laskar's 352×640 clip](https://video.twimg.com/ext_tw_video/1619427005878910976/pu/vid/352x640/URjInb4MBh8y_AOA.mp4?tag=12) · [Walla's match report](https://sports.walla.co.il/item/3554654). At **00:03.500**, below and left of **46**, `(15,248)–(172,392)`: **0/~10**. At **00:05.000**, `(180,351)–(306,416)`: **1/~5**, the clear bare back on the right, with a white shirt and several dark/red shirts nearby. These are two windows in one panning pre-match clip, not independent matches. Reproduce either frame with `ffmpeg -ss 5.000 -i derby.mp4 -frames:v 1 frame.png` (substitute `3.500` for the first).
+- **Video not used for a rate:** [Beitar, 3 September 2026, 02:13](https://www.youtube.com/watch?v=skSDTCFyBaU&t=133s) resolves individual supporters along the low rail but flare light makes tan/red shirts and skin difficult to separate. [Kiryat Shmona, 23 August 2025, 01:30](https://www.youtube.com/watch?v=8vND3kSn0Wk&t=90s) has a giant cloth directly in front of the centre. Neither smoke nor covered seats count as clothed fans.

@@ -20,6 +20,7 @@ import summerURL from './assets/summer/supporter.glb?url';
 import type { Cue } from './identity';
 import { buildCrowd } from '../../src/crowd/layer';
 import { generateCrowd } from '../../src/crowd/generate';
+import { terraceAnchor } from '../../src/crowd/capo-terrace';
 import type { CrowdProfile, Fan } from '../../src/crowd/types';
 import { buildSeats, buildTerraces } from '../../src/render/stands';
 import { buildPitch } from '../../src/render/pitch';
@@ -45,6 +46,9 @@ async function main() {
   const spec = specData as unknown as StadiumSpec;
   const gate = sampleGate(spec, planData as unknown as SeatPlanFile);
   const {store} = gate;
+  const profile=homeData as unknown as CrowdProfile;
+  const platform=spec.structures.capoPlatforms?.find(p=>p.id===profile.bareTorso?.platform);
+  const homeAnchor=platform && terraceAnchor(platform,detectVomitories(spec,store));
   const canvas = $<HTMLCanvasElement>('view');
   const renderer = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
   renderer.info.autoReset=false; // count all lens sectors, not just the fullscreen pass
@@ -87,7 +91,7 @@ async function main() {
     const group=new T.Group();
     const shell=buildShell(spec,s);
     group.add(seats.mesh,buildTerraces(s),s===photoStore?clearRearWalkway(shell):shell,
-      buildPodiums(spec,detectVomitories(spec,s)).group);
+      buildPodiums(spec,detectVomitories(spec,s),undefined,shell.crown).group);
     if (s===photoStore) group.add(mouldedSeats(seats.mesh,s));
     group.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false;});
     return group;
@@ -148,7 +152,7 @@ async function main() {
       }
       if (!background) {background=buildCrowd(store);crowdLight=crowdDaylight(background.group);scene.add(background.group);}
       crowdLight?.(!!photo);
-      roster ??= generateCrowd(store,homeData as unknown as CrowdProfile);
+      roster ??= generateCrowd(store,profile,1,homeAnchor);
       if (photo) photoRoster??=referencePopulation(roster,store);
       background.setFans((photo?photoRoster!:roster).filter(f => !reserved.has(f.seat)));
       crowdDirty=false;
