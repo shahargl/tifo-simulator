@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "uh-twin-crest-home-rail",
+  "name": "Ultras Hapoel · twin crests, right capo rail",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Actual home cloth with large crests and a white scroll. The goal net and small item tied across the top are observed, not retouched. The red-hemmed St. Pauli version is cataloged separately.",
+  "provenance": "Jonathan Tuffias Photography / Ultras Hapoel gallery, Hapoel Petah Tikva home, 2026/27 round 5: https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543",
+  "rights": "Photograph copyright Jonathan Tuffias Photography. Cropped and rectified for local study; redistribution license not established.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "f9093895a45c105332806480d5442d359ebe6a2d1d429ecc8c6149fc2c850e30",
+    "width": 2160,
+    "height": 2704
+  },
+  "quad": [
+    [
+      367.0,
+      2308.0
+    ],
+    [
+      842.0,
+      2308.0
+    ],
+    [
+      823.0,
+      2669.0
+    ],
+    [
+      387.0,
+      2616.0
+    ]
+  ],
+  "swatch": [
+    815.0,
+    2340.0
+  ],
+  "reference": [
+    350,
+    2285,
+    855,
+    2704
+  ],
+  "seams": [
+    [
+      526.0,
+      2296.0,
+      531.0,
+      2651.0
+    ],
+    [
+      685.0,
+      2306.0,
+      682.0,
+      2674.0
+    ],
+    [
+      792.0,
+      2306.0,
+      787.0,
+      2691.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

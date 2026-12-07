@@ -10,7 +10,7 @@ export type Stance = 'stand' | 'sit';
 /** Arm positions; crowd/layer.ts (vertex shader, poseArm) holds the joint angles for each. */
 export type Pose = 'rest' | 'armsUp' | 'flag' | 'card' | 'scarf' | 'clap' | 'fist' | 'phone';
 /** How the fan moves over time. */
-export type Motion = 'still' | 'sway' | 'jump' | 'bounce' | 'clap' | 'wave' | 'pump' | 'hold';
+export type Motion = 'still' | 'sway' | 'jump' | 'bounce' | 'clap' | 'wave' | 'pump' | 'hold' | 'poleWave';
 export type PropKind = 'none' | 'flag' | 'card' | 'scarf';
 
 export interface Fan {
@@ -41,6 +41,8 @@ export interface Fan {
   /** 0..1, how strongly they move. */
   energy: number;
   prop: PropKind;
+  /** Prepared printed matchday flag. Choreographed flags use propColor alone. */
+  flagAsset?: string;
   /** Colour of the flag / card / scarf, as a CSS colour. */
   propColor: string;
 }

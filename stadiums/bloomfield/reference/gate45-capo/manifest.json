@@ -1,0 +1,171 @@
+{
+  "scope": "Actual Bloomfield Gate 4–5 home photographs. Crop boxes are left, top, right, bottom, origin upper left, right/bottom exclusive; pixels are copied 1:1, unsharpened and unscaled. Originals are unmodified downloaded album files. Faces pixelated in the source remain as published.",
+  "rights": "Official Ultras Hapoel supporter archive publication; no reuse license established. Preserve credits; reference only.",
+  "homePhotos": [
+    {
+      "original": "01-beer-sheva-platform.jpg",
+      "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-25-26-m34-hapoel-beer-sheva-home-0-2/IMG_3846-1",
+      "sourceOriginal": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-25-26-m34-hapoel-beer-sheva-home-0-2/IMG_3846-1.jpg?m=1779031058",
+      "originalDimensions": [
+        1935,
+        1290
+      ],
+      "originalSHA256": "1ffe8bc9ff953fc4b36eec4c4d6e7dc97e39623b78f83cc2b9963b4ff109a71a",
+      "crop": "01-beer-sheva-platform-crop.png",
+      "cropBoxXYXY": [
+        550,
+        500,
+        1560,
+        1270
+      ],
+      "cropDimensions": [
+        1010,
+        770
+      ],
+      "cropSHA256": "2b35076ac98071b19a8eb034a9a0fbc1ddccf8f1db84f2785679f22d7b883337",
+      "visible": "Best oblique view. Two people stand above the top tube. The two-crest cloth hangs from the pitch-facing platform rail; ULTRAS HAPOEL is the small legend beneath its emblems. A separate narrow red crossed-arms/Hebrew cloth is immediately left, as viewed from the pitch. The deck, back, and lower supports are obscured.",
+      "credit": "Official Ultras Hapoel gallery; photographer not identified here."
+    },
+    {
+      "original": "02-petah-tikva-frontal.jpg",
+      "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543",
+      "sourceOriginal": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543.jpg?m=1789988049",
+      "originalDimensions": [
+        2160,
+        2704
+      ],
+      "originalSHA256": "f9093895a45c105332806480d5442d359ebe6a2d1d429ecc8c6149fc2c850e30",
+      "crop": "02-petah-tikva-frontal-crop.png",
+      "cropBoxXYXY": [
+        40,
+        1720,
+        915,
+        2704
+      ],
+      "cropDimensions": [
+        875,
+        984
+      ],
+      "cropSHA256": "3823098a391ac0dc82ffdc3351258c949bf1dc09ce14454808e0132fc467b307",
+      "visible": "Frontal view of the capos and both adjacent cloths. The two-crest legend is below the emblems, on the same compact cloth. Heads overlap the lower edge; a goal net crosses the view.",
+      "credit": "Jonathan Tuffias Photography (visible credit); official Ultras Hapoel gallery."
+    },
+    {
+      "original": "03-ramat-gan-top-rail.jpg",
+      "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m3-hapoel-ramat-gan-home-4-0/IMG_8749-3-01",
+      "sourceOriginal": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m3-hapoel-ramat-gan-home-4-0/IMG_8749-3-01.jpg?m=1789212606",
+      "originalDimensions": [
+        1736,
+        1177
+      ],
+      "originalSHA256": "7449f752b1f39b2f3e7fb0e5c3ecc35ba4fcde7b82202efbbadae5c67df551b3",
+      "crop": "03-ramat-gan-top-rail-crop.png",
+      "cropBoxXYXY": [
+        390,
+        870,
+        1370,
+        1177
+      ],
+      "cropDimensions": [
+        980,
+        307
+      ],
+      "cropSHA256": "5149dcf3c930d12e7b49ce1e2e34b03a8d0cbb7ffe025a54c268ccdd14b0bfbf",
+      "visible": "Separate side view clarifying the metal top rail, vertical bars and ties, mostly hidden in the other photos. Not a complete view of the platform base.",
+      "credit": "Official Ultras Hapoel gallery; photographer not identified here."
+    },
+    {
+      "original": "04-petah-tikva-two-levels.jpg",
+      "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/DDF222",
+      "sourceOriginal": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/DDF222.jpg?m=1789774279",
+      "originalDimensions": [
+        1536,
+        1024
+      ],
+      "originalSHA256": "9c3b03d3f59919ca314280aacb80576fc770d97aa3c5612de48ba1a4c546c8f2",
+      "crop": "04-petah-tikva-two-levels-crop.png",
+      "cropBoxXYXY": [
+        320,
+        380,
+        1230,
+        665
+      ],
+      "cropDimensions": [
+        910,
+        285
+      ],
+      "cropSHA256": "43fcaf51199ee53eebad6dde400aab6f154a63ea2c4d2f30f0bf089215d8fd91",
+      "visible": "Pitch-level context: platform between entrances marked 44 and 45, up in the crowd behind the goal. The compact cloth is on the raised platform; the separate wide lower banner here is WHITE with HEBREW text, not the red English wordmark. Lower pitch advertising is a third surface.",
+      "credit": "Official Ultras Hapoel gallery; photographer not identified here."
+    },
+    {
+      "original": "05-cup-derby-platform-side.jpg",
+      "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-25-26-cup-eighth-final-maccabi-tel-aviv-home-1-1-P-4-5/IMG_9949-24",
+      "sourceOriginal": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-25-26-cup-eighth-final-maccabi-tel-aviv-home-1-1-P-4-5/IMG_9949-24.jpg?m=1768591703",
+      "originalDimensions": [
+        1897,
+        1290
+      ],
+      "originalSHA256": "44618bdf720bd7782a392d4a7bff82f4d45c32a271bc0d7ff1d144e9fe446876",
+      "crop": "05-cup-derby-platform-side-crop.png",
+      "cropBoxXYXY": [
+        438,
+        550,
+        1348,
+        1250
+      ],
+      "cropDimensions": [
+        910,
+        700
+      ],
+      "cropSHA256": "4435371cd60afc81e5170598e01625872e8924ff65e95d826dbde1e2dd6de6ae",
+      "visible": "Best evidence for platform construction. Metal side with upright bars, side top rail, lower deck edge, and rail continuing around the front. Fabric is tied to the front rail; bottom and mounting points are obscured. Looking from the pitch the narrow red crossed-arms cloth is left of the two-crest cloth.",
+      "credit": "Official Ultras Hapoel gallery; photographer not identified here."
+    },
+    {
+      "original": "06-tiberias-platform-corner.jpg",
+      "sourcePage": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m7-ironi-tiberias-home-1-0/DSC_9149",
+      "sourceOriginal": "https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m7-ironi-tiberias-home-1-0/DSC_9149.jpg?m=1793030226",
+      "originalDimensions": [
+        2500,
+        1667
+      ],
+      "originalSHA256": "4ae8b3756b26e22f5a03e2e445e42db01bb67deca72632d1fb156344e84076fe",
+      "crop": "06-tiberias-platform-corner-crop.png",
+      "cropBoxXYXY": [
+        852,
+        1140,
+        2062,
+        1667
+      ],
+      "cropDimensions": [
+        1210,
+        527
+      ],
+      "cropSHA256": "ff449e0eb0a1f2e8ba48a4592c4f12ea4c624a52865f6ca22f203a9e2dbb8ee5",
+      "visible": "Higher-resolution close view of corner joint, side uprights and front top line in use. The lower edges of both cloths and the platform bottom fall outside the photograph.",
+      "credit": "Official Ultras Hapoel gallery; photographer not identified here."
+    }
+  ],
+  "verdict": "Two-crest cloth: confirmed on the raised, pitch-facing platform rail between portals 44 and 45; distinguish its own bottom legend and the narrow red neighboring cloth from the long red ULTRAS [devil] HAPOEL wordmark. No positive identification or placement of that long red English wordmark at a modern Gate 4–5 home match in the inspected material. Do not treat this as proof it is never used at home.",
+  "nativeDetail": "In photo 01 the visible platform front and adjacent cloths span about 900 pixels horizontally; the two-crest cloth itself spans roughly 600 pixels at its widest visible extent. In photo 05 the metal enclosure and cloths span about 800 pixels across. These are detail references, not 1280×720 or 1920×1080 views of the entire platform itself. No reconstruction or enlargement.",
+  "checkedVideos": [
+    {
+      "source": "https://www.youtube.com/watch?v=8vND3kSn0Wk",
+      "file": "tifos/2025-26-r01-baim-litrof/media/video/youtube-8vND3kSn0Wk.mp4",
+      "native": "1920×1080",
+      "note": "Sampled across the clip; e.g. 84s is a pitch-wide view dominated by the tifo."
+    },
+    {
+      "source": "https://www.youtube.com/watch?v=skSDTCFyBaU",
+      "file": "tifos/2026-27-r01-vs-beitar/media/video/youtube-skSDTCFyBaU.mp4",
+      "native": "1920×1080",
+      "note": "At 115s the platform is small, between 44 and 45; the large banner above it is a Hebrew display with 1999. Neither clip provided better platform pixels than the archive close-ups."
+    }
+  ],
+  "awayComparisonOnly": {
+    "source": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m6-ironi-kiryat-shmona-away-1-3/IMG_8749-5-1-03",
+    "existingRepositoryFile": "asset-sources/web/banner/ultras-hapoel-devil-wordmark/left-and-center.jpg",
+    "note": "Visually checked: black English lettering flanks a single devil on long red fabric at the front of an AWAY supporters section. This is design identification, not evidence of its placement at Bloomfield."
+  }
+}

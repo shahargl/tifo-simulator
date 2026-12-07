@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "ussishkin-hebrew-rail",
+  "name": "אוסישקין · Ussishkin",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Red cloth and original black-edged white Hebrew lettering, rectified from a straight-on basketball rail photo. The lower-left unprinted margin is trimmed around a seated spectator; not the neighbouring stadium slogan. Position on the football fence confirmed separately.",
+  "provenance": "Ultras Hapoel Tel Aviv, Elitzur Netanya away, 2024–25, photo 545. https://www.ultrashapoel.com/gallery/index.php/basketball/sal-24-25-m11-elitzur-ironi-netanya-away-70-96/545",
+  "rights": "Official archive photograph and supporter artwork; local study, no redistribution licence established.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "f3e4b7ff5c64c79d0f866d292d3e74e9e32e7b92c17b34082c11acc5d59a52c0",
+    "width": 1280,
+    "height": 813
+  },
+  "quad": [
+    [
+      194.0,
+      568.0
+    ],
+    [
+      637.0,
+      559.0
+    ],
+    [
+      635.0,
+      651.0
+    ],
+    [
+      226.0,
+      665.0
+    ]
+  ],
+  "swatch": [
+    481.0,
+    575.0
+  ],
+  "reference": [
+    170,
+    535,
+    653,
+    674
+  ],
+  "seams": [
+    [
+      235.0,
+      568.0,
+      236.0,
+      666.0
+    ],
+    [
+      330.0,
+      566.0,
+      331.0,
+      665.0
+    ],
+    [
+      426.0,
+      567.0,
+      426.0,
+      662.0
+    ],
+    [
+      536.0,
+      562.0,
+      536.0,
+      657.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

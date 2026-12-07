@@ -10,10 +10,11 @@ import { buildNeckScarfGeometry, loadAccessoryWear, NECK_SCARF_PART } from './ac
 import { buildOutfitAtlas, type OutfitAtlas } from './outfits';
 import { HAIR_COLORS, HAT_COLORS, PANTS_COLORS, SKIN_TONES } from './palette';
 import type { Fan, Motion, Pose, PropKind } from './types';
+import type {MatchdayFlag} from './matchday-flags';
 import type { DetailedBody, acquireDetailedBodies } from './detailed-body';
 
 const POSES: Pose[] = ['rest', 'armsUp', 'flag', 'card', 'scarf', 'clap', 'fist', 'phone'];
-const MOTIONS: Motion[] = ['still', 'sway', 'jump', 'bounce', 'clap', 'wave', 'pump', 'hold'];
+const MOTIONS: Motion[] = ['still', 'sway', 'jump', 'bounce', 'clap', 'wave', 'pump', 'hold','poleWave'];
 const PROPS: PropKind[] = ['none', 'flag', 'card', 'scarf'];
 const TEXELS = 4;
 const TEX_W = 4096;
@@ -154,6 +155,16 @@ const VERT_POSE = /* glsl */ `
 
   vec3 L = poseArm(pose, true);
   vec3 R = poseArm(pose, false);
+  // Spectators watching the pitch don't all hang both arms at exactly the
+  // same angle. Keep this deterministic across LODs; never change a prop grip.
+  bool watching=pose==0 && prop==0;
+  float manner=fract(f2.z*13.73);
+  if(watching){
+    L.y=.06+.12*fract(f2.z*21.31); R.y=.055+.13*fract(f2.z*15.47);
+    L.z=.14+.26*fract(f2.z*17.53); R.z=.14+.23*fract(f2.z*23.71);
+    if(manner<.28){L.x-=.19;L.z+=.81;L.y-=.13;}
+    else if(manner>.65){R.x-=.15;R.z+=.91;R.y-=.12;}
+  }
   bool fitted = fract(aFan) > .1;
   // Promoted sculpts have their own fitted scarf inside the body batch.
   if(vr==0 && int(aPart+.5)==${NECK_SCARF_PART} && fitted) show=false;
@@ -171,6 +182,11 @@ const VERT_POSE = /* glsl */ `
   if (motion == 5) { R.y += sin(t * 6.0 + ph) * 0.6 * en; R.x += cos(t * 6.0 + ph) * 0.12 * en; }
   if (motion == 6) { R.x += sin(t * 9.5 + ph) * 0.4 * en; lift = max(0.0, sin(t * 9.5 + ph)) * 0.05 * en; }
   if (motion == 7) { float h = sin(t * 2.6 + ph) * 0.14 * en; L.x += h; R.x += h; lift = h * 0.1; }
+  if (motion == 8) {
+    float swing=t*(1.85+f2.z*.65)+ph;
+    R.x-=.33+.12*cos(swing); R.y+=.49*sin(swing)*en;
+    L.x-=.8; L.z+=.45; swayZ=.035*sin(swing);
+  }
   if (motion == 0) swayZ = sin(t * 0.6 + ph) * 0.012;
 
   vec3 p = position;
@@ -181,6 +197,14 @@ const VERT_POSE = /* glsl */ `
     // a flag flies out from the pole (aArmT = distance from it) in travelling waves, ripples along
     // the pole a little, and its free end droops when the waving slackens. The normal follows the
     // wave's slope, so the cloth shades like cloth and not like a card.
+    #ifdef MATCHDAY_PRINT
+    // aArmT measures distance from the actual hoist, on either documented edge.
+    float k=aArmT/MATCHDAY_WIDTH, phase=t*(2.5+.7*f2.z)+ph, wave=6.6*k- phase+1.25*uv.y;
+    float billow=.24*sin(wave)+.08*sin(1.9*wave-.6*uv.y);
+    p+=normal*(k*billow);
+    p.y+=k*k*(.19+.09*cos(phase)); // down after the resting forearm rotates up
+    nrm=normalize(normal+vec3(MATCHDAY_SLOPE,0.,0.)*(billow+6.6*k*(.24*cos(wave)+.152*cos(1.9*wave-.6*uv.y)))/MATCHDAY_WIDTH);
+    #else
     float k = aArmT / ${FLAG_W.toFixed(3)};
     float a = 0.13 * (0.4 + en);
     float ph2 = t * 7.5 + ph + aArmT * 6.0 + position.y * 2.2;
@@ -189,6 +213,7 @@ const VERT_POSE = /* glsl */ `
     p += normal * w;
     p.y -= k * k * 0.16 * (1.1 - en);
     nrm = normalize(normal - dw * vec3(-1.0, 0.0, 0.0) * 0.8);
+    #endif
   }
   if (int(aPart + 0.5) == 10) { float x = aArmT * 2.0 - 1.0; p.y -= (1.0 - x * x) * 0.06; }
 
@@ -251,6 +276,14 @@ const VERT_POSE = /* glsl */ `
       p=frame*p+mid; nrm=frame*nrm;
     }
   #endif
+  if(watching && sit<.5){
+    // Shift weight above the planted feet, with a small independent turn
+    // through the waist. The clothes, head and shoulders follow together.
+    float upper=smoothstep(.70,1.42,p.y);
+    mat3 twist=rotY((manner-.5)*.37*upper);
+    p=twist*p;nrm=twist*nrm;
+    p.x+=(fract(f2.z*19.79)-.5)*.075*upper;
+  }
   // whole body: sway, sit down, jump, stand in front of the seat / sit on it
   mat3 B = rotZ(swayZ);
   vec3 pivot = vec3(0.0, 0.0, 0.0);
@@ -341,6 +374,12 @@ const FRAG_COLOR = /* glsl */ `
   else if (part == 6) col = hatAlbedo();
   else if (part == ${NECK_SCARF_PART}) col = scarfAlbedo();
   else if (part == 7) col = vec3(0.32, 0.29, 0.25);
+  #ifdef MATCHDAY_PRINT
+  else if (part == 8) {
+    col=texture2D(uFlagPrint,vUvC).rgb;
+    if(!gl_FrontFacing)col=mix(col,vec3(.55),.12); // mirrored ink showing through thin cloth
+  }
+  #endif
   else if (part == 8 || part == 9) col = vProp;
   else if (part == 10) col = mod(floor(vArmT * 9.0), 2.0) < 0.5 ? vProp : vec3(0.85);
   else if (part == 11) {
@@ -438,7 +477,7 @@ const NEAR_M = 42;
 export const DETAILED_BUDGET = 80;
 const DETAIL_RADIUS = 15;
 
-export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtlas()): CrowdLayer {
+export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtlas(), flags:MatchdayFlag[]=[]): CrowdLayer {
   const rows = Math.ceil((store.count * TEXELS) / TEX_W);
   const data = new Float32Array(TEX_W * rows * 4);
   const tex = new THREE.DataTexture(data, TEX_W, rows, THREE.RGBAFormat, THREE.FloatType);
@@ -452,7 +491,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     uSleeves: { value: Array.from({ length: 32 }, (_, i) => new THREE.Vector4().fromArray(atlas.sleeves, i * 4)) },
     uFlagGlow: { value: FLAG_GLOW.day },
   };
-  function materials(detail = false) {
+  function materials(detail = false, flag?:MatchdayFlag) {
     const source = {
       uFaceMap:{value:null as THREE.Texture|null}, uHairMap:{value:null as THREE.Texture|null},
       uEyeMap:{value:null as THREE.Texture|null}, uShirtMap:{value:null as THREE.Texture|null},
@@ -462,9 +501,14 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
     const aoMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
     for (const material of [mat,aoMat]) {
-      material.customProgramCacheKey = () => `native-crowd-v4-${detail}-${material.type}`;
+      material.customProgramCacheKey = () => `native-crowd-v5-${detail}-${flag?.width??0}-${flag?.hoist??''}-${material.type}`;
       material.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, uniforms, detail?source:{});
+        if(flag) {
+          sh.uniforms.uFlagPrint={value:flag.texture};
+          sh.vertexShader=`#define MATCHDAY_PRINT\n#define MATCHDAY_WIDTH ${flag.width.toFixed(4)}\n#define MATCHDAY_SLOPE ${flag.hoist==='left'?'-1.0':'1.0'}\n`+sh.vertexShader;
+          if(material===mat)sh.fragmentShader='#define MATCHDAY_PRINT\nuniform sampler2D uFlagPrint;\n'+sh.fragmentShader;
+        }
         sh.vertexShader = (detail?'#define CROWD_DETAIL\n':'') + sh.vertexShader
           .replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
           .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${VERT_POSE}`)
@@ -518,6 +562,15 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     flag: part('flags', buildPropGeometry('flag'), store.count),
     card: part('cards', buildPropGeometry('card'), store.count),
     scarf: part('scarves', buildPropGeometry('scarf'), store.count),
+  };
+  const prints=new Map(flags.map(f=>{
+    const pair=materials(false,f), batch=part(`matchday-flag:${f.asset}`,buildPropGeometry('flag',f),f.holders.size,pair);
+    batch.mesh.userData.asset=f.asset;
+    return [f.asset,{...batch,...pair,flag:f}];
+  }));
+  const printFor=(f:Fan)=>{
+    const p=f.prop==='flag' && f.flagAsset ? prints.get(f.flagAsset) : undefined;
+    return p?.flag.holders.has(f.seat) ? p : undefined;
   };
   const wornScarves = part('neck-scarves',buildNeckScarfGeometry(),store.count);
 
@@ -591,13 +644,18 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
 
   function assignProps() {
     const lists: Record<string, number[]> = { flag: [], card: [], scarf: [] };
+    const printed=new Map([...prints.keys()].map(id=>[id,[] as number[]]));
     const worn:number[]=[];
     slots.forEach((fi, slot) => {
       const p = current[fi].prop;
       if(current[fi].neckScarf) {wearIndex[slot]=worn.length;worn.push(slot);}
-      if (p !== 'none') { propIndex[slot]=lists[p].length; lists[p].push(slot); }
+      if (p !== 'none') {
+        const design=printFor(current[fi]), list=design ? printed.get(design.flag.asset)! : lists[p];
+        propIndex[slot]=list.length;list.push(slot);
+      }
     });
     for (const k of ['flag', 'card', 'scarf'] as const) fill(props[k], lists[k],true);
+    for (const [id,batch] of prints)fill(batch,printed.get(id)!,true);
     fill(wornScarves,worn,true);
   }
 
@@ -608,7 +666,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     }
     const p=current[slots[slot]].prop;
     if(p==='none') return;
-    const attr=props[p].aFan, i=propIndex[slot];
+    const attr=(printFor(current[slots[slot]])??props[p]).aFan, i=propIndex[slot];
     attr.setX(i,slot+(on?.25:0)); attr.addUpdateRange(i,1); attr.needsUpdate=true;
   }
   function install(models:DetailedBody[]) {
@@ -740,7 +798,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       const s = slotOf.get(k);
       if (s === undefined || fan.present !== prev.present || fan.seat !== prev.seat) return setFans(current);
       write(s, fan);
-      if (fan.prop !== prev.prop || fan.neckScarf !== prev.neckScarf) assignProps();
+      if (fan.prop !== prev.prop || fan.flagAsset!==prev.flagAsset || fan.neckScarf !== prev.neckScarf) assignProps();
       if(fan.height!==prev.height || fan.hair!==prev.hair || fan.outfit!==prev.outfit || fan.stance!==prev.stance) dirty=true;
     },
     commit: () => {tex.needsUpdate = true;revision++;},
@@ -773,7 +831,8 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     dispose() {
       disposed=true;
       group.traverse(o=>{if(o instanceof THREE.InstancedMesh){o.geometry.dispose();o.dispose();}});
-      for(const pair of [native,...detail]) {pair.mat.dispose();pair.aoMat.dispose();}
+      for(const pair of [native,...detail,...prints.values()]) {pair.mat.dispose();pair.aoMat.dispose();}
+      for(const f of flags) f.texture.dispose();
       source?.release();
       releaseWear();
       tex.dispose();

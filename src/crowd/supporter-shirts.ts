@@ -10,6 +10,12 @@ const fallbackColors: Record<string, string> = {
   'uh-archive-2008-2009-gray-skull': '#a5a4a4',
   'uh-archive-2009-2010-love-hapoel': '#242b2c',
   'uh-archive-2005-2006-gate-five': '#b9aaa1',
+  'uh-shop-fight-for-red-white': '#ba142a',
+  'uh-shop-graffiti-red': '#b30c2b',
+  'uh-archive-2007-2008-antifa-figure': '#222323',
+  'uh-archive-2006-2007-eighty-years': '#c41e30',
+  'uh-archive-2006-2007-usishkin': '#d72b38',
+  'uh-archive-2006-2007-che-red': '#da3b3d',
 };
 
 interface Shirt { id: string; name: string; sleeveColor: string; texture: string }

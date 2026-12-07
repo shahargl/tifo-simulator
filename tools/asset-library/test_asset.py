@@ -57,11 +57,23 @@ class AssetPipelineTest(unittest.TestCase):
             self.assertEqual(row['baseColor'], '#b40000')
             self.assertEqual([row['width'], row['height']], [71, 46])
             self.assertEqual('texture' in row, row['kind'] == 'shirt')
+            mount=self.catalog.parent/row['id']/'mount.json'
+            self.assertEqual(mount.exists(), row['kind'] in ('banner','flag'))
+            if mount.exists():
+                self.assertEqual(json.loads(mount.read_bytes())['artwork'],row['artwork'])
             np.testing.assert_array_equal(self.image_for(row, 'reference'), self.pixels)
             art = self.image_for(row, 'artwork')
             np.testing.assert_array_equal(art[:, :, :3], self.pixels[20:66,20:91])
             self.assertEqual(art[8, 17, 3], 255)
         self.assertFalse((self.root/'public/asset-sources').exists())
+
+    def test_observed_flag_pole_edge_survives_export(self):
+        self.add('fly','flag','20,20;90,20;90,65;20,65','--hoist','right')
+        row, = json.loads(self.catalog.read_bytes())['assets']
+        self.assertEqual(row['hoist'],'right')
+        self.assertEqual(json.loads((self.catalog.parent/'fly/mount.json').read_bytes())['hoist'],'right')
+        with self.assertRaisesRegex(ValueError,'Hoist'):
+            self.add('invalid','banner','20,20;90,20;90,65;20,65','--hoist','right')
 
     def test_ink_keys_only_fabric(self):
         self.add('print', 'shirt', '20,20;90,20;90,65;20,65', '--extract', 'ink')
@@ -72,6 +84,24 @@ class AssetPipelineTest(unittest.TestCase):
         tile = self.image_for(row, 'texture')
         self.assertEqual(tile.shape, (512, 512, 3))
         self.assertEqual(tile[1, 1].tolist(), [0, 0, 180])
+
+    def test_seams_follow_fabric_and_publish_only_its_mount(self):
+        self.pixels[:,:,0]=np.indices(self.pixels.shape[:2])[0]*2
+        self.image.write_bytes(asset.png(self.pixels))
+        self.add('fabric','banner','20,20;90,20;90,65;20,65','--seams','55,28,55,72')
+        row, = json.loads(self.catalog.read_bytes())['assets']
+        art = self.image_for(row,'artwork')
+        seam = asset.panel_size([[20,20],[55,28],[55,72],[20,65]])[0]-1
+        self.assertEqual(art[0,seam,:3].tolist(), self.pixels[28,55].tolist())
+        self.assertEqual(art[-1,seam,:3].tolist(), self.pixels[72,55].tolist())
+        self.assertLessEqual(np.abs(art[:,seam-1,0].astype(int)-art[:,seam+1,0]).max(),2)
+        mount = self.catalog.parent/'fabric/mount.json'
+        self.assertEqual(json.loads(mount.read_bytes())['artwork'],row['artwork'])
+        mount.unlink()
+        with self.assertRaisesRegex(ValueError,'mount.json'): self.run_cli('check')
+        self.run_cli('build')
+        with self.assertRaisesRegex(ValueError,'seam'):
+            self.add('wrong','banner','20,20;90,20;90,65;20,65','--seams','70,20,20,65;40,20,50,65')
 
     def test_back_wrap_and_tall_shirt(self):
         self.add('back', 'shirt', '35,10;44,10;44,84;35,84', '--side', 'back')

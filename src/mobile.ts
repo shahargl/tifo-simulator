@@ -13,7 +13,7 @@ type Group = { id: string; label: string; picks: () => Pick[]; empty: string };
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
 const $$ = (sel: string) => [...document.querySelectorAll<HTMLButtonElement>(sel)];
-const PHONE_VIEWS = ['aerial', 'tv', 'north', 'south', 'east', 'pitch'];
+const PHONE_VIEWS = ['aerial', 'tv', 'north', 'gate45-base', 'south', 'east', 'pitch'];
 
 /** "השטן על הגריל · The devil at the grill" → the English as the label, the Hebrew beneath */
 function titled(el: HTMLButtonElement): Pick {
@@ -23,18 +23,25 @@ function titled(el: HTMLButtonElement): Pick {
 const plain = (el: HTMLButtonElement): Pick => ({ el, label: el.textContent ?? '', on: el.classList.contains('on') });
 
 const groups: Group[] = [
-  { id: 'tifo', label: 'Tifo', empty: 'None', picks: () => $$('#tifos button').map(titled) },
+  { id: 'tifo', label: 'Tifo', empty: 'None', picks: () => [
+    ...$$('#tifos button').map(titled),
+    ...$$('#matchday-flag-assets:not([hidden]) button').map(el=>({
+      el,label:`Inspect: ${el.textContent?.replace(/^Gate 5 · /,'')}`,on:false
+    })),
+  ] },
   {
     id: 'view',
     label: 'View',
     empty: 'Free look',
     picks: () => {
       const video = $<HTMLButtonElement>('#tifo-cam');
+      const library = $<HTMLButtonElement>('#open-assets');
       const cams = PHONE_VIEWS.map((id) => $<HTMLButtonElement>(`#cams button[data-cam="${id}"]`)).filter((b) => !!b);
       const anyOn = $$('#cams button').some((b) => b.classList.contains('on'));
       // the video camera isn't a #cams preset; the address says when it's the active camera
       const onVideo = !anyOn && readView(new URL(location.href)).cam === 'video';
-      return [...(video ? [{ el: video, label: 'Video camera', on: onVideo }] : []), ...cams.map(plain)];
+      return [...(video ? [{ el: video, label: 'Video camera', on: onVideo }] : []), ...cams.map(plain),
+        ...(library ? [{el:library,label:'Asset library',on:false}] : [])];
     },
   },
   { id: 'light', label: 'Light', empty: '', picks: () => $$('#light button').map(plain) },

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "white-devil-stars-hand-flag",
+  "name": "Gate 5 · wide-eyed devil and stars",
+  "kind": "flag",
+  "hoist": "left",
+  "side": "observed face",
+  "notes": "Stable flag-bank ID. Exact design confirmed independently at Bloomfield against Jerusalem and Ashdod; this clearer bank shot is away and supplies pixels only. Red lettered hems are folded or partially inset to avoid hands. Complete unseen lettering is not reconstructed.",
+  "provenance": "Ultras Hapoel Tel Aviv, official football match gallery: https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m8-hapoel-jerusalem-away-0-3/DSC_2238.jpg?m=1793102252",
+  "rights": "Ultras Hapoel Tel Aviv match-photo archive (publisher); individual photographer not identified on the item. No reuse licence established for the photo or flag artwork; research/authoring reference, not cleared for redistribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "dfafd08ed73fe4689386cafa00ed28856e52fccfb8f75d570a58a114ed8232c8",
+    "width": 2000,
+    "height": 1333
+  },
+  "quad": [
+    [
+      715.0,
+      137.0
+    ],
+    [
+      1284.0,
+      318.0
+    ],
+    [
+      1257.0,
+      619.0
+    ],
+    [
+      855.0,
+      611.0
+    ]
+  ],
+  "swatch": [
+    1032.0,
+    578.0
+  ],
+  "reference": [
+    680,
+    90,
+    1342,
+    731
+  ],
+  "seams": [
+    [
+      812.0,
+      177.0,
+      920.0,
+      612.0
+    ],
+    [
+      925.0,
+      221.0,
+      985.0,
+      612.0
+    ],
+    [
+      1050.0,
+      263.0,
+      1083.0,
+      644.0
+    ],
+    [
+      1150.0,
+      282.0,
+      1164.0,
+      652.0
+    ],
+    [
+      1225.0,
+      300.0,
+      1228.0,
+      629.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0.0
+}

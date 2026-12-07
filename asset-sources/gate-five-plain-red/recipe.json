@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "gate-five-plain-red",
+  "name": "Gate 5 · plain red pole flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Several plain red flags fly among the red/white ones at this home match. Sampled directly inside one unfurled red face, not a red fill or a club-crest substitute. The far hem is folded, so the photo crop is not a measurement of the actual flag proportion.",
+  "provenance": "Sebastian27, Hapoel Bloomfield 2019 a, 26 August 2019, photographed in the north end behind the home goal. https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg",
+  "rights": "Original photograph and cropped, rectified derivative: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ .",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "861570c772042ee0107c774b471b02bc6c656147cdb3508781b8b49b012ecffd",
+    "width": 3264,
+    "height": 2448
+  },
+  "quad": [
+    [
+      1649.0,
+      1265.0
+    ],
+    [
+      1686.0,
+      1302.0
+    ],
+    [
+      1660.0,
+      1353.0
+    ],
+    [
+      1643.0,
+      1342.0
+    ]
+  ],
+  "swatch": [
+    1656.0,
+    1316.0
+  ],
+  "reference": [
+    1598,
+    1226,
+    1742,
+    1378
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

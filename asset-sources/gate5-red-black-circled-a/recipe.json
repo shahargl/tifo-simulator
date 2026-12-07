@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "gate5-red-black-circled-a",
+  "name": "Gate 5 · red–black–red circled A",
+  "kind": "flag",
+  "hoist": "right",
+  "side": "observed face",
+  "notes": "Single handheld pole on the right in this frame, in the supporters above the twin-roundel capo rail. Red bands above and below black; painted circled A remains intact. Folded fly inset to exclude people and the separate stars flag behind it; no hidden hem inferred.",
+  "provenance": "Ultras Hapoel Tel Aviv, official football match gallery: https://www.ultrashapoel.com/gallery/var/albums/football/regel-25-26-m23-hapoel-jerusalem-home-3-1/IMG_5677-4.jpg?m=1771018519",
+  "rights": "Ultras Hapoel Tel Aviv match-photo archive (publisher); individual photographer not identified on the item. No reuse licence established for the photo or flag artwork; research/authoring reference, not cleared for redistribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "91b5ecddea3857a2ac6580d3f8e404327e0da538556d0e9742f0d2597c631bda",
+    "width": 1935,
+    "height": 1290
+  },
+  "quad": [
+    [
+      1438.0,
+      560.0
+    ],
+    [
+      1752.0,
+      541.0
+    ],
+    [
+      1777.0,
+      850.0
+    ],
+    [
+      1498.0,
+      752.0
+    ]
+  ],
+  "swatch": [
+    1670.0,
+    590.0
+  ],
+  "reference": [
+    1320,
+    490,
+    1820,
+    892
+  ],
+  "seams": [
+    [
+      1511.0,
+      560.0,
+      1551.0,
+      797.0
+    ],
+    [
+      1572.0,
+      575.0,
+      1598.0,
+      825.0
+    ],
+    [
+      1630.0,
+      550.0,
+      1656.0,
+      834.0
+    ],
+    [
+      1700.0,
+      545.0,
+      1718.0,
+      844.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0.0
+}

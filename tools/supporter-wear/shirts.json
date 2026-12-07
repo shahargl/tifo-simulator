@@ -38,6 +38,30 @@
     "gate-five": {
       "file": "uh-archive-2005-2006-gate-five/front-back-and-details.jpg",
       "sha256": "c8548bbdc92166b461319e394aa03522ff2c711f2e5a442e9bc2b05c2464232f"
+    },
+    "fight-red-white": {
+      "file": "uh-shop-fight-for-red-white/front-and-back.jpg",
+      "sha256": "d042c7a333c368fa377d784d75cf3974c914c1f996cd1561659e9e6a831574ea"
+    },
+    "graffiti": {
+      "file": "uh-shop-graffiti-red/front-and-back.png",
+      "sha256": "52f7d8cfb876dfdce9225c4555016a901e88659d61eee6ef6a20a4a74ac4afcf"
+    },
+    "antifa-figure": {
+      "file": "uh-archive-2007-2008-antifa-figure/front-back-and-details.jpg",
+      "sha256": "9ff573af146c31670f18c491e7afa8973e5ed52ee6f805e50206f4c872e49011"
+    },
+    "eighty-years": {
+      "file": "uh-archive-2006-2007-eighty-years/front-back-and-details.jpg",
+      "sha256": "1c53b5b9451bbeb48d883db550b5051a83ffb94e7ab016c5847dbcf21c833053"
+    },
+    "usishkin": {
+      "file": "uh-archive-2006-2007-usishkin/front-back-and-details.jpg",
+      "sha256": "5b16c4e989fc0865cb4500b9ffbe4cde95894390bf04cd59b0546952fed215a1"
+    },
+    "che": {
+      "file": "uh-archive-2006-2007-che-red/front-and-detail.jpg",
+      "sha256": "86a259981992256e473fd5015184dd0184c1680a8f9432bc4ff4c531d1a06734"
     }
   },
   "shirts": [
@@ -143,6 +167,54 @@
       "placement": "Warm light fabric with stacked red Gate 5 Hebrew text at the front. The complete back garment shows red ink for its devil-and-type design; the larger adjacent black-on-white keyline supplies its detail, not its colour. Withdraw the white panel and its Close Up caption.",
       "front": {"source": "gate-five", "rect": [273,65,465,230], "ink": "red-on-neutral", "chroma": [31,117], "inkColor": "#a41734", "width": 0.52, "top": 0.151, "bottom": 0.485},
       "back": {"source": "gate-five", "rect": [280,317,464,510], "ink": "red-from-keyline", "inkColor": "#a41734", "width": 0.55, "top": 0.093, "bottom": 0.462}
+    },
+    {
+      "id": "uh-shop-fight-for-red-white",
+      "name": "Ultras Hapoel · Fight for Red & White",
+      "sleeveColor": "#ba142a",
+      "placement": "Two worn views of the same red tee. The shorter distressed rectangular wordmark is on the chest; the taller circular Fight for Red & White seal is on the reverse. Lift only white pigment inside each print, never the model, folds or white backdrop.",
+      "front": {"source": "fight-red-white", "rect": [784,554,1665,964], "ink": "white-on-red", "width": 0.76, "top": 0.221, "bottom": 0.423},
+      "back": {"source": "fight-red-white", "rect": [2999,295,3912,1199], "ink": "white-on-red", "width": 0.75, "top": 0.12, "bottom": 0.545}
+    },
+    {
+      "id": "uh-shop-graffiti-red",
+      "name": "Ultras Hapoel · red graffiti tee",
+      "sleeveColor": "#b30c2b",
+      "placement": "The smaller photographed garment shows its neck label: this is the front, with a small white emblem on the wearer’s left. The larger garment shows the shallow rear collar and the broad white handwritten wordmark across the shoulder blades. The neck tag is not exterior artwork.",
+      "front": {"source": "graffiti", "rect": [1038,579,1097,643], "ink": "white-on-red", "center": 0.44, "width": 0.12, "top": 0.229, "bottom": 0.304},
+      "back": {"source": "graffiti", "rect": [168,132,602,273], "ink": "white-on-red", "width": 0.67, "top": 0.114, "bottom": 0.238}
+    },
+    {
+      "id": "uh-archive-2007-2008-antifa-figure",
+      "name": "Ultras Hapoel · Antifa Hapoel, 2007/08",
+      "sleeveColor": "#222323",
+      "placement": "The labelled flat views establish which panel is which. Extract the pale wreath and stencil from the front inset, then the separate masked figure and its original lettering from the rear inset. Both retain their photographed negative space on dark fabric.",
+      "front": {"source": "antifa-figure", "rect": [606,163,1002,372], "ink": "white-on-black", "width": 0.64, "top": 0.14, "bottom": 0.333},
+      "back": {"source": "antifa-figure", "rect": [658,677,964,1001], "ink": "white-on-black", "width": 0.52, "top": 0.145, "bottom": 0.46}
+    },
+    {
+      "id": "uh-archive-2006-2007-eighty-years",
+      "name": "Hapoel Tel Aviv · 80 years, 1927–2007",
+      "sleeveColor": "#c41e30",
+      "placement": "Extract the football roundel and both white rules from the complete front (the enlarged inset crops off their ends). The narrow rear anniversary chronology comes directly from its photographed inset; do not typeset or guess its small Hebrew lines. The sleeve wordmark is not relocated to the body.",
+      "front": {"source": "eighty-years", "rect": [145,168,345,252], "ink": "white-black-on-red", "darkRed": [52,147], "width": 0.75, "top": 0.199, "bottom": 0.379},
+      "back": {"source": "eighty-years", "rect": [561,578,821,900], "ink": "white-on-red", "width": 0.53, "top": 0.098, "bottom": 0.472}
+    },
+    {
+      "id": "uh-archive-2006-2007-usishkin",
+      "name": "Ultras Hapoel · Ussishkin, 2006/07",
+      "sleeveColor": "#d72b38",
+      "placement": "The front layers black Hebrew letters across a white athlete; the back has three lines of white Hebrew with their original dark shadows. Sample both inks separately from the two close-ups and preserve the red cloth between characters.",
+      "front": {"source": "usishkin", "rect": [527,129,833,403], "ink": "white-black-on-red", "darkRed": [73,162], "width": 0.58, "top": 0.228, "bottom": 0.525},
+      "back": {"source": "usishkin", "rect": [525,631,837,862], "ink": "white-black-on-red", "darkRed": [69,162], "width": 0.65, "top": 0.111, "bottom": 0.385}
+    },
+    {
+      "id": "uh-archive-2006-2007-che-red",
+      "name": "Ultras Hapoel · Che portrait, 2006/07",
+      "sleeveColor": "#da3b3d",
+      "placement": "The black portrait and Ultras Hapoel type below it are one photographed front print. Isolate that pigment without carrying over the red fabric or the Close Up frame. There is no rear view.",
+      "front": {"source": "che", "rect": [670,105,972,481], "ink": "black-on-red", "darkRed": [81,186], "width": 0.44, "top": 0.199, "bottom": 0.513},
+      "back": null
     }
   ]
 }

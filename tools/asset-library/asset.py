@@ -106,6 +106,8 @@ def make_recipe(args, blob):
         'notes': args.notes, 'provenance': args.provenance, 'rights': args.rights,
         'source': {'file': 'original' + args.image.suffix.lower(), 'sha256': digest(blob), 'width': w, 'height': h},
         'quad': points, 'swatch': numbers(args.swatch, 2), 'reference': [int(i) for i in ref],
+        **({'hoist': args.hoist} if args.hoist else {}),
+        **({'seams': [numbers(s, 4) for s in args.seams.split(';')]} if args.seams else {}),
         'extraction': args.extract, 'edgeFeatherPx': args.feather if args.feather is not None else feather,
         **placement,
     }
@@ -137,6 +139,28 @@ def render(r, blob):
     dst = np.float32([[0,0],[ow-1,0],[ow-1,oh-1],[0,oh-1]])
     transform = cv2.getPerspectiveTransform(q, dst)
     panel = cv2.warpPerspective(im, transform, (ow, oh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if r.get('seams'):
+        # A long hanging banner is often curved, not one plane. Rectify the
+        # observed strips separately so grass, fingers and rail don't become art.
+        seams = np.asarray(r['seams'], np.float32)
+        require(seams.ndim == 2 and seams.shape[1] == 4 and np.isfinite(seams).all(), 'Invalid cloth seams')
+        pairs = [q[[0,3]], *seams.reshape(-1,2,2), q[[1,2]]]
+        strips = []
+        for a,b in zip(pairs,pairs[1:]):
+            src = np.float32([a[0], b[0], b[1], a[1]])
+            require(cv2.isContourConvex(src) and cv2.contourArea(src,oriented=True)>1
+                    and (src >= [l,t]).all() and (src < [right,bottom]).all(), 'Out-of-order or out-of-reference cloth seam')
+            sw = max(2, panel_size(src)[0])
+            # Neighbouring homographies agree at the ends of a seam but can
+            # sample different points along it. Linear ruling makes every
+            # pixel on the shared edge identical, including letters and hems.
+            u=np.linspace(0,1,sw,dtype=np.float32)[None,:,None]
+            v=np.linspace(0,1,oh,dtype=np.float32)[:,None,None]
+            xy=(1-v)*((1-u)*a[0]+u*b[0])+v*((1-u)*a[1]+u*b[1])
+            strip=cv2.remap(im,xy[:,:,0],xy[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+            strips.append(strip if not strips else strip[:,1:])
+        panel = np.concatenate(strips,axis=1)
+        ow = panel.shape[1]
     feather = r['edgeFeatherPx']
     require(math.isfinite(feather) and 0 <= feather < min(ow, oh)/2, 'Invalid border feather')
     yy,xx=np.indices((oh,ow))
@@ -159,6 +183,9 @@ def render(r, blob):
     art = cv2.merge((*cv2.split(panel), alpha))
     files = {'artwork':png(art), 'reference':png(im[t:bottom,l:right])}
     meta = {k:r[k] for k in ('id','kind','name','side','notes','provenance','rights')}
+    if 'hoist' in r:
+        require(r['kind']=='flag' and r['hoist'] in ('left','right'), 'Hoist is the visible pole edge of a flag')
+        meta['hoist']=r['hoist']
     meta.update(baseColor='#'+bytes(bgr[::-1]).hex(), width=ow, height=oh,
                 sourceSize=[w,h], sourceSha256=r['source']['sha256'], method='photo-rectified',extraction=extraction)
     if 'placement' in r:
@@ -203,6 +230,15 @@ def export(root, check=False, incoming=None):
                 require(not check, f'Missing/stale {dest}')
                 atomic_file(dest,data)
             meta[field]='/asset-library/'+path.as_posix()
+        if r['kind'] in ('banner','flag'):
+            # The stadium can load one mounted or hand-held print by stable ID without
+            # loading the gallery catalog, source crop, or historical filename.
+            mount = public/r['id']/'mount.json'
+            fields=('id','artwork','width','height') + (('name',) if r['kind']=='flag' else ())
+            desc = encoded({k:meta[k] for k in (*fields,'hoist') if k in meta})
+            if not mount.is_file() or mount.read_bytes()!=desc:
+                require(not check, f'Missing/stale {mount}')
+                atomic_file(mount,desc)
         entries.append(meta)
     catalog=encoded({'version':1,'assets':sorted(entries,key=lambda m:m['id'])})
     path=public/'catalog.json'
@@ -234,7 +270,9 @@ def main(argv=None):
         add.add_argument('--'+key,required=True)
     add.add_argument('--kind',choices=KINDS,required=True)
     add.add_argument('--side',default='front')
+    add.add_argument('--hoist',choices=('left','right'),help='Pole edge as seen on the documented flag face')
     add.add_argument('--reference',help='left,top,right,bottom rectangle in the original')
+    add.add_argument('--seams',help='Optional interior topX,topY,bottomX,bottomY pairs separated by semicolons, left to right')
     add.add_argument('--feather',type=float,help='soften only this many border pixels')
     add.add_argument('--extract',choices=('panel','ink'),default='panel',help='Panel preserves cloth; ink removes a single coloured fabric background')
     add.add_argument('--notes',default='Observed side only; other surfaces are undocumented.')

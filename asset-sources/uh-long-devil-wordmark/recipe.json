@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "uh-long-devil-wordmark",
+  "name": "Ultras Hapoel · long red devil banner",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Long red rail banner with black lettering and a central devil. Rectified in strips to follow the cloth. The left hem is outside the photo. The fence in this close-up is not evidence of its exact home mounting point.",
+  "provenance": "User-supplied fence photograph, Ultras Hapoel archive mark in the original; venue and date not established.",
+  "rights": "Unspecified",
+  "source": {
+    "file": "original.png",
+    "sha256": "dac9b01c4cdcfb3cddd639b6a133fde4e755a96be87b806196ec84ae9af3b0c5",
+    "width": 515,
+    "height": 388
+  },
+  "quad": [
+    [
+      0.0,
+      186.0
+    ],
+    [
+      477.0,
+      174.0
+    ],
+    [
+      492.0,
+      238.0
+    ],
+    [
+      6.0,
+      299.0
+    ]
+  ],
+  "swatch": [
+    88.0,
+    209.0
+  ],
+  "reference": [
+    0,
+    156,
+    508,
+    307
+  ],
+  "seams": [
+    [
+      97.0,
+      190.0,
+      103.0,
+      288.0
+    ],
+    [
+      198.0,
+      189.0,
+      201.0,
+      275.0
+    ],
+    [
+      293.0,
+      182.0,
+      302.0,
+      261.0
+    ],
+    [
+      391.0,
+      179.0,
+      401.0,
+      249.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "hapoel-red-athlete-flag",
+  "name": "Hapoel · red athlete-emblem flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Hand-held red flag with a white Hapoel emblem. Its presence in the group portrait is not evidence of a fixed mount at Bloomfield.",
+  "provenance": "User-supplied photo at the St. Pauli sign: right-hand cloth.",
+  "rights": "Unspecified",
+  "source": {
+    "file": "original.png",
+    "sha256": "9fcd4407ef859d1f26c3eda393d488a1e65595a74c6cf9debdd981642b3e66e1",
+    "width": 515,
+    "height": 388
+  },
+  "quad": [
+    [
+      288.0,
+      189.0
+    ],
+    [
+      437.0,
+      202.0
+    ],
+    [
+      422.0,
+      307.0
+    ],
+    [
+      281.0,
+      280.0
+    ]
+  ],
+  "swatch": [
+    310.0,
+    243.0
+  ],
+  "reference": [
+    275,
+    184,
+    447,
+    315
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

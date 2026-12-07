@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "hapo-hell-2019",
+  "name": "HAPO HELL · Bloomfield, 2019",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Cream lettering and a face on red. Shown farther along the home end than the long devil wordmark, on a higher concrete-fronted rail in 2019. No matching modern mount confirmed.",
+  "provenance": "Sebastian27, Hapoel Bloomfield 2019 a, 26 August 2019. https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg",
+  "rights": "Photo and rectified derivative: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Changes: crop and strip-wise perspective rectification.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "861570c772042ee0107c774b471b02bc6c656147cdb3508781b8b49b012ecffd",
+    "width": 3264,
+    "height": 2448
+  },
+  "quad": [
+    [
+      1884.0,
+      1414.0
+    ],
+    [
+      2326.0,
+      1506.0
+    ],
+    [
+      2307.0,
+      1572.0
+    ],
+    [
+      1881.0,
+      1475.0
+    ]
+  ],
+  "swatch": [
+    2051.0,
+    1474.0
+  ],
+  "reference": [
+    1867,
+    1405,
+    2337,
+    1580
+  ],
+  "seams": [
+    [
+      2019.0,
+      1441.0,
+      2015.0,
+      1506.0
+    ],
+    [
+      2131.0,
+      1464.0,
+      2126.0,
+      1531.0
+    ],
+    [
+      2240.0,
+      1490.0,
+      2235.0,
+      1555.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

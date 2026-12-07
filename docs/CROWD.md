@@ -50,6 +50,8 @@ The [documented accessories](../public/supporter-wear/accessories/README.md) inc
 
 Open [Front row · Supporter wear](http://127.0.0.1:5173/s/bloomfield/views/supporters?crowd=hapoel-home). This is a regular camera preset, so switching light, changing the tifo and copying the view still work. Click a seat to see its **Wearing** line. `npm run test:wear` checks the distribution and assets; with a simulator running, `npm run check:wear:browser` verifies the visible seats and checks that removing only the print changes actual rendered pixels.
 
+The same browser check hides the left and right footwear separately and measures the visible difference in the lower half of the front-row frame. Merely having feet in a model won't pass if a wall or a camera crop hides them. For performance comparisons, run `BENCH_DIR=dist PAN=1 node scripts/bench-native-crowd.mjs` against each production build. It uses identical front/overhead poses, measured RAF intervals and all render passes, rather than comparing FPS from screenshots taken at different zoom levels.
+
 Hair, hat and trouser colours are named in `src/crowd/palette.ts`.
 
 ## Change one person: the Fan

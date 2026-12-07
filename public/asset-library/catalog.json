@@ -2,6 +2,196 @@
   "version": 1,
   "assets": [
     {
+      "id": "club-fc-red-crest-flag",
+      "kind": "flag",
+      "name": "Hapoel Tel Aviv FC · red two-star crest flag",
+      "side": "front",
+      "notes": "Official shop front. Both stars, the bilingual club roundel and the 1923 date are photographed on the red field. The samples stop inside the hems and the right sleeve; the white studio background and loose tie are not printed. Wrinkles remain as photographed.",
+      "provenance": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified. https://web.archive.org/web/20250523091242/https://shop.htafc.co.il/product/hapoel-flag/ · Original image: https://web.archive.org/web/20250626043323id_/https://shop.htafc.co.il/wp-content/uploads/2025/04/hapoel-flag.jpg",
+      "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+      "baseColor": "#bc2c2c",
+      "width": 694,
+      "height": 434,
+      "sourceSize": [
+        800,
+        800
+      ],
+      "sourceSha256": "83e1d1da4c409b66ac4cbf083adb6c786610c8d5d674fc1f4436c6c3103b2503",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/club-fc-red-crest-flag/artwork-950e1c604357b347.png",
+      "reference": "/asset-library/club-fc-red-crest-flag/reference-5427a56f1992751e.png"
+    },
+    {
+      "id": "gate-five-plain-red",
+      "kind": "flag",
+      "name": "Gate 5 · plain red pole flag",
+      "side": "front",
+      "notes": "Several plain red flags fly among the red/white ones at this home match. Sampled directly inside one unfurled red face, not a red fill or a club-crest substitute. The far hem is folded, so the photo crop is not a measurement of the actual flag proportion.",
+      "provenance": "Sebastian27, Hapoel Bloomfield 2019 a, 26 August 2019, photographed in the north end behind the home goal. https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg",
+      "rights": "Original photograph and cropped, rectified derivative: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ .",
+      "baseColor": "#e15043",
+      "width": 37,
+      "height": 68,
+      "sourceSize": [
+        3264,
+        2448
+      ],
+      "sourceSha256": "861570c772042ee0107c774b471b02bc6c656147cdb3508781b8b49b012ecffd",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate-five-plain-red/artwork-a0fbf9f291692c1e.png",
+      "reference": "/asset-library/gate-five-plain-red/reference-231d4a0f72c2e9c9.png"
+    },
+    {
+      "id": "gate5-red-black-circled-a",
+      "kind": "flag",
+      "name": "Gate 5 · red–black–red circled A",
+      "side": "observed face",
+      "notes": "Single handheld pole on the right in this frame, in the supporters above the twin-roundel capo rail. Red bands above and below black; painted circled A remains intact. Folded fly inset to exclude people and the separate stars flag behind it; no hidden hem inferred.",
+      "provenance": "Ultras Hapoel Tel Aviv, official football match gallery: https://www.ultrashapoel.com/gallery/var/albums/football/regel-25-26-m23-hapoel-jerusalem-home-3-1/IMG_5677-4.jpg?m=1771018519",
+      "rights": "Ultras Hapoel Tel Aviv match-photo archive (publisher); individual photographer not identified on the item. No reuse licence established for the photo or flag artwork; research/authoring reference, not cleared for redistribution.",
+      "hoist": "right",
+      "baseColor": "#cb2318",
+      "width": 314,
+      "height": 257,
+      "sourceSize": [
+        1935,
+        1290
+      ],
+      "sourceSha256": "91b5ecddea3857a2ac6580d3f8e404327e0da538556d0e9742f0d2597c631bda",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-red-black-circled-a/artwork-8c23f4599e2c4b13.png",
+      "reference": "/asset-library/gate5-red-black-circled-a/reference-791052f8a4a67026.png"
+    },
+    {
+      "id": "gate5-red-white-checkerboard",
+      "kind": "flag",
+      "name": "Gate 5 · red and white checkerboard",
+      "side": "observed face",
+      "notes": "Flag in the central home-end rows above portal 44. A single waving checkerboard, not quartering and not the birthday rail banner below. Seams follow the warped top and bottom; exact flat dimensions and check count at the folded fly are unknown.",
+      "provenance": "Ultras Hapoel Tel Aviv, official football match gallery: https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m3-hapoel-ramat-gan-home-4-0/IMG_8749-2.jpg?m=1789212609",
+      "rights": "Ultras Hapoel Tel Aviv match-photo archive (publisher); individual photographer not identified on the item. No reuse licence established for the photo or flag artwork; research/authoring reference, not cleared for redistribution.",
+      "baseColor": "#989ca9",
+      "width": 195,
+      "height": 141,
+      "sourceSize": [
+        1802,
+        1290
+      ],
+      "sourceSha256": "442d217b03c19b25a05f185c81ede86cd37715b7da553e87267fa0da5a3155f5",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-red-white-checkerboard/artwork-75189452690f48f1.png",
+      "reference": "/asset-library/gate5-red-white-checkerboard/reference-5394fa821f162d7c.png"
+    },
+    {
+      "id": "hapo-hell-2019",
+      "kind": "banner",
+      "name": "HAPO HELL · Bloomfield, 2019",
+      "side": "front",
+      "notes": "Cream lettering and a face on red. Shown farther along the home end than the long devil wordmark, on a higher concrete-fronted rail in 2019. No matching modern mount confirmed.",
+      "provenance": "Sebastian27, Hapoel Bloomfield 2019 a, 26 August 2019. https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg",
+      "rights": "Photo and rectified derivative: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Changes: crop and strip-wise perspective rectification.",
+      "baseColor": "#962f2b",
+      "width": 446,
+      "height": 66,
+      "sourceSize": [
+        3264,
+        2448
+      ],
+      "sourceSha256": "861570c772042ee0107c774b471b02bc6c656147cdb3508781b8b49b012ecffd",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/hapo-hell-2019/artwork-509a3cab69dda0e8.png",
+      "reference": "/asset-library/hapo-hell-2019/reference-142c8fd76b2b2f7c.png"
+    },
+    {
+      "id": "hapoel-red-athlete-flag",
+      "kind": "flag",
+      "name": "Hapoel · red athlete-emblem flag",
+      "side": "front",
+      "notes": "Hand-held red flag with a white Hapoel emblem. Its presence in the group portrait is not evidence of a fixed mount at Bloomfield.",
+      "provenance": "User-supplied photo at the St. Pauli sign: right-hand cloth.",
+      "rights": "Unspecified",
+      "baseColor": "#ea3a32",
+      "width": 148,
+      "height": 100,
+      "sourceSize": [
+        515,
+        388
+      ],
+      "sourceSha256": "9fcd4407ef859d1f26c3eda393d488a1e65595a74c6cf9debdd981642b3e66e1",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/hapoel-red-athlete-flag/artwork-123ff5186fa9cdfc.png",
+      "reference": "/asset-library/hapoel-red-athlete-flag/reference-991c01d2b2f068bd.png"
+    },
+    {
+      "id": "one-hundred-percent-anti-maccabi",
+      "kind": "banner",
+      "name": "100% Anti Maccabi · Gate 4–5",
+      "side": "front",
+      "notes": "The tall 100% and the two lines ANTI / MACCABI are the original painted letters. The away-net close-up cuts off the bottom; the home archive view preserves both lines. Home football placement separately corroborated by the 2019 Bloomfield photo and match still.",
+      "provenance": "Ultras Hapoel Tel Aviv, 2007–08 home match archive, Image7. https://www.ultrashapoel.com/gallery/index.php/basketball/sal-07-08-m1-beitar-bnei-bavli-home-63-37/Image7",
+      "rights": "Official archive photograph and supporter artwork; local study, no redistribution licence established.",
+      "baseColor": "#eddac5",
+      "width": 251,
+      "height": 75,
+      "sourceSize": [
+        800,
+        533
+      ],
+      "sourceSha256": "c1d4e39d40832247ae8cbf202f298956413d656fbb58e513e39ef1ea78ba2ffc",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/one-hundred-percent-anti-maccabi/artwork-04e0c417ef0ce4d7.png",
+      "reference": "/asset-library/one-hundred-percent-anti-maccabi/reference-2271fb0bf65622c4.png"
+    },
+    {
+      "id": "painting-jerusalem-red-scroll",
+      "kind": "banner",
+      "name": "צובעים את ירושלים באדום · Painting Jerusalem red",
+      "side": "front",
+      "notes": "2005/06 away to Beitar Jerusalem. The match photo shows both curls of the black scroll and the complete black-and-orange Hebrew slogan on one white cloth. The crop follows the wavy hems and passes inside the thin border where fingers overlap it. A separate preparation photo confirms the brushwork but supplies no texture pixels.",
+      "provenance": "Ultras Hapoel Tel Aviv, official match photo archive (publisher). https://www.ultrashapoel.com/gallery/index.php/football/regel-05-06-m6-beitar-jerusalem-away-0-2/HE325 · Original image: https://www.ultrashapoel.com/gallery/var/albums/football/regel-05-06-m6-beitar-jerusalem-away-0-2/HE325.jpg?m=1640698769",
+      "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+      "baseColor": "#b7b3c9",
+      "width": 590,
+      "height": 42,
+      "sourceSize": [
+        704,
+        434
+      ],
+      "sourceSha256": "388dcf61ce3ab9166c434638d27b01427e2b75cf5278c4cadbbea7eec0213096",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/painting-jerusalem-red-scroll/artwork-7f20ba86d686e2b7.png",
+      "reference": "/asset-library/painting-jerusalem-red-scroll/reference-446e47cd02899169.png"
+    },
+    {
+      "id": "red-beret-skull-crossbones",
+      "kind": "flag",
+      "name": "Red-beret skull and crossbones · two-pole flag",
+      "side": "front",
+      "notes": "The narrow white panel at far left in the 2008/09 Bnei Sakhnin away photo. The star beret, black skull and crossed red bones are photographed, not retraced. At roughly 54 pixels across the brushwork is soft, and the left bone touches the hem. The poles and flags behind it are excluded; the gallery pole is a display fixture, not its documented two-pole rig.",
+      "provenance": "Ultras Hapoel Tel Aviv, official match photo archive (publisher). Photograph watermarked © hapoelta-fc.co.il. https://www.ultrashapoel.com/gallery/index.php/football/regel-08-09-m10-bnei-sakhnin-away-1-0/4135_G · Original image: https://www.ultrashapoel.com/gallery/var/albums/football/regel-08-09-m10-bnei-sakhnin-away-1-0/4135_G.jpg?m=1640703281",
+      "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+      "baseColor": "#d2dbe5",
+      "width": 54,
+      "height": 114,
+      "sourceSize": [
+        570,
+        383
+      ],
+      "sourceSha256": "c7c39abdf40fc6e5e833d2cf61c9f39c97c478afe423bb11e309d8da3bead220",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/red-beret-skull-crossbones/artwork-b2c12e222aee2ca1.png",
+      "reference": "/asset-library/red-beret-skull-crossbones/reference-7e8f5fcdf1f1aec8.png"
+    },
+    {
       "id": "uh-against-the-scum-red",
       "kind": "shirt",
       "name": "Ultras Hapoel · Against the Scum",
@@ -29,6 +219,241 @@
       "artwork": "/asset-library/uh-against-the-scum-red/artwork-3bf80f4c15830369.png",
       "reference": "/asset-library/uh-against-the-scum-red/reference-5b105ee287e39130.png",
       "texture": "/asset-library/uh-against-the-scum-red/texture-6c9eeb6671e92f80.png"
+    },
+    {
+      "id": "uh-archive-2005-2006-devil",
+      "kind": "flag",
+      "name": "Ultras Hapoel · Since 1999 devil flag (red)",
+      "side": "front",
+      "notes": "Red colourway, upper left of the 2005/06 merchandise sheet. Both lines of lettering and the entire silver-coloured devil are sampled from the actual fabric inset. Its crop defines the visible red panel; the white colourway and the separate monochrome artwork enlargement are not parts of this flag.",
+      "provenance": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named. https://www.ultrashapoel.com/store.html · Original image: https://www.ultrashapoel.com/images/store/flag.jpg",
+      "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+      "baseColor": "#ba121e",
+      "width": 554,
+      "height": 391,
+      "sourceSize": [
+        1375,
+        938
+      ],
+      "sourceSha256": "1c8d9b4e8cc69d104bf7b7aa769c40c5487e2cc9d2ba80729142b0662916cbe1",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-archive-2005-2006-devil/artwork-c3909d6d3032347f.png",
+      "reference": "/asset-library/uh-archive-2005-2006-devil/reference-e1d17d2b6605d72f.png"
+    },
+    {
+      "id": "uh-itanu-capo",
+      "kind": "banner",
+      "name": "איתנו! · crossed arms, left capo rail",
+      "side": "front",
+      "notes": "Red איתנו! (With us!) cloth with crossed forearms, on the left of the paired crests as seen from the pitch. The goal net, creases and faded top line are present in the photo.",
+      "provenance": "Jonathan Tuffias Photography / Ultras Hapoel gallery, Hapoel Petah Tikva home, 2026/27 round 5: https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543",
+      "rights": "Photograph copyright Jonathan Tuffias Photography. Cropped and rectified for local study; redistribution license not established.",
+      "baseColor": "#702432",
+      "width": 271,
+      "height": 286,
+      "sourceSize": [
+        2160,
+        2704
+      ],
+      "sourceSha256": "f9093895a45c105332806480d5442d359ebe6a2d1d429ecc8c6149fc2c850e30",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-itanu-capo/artwork-be35ab0026ee9df7.png",
+      "reference": "/asset-library/uh-itanu-capo/reference-3a62af1e1673f017.png"
+    },
+    {
+      "id": "uh-long-devil-wordmark",
+      "kind": "banner",
+      "name": "Ultras Hapoel · long red devil banner",
+      "side": "front",
+      "notes": "Long red rail banner with black lettering and a central devil. Rectified in strips to follow the cloth. The left hem is outside the photo. The fence in this close-up is not evidence of its exact home mounting point.",
+      "provenance": "User-supplied fence photograph, Ultras Hapoel archive mark in the original; venue and date not established.",
+      "rights": "Unspecified",
+      "baseColor": "#6e0311",
+      "width": 485,
+      "height": 90,
+      "sourceSize": [
+        515,
+        388
+      ],
+      "sourceSha256": "dac9b01c4cdcfb3cddd639b6a133fde4e755a96be87b806196ec84ae9af3b0c5",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-long-devil-wordmark/artwork-b3a53727fa05df28.png",
+      "reference": "/asset-library/uh-long-devil-wordmark/reference-3a3c3abdba4e05bb.png"
+    },
+    {
+      "id": "uh-red-antifa-roundel",
+      "kind": "flag",
+      "name": "Ultras Hapoel · red double-flag roundel",
+      "side": "front",
+      "notes": "ULTRAS HAPOEL TEL AVIV / ANTIFA roundel surrounding two fluttering flags, one carrying the Hapoel athlete. One hand-held pole on the left in this frame, a free, curled fly on the right. Real fabric surface; no reconstructed hems.",
+      "provenance": "Ultras Hapoel official match gallery, Beitar Jerusalem at Bloomfield, 3 September 2026, IMG_8759-26. https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m1-beitar-jerusalem-home-3-0/IMG_8759-26",
+      "rights": "Ultras Hapoel official supporter photo archive. No reuse licence identified; preserve attribution.",
+      "hoist": "left",
+      "baseColor": "#cd0001",
+      "width": 972,
+      "height": 748,
+      "sourceSize": [
+        1935,
+        1290
+      ],
+      "sourceSha256": "a0e1fc589f713ba8daacb62e2010c537f6e66ba70d1256c9e28a3d7121c55f3b",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-red-antifa-roundel/artwork-a087731124de6a28.png",
+      "reference": "/asset-library/uh-red-antifa-roundel/reference-010a02ac971daa02.png"
+    },
+    {
+      "id": "uh-red-laurel-athlete-shield",
+      "kind": "flag",
+      "name": "Hapoel · athlete shield and laurels",
+      "side": "front",
+      "notes": "One-pole red flag: Hapoel athlete inside an outlined shield with Hebrew initials, laurel branches either side. The fly and lower lettering fold behind the cloth in this home close-up, not recreated. Netanya IMG133 independently shows the lower ribbon. Distinct from the plain athlete and club-shop roundel flags.",
+      "provenance": "Ultras Hapoel official match gallery, Ironi Tiberias at Bloomfield, 17 October 2026, DSC_9195. https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m7-ironi-tiberias-home-1-0/DSC_9195",
+      "rights": "Ultras Hapoel official supporter photo archive. No reuse licence identified; preserve attribution.",
+      "hoist": "right",
+      "baseColor": "#baa19d",
+      "width": 596,
+      "height": 469,
+      "sourceSize": [
+        2500,
+        1667
+      ],
+      "sourceSha256": "2c746eb7d03093f3800756612c2e170cec3e3ba3d11ebec6bc7a6beca547fc78",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-red-laurel-athlete-shield/artwork-d30e7daa7f2180c4.png",
+      "reference": "/asset-library/uh-red-laurel-athlete-shield/reference-65301fe7a9a0daa6.png"
+    },
+    {
+      "id": "uh-sunburst-portrait-1999",
+      "kind": "flag",
+      "name": "Ultras Hapoel · sunburst portrait 1999",
+      "side": "front",
+      "notes": "Che portrait against red and pale rays, over ULTRAS / HAPOEL 1999; a single pole at the left. From the photographed cloth, including wear and folds. Not the older painted black-and-white portrait or the blue-backed portrait flag.",
+      "provenance": "Ultras Hapoel official match gallery, State Cup round of 16 home derby, 14 January 2026, IMG_9949-13. https://www.ultrashapoel.com/gallery/index.php/football/regel-25-26-cup-eighth-final-maccabi-tel-aviv-home-1-1-P-4-5/IMG_9949-13",
+      "rights": "Ultras Hapoel official supporter photo archive. No reuse licence identified; preserve attribution.",
+      "hoist": "left",
+      "baseColor": "#e94133",
+      "width": 1062,
+      "height": 713,
+      "sourceSize": [
+        1823,
+        1290
+      ],
+      "sourceSha256": "a300403f1b133eb69fda105ed58e17eafb52c4bd4a4ddbf2b2bbfbd757a630a2",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-sunburst-portrait-1999/artwork-f059f756672fbcd2.png",
+      "reference": "/asset-library/uh-sunburst-portrait-1999/reference-5788d8dcaf82f0e6.png"
+    },
+    {
+      "id": "uh-twin-crest-capo",
+      "kind": "banner",
+      "name": "Ultras Hapoel · twin crests, red-hemmed version",
+      "side": "front",
+      "notes": "Two crests over the ULTRAS HAPOEL scroll, on a dark field with red and white hems. This is the held version at St. Pauli, not the larger crests and white ribbon on the documented home platform cloth.",
+      "provenance": "User-supplied photo at the St. Pauli sign: left-hand cloth.",
+      "rights": "Unspecified",
+      "baseColor": "#4e4b54",
+      "width": 147,
+      "height": 99,
+      "sourceSize": [
+        515,
+        388
+      ],
+      "sourceSha256": "9fcd4407ef859d1f26c3eda393d488a1e65595a74c6cf9debdd981642b3e66e1",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-twin-crest-capo/artwork-9d7fe4167ecf1910.png",
+      "reference": "/asset-library/uh-twin-crest-capo/reference-3b3ee36ffe537436.png"
+    },
+    {
+      "id": "uh-twin-crest-home-rail",
+      "kind": "banner",
+      "name": "Ultras Hapoel · twin crests, right capo rail",
+      "side": "front",
+      "notes": "Actual home cloth with large crests and a white scroll. The goal net and small item tied across the top are observed, not retouched. The red-hemmed St. Pauli version is cataloged separately.",
+      "provenance": "Jonathan Tuffias Photography / Ultras Hapoel gallery, Hapoel Petah Tikva home, 2026/27 round 5: https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543",
+      "rights": "Photograph copyright Jonathan Tuffias Photography. Cropped and rectified for local study; redistribution license not established.",
+      "baseColor": "#111b26",
+      "width": 464,
+      "height": 336,
+      "sourceSize": [
+        2160,
+        2704
+      ],
+      "sourceSha256": "f9093895a45c105332806480d5442d359ebe6a2d1d429ecc8c6149fc2c850e30",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/uh-twin-crest-home-rail/artwork-af7989c773a8b480.png",
+      "reference": "/asset-library/uh-twin-crest-home-rail/reference-4f01dd6b3ec5fb3c.png"
+    },
+    {
+      "id": "ussishkin-hebrew-rail",
+      "kind": "banner",
+      "name": "אוסישקין · Ussishkin",
+      "side": "front",
+      "notes": "Red cloth and original black-edged white Hebrew lettering, rectified from a straight-on basketball rail photo. The lower-left unprinted margin is trimmed around a seated spectator; not the neighbouring stadium slogan. Position on the football fence confirmed separately.",
+      "provenance": "Ultras Hapoel Tel Aviv, Elitzur Netanya away, 2024–25, photo 545. https://www.ultrashapoel.com/gallery/index.php/basketball/sal-24-25-m11-elitzur-ironi-netanya-away-70-96/545",
+      "rights": "Official archive photograph and supporter artwork; local study, no redistribution licence established.",
+      "baseColor": "#ef032a",
+      "width": 428,
+      "height": 98,
+      "sourceSize": [
+        1280,
+        813
+      ],
+      "sourceSha256": "f3e4b7ff5c64c79d0f866d292d3e74e9e32e7b92c17b34082c11acc5d59a52c0",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ussishkin-hebrew-rail/artwork-f9d902e58fd03897.png",
+      "reference": "/asset-library/ussishkin-hebrew-rail/reference-750f5bb3cf44bb36.png"
+    },
+    {
+      "id": "white-devil-stars-hand-flag",
+      "kind": "flag",
+      "name": "Gate 5 · wide-eyed devil and stars",
+      "side": "observed face",
+      "notes": "Stable flag-bank ID. Exact design confirmed independently at Bloomfield against Jerusalem and Ashdod; this clearer bank shot is away and supplies pixels only. Red lettered hems are folded or partially inset to avoid hands. Complete unseen lettering is not reconstructed.",
+      "provenance": "Ultras Hapoel Tel Aviv, official football match gallery: https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m8-hapoel-jerusalem-away-0-3/DSC_2238.jpg?m=1793102252",
+      "rights": "Ultras Hapoel Tel Aviv match-photo archive (publisher); individual photographer not identified on the item. No reuse licence established for the photo or flag artwork; research/authoring reference, not cleared for redistribution.",
+      "hoist": "left",
+      "baseColor": "#a97279",
+      "width": 507,
+      "height": 399,
+      "sourceSize": [
+        2000,
+        1333
+      ],
+      "sourceSha256": "dfafd08ed73fe4689386cafa00ed28856e52fccfb8f75d570a58a114ed8232c8",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/white-devil-stars-hand-flag/artwork-a9e04965d08f7f19.png",
+      "reference": "/asset-library/white-devil-stars-hand-flag/reference-202b565e7d96163a.png"
+    },
+    {
+      "id": "yaldei-hasatan-rail",
+      "kind": "banner",
+      "name": "ילדי השטן · Kids of the Devil",
+      "side": "front",
+      "notes": "Complete photographed design: red Hebrew letters outlined in off-white and the curled red devil on black cloth. A nearly frontal 2014 still preserves both words and the whole emblem; only the outer unprinted hems are trimmed. Slight stadium colour cast, fine specks and ordinary folds retained. No foreground people, advertising, arrows or invented pixels. The user’s rightmost arrow and the 2019 Bloomfield photos confirm the design and low rail, but the boards hide the lower lettering in those views.",
+      "provenance": "Photograph © kobiko professional photography (watermark), published by Ultras Hapoel Tel Aviv, archive account 666. Hapoel Tel Aviv–Ironi Kiryat Shmona, round 15, Netanya, 29 Dec 2014. Photo page: https://www.ultrashapoel.com/gallery/index.php/football/regel-14-15-m15-ironi-kiryat-shmona-home-0-1/11_G ; original: https://www.ultrashapoel.com/gallery/var/albums/football/regel-14-15-m15-ironi-kiryat-shmona-home-0-1/11_G.jpg?m=1640703856 . Placement reference only: Sebastian27, 26 Aug 2019, https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg (CC BY-SA 4.0); no Commons pixels used.",
+      "rights": "Original archive photograph and depicted artwork: no open reuse license established. Local authoring/reference only; not cleared for public redistribution or commercial use without permission from the applicable rights holders. Changes: crop and strip-wise rectification. The CC BY-SA 4.0 license on the separate Commons placement reference does not license this texture.",
+      "baseColor": "#11221e",
+      "width": 402,
+      "height": 64,
+      "sourceSize": [
+        2048,
+        1104
+      ],
+      "sourceSha256": "57c1b9ddb540c9ebed23e6b076bc182a2e7e4f5711b93bffce07acd527e627f2",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/yaldei-hasatan-rail/artwork-e185b5ae301e5e5c.png",
+      "reference": "/asset-library/yaldei-hasatan-rail/reference-5d81be883cbb2b37.png"
     }
   ]
 }

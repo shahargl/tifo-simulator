@@ -19,7 +19,7 @@
   "dateNote": "Not in the sources; the video was uploaded 2025-08-24, so the match was on or just before that day.",
   "kickoffLight": "night"
  },
- "summary": "A giant cut-out figure (long-haired monster in a Hapoel shirt, clawed hands raised) is hoisted from the front rows of Gate 4–5, centred on the capo stage at vomitory 44. The rest of the stand holds red and white hand flags, and two front banners read באים (east half) and לטרוף! (west half) across the vomitory fronts.",
+ "summary": "A giant cut-out figure (long-haired monster in a Hapoel shirt, clawed hands raised) is hoisted from the front rows of Gate 4–5 near entrance 44. The separate capo platform is between entrances 44 and 45. The rest of the stand holds red and white hand flags, and two front banners read באים (east half) and לטרוף! (west half) across the vomitory fronts.",
  "palette": [
   {
    "id": "red",
@@ -59,7 +59,7 @@
    "description": "Cut-out figure banner: monster with long dark hair, open mouth, clawed hands raised either side of the head, white Hapoel shirt with the crest.",
    "anchor": {
     "entrance": "44",
-    "note": "Centred on the capo stage; the bottom edge is held by the front rows of blocks 315–316."
+    "note": "Entrance 44 is a landmark for the measured figure, not the capo platform. The bottom edge is held by the front rows of blocks 315–316."
    },
    "rigging": "Hoisted on ropes from the roof edge (lines visible from 1:23); the bottom edge is held by hand in the front rows.",
    "size": {
@@ -634,7 +634,7 @@
   "openIssues": [
    "North stand geometry: top rows project 1.3 m (west end) to 3.3 m (east end) above the real crowd line in frame t0182; ad boards align with no tilt, so it is the stand (height or depth), not camera roll. Needs a two-view fit — shot 2 (128–139 s) is a second camera, high on the west side.",
    "Seat colours at night are weak (median L* 23); white flags read as mid-grey. Shot 2 is brighter and steeper, and should be read too.",
-   "The capo-stage railing and its banner poke through the figure's lower edge in the re-simulation."
+   "The figure mesh was measured before the capo platform was relocated between 44 and 45. The corrected platform footprint is available to future extractions; the historical mesh itself has not been re-fitted."
   ],
   "flagField": {
    "element": "flags",

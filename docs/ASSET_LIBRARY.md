@@ -1,6 +1,12 @@
 # Supporter asset library
 
-Open **Asset library** in the stadium, or [open the first Ultras Hapoel shirt](http://127.0.0.1:5173/?asset=uh-against-the-scum-red) with `npm run dev` running. The photograph and rectified artwork are shown side by side; zoom to 100% to see the actual source detail. **Copy link** keeps the selected asset with the current simulator view. Use a hosted simulator origin to share between machines.
+Open **Asset library** in the stadium, or open the [HAPO HELL banner](http://127.0.0.1:5173/?asset=hapo-hell-2019) or [Ultras Hapoel shirt](http://127.0.0.1:5173/?asset=uh-against-the-scum-red) directly. **Simulated asset · 3D** lets you drag to turn, scroll or pinch to zoom, and inspect either side. Use **Wind** on cloth to move its free edge while the rail ties or flagpole stay fixed. The display rail is for inspection; it does not place the banner in the stadium.
+
+The picker lists only prepared 3D models. Search by name, kind or ID, then click a result or press Enter to inspect it. Typing does not replace the model you are looking at. The [supporter reference bank](../asset-sources/web/README.md) keeps the unconverted photographs for authoring; they are not listed as models. When a design is converted it appears automatically, once, and its source comparison remains accessible. A link to an unconverted item explains why it cannot be shown.
+
+![Six fitted supporter shirts, front and back as rendered in the gallery](img/fitted-supporter-shirts.jpg)
+
+**Source & artwork** compares the photographed crop and rectified artwork for curated studies. **Source photos** shows the documented views, credit, rights and links to the original publisher. Photographs are loaded on demand, from the offline bank in development or the publisher in a built app; the originals aren’t redistributed with the simulator. **Copy link** keeps the selected item, view and (in 3D) angle, zoom and wind strength over the current stadium view. Use the hosted simulator origin to share across machines.
 
 The collection stores *observed surfaces*, not invented garments. The first entry is the photographed front of a red “Ultras Hapoel / Against the Scum” shirt. Its 420 × 280 source yields a 116 × 74 print. Its three emblems and lettering come from those pixels. Rectification straightens the viewing angle; it cannot undo every fold, infer dye colour under neutral lighting or recover obscured detail. The 512 × 512 shirt template illustrates estimated placement over a sampled red base; it is not a higher-resolution scan. The [live front-row crowd](http://127.0.0.1:5173/s/bloomfield/views/supporters?crowd=hapoel-home) wears a separately prepared two-sided version based on the shop views. The source-photo study in the gallery remains unchanged.
 
@@ -44,8 +50,18 @@ tools/.venv/bin/python tools/asset-library/asset.py import "/path/to/original.pn
 
 Coordinates refer to the unrotated file raster. Quad and swatch points are pixel centres; the optional reference rectangle is left, top, right, bottom, with exclusive right/bottom. See `asset.py import --help` for feathering and provenance options.
 
+For sagging rail cloths, add `--seams 'topX,topY,bottomX,bottomY;…'` between the four outside corners, from left to right. Each pair follows a visible cross-section. The strips share their exact edge samples, so a curved hem can be flattened without importing the grass below it or breaking a letter at a join. Both `banner` and `flag` emit a small `mount.json` pointing to their current artwork. The stadium loads the same prepared image as the library, without downloading source photos or opening the gallery.
+
+For a flag, record the pole edge on the observed face with `--hoist left` or `--hoist right` when visible. Both the model inspector and the stadium pin this edge without mirroring the lettering. An eligible hand flag is not automatically part of the home crowd. `matchdayFlags` in the stadium spec lists the confirmed prints, representative tickets, pole lengths and cloth dimensions. **Tifo → None** and the home crowd enable them; the buttons under **None** open each design and its source. A historical display uses its own cast. **Crowd → Empty** removes handheld props but leaves the rail cloths in place.
+
+[Open this matchday view](http://127.0.0.1:5173/s/bloomfield/views/gate45-base?pose=18,10,26,65,6.4,11,26&crowd=hapoel-home&ui=0) · [red-field flag sources](../stadiums/bloomfield/reference/gate45-flags/red-flags.md) · [other recurring designs](../stadiums/bloomfield/reference/gate45-flags/ultras-flags.md).
+
+![Ordinary Gate 5: photo-derived hand flags and the permanent pitch-facing banners](img/gate45-matchday-flags.png)
+
+At Bloomfield, the four low cloths are visible by default in the [matchday view](http://127.0.0.1:5173/s/bloomfield/views/gate45-base). A fence mount's `span` is a pair of distances in metres along its named `supporterFences` top tube, measured from the pitch-viewer's left. `drop` gives physical height; an oblique photo crop is not a ruler for cloth height. The tube and infill continue through uncovered bays. A separate stage mount uses a lateral `offset` from centre: crossed arms on the left and roundels on the right. Source notes and photo credits are visible in the library.
+
 - `asset-sources/<id>/` holds the byte-original photograph and the editable `recipe.json` with source checksum, dimensions, corners, extraction and placement. To refine the crop, change the recipe and rebuild. For a new source or another side, import under a separate ID to preserve the original evidence.
-- `public/asset-library/catalog.json` is the runtime index. Each entry points to its lossless reference crop and full-colour rectified PNG with alpha. A shirt front or back also gets a torso texture; a hat, scarf, flag or banner gets the observed artwork, not a fictional 3D model or reverse. Consumers should look up **IDs**, not hard-code hashed filenames.
+- `public/asset-library/catalog.json` indexes the curated studies, not the entire gallery. Each entry points to its lossless reference crop and full-colour rectified PNG with alpha. A shirt front or back also gets a torso texture. `src/asset-library/inventory.ts` joins these studies to the wardrobe and reference metadata when the library opens. Consumers should look up **IDs**, not hard-code hashed filenames.
 - The production build includes the catalog and its public images, not the original photographs, recipes or raw web-reference collection.
 
 ```sh

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "gate5-red-white-checkerboard",
+  "name": "Gate 5 · red and white checkerboard",
+  "kind": "flag",
+  "side": "observed face",
+  "notes": "Flag in the central home-end rows above portal 44. A single waving checkerboard, not quartering and not the birthday rail banner below. Seams follow the warped top and bottom; exact flat dimensions and check count at the folded fly are unknown.",
+  "provenance": "Ultras Hapoel Tel Aviv, official football match gallery: https://www.ultrashapoel.com/gallery/var/albums/football/regel-26-27-m3-hapoel-ramat-gan-home-4-0/IMG_8749-2.jpg?m=1789212609",
+  "rights": "Ultras Hapoel Tel Aviv match-photo archive (publisher); individual photographer not identified on the item. No reuse licence established for the photo or flag artwork; research/authoring reference, not cleared for redistribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "442d217b03c19b25a05f185c81ede86cd37715b7da553e87267fa0da5a3155f5",
+    "width": 1802,
+    "height": 1290
+  },
+  "quad": [
+    [
+      535.0,
+      502.0
+    ],
+    [
+      746.0,
+      479.0
+    ],
+    [
+      801.0,
+      548.0
+    ],
+    [
+      659.0,
+      647.0
+    ]
+  ],
+  "swatch": [
+    575.0,
+    532.0
+  ],
+  "reference": [
+    498,
+    451,
+    831,
+    671
+  ],
+  "seams": [
+    [
+      590.0,
+      490.0,
+      700.0,
+      620.0
+    ],
+    [
+      645.0,
+      484.0,
+      733.0,
+      601.0
+    ],
+    [
+      693.0,
+      479.0,
+      767.0,
+      578.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0.0
+}

@@ -12,6 +12,9 @@ import path from 'node:path';
 import type { StadiumSpec, StandSide } from '../src/spec/types';
 import { buildSeatStore, rowHeight, type SeatPlanFile } from '../src/geometry/seatplan';
 import { detectVomitories } from '../src/geometry/vomitories';
+import { capoFrame } from '../src/geometry/capo-platform';
+import { fenceRun, type FenceRun } from '../src/geometry/supporter-fence';
+import {flagHolders} from '../src/crowd/matchday-flags';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const only = process.argv[2];
@@ -133,6 +136,46 @@ function check(id: string): boolean {
     else {
       const v = hit.sort((a, b) => Math.hypot(a.mouth[0] - st.near[0], a.mouth[2] - st.near[1]) - Math.hypot(b.mouth[0] - st.near[0], b.mouth[2] - st.near[1]))[0];
       say(`stage ${st.id}  on vomitory ${v.entrance} (${spec.stands[v.stand as StandSide].name.en}, rows ${v.rows.join('–')}, roof ${v.roofY.toFixed(1)} m)`);
+    }
+  }
+  const platforms = new Set((spec.structures.stages ?? []).map(s=>s.id));
+  for (const p of spec.structures.capoPlatforms ?? []) {
+    try { capoFrame(p,voms); platforms.add(p.id); say(`capo platform     ${p.id} between ${p.between.join(' and ')}`); }
+    catch(e) { errors.push(String(e)); }
+  }
+  const fences=new Map<string,FenceRun>();
+  for(const f of spec.structures.supporterFences ?? []) {
+    try {
+      if(fences.has(f.id)) throw Error('duplicate fence ID');
+      fences.set(f.id,fenceRun(f.top));
+    } catch(e) {errors.push(`${f.id}: ${e}`);}
+  }
+  for (const b of spec.structures.standBanners ?? []) {
+    if ('stage' in b.mount && !platforms.has(b.mount.stage)) errors.push(`${b.id}: unknown stage mount`);
+    if ('fence' in b.mount) {
+      const {fence,span:[l,r],drop}=b.mount, run=fences.get(fence);
+      if(!run || !(0<=l && l<r && r<=run.length) || !(drop>0 && drop<Math.min(run.at(l).y,run.at(r).y)))
+        errors.push(`${b.id}: unknown fence, invalid tie points or hem below ground`);
+    }
+    const meta=path.join(root,'public','asset-library',b.asset,'mount.json');
+    if (!fs.existsSync(meta)) errors.push(`${b.id}: no mount descriptor for ${b.asset}`);
+    else {
+      const art=JSON.parse(fs.readFileSync(meta,'utf8'));
+      if (art.id!==b.asset || !fs.existsSync(path.join(root,'public',art.artwork))) errors.push(`${b.id}: missing banner artwork`);
+    }
+    say(`rail banner        ${b.asset} (${b.placement})`);
+  }
+  if(spec.matchdayFlags){
+    const {crowd,designs}=spec.matchdayFlags;
+    if(!spec.crowds?.some(c=>c.id===crowd))errors.push(`matchday flags: unknown crowd ${crowd}`);
+    try {flagHolders(designs,store);}catch(e){errors.push(String(e));}
+    const catalog=JSON.parse(fs.readFileSync(path.join(root,'public/asset-library/catalog.json'),'utf8'));
+    for(const f of designs){
+      const art=catalog.assets.find((a:{id:string})=>a.id===f.asset);
+      const descriptor=path.join(root,'public/asset-library',f.asset,'mount.json');
+      if(art?.kind!=='flag'||!fs.existsSync(descriptor)||JSON.parse(fs.readFileSync(descriptor,'utf8')).artwork!==art.artwork||
+        !fs.existsSync(path.join(root,'public',art.artwork)))errors.push(`matchday flag ${f.asset}: no matching prepared flag print`);
+      say(`matchday flag      ${f.asset} (${f.seats.length} holder(s))`);
     }
   }
   const outlineless = store.sections.filter((s) => s.polygon.length < 3).map((s) => s.name);

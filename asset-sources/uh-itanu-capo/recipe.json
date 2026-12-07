@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "uh-itanu-capo",
+  "name": "איתנו! · crossed arms, left capo rail",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Red איתנו! (With us!) cloth with crossed forearms, on the left of the paired crests as seen from the pitch. The goal net, creases and faded top line are present in the photo.",
+  "provenance": "Jonathan Tuffias Photography / Ultras Hapoel gallery, Hapoel Petah Tikva home, 2026/27 round 5: https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/Image5543",
+  "rights": "Photograph copyright Jonathan Tuffias Photography. Cropped and rectified for local study; redistribution license not established.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "f9093895a45c105332806480d5442d359ebe6a2d1d429ecc8c6149fc2c850e30",
+    "width": 2160,
+    "height": 2704
+  },
+  "quad": [
+    [
+      73.0,
+      2317.0
+    ],
+    [
+      342.0,
+      2291.0
+    ],
+    [
+      351.0,
+      2593.0
+    ],
+    [
+      86.0,
+      2584.0
+    ]
+  ],
+  "swatch": [
+    92.0,
+    2489.0
+  ],
+  "reference": [
+    64,
+    2280,
+    379,
+    2615
+  ],
+  "seams": [
+    [
+      185.0,
+      2302.0,
+      189.0,
+      2609.0
+    ],
+    [
+      266.0,
+      2295.0,
+      271.0,
+      2608.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

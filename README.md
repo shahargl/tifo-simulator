@@ -20,6 +20,8 @@ npm run dev          # http://127.0.0.1:5173
 ```
 
 Things to try in the app:
+- Choose **Tifo → None** with the **Hapoel home match** crowd for the [ordinary Gate 5 flags](http://127.0.0.1:5173/s/bloomfield/views/gate45-base?crowd=hapoel-home). Select a flag under None to inspect its artwork and source photograph. Historical tifos use their own props; the fixed fence banners stay in every display.
+- Open the [Gate 4–5 matchday fence](http://127.0.0.1:5173/s/bloomfield/views/gate45-base). Facing the stand, the long ULTRAS HAPOEL cloth, 100% ANTI MACCABI, אוסישקין and ילדי השטן hang behind the advertising. They are part of the stadium even without a tifo. The [capo platform between 44 and 45](http://127.0.0.1:5173/s/bloomfield/views/capo) carries a separate pair. [Sources and placement](stadiums/bloomfield/README.md).
 - Open **Asset library** to compare the [first Ultras Hapoel shirt](http://127.0.0.1:5173/?asset=uh-against-the-scum-red) with its source photo. [Import another shirt, scarf, hat, flag or banner offline](docs/ASSET_LIBRARY.md).
 - Click any seat to see its block, row, seat, entrance and gate.
 - Use the camera presets and the day / golden-hour / night lighting.

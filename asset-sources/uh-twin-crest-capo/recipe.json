@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "uh-twin-crest-capo",
+  "name": "Ultras Hapoel · twin crests, red-hemmed version",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Two crests over the ULTRAS HAPOEL scroll, on a dark field with red and white hems. This is the held version at St. Pauli, not the larger crests and white ribbon on the documented home platform cloth.",
+  "provenance": "User-supplied photo at the St. Pauli sign: left-hand cloth.",
+  "rights": "Unspecified",
+  "source": {
+    "file": "original.png",
+    "sha256": "9fcd4407ef859d1f26c3eda393d488a1e65595a74c6cf9debdd981642b3e66e1",
+    "width": 515,
+    "height": 388
+  },
+  "quad": [
+    [
+      111.0,
+      198.0
+    ],
+    [
+      261.0,
+      213.0
+    ],
+    [
+      246.0,
+      312.0
+    ],
+    [
+      106.0,
+      294.0
+    ]
+  ],
+  "swatch": [
+    250.0,
+    230.0
+  ],
+  "reference": [
+    97,
+    188,
+    277,
+    317
+  ],
+  "seams": [
+    [
+      159.0,
+      205.0,
+      153.0,
+      303.0
+    ],
+    [
+      208.0,
+      211.0,
+      202.0,
+      309.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

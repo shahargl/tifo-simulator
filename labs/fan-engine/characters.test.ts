@@ -28,6 +28,27 @@ function part(root:T.Object3D,name:string) {
 const point=(root:T.Object3D,name:string)=>root.getObjectByName(name)!.getWorldPosition(new T.Vector3());
 const dir=new URL('./assets/',import.meta.url);
 
+test('brows follow the simplified forehead instead of clipping through it or floating in front',async()=>{
+  const ray=new T.Raycaster(),p=new T.Vector3(),mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+  ray.ray.direction.set(0,0,-1);
+  for(const name of readdirSync(dir).filter(n=>n.endsWith('.glb'))) {
+    const root=await loadRig(new URL(name,dir)), face=new T.Mesh(part(root,'Skin')!.geometry,mat);
+    const {position,uv}=part(root,'Hair')!.geometry.attributes;
+    let fitted=0;
+    for(let i=0;i<position.count;i++) {
+      if(uv.getY(i)<.5)continue; // upper atlas tile carries both eyebrows
+      p.fromBufferAttribute(position,i);ray.ray.origin.set(p.x,p.y,1);
+      const hit=ray.intersectObject(face,false)[0];
+      assert.ok(hit,`${name} has a brow outside the forehead`);
+      const gap=p.z-hit.point.z;
+      assert.ok(gap>=.0005 && gap<=.003,`${name}: brow-to-forehead gap ${gap}m`);
+      fitted++;
+    }
+    assert.ok(fitted>24);
+  }
+  mat.dispose();
+});
+
 test('both legs have real cross-sections from shoes to hips in every native model, including bare calves under shorts',async()=>{
   const files=['supporter.glb',...readdirSync(dir).filter(n=>/^supporter-.*\.glb$/.test(n)).sort()];
   for(const [style,name] of files.entries()) {

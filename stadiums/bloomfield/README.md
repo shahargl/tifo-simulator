@@ -59,8 +59,20 @@ Seat-map quirks the build handles:
   (south). Each is built as a portal at the front of the tier: a mouth at the gangway with its
   entrance number above it, and a short landing with a handrail. A solved video frame settled
   this: the plates sit over the front mouths (1.1 px RMS), not on a back wall (3.5 px).
-- **The Gate 5 capo stage** is the railed roof of vomitory 44 (blocks 314|315, rows 7–12, roof
-  ≈5.7 m), with the Ultras Hapoel banner on its front. Its form comes from fan photos.
+- **The Gate 4–5 capo platform** is independent of the portals. Two home-match videos and the
+  [frontal photo](https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m5-hapoel-petah-tikva-home-3-0/DDF222)
+  place its front between **44 and 45**, not on the roof of 44. Facing it from the pitch, **איתנו!**
+  is left and the **twin crests** are right. The [side view](https://www.ultrashapoel.com/gallery/index.php/football/regel-25-26-cup-eighth-final-maccabi-tel-aviv-home-1-1-P-4-5/IMG_9949-24)
+  shows a tubular top rail, side uprights and a deck edge. The deck height, depth and underside
+  are estimated. [Six archival originals and exact crop bounds](reference/gate45-capo/manifest.json);
+  [dated rail sightings](reference/gate45-rail/photographic-evidence.md).
+- The [normal Gate 4–5 matchday fence](http://127.0.0.1:5173/s/bloomfield/views/gate45-base)
+  carries **ULTRAS HAPOEL → 100% ANTI MACCABI → אוסישקין → a bare bay → ילדי השטן**, read from
+  the pitch. The white advertising is in front; the elevated capo platform is behind. The shared
+  arrangement is visible in the supplied match still and [August 2019 original](https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg).
+  [Goal- and pitch-registered estimates](reference/gate45-rail/matchday-anchors.md) put the long cloth
+  across goal centre and the black cloth around Z +24 m. The order is observed; fence depth, tie
+  points and hems are approximate. **HAPO HELL** is on a different, higher rail in the 2019 photo.
 - **The West hospitality level** is the glazed lounge between Gold row 11 and Premium row 1. The
   map leaves a 9.5 m gap there, which blocks 303 and 307 fill with rows 12–22 on either side.
   Its façade line and heights are estimated.
@@ -118,6 +130,7 @@ actually there, whether a deeper front section, a standing area, or something el
 
 ## Reference material
 
+- Gate 4–5 hand flags: [red shield, roundel and portrait identifications](reference/gate45-flags/red-flags.md), [devil, circled A and checkerboard identifications](reference/gate45-flags/ultras-flags.md), and [plain red cloth from the 2019 home photograph](../../asset-sources/gate-five-plain-red/recipe.json). These support the designs, not fixed bearer positions. The [fence and capo mounts](reference/gate45-rail/matchday-anchors.md) are separate stadium fixtures.
 - `reference/vivenu/` — raw seat map. Re-fetch with
   `node scripts/fetch-vivenu-seatmap.mjs 6a1fcae68a44aa41bad134c1 stadiums/bloomfield/reference/vivenu`.
 - `reference/osm_bloomfield.json` — the Overpass extract.

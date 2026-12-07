@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "uh-red-laurel-athlete-shield",
+  "name": "Hapoel · athlete shield and laurels",
+  "kind": "flag",
+  "hoist": "right",
+  "side": "front",
+  "notes": "One-pole red flag: Hapoel athlete inside an outlined shield with Hebrew initials, laurel branches either side. The fly and lower lettering fold behind the cloth in this home close-up, not recreated. Netanya IMG133 independently shows the lower ribbon. Distinct from the plain athlete and club-shop roundel flags.",
+  "provenance": "Ultras Hapoel official match gallery, Ironi Tiberias at Bloomfield, 17 October 2026, DSC_9195. https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m7-ironi-tiberias-home-1-0/DSC_9195",
+  "rights": "Ultras Hapoel official supporter photo archive. No reuse licence identified; preserve attribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "2c746eb7d03093f3800756612c2e170cec3e3ba3d11ebec6bc7a6beca547fc78",
+    "width": 2500,
+    "height": 1667
+  },
+  "quad": [
+    [
+      866.0,
+      569.0
+    ],
+    [
+      1509.0,
+      496.0
+    ],
+    [
+      1236.0,
+      1142.0
+    ],
+    [
+      862.0,
+      804.0
+    ]
+  ],
+  "swatch": [
+    1368.0,
+    576.0
+  ],
+  "reference": [
+    805,
+    441,
+    1540,
+    1192
+  ],
+  "seams": [
+    [
+      935.0,
+      512.0,
+      939.0,
+      842.0
+    ],
+    [
+      1039.0,
+      495.0,
+      1032.0,
+      991.0
+    ],
+    [
+      1172.0,
+      476.0,
+      1138.0,
+      1098.0
+    ],
+    [
+      1305.0,
+      480.0,
+      1219.0,
+      1145.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

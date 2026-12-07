@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "yaldei-hasatan-rail",
+  "name": "ילדי השטן · Kids of the Devil",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Complete photographed design: red Hebrew letters outlined in off-white and the curled red devil on black cloth. A nearly frontal 2014 still preserves both words and the whole emblem; only the outer unprinted hems are trimmed. Slight stadium colour cast, fine specks and ordinary folds retained. No foreground people, advertising, arrows or invented pixels. The user’s rightmost arrow and the 2019 Bloomfield photos confirm the design and low rail, but the boards hide the lower lettering in those views.",
+  "provenance": "Photograph © kobiko professional photography (watermark), published by Ultras Hapoel Tel Aviv, archive account 666. Hapoel Tel Aviv–Ironi Kiryat Shmona, round 15, Netanya, 29 Dec 2014. Photo page: https://www.ultrashapoel.com/gallery/index.php/football/regel-14-15-m15-ironi-kiryat-shmona-home-0-1/11_G ; original: https://www.ultrashapoel.com/gallery/var/albums/football/regel-14-15-m15-ironi-kiryat-shmona-home-0-1/11_G.jpg?m=1640703856 . Placement reference only: Sebastian27, 26 Aug 2019, https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg (CC BY-SA 4.0); no Commons pixels used.",
+  "rights": "Original archive photograph and depicted artwork: no open reuse license established. Local authoring/reference only; not cleared for public redistribution or commercial use without permission from the applicable rights holders. Changes: crop and strip-wise rectification. The CC BY-SA 4.0 license on the separate Commons placement reference does not license this texture.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "57c1b9ddb540c9ebed23e6b076bc182a2e7e4f5711b93bffce07acd527e627f2",
+    "width": 2048,
+    "height": 1104
+  },
+  "quad": [
+    [
+      1214.0,
+      460.0
+    ],
+    [
+      1618.0,
+      461.0
+    ],
+    [
+      1612.0,
+      524.0
+    ],
+    [
+      1214.0,
+      522.0
+    ]
+  ],
+  "swatch": [
+    1320.0,
+    517.0
+  ],
+  "reference": [
+    1145,
+    401,
+    1672,
+    562
+  ],
+  "seams": [
+    [
+      1240.0,
+      460.0,
+      1240.0,
+      522.0
+    ],
+    [
+      1380.0,
+      460.0,
+      1380.0,
+      521.0
+    ],
+    [
+      1430.0,
+      460.0,
+      1430.0,
+      521.0
+    ],
+    [
+      1530.0,
+      461.0,
+      1530.0,
+      523.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0.0
+}

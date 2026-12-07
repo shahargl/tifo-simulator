@@ -1,17 +1,34 @@
 export const kinds = ['shirt', 'hat', 'scarf', 'flag', 'banner'] as const;
 
+export interface SourcePhoto {
+  path:string; url:string; page:string; credit:string; rights:string; view:string; width:number; height:number;
+}
 export interface Asset {
   id: string;
   name: string;
   kind: string; // Keep future catalog kinds browsable without a simulator release.
   side: string;
+  hoist?: 'left'|'right';
   baseColor: string;
-  artwork: string;
-  reference: string;
+  artwork?: string;
+  reference?: string;
   texture?: string;
   width: number;
   height: number;
   notes: string;
+  provenance?: string;
+  rights?: string;
+  collection?: 'reference'|'wearable';
+  wearable?: 'shirt'|'beanie'|'scarf';
+  photos?: SourcePhoto[];
+}
+
+/** Source-bank photos are evidence, not UV maps — in particular a flag
+ * photographed in a crowd must not become a 3D flag with the crowd on it. */
+export function hasModel(a:Asset):boolean {
+  if(a.collection==='reference')return false;
+  return !!a.wearable || ((a.kind==='banner'||a.kind==='flag')&&!!a.artwork) ||
+    (a.kind==='shirt'&&!!a.texture);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

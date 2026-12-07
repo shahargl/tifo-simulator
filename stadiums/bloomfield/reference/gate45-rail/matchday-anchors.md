@@ -1,0 +1,16 @@
+# Gate 4–5 low fence — matchday anchors, 26 August 2019
+
+The **long devil wordmark straddles the goal centre**; the other three cloths are east of the east post. The best-supported fence position is **X ≈ +60 m**, about **7.5 m behind the goal line**, with a **hanging edge about 1.2 m above the apron**. Frame: +X north, +Z east (right when facing the home end from the pitch), +Y up, metres; goal mouth at X=+52.5, Z=−3.66…+3.66. These are fixture-specific estimates, not surveyed or current mounting points.
+
+Visible hanging-edge endpoints in [Sebastian27's original photo A](https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_a.jpg), `(u,v)` from top left of **3264×2448**. Rounded Z spans and centres below assume X=60:
+
+- **Long devil wordmark:** `(962,1386) → (1241,1424)`; **Z −6 to +6**, centre ≈0. The left edge is partly behind the goal net; the bin, stewards and small overlaid red cloth are not banner divisions.
+- **100% ANTI MACCABI:** `(1274,1431) → (1394,1450)`; **Z +7 to +12**, centre ≈+9.5.
+- **אוסישקין:** `(1394,1450) → (1570,1488)`; **Z +12 to +17**, centre ≈+14.5. Shares an apparent edge with the white banner.
+- **ילדי השטן:** `(1638,1499) → (1973,1554)`; **Z +19 to +28**, centre ≈+23.5. A short bare rail separates it from אוסישקין. The higher `HAPO … HELL` behind it is on another structure.
+
+**Registration.** Fitted a square-pixel, centred pinhole camera to both front goalpost tops/bases (west `(734,1360)/(732,1464)`, east `(896,1384)/(893,1498)`), both corner-flag feet `(277,1368)/(1985,1738)`, the two forward goal-area corners `(407,1457)/(778,1550)`, its east goal-line junction `(1023,1525)`, and both ends of the east penalty-box side `(397,1726)/(1360,1599)`. Used a 105×68 m pitch, 7.32×2.44 m goal and standard box dimensions. Fit: eye `(21.6,8.4,59.0)`, focal length 2849 px; **3.8 px RMS point error**. The registration does not use banner order or a vertical projection of the goal.
+
+**Depth and uncertainty.** At the wordmark's west end the apparent fence-foot/pavement junction `(957,1434)` back-projects to `(X,Z)=(60.0,−6.3)` if the apron is level with the pitch. The nearby base/shadow at `(980,1438)` gives `(60.0,−5.1)`. The visible cloth top then gives Y ≈1.25 m there; all four tops give **Y ≈1.1–1.4 m** on the X=60 plane. Allow roughly **±0.3 m in hanging height**. The other fence feet are obscured: a common top at Y=1.2 instead gives X ≈59.3–61.0. Use **X 58.5–61.5** as a working range, not a measured bend; allowing the apron to differ by 0.25 m alone moves the inferred X by about 1.1 m. Corresponding endpoint uncertainty is roughly **±2.5–3 m in Z near the wordmark, ±1.5–2 m near the black cloth**; shifts are correlated, not independent changes to each cloth's width.
+
+**Visibility.** In A the orange pitchside panel starts masking the wordmark's lower east end; the orange/white-green panels hide the white and red cloths' lower portions, and `*5758` / `Winner` / the dark panel hide the black cloth's hem. [Photo C from the same fixture](https://commons.wikimedia.org/wiki/File:Hapoel_Bloomfield_2019_c.jpg) confirms this overlap and sequence, not a second season or a separately triangulated depth. Do not anchor the cloths to the panel face or infer their full drop from visible lettering.

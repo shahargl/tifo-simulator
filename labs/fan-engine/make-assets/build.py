@@ -138,6 +138,25 @@ def hair_brow_atlas(hair,brows,hfile,bfile):
     return tuple(np.concatenate(cols) for cols in zip(*result)),encoded(atlas,True)
 
 
+def fit_brows(b,skin):
+    """Conform the textured brow cards to the *decimated* forehead.
+
+    The proxy can intersect the final forehead by 4 mm or hover 13 mm off
+    the other end. This cuts their arches into dashes as the head turns.
+    """
+    tri=skin[0][skin[-1]]
+    a=tri[:,0]; ab=tri[:,1]-a; ac=tri[:,2]-a
+    den=ab[:,0]*ac[:,1]-ab[:,1]*ac[:,0]
+    keep=np.abs(den)>1e-10
+    a,ab,ac,den=a[keep],ab[keep],ac[keep],den[keep]
+    for point in b:
+        x,y=point[0]-a[:,0],point[1]-a[:,1]
+        u=(x*ac[:,1]-y*ac[:,0])/den; v=(y*ab[:,0]-x*ab[:,1])/den
+        inside=(u>=0)&(v>=0)&(u+v<=1)
+        if np.any(inside):
+            point[2]=(a[:,2]+u*ab[:,2]+v*ac[:,2])[inside].max()+.0014
+
+
 def skin_tex(path,skin):
     # Keep only exposed skin UVs, not an unused full-body sheet. Preserve lip,
     # brow and ear tones; factor out the diffuse base so Skin stays tintable.
@@ -349,6 +368,7 @@ def build(variant,summer=False):
     body[:,1]+=corner*np.exp(-((X-.025)/.016)**2-((Y+.065)/.024)**2)*np.clip((Z+.015)/.026,0,1)*(1+.17*np.sign(body[:,0]))
     skin_budget=4400 if summer else (2700 if outfit=="female_casualsuit02" else 3100)
     head=surface(body,human.w,human.uv,bf,skin_budget,landmarks)
+    fit_brows(b,head)
     ancestry,gender,age=target.split("-")
     folder=f"skins/{'middleage' if age=='old' else 'young'}_{ancestry}_{gender}"
     mat=source(f"{folder}/{folder.split('/')[-1]}.mhmat").decode()

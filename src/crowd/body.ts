@@ -236,9 +236,18 @@ export const FLAG_W = 0.75;
 export const FLAG_H = 0.5;
 
 /** Held items, drawn as separate instanced meshes for only the fans who hold them. */
-export function buildPropGeometry(kind: PropGeometryKind): THREE.BufferGeometry {
+export function buildPropGeometry(kind: PropGeometryKind, print?:{width:number;height:number;pole:number;hoist?:'left'|'right'}): THREE.BufferGeometry {
+  if(kind==='card'){
+    const card=new THREE.BoxGeometry(.7,.5,.008);
+    card.rotateX(-.35);card.translate(0,2.08,.12);
+    return finish([tag(card,BONE.body,PART.card,VAR.card)]);
+  }
+  if(kind==='scarf'){
+    const scarf=new THREE.BoxGeometry(1.25,.2,.01,10,1,1);
+    scarf.translate(0,2.02,.06);
+    return finish([tag(scarf,BONE.body,PART.scarf,VAR.scarf,p=>p.x/1.25+.5)]);
+  }
   const parts: THREE.BufferGeometry[] = [];
-  const detail = 1;
   const [ex, ey] = JOINT.elbow;
   const [wx, wy, wz] = JOINT.wrist;
   // flag: a hand flag on a short stick held at its end in the right hand, along the forearm (down in
@@ -246,21 +255,27 @@ export function buildPropGeometry(kind: PropGeometryKind): THREE.BufferGeometry 
   // tifo footage (about 0.75 × 0.5 m against the figure's known width).
   const handPt = new THREE.Vector3(-wx, wy - 0.06, wz + 0.005);
   const foreDir = new THREE.Vector3(-wx, wy, wz).sub(new THREE.Vector3(-ex, ey, 0)).normalize();
-  const poleLen = 0.9;
+  const poleLen = print?.pole ?? 0.9;
+  const w=print?.width??FLAG_W,h=print?.height??FLAG_H;
   const poleA = handPt.clone().addScaledVector(foreDir, -0.06);
   const poleB = handPt.clone().addScaledVector(foreDir, poleLen);
   parts.push(tag(limb(poleA.toArray() as unknown as V3, poleB.toArray() as unknown as V3, 0.011, 0.009, 5, false), BONE.rFore, PART.pole, VAR.flag));
   // cloth: FLAG_W out from the pole (toward the person's right, -x) by FLAG_H along it, at the pole's top
-  const cloth = new THREE.PlaneGeometry(FLAG_W, FLAG_H, detail ? 8 : 4, detail ? 3 : 2);
-  cloth.translate(-FLAG_W / 2, 0, 0);
+  const cloth = new THREE.PlaneGeometry(w,h,print?24:8,print?10:3);
+  // Place the documented pole edge against the shaft without mirroring the print.
+  cloth.translate(print?.hoist==='left'?w/2:-w/2,0,0);
   // orient: the plane's +y runs along the pole; it flies out toward the person's right (-x)
   const basisY = foreDir.clone();
   const right = new THREE.Vector3(-1, 0, 0).addScaledVector(basisY, basisY.x).normalize();
   const bx = right.clone().negate(); // local -x (where the cloth is) maps to "right"
   cloth.applyMatrix4(new THREE.Matrix4().makeBasis(bx, basisY, new THREE.Vector3().crossVectors(bx, basisY).normalize()));
-  cloth.translate(...poleB.clone().addScaledVector(foreDir, -FLAG_H / 2 - 0.02).toArray());
+  cloth.translate(...poleB.clone().addScaledVector(foreDir, -h / 2 - 0.02).toArray());
   // cloth vertices remember their distance from the pole in aArmT (for the wave)
-  const clothT = tag(cloth, BONE.rFore, PART.flag, VAR.flag);
+  // tag normally generates cylindrical torso UVs. The printed face needs
+  // rectangular cloth coordinates, top up when the supporter raises the pole.
+  const flat=cloth.toNonIndexed(), faceUV=flat.getAttribute('uv');
+  const clothT = tag(flat, BONE.rFore, PART.flag, VAR.flag);
+  if(print)clothT.setAttribute('uv',faceUV);
   {
     const pos = clothT.getAttribute('position');
     const t = clothT.getAttribute('aArmT') as THREE.BufferAttribute;
@@ -274,16 +289,5 @@ export function buildPropGeometry(kind: PropGeometryKind): THREE.BufferGeometry 
     }
   }
   parts.push(clothT);
-  // card: 0.7 x 0.5 m held flat over the head, tilted toward the pitch
-  const card = new THREE.BoxGeometry(0.7, 0.5, 0.008);
-  card.rotateX(-0.35);
-  card.translate(0, 2.08, 0.12);
-  parts.push(tag(card, BONE.body, PART.card, VAR.card));
-  // scarf: held taut between raised hands
-  const scarf = new THREE.BoxGeometry(1.25, 0.2, 0.01, detail ? 10 : 4, 1, 1);
-  scarf.translate(0, 2.02, 0.06);
-  parts.push(tag(scarf, BONE.body, PART.scarf, VAR.scarf, (p) => p.x / 1.25 + 0.5));
-
-  const keep = { flag: VAR.flag, card: VAR.card, scarf: VAR.scarf }[kind];
-  return finish(parts.filter((p) => p.getAttribute('aVar').getX(0) === keep));
+  return finish(parts);
 }

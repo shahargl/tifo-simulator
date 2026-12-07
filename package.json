@@ -11,8 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test:wear": "node --import tsx --test src/crowd/supporter-shirts.test.mjs src/crowd/accessories.test.ts",
-    "check:wear:browser": "node scripts/check-supporter-wear.mjs",
+    "test:wear": "node --import tsx --test src/crowd/supporter-shirts.test.mjs src/crowd/accessories.test.ts src/crowd/visible-cells.test.ts",
+    "check:wear:browser": "node scripts/check-supporter-wear.mjs && node scripts/check-visible-feet.mjs",
     "spec:check": "tsx scripts/check-spec.ts",
     "osm": "node scripts/osm-to-frame.mjs",
     "shot": "node scripts/screenshot.mjs"

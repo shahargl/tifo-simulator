@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "uh-archive-2005-2006-devil",
+  "name": "Ultras Hapoel · Since 1999 devil flag (red)",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Red colourway, upper left of the 2005/06 merchandise sheet. Both lines of lettering and the entire silver-coloured devil are sampled from the actual fabric inset. Its crop defines the visible red panel; the white colourway and the separate monochrome artwork enlargement are not parts of this flag.",
+  "provenance": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named. https://www.ultrashapoel.com/store.html · Original image: https://www.ultrashapoel.com/images/store/flag.jpg",
+  "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "1c8d9b4e8cc69d104bf7b7aa769c40c5487e2cc9d2ba80729142b0662916cbe1",
+    "width": 1375,
+    "height": 938
+  },
+  "quad": [
+    [
+      151.0,
+      82.0
+    ],
+    [
+      704.0,
+      82.0
+    ],
+    [
+      704.0,
+      472.0
+    ],
+    [
+      151.0,
+      472.0
+    ]
+  ],
+  "swatch": [
+    235.0,
+    174.0
+  ],
+  "reference": [
+    133,
+    66,
+    727,
+    492
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

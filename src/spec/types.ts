@@ -63,6 +63,8 @@ export interface StadiumSpec {
   structures: StructuresSpec;
   /** Crowd profiles for this stadium (crowd/types.ts CrowdProfile), relative to the stadium directory. */
   crowds?: { id: string; file: string }[];
+  /** Ordinary home-end hand flags when this crowd is present without a choreographed display. */
+  matchdayFlags?: { crowd: string; designs: MatchdayFlagSpec[] };
   fanZones: FanZoneSpec[];
   references: {
     sources: SourceRef[];
@@ -75,6 +77,15 @@ export interface StadiumSpec {
    * "what is still estimated" report.
    */
   provenance: Record<string, Provenance>;
+}
+
+export interface MatchdayFlagSpec {
+  asset: string;
+  /** Physical dimensions in metres; seats are representative holders, not historical ticket claims. */
+  width: number;
+  height: number;
+  pole: number;
+  seats: string[];
 }
 
 export interface Provenance {
@@ -222,8 +233,14 @@ export interface StructuresSpec {
   tunnels?: TunnelSpec[];
   /** Platforms built on a vomitory roof, e.g. the ultras' capo stage. */
   stages?: StageSpec[];
+  /** Free-standing decks on the gangway (not an entrance roof). */
+  capoPlatforms?: CapoPlatformSpec[];
+  /** Top tube, in order from pitch-viewer's left to right. Includes bare bays. */
+  supporterFences?: { id: string; top: Vec3[] }[];
+  /** Club cloth fixed to the stadium, independent of crowd or display selection. */
+  standBanners?: StandBannerSpec[];
   screens: ScreenSpec[];
-  boards: { height: number; offset: number };
+  boards: { height: number; offset: number; lightNorthEnd?: boolean };
   dugouts: { centreX: number; length: number; z: number }[];
   goals: { width: number; height: number; depth: number };
 }
@@ -284,6 +301,30 @@ export interface StageSpec {
   /** Banner hung on the front wall above the mouth. */
   banner?: { text: string; color: string; background: string };
   note?: string;
+}
+
+export interface StandBannerSpec {
+  id: string;
+  asset: string;
+  /** Width on an existing stage front, centred between its side rails, or two
+   * fixed top tie points (left/right as viewed from the pitch) in pitch frame. */
+  mount: { stage: string; width: number; offset?: number } | { rail: [Vec3, Vec3] }
+    /** Metres along a shared fence; physical drop is independent of photographic foreshortening. */
+    | { fence: string; span: [number, number]; drop: number };
+  placement: 'observed' | 'estimated';
+  note: string;
+}
+
+export interface CapoPlatformSpec {
+  id: string;
+  between: [string, string];
+  stand: StandSide;
+  /** Distance from the line of portal mouths towards the pitch (metres). */
+  frontOffset: number;
+  width: number;
+  depth: number;
+  deckAboveGangway: number;
+  railHeight: number;
 }
 
 export interface ScreenSpec {

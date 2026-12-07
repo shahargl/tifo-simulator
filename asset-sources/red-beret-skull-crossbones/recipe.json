@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "red-beret-skull-crossbones",
+  "name": "Red-beret skull and crossbones · two-pole flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "The narrow white panel at far left in the 2008/09 Bnei Sakhnin away photo. The star beret, black skull and crossed red bones are photographed, not retraced. At roughly 54 pixels across the brushwork is soft, and the left bone touches the hem. The poles and flags behind it are excluded; the gallery pole is a display fixture, not its documented two-pole rig.",
+  "provenance": "Ultras Hapoel Tel Aviv, official match photo archive (publisher). Photograph watermarked © hapoelta-fc.co.il. https://www.ultrashapoel.com/gallery/index.php/football/regel-08-09-m10-bnei-sakhnin-away-1-0/4135_G · Original image: https://www.ultrashapoel.com/gallery/var/albums/football/regel-08-09-m10-bnei-sakhnin-away-1-0/4135_G.jpg?m=1640703281",
+  "rights": "Publicly viewable reference; no reuse license established. Offline authoring only; not cleared for redistribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "c7c39abdf40fc6e5e833d2cf61c9f39c97c478afe423bb11e309d8da3bead220",
+    "width": 570,
+    "height": 383
+  },
+  "quad": [
+    [
+      16.8,
+      149.5
+    ],
+    [
+      70.3,
+      149.5
+    ],
+    [
+      66.8,
+      263.4
+    ],
+    [
+      14.4,
+      262.5
+    ]
+  ],
+  "swatch": [
+    42.0,
+    236.0
+  ],
+  "reference": [
+    4,
+    119,
+    84,
+    280
+  ],
+  "seams": [
+    [
+      27.0,
+      149.5,
+      26.0,
+      262.8
+    ],
+    [
+      47.0,
+      150.5,
+      45.3,
+      263.2
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

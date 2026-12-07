@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "club-fc-red-crest-flag",
+  "name": "Hapoel Tel Aviv FC · red two-star crest flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Official shop front. Both stars, the bilingual club roundel and the 1923 date are photographed on the red field. The samples stop inside the hems and the right sleeve; the white studio background and loose tie are not printed. Wrinkles remain as photographed.",
+  "provenance": "Official Hapoel Tel Aviv FC store, preserved by the Internet Archive; photographer not identified. https://web.archive.org/web/20250523091242/https://shop.htafc.co.il/product/hapoel-flag/ · Original image: https://web.archive.org/web/20250626043323id_/https://shop.htafc.co.il/wp-content/uploads/2025/04/hapoel-flag.jpg",
+  "rights": "Reference only; no reuse or redistribution licence identified. Club marks and image rights remain with their respective owners.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "83e1d1da4c409b66ac4cbf083adb6c786610c8d5d674fc1f4436c6c3103b2503",
+    "width": 800,
+    "height": 800
+  },
+  "quad": [
+    [
+      55.0,
+      170.0
+    ],
+    [
+      711.0,
+      164.0
+    ],
+    [
+      766.0,
+      592.0
+    ],
+    [
+      37.0,
+      604.0
+    ]
+  ],
+  "swatch": [
+    148.0,
+    375.0
+  ],
+  "reference": [
+    21,
+    149,
+    781,
+    641
+  ],
+  "seams": [
+    [
+      240.0,
+      170.0,
+      235.0,
+      604.0
+    ],
+    [
+      485.0,
+      167.0,
+      490.0,
+      600.0
+    ],
+    [
+      651.0,
+      165.0,
+      678.0,
+      595.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

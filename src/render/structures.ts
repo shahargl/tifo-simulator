@@ -304,13 +304,13 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
 }
 
 function buildBoards(spec: StadiumSpec) {
-  const { height, offset } = spec.structures.boards;
+  const { height, offset, lightNorthEnd } = spec.structures.boards;
   const L = spec.pitch.length / 2 + offset;
   const W = spec.pitch.width / 2 + offset;
   // canvas: repeating generic venue graphics (no third-party brands)
   const cv = document.createElement('canvas');
   cv.width = 2048;
-  cv.height = 64;
+  cv.height = lightNorthEnd ? 128 : 64;
   const c = cv.getContext('2d')!;
   const grad = c.createLinearGradient(0, 0, 2048, 0);
   grad.addColorStop(0, '#3b2a8f');
@@ -327,6 +327,18 @@ function buildBoards(spec: StadiumSpec) {
     const wd = words[i % words.length];
     c.fillText(wd, x, 34);
     x += c.measureText(wd).width + 90;
+  }
+  if(lightNorthEnd) {
+    // The match still has a separate pale LED strip in front of the dark
+    // printed cloths. Leave its copy venue-neutral; sponsors change per game.
+    c.fillStyle='#f7f3f1'; c.fillRect(0,64,2048,64);
+    c.fillStyle='#343233'; c.fillRect(0,64,2048,2); c.fillRect(0,125,2048,3);
+    c.textAlign='center'; c.font='500 32px Arial, sans-serif';
+    for(let i=0;i<4;i++) {
+      c.fillStyle='#bcb8b7'; c.fillRect(i*512,66,2,59);
+      c.fillStyle=i%2?'#49272c':'#352f31';
+      c.fillText(i%2?'תל אביב–יפו':'אצטדיון בלומפילד',i*512+256,97);
+    }
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -353,7 +365,11 @@ function buildBoards(spec: StadiumSpec) {
     const [u0, u1] = nrm.dot(toC) < 0 ? [u, 0] : [0, u];
     // face
     pos.push(p.x, 0, p.z, q.x, 0, q.z, q.x, height, q.z, p.x, 0, p.z, q.x, height, q.z, p.x, height, p.z);
-    uv.push(u0, 0, u1, 0, u1, 1, u0, 0, u1, 1, u0, 1);
+    // Canvas top is texture V=1. Use half-texel insets on the two-row atlas.
+    const home=lightNorthEnd && a.x===L && b.x===L;
+    const v0=lightNorthEnd ? (home ? 0.5 : 64.5)/128 : 0;
+    const v1=lightNorthEnd ? (home ? 63.5 : 127.5)/128 : 1;
+    uv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
     g.addGroup(v, 6, 0);
     v += 6;
     // back (reverse winding), slightly behind

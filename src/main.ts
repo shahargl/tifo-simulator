@@ -7,6 +7,8 @@ import { buildShell } from './render/shell';
 import { buildStructures } from './render/structures';
 import { buildPodiums } from './render/podiums';
 import { detectVomitories } from './geometry/vomitories';
+import { capoFrame } from './geometry/capo-platform';
+import { capoPair } from './crowd/capo-pair';
 import { buildSurroundings, createStage, type LightMode, type NavMode } from './render/scene';
 import { buildCameraBounds } from './render/camera-bounds';
 import { buildTifo, loadTifo, type TifoView } from './tifo/render';
@@ -14,6 +16,7 @@ import type { TifoIndexEntry } from './tifo/types';
 import { buildCrowd, type CrowdLayer } from './crowd/layer';
 import { loadWardrobe } from './crowd/baked-wardrobe';
 import { generateCrowd } from './crowd/generate';
+import {castMatchdayFlags,loadMatchdayFlags} from './crowd/matchday-flags';
 import type { CrowdProfile, Fan } from './crowd/types';
 import {matchPanel} from './match-day/panel';
 import type {PhotoCamera} from './match-day/camera';
@@ -21,7 +24,7 @@ import {createForeground} from './crowd/foreground';
 import {readView, STREAMERS, type Orbit} from './view-link';
 import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
 
-initAssetLibrary();
+const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
 const STADIUM = initial.stadium;
 
@@ -63,6 +66,7 @@ async function main() {
     load<{ contextBuildings: { footprint: [number, number][]; height: number | null }[] }>(`${base}/derived/osm-frame.json`),
   ]);
   const store = buildSeatStore(spec, plan);
+  const flagPrints=loadMatchdayFlags(spec.matchdayFlags?.designs??[],store);
   if (store.warnings.length) console.warn(`seat plan: ${store.warnings.join('; ')}`);
 
   const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -78,6 +82,22 @@ async function main() {
   const vomitories = detectVomitories(spec, store);
   const podiums = buildPodiums(spec, vomitories);
   scene.add(podiums.group);
+  const capo = spec.structures.capoPlatforms?.[0];
+  if(spec.structures.supporterFences?.some(f=>f.id==='gate45-front-fence')){
+    // Fit to the photographed hanging edges and the elevated capo pair. Allow
+    // some breathing room at the sides on a narrower desktop/phone viewport.
+    const fov=THREE.MathUtils.radToDeg(2*Math.atan(.292/Math.min(1.66,camera.aspect)));
+    CAMERAS.push({id:'gate45-base',label:'Gate 4–5 · Matchday fence',
+      pos:[15.5,9.63,38.62],target:[59,4.50,15.2],fov,nav:'interior'});
+  }
+  const leaders=(spec.structures.capoPlatforms??[]).map(p=>capoPair(p,vomitories));
+  for(const l of leaders)scene.add(l.group);
+  if (capo) {
+    const c=capoFrame(capo,vomitories);
+    const [x,y,z]=c.front,[fx,fz]=c.facing;
+    CAMERAS.push({id:'capo',label:'Capo platform · Gate 4–5',
+      pos:[x+fx*20-fz*2,y+3.8,z+fz*20+fx*2],target:[x+fx*1.6,y-.38,z-1.8],fov:37,nav:'interior'});
+  }
   const st = buildStructures(spec, store);
   scene.add(st.group);
   // the camera stays inside the bowl or above it, never inside the structure
@@ -98,15 +118,20 @@ async function main() {
 
   let tifoView: TifoView | null = null;
   // ── crowd ──
-  const wardrobe=await wardrobeReady;
+  const [wardrobe,matchFlags]=await Promise.all([wardrobeReady,flagPrints,podiums.banners.ready]);
   const outfitNames = wardrobe.names;
-  const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas);
+  const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas,matchFlags);
   scene.add(crowd.group);
   const foreground=createForeground(store,scene,crowd,true);
   let photo:PhotoCamera|undefined,photoLoad:Promise<PhotoCamera>|undefined;
   let streamerLoad:AbortController|undefined;
   let selection=0,photoPending=false,currentTifo='';
   let sceneRevision=0;
+  const railStudy=document.querySelector<HTMLInputElement>('#rail-study')!;
+  const hasStudy=!!spec.structures.standBanners?.some(s=>s.placement==='estimated');
+  document.getElementById('rail-study-control')!.hidden=!hasStudy;
+  railStudy.checked=podiums.banners.study.visible=hasStudy && !!initial.railStudy;
+  railStudy.onchange=()=>{podiums.banners.study.visible=railStudy.checked;sceneRevision++;queueLink();};
   let activeCam = 'aerial', seatMode = 'real', presetOrbit: Orbit | undefined;
   let cleanView=initial.clean;
   let linksReady = false, linkTimer = 0, lastShowTime = 0;
@@ -131,7 +156,7 @@ async function main() {
     return viewURL(location.origin, {
       stadium: STADIUM, cam: activeCam, tifo: currentTifo, light: lightMode, mode: seatMode, crowd: crowdId,
       pose: custom ? p : undefined, time: photo?.active ? photo.time : snapshot ? lastShowTime : undefined,
-      playing: !!photo?.playing, clean,
+      playing: !!photo?.playing, clean, railStudy:railStudy.checked,
     });
   }
   function replaceAddress(url: URL) {
@@ -157,9 +182,21 @@ async function main() {
   controls.addEventListener('start',()=>tools.hideOverlay());
   for (const [mesh, mat] of crowd.aoStandIns) stage.setAOStandIn(mesh, mat); // posed in the shader: AO must see the pose
   const profiles = new Map<string, CrowdProfile>();
+  const flagBox=document.getElementById('matchday-flag-assets')!;
+  const flagNames=new Map(matchFlags.map(f=>[f.asset,f.name]));
+  if(matchFlags.length){
+    const label=document.createElement('small');label.textContent='Gate 5 matchday flags · inspect artwork';
+    const buttons=document.createElement('div');buttons.className='buttons';
+    for(const f of matchFlags){
+      const b=document.createElement('button');b.type='button';b.textContent=f.name;b.dataset.flagAsset=f.asset;
+      b.onclick=()=>openAsset(f.asset);buttons.append(b);
+    }
+    flagBox.append(label,buttons);
+  }
   let crowdId = 'none';
   let crowdRequest=0,tifoRequest=0;
   let baseFans: Fan[] = [];
+  let ordinaryFans: Fan[] = [];
   async function applyCrowd(id: string) {
     const request=++crowdRequest;
     crowdId = id;
@@ -171,6 +208,7 @@ async function main() {
       if(request!==crowdRequest)return;
       baseFans = generateCrowd(store, profiles.get(id)!);
     }
+    ordinaryFans=id===spec.matchdayFlags?.crowd ? castMatchdayFlags(baseFans,matchFlags) : baseFans;
     refreshCrowd();
     setOn('crowds', 'crowd', id);
     queueLink();
@@ -180,7 +218,8 @@ async function main() {
     // Choreographed fans use the native instanced GLB bodies with their exact
     // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
     foreground.suspend(!!tifoView);
-    foreground.setRoster(tifoView ? tifoView.casting(baseFans) : baseFans);
+    foreground.setRoster(tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans);
+    flagBox.hidden=!!currentTifo || crowdId!==spec.matchdayFlags?.crowd || !matchFlags.length;
   }
 
   // ── seat colouring ──
@@ -234,12 +273,14 @@ async function main() {
   // ── tifos: tifos/index.json lists every tifo directory (the vite plugin writes it) ──
   const tifoBox = document.getElementById('tifos')!;
   const tifoInfo = document.getElementById('tifo-info')!;
+  setOn('tifos','tifo','');
   let videoCam: CameraPreset | null = null;
   async function applyTifo(id: string, fillEmpty = true) {
     const request=++tifoRequest;
     sceneRevision++;
     streamerLoad?.abort();streamerLoad=undefined;
     currentTifo=id;
+    if(id)flagBox.hidden=true;
     if(activeCam==='video'){activeCam='north';presetOrbit=undefined;setOn('cams','cam',activeCam);}
     if (tifoView) {
       for (const [mesh] of tifoView.aoStandIns) stage.setAOStandIn(mesh, null);
@@ -269,8 +310,18 @@ async function main() {
         console.error('Loading streamer display:',error);
       }
     } else if (id) {
-      const t = await loadTifo(id);
-      if(request!==tifoRequest)return;
+      refreshCrowd();
+      const t = await loadTifo(id).catch(error=>{
+        if(request===tifoRequest){
+          currentTifo='';setOn('tifos','tifo','');
+          tifoInfo.textContent='Could not load this tifo. Select it to retry.';
+          console.warn('Loading tifo:',error);
+          refreshCrowd();queueLink();
+        }
+        return null;
+      });
+      if(!t)return;
+      if(request!==tifoRequest){for(const b of t.banners)b.texture.dispose();return;}
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
       tifoView.setNight(lightMode === 'night');
       scene.add(tifoView.group);
@@ -373,7 +424,7 @@ async function main() {
       camera.position.copy(to);
       controls.target.copy(tt);
       camera.fov = f1;
-      camera.updateProjectionMatrix();
+      camera.updateProjectionMatrix();controls.update();camera.updateMatrixWorld();
       stage.resetNav();
     } else fly = { from: camera.position.clone(), to, tf: controls.target.clone(), tt, f0: camera.fov, f1, t: 0 };
     setOn('cams', 'cam', p.id);
@@ -418,6 +469,11 @@ async function main() {
       if (fan.neckScarf) gear.push(fan.neckScarf === 'graffiti' ? 'Graffiti scarf' : 'Lyric scarf');
       row.className = 'row'; label.textContent = 'Wearing'; name.textContent = gear.join(' · ');
       row.append(label, name); insp.append(row);
+      if(fan.flagAsset){
+        const id=fan.flagAsset, b=document.createElement('button');
+        b.type='button';b.textContent=flagNames.get(id)??id;b.onclick=()=>openAsset(id);
+        insp.append(b);
+      }
     }
     insp.hidden = false;
   });
@@ -478,9 +534,13 @@ async function main() {
   }
   const timer = new THREE.Timer();
   const timeOffset = initial.cam === 'photo' ? 0 : initial.time ?? 0;
+  const assetDialog=document.querySelector<HTMLDialogElement>('#asset-library')!;
   let frames = 0;
   renderer.setAnimationLoop(() => {
     timer.update();
+    // Keep the last stadium frame underneath the modal without drawing two
+    // WebGL scenes continuously. A cold asset deep link still completes boot.
+    if(frames>=3 && assetDialog.open)return;
     const dt = timer.getDelta();
     if (fly) {
       fly.t = Math.min(1, fly.t + dt / 1.6);
@@ -503,6 +563,7 @@ async function main() {
     }
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     tifoView?.update(lastShowTime);
+    for (const l of leaders) l.update(lastShowTime,camera,baseFans.length>0,!!photo?.active);
     foreground.update(lastShowTime,camera,canvas.clientHeight);
     // The panorama renders several directions from this eye, not just camera.frustum.
     crowd.update(lastShowTime,camera,photo?.active?0:canvas.height);

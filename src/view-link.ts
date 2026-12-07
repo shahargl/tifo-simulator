@@ -4,7 +4,7 @@ export type Orbit = [number, number, number, number, number, number, number]; //
 export const STREAMERS='gate-4-5-streamers';
 export type ViewLink = {
   stadium: string; cam: string; tifo: string; light: 'day' | 'golden' | 'night';
-  mode: string; crowd?: string; pose?: Orbit; time?: number; playing: boolean; clean: boolean;
+  mode: string; crowd?: string; pose?: Orbit; time?: number; playing: boolean; clean: boolean; railStudy?: boolean;
 };
 
 const slug = (s: string | null) => s && /^[a-z0-9][a-z0-9_-]*$/i.test(s) ? s : undefined;
@@ -36,6 +36,7 @@ export function readView(url: URL): ViewLink {
     crowd: slug(q.get('crowd')), pose: readOrbit(q.get('pose')),
     time: sec?.trim() && validTime(n) ? n : undefined,
     playing: q.get('play') === '1', clean: q.get('ui') === '0',
+    ...(q.get('railStudy') === '1' ? {railStudy:true} : {}),
   };
 }
 
@@ -51,5 +52,6 @@ export function viewURL(origin: string, v: ViewLink): URL {
   if (v.time !== undefined && validTime(v.time)) q.set('t', String(Number(v.time.toFixed(4))));
   if (v.cam === 'photo' && v.playing) q.set('play', '1');
   if (v.clean) q.set('ui', '0');
+  if (v.railStudy) q.set('railStudy','1');
   return url;
 }

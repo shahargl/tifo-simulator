@@ -816,21 +816,66 @@
         }
       }
     ],
-    "stages": [
+    "capoPlatforms": [
       {
         "id": "ultras-hapoel-capo",
-        "entrance": "44",
-        "near": [
-          66.0,
-          -7.7
-        ],
-        "railHeight": 1.15,
-        "banner": {
-          "text": "ULTRAS HAPOEL",
-          "color": "#ffffff",
-          "background": "#141414"
-        },
-        "note": "Gate 5 capo stage: the flat roof of vomitory 44 (between blocks 314 and 315), railed, with the group's banner on the front wall"
+        "stand": "north",
+        "between": ["44", "45"],
+        "frontOffset": 0.8,
+        "width": 3.05,
+        "depth": 0.95,
+        "deckAboveGangway": 1.48,
+        "railHeight": 1.1
+      }
+    ],
+    "supporterFences": [
+      {
+        "id": "gate45-front-fence",
+        "top": [[57.9,1.4,-20],[58.5,1.4,-8],[59.0,1.4,0],[59.2,1.4,8],[59.4,1.4,17],[59.3,1.4,23],[58.9,1.4,30]]
+      }
+    ],
+    "standBanners": [
+      {
+        "id": "capo-twin-crest",
+        "asset": "uh-twin-crest-home-rail",
+        "mount": { "stage": "ultras-hapoel-capo", "width": 1.77, "offset": 0.53 },
+        "placement": "observed",
+        "note": "Right of the crossed arms on the front rail between the 44 and 45 signs; home-match photo, physical dimensions estimated."
+      },
+      {
+        "id": "capo-crossed-arms",
+        "asset": "uh-itanu-capo",
+        "mount": { "stage": "ultras-hapoel-capo", "width": 1.03, "offset": -0.91 },
+        "placement": "observed",
+        "note": "Pitch viewer's left of the paired crests, confirmed at multiple home matches."
+      },
+      {
+        "id": "north-long-wordmark",
+        "asset": "uh-long-devil-wordmark",
+        "mount": { "fence": "gate45-front-fence", "span": [14.0,26.1], "drop": 1.22 },
+        "placement": "observed",
+        "note": "On the low fence immediately left of the white 100% cloth, not the elevated capo platform. Tie spacing estimated."
+      },
+      {
+        "id": "north-100-anti",
+        "asset": "one-hundred-percent-anti-maccabi",
+        "mount": { "fence": "gate45-front-fence", "span": [27.0,31.9], "drop": 1.18 },
+        "placement": "observed",
+        "note": "White two-line cloth between the red wordmark and Ussishkin; lower line partly hidden by pitch advertising at a low camera height."
+      },
+      {
+        "id": "north-ussishkin",
+        "asset": "ussishkin-hebrew-rail",
+        "mount": { "fence": "gate45-front-fence", "span": [32.0,37.15], "drop": 1.15 },
+        "placement": "observed",
+        "note": "Red אוסישקין with white lettering. Ends before the small exposed bay, not the slogan to the other side of the goal."
+      },
+      {
+        "id": "north-yaldei-hasatan",
+        "asset": "yaldei-hasatan-rail",
+        "mount": { "fence": "gate45-front-fence", "span": [39.0,47.9], "drop": 1.22 },
+        "placement": "observed",
+        "note": "Black cloth, outlined Hebrew lettering and devil face, after the exposed silver rail; HAPO HELL in the 2019 view is on a different level."
       }
     ],
     "screens": [
@@ -865,7 +910,8 @@
     ],
     "boards": {
       "height": 0.9,
-      "offset": 3.6
+      "offset": 3.6,
+      "lightNorthEnd": true
     },
     "dugouts": [
       {
@@ -1207,12 +1253,27 @@
       ],
       "note": "The seat map leaves a 9.5 m gap between Gold row 11 (z −48.6, y 4.7) and Premium row 1 (z −58.4, y 9.9) while blocks 303/307 fill it with rows 12–22; photos show a glazed hospitality level there. Façade position and heights estimated."
     },
-    "/structures/stages": {
-      "status": "verified",
+    "/structures/supporterFences": {
+      "status": "estimated",
+      "sources": ["photos", "vivenu"],
+      "note": "The low fence follows the Gate 4–5 front seats behind the LED run. The goal-registered 2019 photo and supplied game still constrain height and lateral extent; the precise curve and hardware are approximate."
+    },
+    "/structures/standBanners": {
+      "status": "derived",
+      "sources": ["photos"],
+      "note": "Cloth identities and pitch-view order from home photographs. See reference/gate45-rail/matchday-anchors.md for the registered lateral bounds. Tie points and physical drops are estimated, not surveyed."
+    },
+    "/matchdayFlags": {
+      "status": "estimated",
+      "sources": ["photos"],
+      "note": "Hand-waved designs identified in home football photos, not taken from a generic flag pack. The set represents an ordinary match, not one specific frame; holders, sizes and pole lengths are approximate. See reference/gate45-flags/ for identification and crop notes."
+    },
+    "/structures/capoPlatforms": {
+      "status": "estimated",
       "sources": [
         "photos"
       ],
-      "note": "Position from the seat plan (vomitory 44 = 314|315 gap, rows 7–12); form from fan photos supplied by the user (railed vomitory roof, banner below)."
+      "note": "Home matches 2025/26 vs Ironi Kiryat Shmona and 2026/27 vs Beitar show the paired crests between 44 and 45, not on the roof of 44. Portal spacing constrains lateral position and cloth width; deck height, depth and hardware are approximate."
     },
     "/seatPlan/vomitories": {
       "status": "derived",
@@ -1235,6 +1296,18 @@
       ],
       "note": "North screen face centre (80.5, 19.4, −44.6) measured from the solved camera (RMS 1.1 px), assuming the face lies near x = 80.5; outer frame height 7.5 m matches 6.75 m + frame. South screen placed by point symmetry — not yet measured."
     }
+  },
+  "matchdayFlags": {
+    "crowd": "hapoel-home",
+    "designs": [
+      {"asset":"gate-five-plain-red","width":1.55,"height":1.20,"pole":1.85,"seats":["314-15-115","315-26-137"]},
+      {"asset":"gate5-red-white-checkerboard","width":2.25,"height":1.65,"pole":2.55,"seats":["315-12-141"]},
+      {"asset":"white-devil-stars-hand-flag","width":1.95,"height":1.55,"pole":2.35,"seats":["215-4-150"]},
+      {"asset":"gate5-red-black-circled-a","width":2.10,"height":1.65,"pole":2.65,"seats":["216-5-179"]},
+      {"asset":"uh-red-laurel-athlete-shield","width":1.85,"height":1.45,"pole":2.35,"seats":["215-4-134","316-30-167"]},
+      {"asset":"uh-red-antifa-roundel","width":1.55,"height":1.25,"pole":2.25,"seats":["316-13-173"]},
+      {"asset":"uh-sunburst-portrait-1999","width":1.85,"height":1.50,"pole":2.45,"seats":["314-8-119"]}
+    ]
   },
   "crowds": [
     {

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "one-hundred-percent-anti-maccabi",
+  "name": "100% Anti Maccabi · Gate 4–5",
+  "kind": "banner",
+  "side": "front",
+  "notes": "The tall 100% and the two lines ANTI / MACCABI are the original painted letters. The away-net close-up cuts off the bottom; the home archive view preserves both lines. Home football placement separately corroborated by the 2019 Bloomfield photo and match still.",
+  "provenance": "Ultras Hapoel Tel Aviv, 2007–08 home match archive, Image7. https://www.ultrashapoel.com/gallery/index.php/basketball/sal-07-08-m1-beitar-bnei-bavli-home-63-37/Image7",
+  "rights": "Official archive photograph and supporter artwork; local study, no redistribution licence established.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "c1d4e39d40832247ae8cbf202f298956413d656fbb58e513e39ef1ea78ba2ffc",
+    "width": 800,
+    "height": 533
+  },
+  "quad": [
+    [
+      83.0,
+      298.0
+    ],
+    [
+      328.0,
+      303.0
+    ],
+    [
+      324.0,
+      374.0
+    ],
+    [
+      71.0,
+      374.0
+    ]
+  ],
+  "swatch": [
+    204.0,
+    348.0
+  ],
+  "reference": [
+    64,
+    288,
+    339,
+    382
+  ],
+  "seams": [
+    [
+      149.0,
+      296.0,
+      148.0,
+      375.0
+    ],
+    [
+      214.0,
+      299.0,
+      214.0,
+      374.0
+    ],
+    [
+      288.0,
+      300.0,
+      286.0,
+      375.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

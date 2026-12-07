@@ -56,6 +56,48 @@
       "sleeveColor": "#b9aaa1",
       "sleeves": "short",
       "texture": "/supporter-wear/shirts/uh-archive-2005-2006-gate-five.png"
+    },
+    {
+      "id": "uh-shop-fight-for-red-white",
+      "name": "Ultras Hapoel · Fight for Red & White",
+      "sleeveColor": "#ba142a",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-shop-fight-for-red-white.png"
+    },
+    {
+      "id": "uh-shop-graffiti-red",
+      "name": "Ultras Hapoel · red graffiti tee",
+      "sleeveColor": "#b30c2b",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-shop-graffiti-red.png"
+    },
+    {
+      "id": "uh-archive-2007-2008-antifa-figure",
+      "name": "Ultras Hapoel · Antifa Hapoel, 2007/08",
+      "sleeveColor": "#222323",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2007-2008-antifa-figure.png"
+    },
+    {
+      "id": "uh-archive-2006-2007-eighty-years",
+      "name": "Hapoel Tel Aviv · 80 years, 1927–2007",
+      "sleeveColor": "#c41e30",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2006-2007-eighty-years.png"
+    },
+    {
+      "id": "uh-archive-2006-2007-usishkin",
+      "name": "Ultras Hapoel · Ussishkin, 2006/07",
+      "sleeveColor": "#d72b38",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2006-2007-usishkin.png"
+    },
+    {
+      "id": "uh-archive-2006-2007-che-red",
+      "name": "Ultras Hapoel · Che portrait, 2006/07",
+      "sleeveColor": "#da3b3d",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2006-2007-che-red.png"
     }
   ]
 }

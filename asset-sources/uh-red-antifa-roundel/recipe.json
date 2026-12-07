@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "uh-red-antifa-roundel",
+  "name": "Ultras Hapoel · red double-flag roundel",
+  "kind": "flag",
+  "hoist": "left",
+  "side": "front",
+  "notes": "ULTRAS HAPOEL TEL AVIV / ANTIFA roundel surrounding two fluttering flags, one carrying the Hapoel athlete. One hand-held pole on the left in this frame, a free, curled fly on the right. Real fabric surface; no reconstructed hems.",
+  "provenance": "Ultras Hapoel official match gallery, Beitar Jerusalem at Bloomfield, 3 September 2026, IMG_8759-26. https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m1-beitar-jerusalem-home-3-0/IMG_8759-26",
+  "rights": "Ultras Hapoel official supporter photo archive. No reuse licence identified; preserve attribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "a0e1fc589f713ba8daacb62e2010c537f6e66ba70d1256c9e28a3d7121c55f3b",
+    "width": 1935,
+    "height": 1290
+  },
+  "quad": [
+    [
+      312.0,
+      308.0
+    ],
+    [
+      1219.0,
+      178.0
+    ],
+    [
+      1563.0,
+      612.0
+    ],
+    [
+      741.0,
+      1145.0
+    ]
+  ],
+  "swatch": [
+    750.0,
+    1062.0
+  ],
+  "reference": [
+    268,
+    95,
+    1685,
+    1175
+  ],
+  "seams": [
+    [
+      525.0,
+      312.0,
+      888.0,
+      1117.0
+    ],
+    [
+      728.0,
+      297.0,
+      1045.0,
+      1070.0
+    ],
+    [
+      960.0,
+      259.0,
+      1189.0,
+      1005.0
+    ],
+    [
+      1092.0,
+      208.0,
+      1313.0,
+      915.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

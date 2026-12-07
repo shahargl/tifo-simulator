@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "uh-sunburst-portrait-1999",
+  "name": "Ultras Hapoel · sunburst portrait 1999",
+  "kind": "flag",
+  "hoist": "left",
+  "side": "front",
+  "notes": "Che portrait against red and pale rays, over ULTRAS / HAPOEL 1999; a single pole at the left. From the photographed cloth, including wear and folds. Not the older painted black-and-white portrait or the blue-backed portrait flag.",
+  "provenance": "Ultras Hapoel official match gallery, State Cup round of 16 home derby, 14 January 2026, IMG_9949-13. https://www.ultrashapoel.com/gallery/index.php/football/regel-25-26-cup-eighth-final-maccabi-tel-aviv-home-1-1-P-4-5/IMG_9949-13",
+  "rights": "Ultras Hapoel official supporter photo archive. No reuse licence identified; preserve attribution.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "a300403f1b133eb69fda105ed58e17eafb52c4bd4a4ddbf2b2bbfbd757a630a2",
+    "width": 1823,
+    "height": 1290
+  },
+  "quad": [
+    [
+      374.0,
+      85.0
+    ],
+    [
+      1417.0,
+      438.0
+    ],
+    [
+      1458.0,
+      876.0
+    ],
+    [
+      474.0,
+      1063.0
+    ]
+  ],
+  "swatch": [
+    958.0,
+    627.0
+  ],
+  "reference": [
+    337,
+    48,
+    1505,
+    1128
+  ],
+  "seams": [
+    [
+      502.0,
+      148.0,
+      602.0,
+      1086.0
+    ],
+    [
+      749.0,
+      228.0,
+      815.0,
+      1063.0
+    ],
+    [
+      1025.0,
+      319.0,
+      1045.0,
+      1024.0
+    ],
+    [
+      1211.0,
+      365.0,
+      1253.0,
+      981.0
+    ]
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

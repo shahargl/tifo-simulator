@@ -37,6 +37,7 @@
       <section>
         <h3>View</h3>
         <div class="buttons" id="cams"></div>
+        <label id="rail-study-control" hidden><input type="checkbox" id="rail-study"> Preview unverified banner positions</label>
         <div id="photo-tools" hidden>
           <div class="buttons"><button id="photo-reset">Reset shot</button><button id="photo-play">Play</button>
             <button id="photo-compare">Compare photo</button></div>
@@ -69,6 +70,7 @@
       <section>
         <h3>Tifo</h3>
         <div class="buttons" id="tifos"><button data-tifo="">None</button></div>
+        <div id="matchday-flag-assets" hidden></div>
         <div id="tifo-info"></div>
       </section>
       <section class="stats" id="stats"></section>
@@ -89,8 +91,11 @@
       </div>
       <div class="al-body">
         <nav class="al-browser" aria-label="Browse assets">
+          <label for="asset-search">Find a 3D model</label>
+          <input id="asset-search" type="search" placeholder="Name, kind or ID" autocomplete="off" enterkeyhint="go" disabled>
           <label for="asset-kind">Browse by kind</label>
           <select id="asset-kind" disabled><option value="">All kinds</option></select>
+          <small id="asset-match-count" aria-live="polite"></small>
           <ul id="asset-list" aria-label="Matching assets"></ul>
         </nav>
         <div class="al-main">
@@ -104,7 +109,31 @@
               <span id="asset-size"></span>
             </div>
             <p id="asset-notes"></p>
+            <p id="asset-capo-link" hidden><a href="/s/bloomfield/views/capo">See the two banners on the capo platform →</a></p>
+            <p id="asset-rail-link" hidden><a href="/s/bloomfield/views/gate45-base">See this banner on the Gate 4–5 matchday fence →</a></p>
             <p id="asset-wear-link" hidden><a href="/s/bloomfield/views/supporters?crowd=hapoel-home">See this shirt on fans in the front row →</a></p>
+            <div class="al-view-switch" role="group" aria-label="Asset view">
+              <button type="button" id="asset-view-model" aria-controls="asset-model" aria-pressed="true">Simulated asset · 3D</button>
+              <button type="button" id="asset-view-source" aria-controls="asset-reference-panel" aria-pressed="false">Source &amp; artwork</button>
+            </div>
+            <section id="asset-model" aria-label="Interactive simulated asset" hidden>
+              <div id="asset-stage"><span id="asset-model-status" role="status">Loading simulated asset…</span></div>
+              <fieldset id="asset-model-tools" disabled aria-label="3D preview controls">
+                <div class="al-tool-group">
+                  <button type="button" data-move="front">Front</button>
+                  <button type="button" data-move="back">Back</button>
+                  <button type="button" data-move="out" aria-label="Zoom out">−</button>
+                  <button type="button" data-move="in" aria-label="Zoom in">+</button>
+                </div>
+                <label id="asset-wind-label">Wind <input type="range" min="0" max="100" step="1" value="0" id="asset-wind"><output for="asset-wind">0%</output></label>
+                <button type="button" data-move="reset">Reset</button>
+              </fieldset>
+              <button type="button" id="asset-preview-retry" hidden>Retry preview</button>
+              <p class="al-hint">Drag to rotate. Scroll or pinch to zoom.</p>
+              <p id="asset-model-note" class="al-hint"></p>
+            </section>
+            <section id="asset-reference-panel" aria-label="Source and extracted artwork">
+            <small id="asset-source"></small>
             <div class="al-controls">
               <label>Image zoom
                 <select id="asset-zoom">
@@ -121,6 +150,11 @@
               <summary>Inspect the shirt texture template</summary>
               <div id="asset-template"></div>
             </details>
+            <details id="asset-research" hidden>
+              <summary>Reference photographs</summary>
+              <div id="asset-photos" class="al-comparison"></div>
+            </details>
+            </section>
           </article>
         </div>
       </div>

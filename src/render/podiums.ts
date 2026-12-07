@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { StadiumSpec } from '../spec/types';
 import type { Vomitory } from '../geometry/vomitories';
+import { buildStandBanners, type StageRail } from './stand-banners';
+import { capoFrame } from '../geometry/capo-platform';
 
 const concrete = () => new THREE.MeshStandardMaterial({ color: '#aeaba5', roughness: 0.85 });
 const dark = () => new THREE.MeshStandardMaterial({ color: '#0e0e12', roughness: 0.95 });
@@ -61,6 +63,7 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
   const mDark = dark();
   const mMetal = metal();
   const S = spec.structures;
+  const stageRails = new Map<string,StageRail>();
   const inTunnel = (x: number, z: number) =>
     (S.tunnels ?? []).some((t) => x >= Math.min(...t.x) - 1 && x <= Math.max(...t.x) + 1 && z >= Math.min(...t.z) - 1 && z <= Math.max(...t.z) + 1);
 
@@ -167,13 +170,41 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
     bars(-xe, zf, xe, zf);
     bars(-xe, zf, -xe, zf - Math.min(L, 2.4));
     bars(xe, zf, xe, zf - Math.min(L, 2.4));
-    if (stage.banner) {
+    stageRails.set(stage.id, {
+      center: new THREE.Vector3(0, top + rh, zf + .07).applyMatrix4(F),
+      right: new THREE.Vector3(1,0,0).transformDirection(F),
+      width: 2 * xe,
+    });
+    if (stage.banner && !S.standBanners?.some(b => 'stage' in b.mount && b.mount.stage === stage.id)) {
       const bw = w + 0.4;
       const bh = rh + 0.55;
       const tex = labelTexture(stage.banner.text, 1024, Math.round((1024 * bh) / bw), stage.banner.color, stage.banner.background, 'bold 120px Helvetica, Arial');
       const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide });
       kit.add(mat, new THREE.PlaneGeometry(bw, bh), at(F, 0, top + rh - bh / 2, L / 2 + 0.04));
     }
+  }
+
+  for (const p of S.capoPlatforms ?? []) {
+    const c=capoFrame(p,voms);
+    const F=frame(new THREE.Vector3(...c.front),c.facing);
+    const w=p.width/2,d=p.depth,h=p.railHeight;
+    // Narrow independent deck across the gangway; open rear towards the stand.
+    kit.add(mDark,new THREE.BoxGeometry(p.width,.12,d),at(F,0,-.06,-d/2));
+    for (const x of [-w,w]) for (const z of [0,-d]) {
+      kit.add(mMetal,new THREE.BoxGeometry(.045,h+p.deckAboveGangway,.045),at(F,x,(h-p.deckAboveGangway)/2,z));
+    }
+    for (const y of [.08,h]) {
+      kit.add(mMetal,new THREE.BoxGeometry(p.width,.045,.045),at(F,0,y,0));
+      for (const x of [-w,w]) kit.add(mMetal,new THREE.BoxGeometry(.045,.045,d),at(F,x,y,-d/2));
+    }
+    // Side-view photographs show vertical infill between the top tube and
+    // lower rail. The deck underside is hidden: keep its supports simple.
+    for (const x of [-w,w]) for (let k=1;k<6;k++)
+      kit.add(mMetal,new THREE.BoxGeometry(.025,h,.025),at(F,x,h/2,-k*d/6));
+    for (let k=1;k<16;k++)
+      kit.add(mMetal,new THREE.BoxGeometry(.025,h,.025),at(F,-w+k*p.width/16,h/2,0));
+    stageRails.set(p.id,{center:new THREE.Vector3(0,h,.04).applyMatrix4(F),
+      right:new THREE.Vector3(c.right[0],0,c.right[1]),width:p.width});
   }
 
   // ── players' tunnel ──
@@ -253,5 +284,7 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[]) {
   }
 
   kit.build(group);
-  return { group, glazing };
+  const banners = buildStandBanners(S.standBanners ?? [], stageRails, S.supporterFences);
+  group.add(banners.group);
+  return { group, glazing, banners };
 }

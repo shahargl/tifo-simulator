@@ -70,6 +70,16 @@ def extract(src, spec):
         # White is neutral even in a shaded fold; red fibres retain a large chroma difference.
         a = ramp((g + b) / (2 * np.maximum(1, r)), 0.32, 0.94)
         premul = a[:, :, None] * np.array([242, 238, 230])
+    elif mode in ("black-on-red", "white-black-on-red"):
+        # Red cloth and black ink can both be dark in green/blue. Isolate black
+        # by the drop in red-channel reflectance, calibrated for each source.
+        # Only bright, low-chroma pigment can also contribute to the white pass.
+        dark = 1 - ramp(r, *spec["darkRed"])
+        white = (ramp((g + b) / (2 * np.maximum(1, r)), .33, .85) * ramp(np.minimum(g, b), 55, 165)
+                 if mode == "white-black-on-red" else np.zeros_like(dark))
+        dark *= 1 - white
+        a = white + dark
+        premul = white[:, :, None] * np.array([244, 238, 230]) + dark[:, :, None] * np.array([37, 32, 34])
     elif mode in ("red-white-on-black", "white-on-black"):
         # Lift the archival paper-white while preserving the photographed halftones in the skull.
         white = ramp(np.minimum(g, b), 64, 224)

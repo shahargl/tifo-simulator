@@ -25,4 +25,8 @@ asset-sources/web/**/*.jpeg
 asset-sources/web/**/*.png
 asset-sources/web/**/*.webp
 asset-sources/uh-against-the-scum-red/original.png
+asset-sources/*/original.*
+stadiums/*/reference/**/*.jpg
+stadiums/*/reference/**/*.jpeg
+stadiums/*/reference/**/*.png
 stadiums/*/reference/vivenu/

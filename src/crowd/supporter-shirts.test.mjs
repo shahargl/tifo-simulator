@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import {createCanvas, loadImage} from '@napi-rs/canvas';
 import {isSupporterShirt, loadSupporterShirts} from './supporter-shirts.ts';
 import {buildSeatStore} from '../geometry/seatplan.ts';
 import {buildFanGeometry, PART} from './body.ts';
@@ -17,6 +18,32 @@ test('all photographed kits keep their own torso when foreground actors are sele
   assert.equal(new Set(names).size,names.length);
   assert.ok(names.every(isSupporterShirt));
   assert.ok([...plain,'hapoel-home','ultras-tee','unknown-kit','__proto__'].every(id=>!isSupporterShirt(id)));
+});
+
+test('packed prints retain their photographed side, scale and placement',async()=>{
+  const layout=read('./generated/wardrobe.json');
+  const sheet=await loadImage(readFileSync(new URL('./generated/wardrobe.png',import.meta.url)));
+  const w=sheet.width/layout.cols,h=sheet.height/layout.rows,ctx=createCanvas(w,h).getContext('2d');
+  function print(id){
+    const tile=layout.tiles[id].first;
+    ctx.drawImage(sheet,(tile%layout.cols)*w,Math.floor(tile/layout.cols)*h,w,h,0,0,w,h);
+    const rgb=ctx.getImageData(0,0,w,h).data;
+    const base=Buffer.from(catalog.find(s=>s.id===id).sleeveColor.slice(1),'hex');
+    const front=[],back=[];
+    // Exclude the knit collar and hem. The centre half of the wrap is the
+    // chest; the other two quarters meet at the centre of the back.
+    for(let y=Math.ceil(.10*h);y<.88*h;y++)for(let x=0;x<w;x++){
+      const i=4*(w*y+x);
+      if(base.some((c,j)=>Math.abs(rgb[i+j]-c)>45))(x>=w/4&&x<3*w/4?front:back).push(x/w);
+    }
+    return {front,back};
+  }
+  const graffiti=print('uh-shop-graffiti-red');
+  assert.ok(graffiti.front.length>0 && graffiti.front.every(u=>u>.55 && u<.66),'small left-chest badge');
+  assert.ok(graffiti.back.length>5*graffiti.front.length,'the large wordmark belongs on the reverse');
+  const portrait=print('uh-archive-2006-2007-che-red');
+  assert.ok(portrait.front.length>500 && portrait.front.some(u=>u<.48) && portrait.front.some(u=>u>.52));
+  assert.equal(portrait.back.length,0,'no photographed reverse');
 });
 
 test('a missing garment falls back independently; plain fabric is drawn before any artwork',async t=>{

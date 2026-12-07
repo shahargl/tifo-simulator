@@ -15,6 +15,7 @@ import path from 'node:path';
 import type { StadiumSpec } from '../src/spec/types';
 import { buildSeatStore, seatId, type SeatPlanFile } from '../src/geometry/seatplan';
 import { detectVomitories } from '../src/geometry/vomitories';
+import { capoFrame } from '../src/geometry/capo-platform';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const id = process.argv[2] ?? 'bloomfield';
@@ -39,6 +40,10 @@ const obstacles = (spec.structures.stages ?? []).flatMap((st) => {
   ]);
   return [{ id: st.id, kind: 'stage', footprint: corners, top: r2(v.roofY + st.railHeight) }];
 });
+for (const stage of spec.structures.capoPlatforms ?? []) {
+  const c=capoFrame(stage,voms);
+  obstacles.push({id:stage.id,kind:'stage',footprint:c.footprint.map(p=>p.map(r2)),top:r2(c.top)});
+}
 
 const out = {
   stadium: id,
