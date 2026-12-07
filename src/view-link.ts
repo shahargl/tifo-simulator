@@ -50,7 +50,8 @@ export function viewURL(origin: string, v: ViewLink): URL {
   if (v.crowd) q.set('crowd', v.crowd);
   if (v.pose) q.set('pose', v.pose.map(n => Number(n.toFixed(5))).join(','));
   if (v.time !== undefined && validTime(v.time)) q.set('t', String(Number(v.time.toFixed(4))));
-  if (v.cam === 'photo' && v.playing) q.set('play', '1');
+  // the photo's playback, or a tifo's show (src/tifo/render.ts player) running from the start
+  if (v.playing && (v.cam === 'photo' || v.tifo)) q.set('play', '1');
   if (v.clean) q.set('ui', '0');
   if (v.railStudy) q.set('railStudy','1');
   return url;

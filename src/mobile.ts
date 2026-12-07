@@ -27,12 +27,7 @@ const groups: Group[] = [
     id: 'tifo',
     label: 'Tifo',
     empty: 'None',
-    picks: () => {
-      // a tifo that plays (main.ts #tifo-play): its Play/Pause first, never the tab's label
-      const play = $<HTMLButtonElement>('#tifo-play');
-      const label = play?.textContent === 'Pause' ? 'Pause the show' : play?.textContent === 'Play again' ? 'Play the show again' : 'Play the show';
-      return [...(play ? [{ el: play, label, on: false }] : []), ...$$('#tifos button').map(titled)];
-    },
+    picks: () => $$('#tifos button').map(titled),
   },
   {
     id: 'view',
@@ -125,6 +120,18 @@ function render() {
       const s = document.createElement('span');
       s.textContent = tifo.label;
       title.append(s);
+    }
+    // a tifo that plays: main.ts's Play beside the name, its state mirrored
+    const play = $<HTMLButtonElement>('#tifo-play');
+    if (play) {
+      const state = play.dataset.state ?? 'ready';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `dock-play ${state}`;
+      b.textContent = state === 'playing' ? '❚❚' : state === 'ended' ? '↻' : '▶';
+      b.setAttribute('aria-label', state === 'playing' ? 'Pause the show' : state === 'ended' ? 'Play the show again' : 'Play the show');
+      b.onclick = () => play.click();
+      title.prepend(b);
     }
   }
   const g = groups.find((x) => x.id === open);

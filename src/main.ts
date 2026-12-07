@@ -11,7 +11,7 @@ import { capoFrame } from './geometry/capo-platform';
 import { capoPair } from './crowd/capo-pair';
 import { buildSurroundings, createStage, type LightMode, type NavMode } from './render/scene';
 import { buildCameraBounds } from './render/camera-bounds';
-import { buildTifo, loadTifo, type TifoView } from './tifo/render';
+import { buildTifo, loadTifo, type TifoView, type TifoPlayer } from './tifo/render';
 import type { TifoIndexEntry } from './tifo/types';
 import { buildCrowd, type CrowdLayer } from './crowd/layer';
 import { loadWardrobe } from './crowd/baked-wardrobe';
@@ -161,11 +161,16 @@ async function main() {
   function sharedURL(clean: boolean, snapshot: boolean) {
     const p = orbit();
     const custom = !presetOrbit || p.some((n, i) => Math.abs(n-presetOrbit![i]) > .00005);
+    // a show that is playing, or has played through, links as play=1: the opener watches it run
+    // from the start. Paused partway, the link holds that moment (t=); at rest it needs neither.
+    const show = tifoView?.player;
+    const showRuns = !!show && (show.playing() || show.time() >= show.show.end);
+    const showAt = show && !showRuns && show.time() !== show.show.rest ? Math.round(show.time() * 10) / 10 : undefined;
     return viewURL(location.origin, {
       stadium: STADIUM, cam: activeCam, tifo: currentTifo, light: lightMode, mode: seatMode, crowd: crowdId,
       pose: custom ? p : undefined,
-      time: photo?.active ? photo.time : tifoView?.player ? Math.round(tifoView.player.time() * 10) / 10 : snapshot ? lastShowTime : undefined,
-      playing: !!photo?.playing, clean, railStudy:railStudy.checked,
+      time: photo?.active ? photo.time : show ? showAt : snapshot ? lastShowTime : undefined,
+      playing: !!photo?.playing || showRuns, clean, railStudy:railStudy.checked,
     });
   }
   function replaceAddress(url: URL) {
@@ -194,7 +199,7 @@ async function main() {
   // flag artwork opens from the inspector of a fan carrying it, not from the panel
   const flagNames=new Map(matchFlags.map(f=>[f.asset,f.name]));
   let crowdId = 'none';
-  let crowdRequest=0,tifoRequest=0,showSeeked=false;
+  let crowdRequest=0,tifoRequest=0,showSeeked=false,autoPlay:TifoPlayer|undefined;
   let baseFans: Fan[] = [];
   let ordinaryFans: Fan[] = [];
   async function applyCrowd(id: string) {
@@ -277,6 +282,10 @@ async function main() {
   // ── tifos: tifos/index.json lists every tifo directory (the vite plugin writes it) ──
   const tifoBox = document.getElementById('tifos')!;
   const tifoInfo = document.getElementById('tifo-info')!;
+  const showBar = document.createElement('div');
+  showBar.id = 'show-bar';
+  showBar.hidden = true;
+  document.body.append(showBar);
   setOn('tifos','tifo','');
   let videoCam: CameraPreset | null = null;
   async function applyTifo(id: string, fillEmpty = true) {
@@ -293,6 +302,8 @@ async function main() {
     }
     videoCam = null;
     tifoInfo.innerHTML = '';
+    showBar.replaceChildren();
+    showBar.hidden = true;
     setOn('tifos', 'tifo', id);
     if (id===STREAMERS && STADIUM==='bloomfield') {
       const loading=streamerLoad=new AbortController();
@@ -339,26 +350,41 @@ async function main() {
         videoCam = { id: 'video', label: 'Video camera', pos, target: tgt, fov: sol.vfovDeg };
       }
       const m = t.spec.match;
+      if (tifoView.player) {
+        // a tifo that plays: its name and Play float over the stadium, not down in the panel
+        // (phones put the same Play in their title chip, src/mobile.ts)
+        showBar.innerHTML = `<div class="show-name"><b dir="rtl">${t.spec.title.he ?? ''}</b><span>${t.spec.title.en}</span></div>
+          <button id="tifo-play" class="tifo-play" type="button"></button>
+          <button id="tifo-reset" class="tifo-reset" type="button" title="Back to the start" aria-label="Back to the start">↺</button>`;
+        showBar.hidden = cleanView;
+      }
       tifoInfo.innerHTML = `<div class="tifo-title">${t.spec.title.he ?? ''} <span>${t.spec.title.en}</span></div>
         <div class="row"><span>By</span><b>${t.spec.by ?? '—'}</b></div>
         ${m ? `<div class="row"><span>Match</span><b>${m.home} – ${m.away} ${m.score ?? ''}</b></div>` : ''}
         <div class="row"><span>Stand</span><b>${t.spec.stands.map((s) => spec.stands[s].name.en).join(', ')}</b></div>
-        ${tifoView.player ? '<div class="buttons tifo-show"><button id="tifo-play">Play</button><button id="tifo-reset">Reset</button></div>' : ''}
         ${videoCam ? '<button id="tifo-cam">View from the video camera</button>' : ''}`;
       document.getElementById('tifo-cam')?.addEventListener('click', () => videoCam && flyTo(videoCam));
       const player = tifoView.player;
       if (player) {
-        // a link's time (t=) is the show clock: the display as it stood then, paused
-        if (initial.time !== undefined && !showSeeked) player.seek(initial.time);
+        // a link's time (t=) is the show clock: the display as it stood then, paused; play=1 runs
+        // the show once the stadium is up
+        if (!showSeeked) {
+          if (initial.time !== undefined) player.seek(initial.time);
+          if (initial.playing) autoPlay = player;
+        }
         showSeeked = true;
         const play = document.getElementById('tifo-play')!;
+        const reset = document.getElementById('tifo-reset')!;
         const label = () => {
-          play.textContent = player.playing() ? 'Pause' : player.time() >= player.show.end ? 'Play again' : 'Play';
-          play.classList.toggle('on', player.playing());
+          const state = player.playing() ? 'playing' : player.time() >= player.show.end ? 'ended' : 'ready';
+          play.dataset.state = state; // src/mobile.ts reads it
+          play.textContent = state === 'playing' ? '❚❚ Pause' : state === 'ended' ? '↻ Play again' : '▶ Play';
+          play.classList.toggle('on', state === 'playing');
+          reset.hidden = player.time() === player.show.rest;
         };
         player.onChange = () => { label(); queueLink(); };
         play.onclick = () => (player.playing() ? player.pause() : player.play());
-        document.getElementById('tifo-reset')!.onclick = () => player.reset();
+        reset.onclick = () => player.reset();
         label();
       }
     }
@@ -529,7 +555,7 @@ async function main() {
     panel.remove();
     window.addEventListener('keydown',e=>{
       if(e.key!=='Escape' || !cleanView)return;
-      document.body.insertBefore(panel,insp);cleanView=false;
+      document.body.insertBefore(panel,insp);cleanView=false;showBar.hidden=!tifoView?.player;
       replaceAddress(sharedURL(false,true));
       share.focus({preventScroll:true});
     });
@@ -593,6 +619,10 @@ async function main() {
     if (++frames === 3) {
       linksReady=true;
       loaded();
+      // let the loading screen fade and the display be seen at rest before it plays
+      const p = autoPlay;
+      autoPlay = undefined;
+      if (p) setTimeout(() => { if (tifoView?.player === p && !p.playing()) p.play(); }, 1500);
       (window as unknown as { __ready: boolean }).__ready = true;
     }
   });

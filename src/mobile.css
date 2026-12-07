@@ -1,6 +1,8 @@
 /* Phones: the stadium needs the width, so they're landscape-only, and the desktop panel gives way to a
    bottom dock of the main choices (src/mobile.ts). Tablets and desktops are unaffected. */
 #rotate, #fullscreen, #dock, #dock-sheet, #dock-title { display: none; }
+/* phones put Play in the title chip instead of main.ts's show bar */
+@media (pointer: coarse) and (max-height: 540px), (orientation: portrait) and (pointer: coarse) and (max-width: 600px) { #show-bar { display: none !important; } }
 #fullscreen[hidden], #dock[hidden], #dock-sheet[hidden], #dock-title[hidden] { display: none !important; }
 
 /* ── a phone held upright: ask for landscape ── */
@@ -77,6 +79,12 @@
   }
   #dock-title b { font-size: 14px; font-weight: 650; }
   #dock-title span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+  #dock-title .dock-play {
+    pointer-events: auto; align-self: center; flex: none; display: grid; place-content: center; width: 32px; height: 32px;
+    margin: -3px 2px -3px -5px; padding: 0; border: 0; border-radius: 50%; background: #e0303a; color: #fff;
+    font: 650 13px/1 inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 10px #e0303a66;
+  }
+  #dock-title .dock-play.playing { background: #ffffff26; box-shadow: none; }
 
   #fullscreen {
     display: grid; place-content: center; position: fixed; z-index: 6; top: var(--edge-t); right: var(--edge-r);
