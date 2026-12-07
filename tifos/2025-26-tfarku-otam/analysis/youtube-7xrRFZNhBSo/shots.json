@@ -1,0 +1,93 @@
+{
+ "video": "youtube-7xrRFZNhBSo.webm",
+ "fps": 29.97002997002997,
+ "start": 0,
+ "end": 67.20046666666667,
+ "sampleFps": 1.0,
+ "shots": [
+  {
+   "start": 0,
+   "end": 7.41,
+   "frames": 8,
+   "representative": "t0004.00.jpg"
+  },
+  {
+   "start": 7.41,
+   "end": 7.67,
+   "frames": 0,
+   "representative": null
+  },
+  {
+   "start": 7.67,
+   "end": 10.68,
+   "frames": 3,
+   "representative": "t0009.01.jpg"
+  },
+  {
+   "start": 10.68,
+   "end": 10.81,
+   "frames": 0,
+   "representative": null
+  },
+  {
+   "start": 10.81,
+   "end": 12.61,
+   "frames": 2,
+   "representative": "t0012.01.jpg"
+  },
+  {
+   "start": 12.61,
+   "end": 12.88,
+   "frames": 0,
+   "representative": null
+  },
+  {
+   "start": 12.88,
+   "end": 19.55,
+   "frames": 7,
+   "representative": "t0016.02.jpg"
+  },
+  {
+   "start": 19.55,
+   "end": 20.75,
+   "frames": 1,
+   "representative": "t0020.02.jpg"
+  },
+  {
+   "start": 20.75,
+   "end": 24.12,
+   "frames": 4,
+   "representative": "t0023.02.jpg"
+  },
+  {
+   "start": 24.12,
+   "end": 26.36,
+   "frames": 2,
+   "representative": "t0026.03.jpg"
+  },
+  {
+   "start": 26.36,
+   "end": 28.03,
+   "frames": 1,
+   "representative": "t0027.03.jpg"
+  },
+  {
+   "start": 28.03,
+   "end": 37.1,
+   "frames": 10,
+   "representative": "t0033.00.jpg"
+  },
+  {
+   "start": 37.1,
+   "end": 42.84,
+   "frames": 5,
+   "representative": "t0040.01.jpg"
+  },
+  {
+   "start": 42.84,
+   "end": 67.13,
+   "frames": 25,
+   "representative": "t0055.02.jpg"
+  }
+ ]
+}

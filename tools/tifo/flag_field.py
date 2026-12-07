@@ -36,7 +36,8 @@ Config, tifo.json analysis.flagField:
               "notFlags": [[[u, v], …]]}],   # optional: frame polygons not to sample (a lit wall behind the top rows)
    "sheets": ["figure"],                     # optional: the sheets up during these shots (default: every mesh)
    "coveredBy": ["figure-lowered"],          # optional: the sheets that cover seats in the seat map (default: sheets)
-   "darkFlag": {"id": "black", "gap": 0.5}}  # optional
+   "darkFlag": {"id": "black", "gap": 0.5},  # optional
+   "coverUnder": true}                       # optional: also cover seats under a sheet laid over the rake
 A sheet's moveTo mesh (a curtain let down during the show) counts as a sheet too, named after its file
 (design/devil-lowered.mesh.json → devil-lowered). "coveredBy" names the sheets that cover seats in the
 seat map: a show that ends with the curtain down covers only by the lowered one, so the seats it
@@ -207,9 +208,43 @@ def mesh_silhouette(mesh, cam, size, dilate=5):
     return m > 0
 
 
-def covered_from_pitch(mesh, P, h):
+def covered_from_pitch(mesh, P, h, under=False):
     """Seats right behind a sheet: their flag (h above the tread), moved straight out through the
-    sheet's plane toward the pitch, lands on the sheet."""
+    sheet's plane toward the pitch, lands on the sheet (a sheet hung in front of the stand); with
+    `under`, also seats under it (a sheet carried over the rake, whose plane fit can fall on either
+    side of the fans): the sheet straight above their flag, within a few metres."""
+    hit = covered_behind(mesh, P, h)
+    return hit | covered_under(mesh, P, h) if under else hit
+
+
+def covered_under(mesh, P, h, res=0.1):
+    """Seats with the sheet straight above their flag: rasterised in plan (10 cm), its height kept."""
+    V = np.array(mesh["positions"], float).reshape(-1, 3)
+    tri = np.array(mesh["indices"], int).reshape(-1, 3)
+    lo = V[:, [0, 2]].min(0) - 0.5
+    W, H = (np.ceil((V[:, [0, 2]].max(0) + 0.5 - lo) / res)).astype(int) + 1
+    top = np.full((H, W), -np.inf, np.float32)
+    for t in tri:
+        q = np.round((V[t][:, [0, 2]] - lo) / res * 4).astype(np.int32)
+        m = np.zeros((H, W), np.uint8)
+        x0, y0 = (q.min(0) >> 2) - 1
+        x1, y1 = (q.max(0) >> 2) + 2
+        x0, y0 = max(x0, 0), max(y0, 0)
+        sub = np.zeros((y1 - y0, x1 - x0), np.uint8)
+        cv2.fillPoly(sub, [q - [x0 * 4, y0 * 4]], 1, shift=2)
+        if not sub.any():
+            continue
+        win = top[y0:y1, x0:x1]
+        np.maximum(win, np.where(sub[: win.shape[0], : win.shape[1]] > 0, V[t][:, 1].mean(), -np.inf), out=win)
+    ij = np.round((P[:, [0, 2]] - lo) / res).astype(int)
+    ins = (ij[:, 0] >= 0) & (ij[:, 1] >= 0) & (ij[:, 0] < W) & (ij[:, 1] < H)
+    y = np.full(len(P), -np.inf)
+    y[ins] = top[ij[ins, 1], ij[ins, 0]]
+    gap = y - (P[:, 1] + h)
+    return (gap > -0.5) & (gap < 3.0)
+
+
+def covered_behind(mesh, P, h):
     V = np.array(mesh["positions"], float).reshape(-1, 3)
     c = V.mean(0)
     _, _, vt = np.linalg.svd(V - c, full_matrices=False)
@@ -367,7 +402,7 @@ def run(a, tdir, tifo, cfg, multi):
             mt = el["moveTo"]["mesh"]
             all_meshes[os.path.basename(mt).removesuffix(".mesh.json")] = load_mesh(os.path.join(tdir, mt))
     meshes = {k: m for k, m in all_meshes.items() if k in cfg.get("sheets", all_meshes)}
-    covered = {eid: covered_from_pitch(all_meshes[eid], P, h) for eid in cfg.get("coveredBy", meshes)}
+    covered = {eid: covered_from_pitch(all_meshes[eid], P, h, cfg.get("coverUnder", False)) for eid in cfg.get("coveredBy", meshes)}
     cov_any = np.zeros(n, bool)
     for c in covered.values():
         cov_any |= c

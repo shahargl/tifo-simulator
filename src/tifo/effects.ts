@@ -1,11 +1,15 @@
 /**
  * The parts of a tifo that aren't cloth on a measured mesh: streamers passed down the stand, hand
- * flares, and smoke. Each is placed from the spec in stand terms (rows, entrances), so a new tifo
+ * flares, smoke, and fireworks. Each is placed from the spec in stand terms (rows, entrances), so a new tifo
  * needs data, not code:
  *
  *   streamers  { rows: [front, back], span: {fromEntrance, toEntrance}, strip: {widthM, gapM, heldM, hangM}, colors }
  *   pyro       { placement: {row, fromEntrance, toEntrance, count, heldM}, colors: [flare] }
- *   smoke      { region: {rows, fromEntrance, toEntrance}, density, riseMps, litBy: [pyro ids], colors: [smoke] }
+ *   smoke      { region: {rows, fromEntrance, toEntrance, blocks}, density, scale, riseM, litBy: [pyro ids], colors: [smoke] }
+ *   fireworks  { fireworks: {shells: [{t, color, style}], heightM, radiusM, alongM, behindM}, colors }
+ *
+ * Each sits in `stand` (default the tifo's first); the side stands, with few entrances the seat plan
+ * places, are addressed by block.
  *
  * Billboards (flares, smoke) live on FX_LAYER: drawn after the AO pass, depth-tested in their own
  * shaders with a soft fade (render/fx-layer.ts). The streamers are real geometry and take AO.
@@ -14,7 +18,7 @@ import * as THREE from 'three';
 import type { SeatStore } from '../geometry/seatplan';
 import type { Vomitory } from '../geometry/vomitories';
 import type { StandSide } from '../spec/types';
-import type { TifoElement, TifoSpan, TifoSpec } from './types';
+import type { TifoElement, TifoSpec, TifoWhere } from './types';
 import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer';
 
 export interface TifoEffects {
@@ -98,22 +102,26 @@ function mulberry32(a: number) {
   };
 }
 
-/** Lateral range between two entrances (their vomitory mouths), or null if either is unknown. */
-function spanRange(span: TifoSpan | undefined, voms: Vomitory[], stand: StandSide, f: StandFrame): [number, number] | null {
-  if (!span) return null;
+/** Lateral range between two entrances (their vomitory mouths), or null if none is given or either
+ * is unknown. */
+function spanRange(span: TifoWhere | undefined, voms: Vomitory[], stand: StandSide, f: StandFrame): [number, number] | null {
+  if (!span?.fromEntrance || !span.toEntrance) return null;
+  const from = span.fromEntrance, to = span.toEntrance;
   const at = (e: string) => voms.filter((v) => v.stand === stand && v.entrance === e).map((v) => v.mouth[f.lat]);
-  const s = [...at(span.fromEntrance), ...at(span.toEntrance)];
-  if (!at(span.fromEntrance).length || !at(span.toEntrance).length) {
-    console.warn(`tifo: entrance span ${span.fromEntrance}–${span.toEntrance} not found in the ${stand} stand`);
+  const s = [...at(from), ...at(to)];
+  if (!at(from).length || !at(to).length) {
+    console.warn(`tifo: entrance span ${from}–${to} not found in the ${stand} stand`);
     return null;
   }
   return [Math.min(...s), Math.max(...s)];
 }
 
-function seatsWhere(store: SeatStore, stand: StandSide, f: StandFrame, rows: [number, number] | null, range: [number, number] | null) {
+function seatsWhere(store: SeatStore, stand: StandSide, f: StandFrame, rows: [number, number] | null, range: [number, number] | null, blocks?: string[]) {
   const out: number[] = [];
+  const inBlock = blocks?.length ? new Set(blocks) : null;
   for (let i = 0; i < store.count; i++) {
     if (store.stand[i] !== stand) continue;
+    if (inBlock && !inBlock.has(store.sections[store.section[i]].name)) continue;
     const r = parseInt(store.row[i], 10);
     if (rows && !(r >= rows[0] && r <= rows[1])) continue;
     const s = store.position[3 * i + f.lat];
@@ -455,7 +463,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   if (!pl) return null;
   const f = frameOf(stand);
   const range = spanRange(pl, voms, stand, f);
-  const seats = seatsWhere(store, stand, f, [pl.row, pl.row], range).sort(
+  const seats = seatsWhere(store, stand, f, [pl.row, pl.row], range, pl.blocks).sort(
     (a, b) => store.position[3 * a + f.lat] - store.position[3 * b + f.lat],
   );
   if (!seats.length) return null;
@@ -478,9 +486,10 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / pl.count) * seats.length))];
     const fx = store.facing[2 * i];
     const fz = store.facing[2 * i + 1];
-    // held up at arm's length, a little in front of the holder
+    // held up at arm's length, a little in front of the holder; or thrown out onto the pitch
+    const out_ = pl.forwardM ?? 0.3;
     flares.push({
-      pos: new THREE.Vector3(store.position[3 * i] + fx * 0.3, store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * 0.3),
+      pos: new THREE.Vector3(store.position[3 * i] + fx * out_, pl.forwardM ? held : store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * out_),
       ignite: cutIn ? el.from! : dissolveIn ? el.from! - IGNITE_S / 2 : el.alreadyLit ? -SHOW_ALL : ign0 + 2 * rnd(),
       out,
       burning: !!el.alreadyLit,
@@ -493,7 +502,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   g.setAttribute('aIgnite', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.ignite)), 1));
   g.setAttribute('aOut', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.out)), 1));
   const uniforms = {
-    ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 },
+    ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: pl.sizeM ?? 1.3 }, uColor: { value: color }, uGain: { value: 1 },
     uFlareUp: { value: el.alreadyLit ? 0 : 0.4 }, uInS: { value: inS }, uOutS: { value: outS },
   };
   const mat = new THREE.ShaderMaterial({
@@ -519,6 +528,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     light.userData.out = grp.map((q) => q.out);
     lights.push(light);
   }
+  const glare = (pl.sizeM ?? 1.3) / 1.3;
   let night = true;
   return {
     mesh,
@@ -533,7 +543,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
         const outs = l.userData.out as number[];
         const lit = (l.userData.ignite as number[]).reduce(
           (a, g, j) => a + THREE.MathUtils.clamp((show - g) / inS, 0, 1) * THREE.MathUtils.clamp((outs[j] - show) / outS, 0, 1), 0);
-        l.intensity = (night ? 45 : 12) * lit * fl;
+        l.intensity = (night ? 45 : 12) * glare * lit * fl;
       });
     },
     setNight(n: boolean) {
@@ -554,8 +564,11 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const rg = el.region;
   const f = frameOf(stand);
   const range = spanRange(rg, voms, stand, f);
-  const seats = seatsWhere(store, stand, f, rg?.rows ?? null, range);
-  if (!seats.length && !flares.length) return null;
+  const seats = seatsWhere(store, stand, f, rg?.rows ?? null, range, rg?.blocks);
+  if (!seats.length && !flares.length) {
+    console.warn(`tifo: smoke ${el.id} has no seats in the ${stand} stand and no flares`);
+    return null;
+  }
   const density = el.density ?? 0.6;
   const rnd = mulberry32(23 + el.id.length);
   // sources: the flares, plus smoke pots on random seats of the region
@@ -568,7 +581,8 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const presence = presenceOf(spec, el);
   const riseOf = (deflt: number) => (el.riseM ? el.riseM * (0.8 + 0.4 * rnd()) : deflt);
   // a plume widens as it climbs: one sent higher than the usual ~11 m spreads in proportion
-  const widen = Math.max(1, (el.riseM ?? 11) / 11);
+  const scale = el.scale ?? 1;
+  const widen = Math.max(1, (el.riseM ?? 11) / 11) * scale;
   const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number }[] = flares.map((q) => ({
     p: q.pos.clone(), seed: rnd(), h: riseOf(8 + 5 * rnd()), strength: 0.32, ignite: q.burning ? -SHOW_ALL : Math.max(q.ignite, ign),
   }));
@@ -576,7 +590,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
     const i = seats[Math.floor(rnd() * seats.length)];
     const fw = rg?.forwardM ?? 0; // pots set down in front of the seats (the walkway, the front wall)
     src.push({
-      p: new THREE.Vector3(store.position[3 * i] + store.facing[2 * i] * fw, store.position[3 * i + 1] + 1.4, store.position[3 * i + 2] + store.facing[2 * i + 1] * fw),
+      p: new THREE.Vector3(store.position[3 * i] + store.facing[2 * i] * fw, rg?.ground ? 0.5 : store.position[3 * i + 1] + 1.4, store.position[3 * i + 2] + store.facing[2 * i + 1] * fw),
       seed: rnd(), h: riseOf(9 + 5 * rnd()), strength: 1, ignite: el.alreadyLit ? ign : ign + 3 * rnd(),
     });
   }
@@ -589,7 +603,14 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const glowK = 1 / (2 * glowR * glowR);
   // per puff constants
   const heading = new Float32Array(n), spread = new Float32Array(n), rot0 = new Float32Array(n), spin = new Float32Array(n), variant = new Float32Array(n);
+  // a share of a heavy cloud rolls out low (el.hug): those puffs barely rise and spread further
+  const lift = new Float32Array(n).fill(1), roll = new Float32Array(n).fill(1);
+  const hug = el.hug ?? 0;
   for (let k = 0; k < n; k++) {
+    if (hug > 0 && rnd() < hug) {
+      lift[k] = 0.05 + 0.25 * rnd();
+      roll[k] = 1.6;
+    }
     heading[k] = rnd() * Math.PI * 2;
     spread[k] = 0.2 + 0.35 * rnd();
     rot0[k] = rnd() * Math.PI * 2;
@@ -635,8 +656,8 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
       for (let j = 0; j < M; j++) {
         const k = e * M + j;
         const age = (((t / LIFE + j / M + s.seed) % 1) + 1) % 1 * LIFE;
-        const rise = s.h * (1 - Math.exp(-age / TAU));
-        const r = spread[k] * Math.sqrt(age) * 1.4 * widen;
+        const rise = s.h * lift[k] * (1 - Math.exp(-age / TAU));
+        const r = spread[k] * Math.sqrt(age) * 1.4 * widen * roll[k];
         const x = s.p.x + Math.cos(heading[k]) * r + wind.x * age;
         const y = s.p.y + rise + wind.y * age;
         const z = s.p.z + Math.sin(heading[k]) * r + wind.z * age;
@@ -645,7 +666,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
         for (const q of flares) glow += Math.exp(-((q.pos.x - x) ** 2 + (q.pos.y - y) ** 2 + (q.pos.z - z) ** 2) * glowK);
         const fadeIn = THREE.MathUtils.smoothstep(age, 0, 0.7);
         const fadeOut = 1 - THREE.MathUtils.smoothstep(age, LIFE * 0.55, LIFE);
-        D[4 * k] = 1.9 + 1.2 * Math.sqrt(age); // size grows as it spreads
+        D[4 * k] = (1.9 + 1.2 * Math.sqrt(age)) * scale; // size grows as it spreads
         D[4 * k + 1] = age > burning ? 0 : (Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut * here) / (1 + 0.05 * age);
         D[4 * k + 2] = Math.min(1.5, glow);
         D[4 * k + 3] = rot0[k] + spin[k] * age;
@@ -694,33 +715,221 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   };
 }
 
+// ── fireworks: aerial shells, launched from behind the stand, bursting over it ──
+const FW_VS = /* glsl */ `
+  uniform float uShow;
+  uniform float uGravity;
+  attribute vec4 aShell;    // launch time, burst time, star life (s), style (0 peony, 1 crackle, 2 trail)
+  attribute vec3 aLaunch;
+  attribute vec3 aBurst;
+  attribute vec4 aStar;     // where drag stops it, from the burst (m), seed
+  attribute vec3 aColor;
+  varying vec2 vUv;
+  varying vec3 vColor;
+  varying float vBright;
+  varying float vStyle;
+  // a star's position at age s after the burst: thrown out fast, slowed by drag, falling
+  vec3 starAt(float age) {
+    float tau = aShell.w > 0.5 ? 0.45 : 0.32;
+    float out_ = 1.0 - exp(-age / tau);
+    return aBurst + aStar.xyz * out_ - vec3(0.0, uGravity * (age - tau * out_) * 0.9, 0.0);
+  }
+  vec3 shellAt(float t) {
+    // the shell climbs fast and slows toward its burst height
+    float k = clamp((t - aShell.x) / max(0.05, aShell.y - aShell.x), 0.0, 1.0);
+    float e = 1.0 - (1.0 - k) * (1.0 - k);
+    return mix(aLaunch, aBurst, e);
+  }
+  void main() {
+    float style = aShell.w;
+    vStyle = style;
+    vColor = aColor;
+    vec3 a, b;
+    float bright, width;
+    if (style > 1.5) {
+      // the rising shell: a short spark tail, from launch to burst
+      float t = uShow;
+      bright = step(aShell.x, t) * step(t, aShell.y);
+      a = shellAt(t);
+      b = shellAt(t - 0.09);
+      width = 0.35;
+    } else {
+      float age = uShow - aShell.y;
+      float life = aShell.z * (0.75 + 0.5 * fract(aStar.w * 7.31));
+      float alive = step(0.0, age) * step(age, life);
+      // bright at the burst, then burning down; crackle sparks twinkle and pop on late
+      bright = alive * (1.0 - smoothstep(life * 0.45, life, age)) * (1.0 + 2.5 * exp(-age * 9.0));
+      if (style > 0.5) {
+        bright *= step(0.35 + 0.5 * fract(aStar.w * 3.7), age / life + 0.35) * (0.4 + 0.6 * step(0.5, fract(age * 14.0 + aStar.w * 9.0)));
+      }
+      a = starAt(age);
+      // the camera's exposure draws a moving star as a streak behind it
+      b = starAt(max(0.0, age - (style > 0.5 ? 0.02 : 0.07)));
+      width = style > 0.5 ? 0.22 : 0.3;
+    }
+    vBright = bright;
+    vec4 ma = modelViewMatrix * vec4(a, 1.0);
+    vec4 mb = modelViewMatrix * vec4(b, 1.0);
+    vec2 d = ma.xy - mb.xy;
+    float len = length(d);
+    vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
+    vec2 perp = vec2(-dir.y, dir.x);
+    // position.x: -0.5 tail → 0.5 head (padded by the star's width), position.y: across
+    vec4 mv = mix(mb, ma, position.x + 0.5);
+    mv.xy += dir * position.x * width * 2.0 + perp * position.y * width * 2.0;
+    gl_Position = bright > 0.0 ? projectionMatrix * mv : vec4(2.0, 2.0, 2.0, 1.0);
+    vUv = uv;
+  }`;
+const FW_FS = /* glsl */ `
+  ${FX_DEPTH_GLSL}
+  uniform float uGain;
+  varying vec2 vUv;
+  varying vec3 vColor;
+  varying float vBright;
+  varying float vStyle;
+  void main() {
+    float across = abs(vUv.y - 0.5) * 2.0;
+    float along = vUv.x;                     // 0 tail, 1 head
+    float core = exp(-across * across * 10.0);
+    float tail = vStyle > 1.5 ? along : mix(0.25, 1.0, along);
+    vec3 c = mix(vColor, vec3(1.0, 0.96, 0.88), core * 0.55) * core * tail * vBright * uGain * 2.2;
+    c *= fxSoft(1.5);
+    if (max(c.r, max(c.g, c.b)) < 0.004) discard;
+    gl_FragColor = vec4(c, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+/**
+ * Aerial shells (kind `fireworks`): each listed shell rises from behind the stand and bursts at its
+ * time on the show clock, somewhere in the measured height and lateral range (seeded, so the same
+ * every time), into a sphere of streaking stars (peony) or a cloud of twinkling sparks (crackle).
+ * Positions are a function of the show clock in the vertex shader. Without a show they repeat.
+ * One light flashes at the latest burst, so the stand under it lights up with each.
+ */
+function buildFireworks(store: SeatStore, spec: TifoSpec, el: TifoElement, stand: StandSide) {
+  const fw = el.fireworks;
+  if (!fw?.shells.length) return null;
+  const f = frameOf(stand);
+  // the stand's back: its deepest seat
+  let back = -Infinity;
+  for (let i = 0; i < store.count; i++) if (store.stand[i] === stand) back = Math.max(back, depthOf(f, store.position, 3 * i));
+  const behind = back + (fw.behindM ?? 6);
+  const rnd = mulberry32(97 + el.id.length * 31);
+  const colorOf = (id: string | undefined, k: number) => {
+    const ids = el.colors?.length ? el.colors : ['flare'];
+    const pid = id ?? ids[k % ids.length];
+    return new THREE.Color(spec.palette.find((p) => p.id === pid)?.color ?? '#ffcf7a');
+  };
+  const STARS = 72, CRACKLE = 140;
+  const rows: { shell: number[]; launch: number[]; burst: number[]; star: number[]; color: number[] }[] = [];
+  const bursts: { t: number; pos: THREE.Vector3; color: THREE.Color }[] = [];
+  fw.shells.forEach((sh, k) => {
+    const style = sh.style === 'crackle' ? 1 : 0;
+    const h = fw.heightM[0] + (fw.heightM[1] - fw.heightM[0]) * rnd();
+    const s = fw.alongM[0] + (fw.alongM[1] - fw.alongM[0]) * rnd();
+    const R = fw.radiusM[0] + (fw.radiusM[1] - fw.radiusM[0]) * rnd();
+    const burst = [0, 0, 0], launch = [0, 0, 0];
+    world(f, behind - 4 + 8 * rnd(), h, s, burst, 0);
+    world(f, behind, 2, s + (rnd() - 0.5) * 6, launch, 0);
+    const rise = 1.1 + 0.4 * rnd();
+    const color = colorOf(sh.color, k);
+    // small cake shells: the stars burn out within about a second (the footage: 0.5–1.2 s)
+    const life = style ? 1.2 : 0.9 + 0.4 * rnd();
+    bursts.push({ t: sh.t, pos: new THREE.Vector3(...burst), color });
+    rows.push({ shell: [sh.t - rise, sh.t, life, 2], launch, burst, star: [0, 0, 0, rnd()], color: color.toArray() });
+    const n = style ? CRACKLE : STARS;
+    for (let j = 0; j < n; j++) {
+      // even directions over the sphere (Fibonacci), each star's speed a little different
+      const y = 1 - (2 * (j + 0.5)) / n;
+      const r = Math.sqrt(1 - y * y);
+      const phi = j * 2.399963 + rnd() * 0.3;
+      const sp = R * (style ? 0.35 + 0.65 * rnd() : 0.85 + 0.3 * rnd());
+      rows.push({ shell: [sh.t - rise, sh.t, life, style], launch, burst, star: [Math.cos(phi) * r * sp, y * sp, Math.sin(phi) * r * sp, rnd()], color: color.toArray() });
+    }
+  });
+  const g = quadGeometry(rows.length);
+  const attr = (name: string, size: number, pick: (r: (typeof rows)[number]) => number[]) =>
+    g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(rows.flatMap(pick)), size));
+  attr('aShell', 4, (r) => r.shell);
+  attr('aLaunch', 3, (r) => r.launch);
+  attr('aBurst', 3, (r) => r.burst);
+  attr('aStar', 4, (r) => r.star);
+  attr('aColor', 3, (r) => r.color);
+  const uniforms = { ...fxUniforms, uShow: { value: 0 }, uGravity: { value: 1.4 }, uGain: { value: 1 } };
+  const mat = new THREE.ShaderMaterial({
+    uniforms, vertexShader: FW_VS, fragmentShader: FW_FS,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.name = `tifo-${el.id}`;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 5;
+  mesh.layers.set(FX_LAYER);
+  const light = new THREE.PointLight(0xffffff, 0, 90, 2);
+  let night = true;
+  const first = Math.min(...fw.shells.map((q) => q.t)) - 2;
+  const last = Math.max(...fw.shells.map((q) => q.t)) + 3;
+  return {
+    mesh,
+    light,
+    update(t: number, show = SHOW_ALL) {
+      // without a show (or before Play), the volley repeats on the animation clock
+      const clock = show >= SHOW_ALL ? first + (t % (last - first)) : show;
+      uniforms.uShow.value = clock;
+      let flash = 0;
+      for (const b of bursts) {
+        const age = clock - b.t;
+        if (age < 0 || age > 1.5) continue;
+        const k = Math.exp(-age * 3.2);
+        if (k > flash) {
+          flash = k;
+          light.position.copy(b.pos);
+          light.color.copy(b.color);
+        }
+      }
+      light.intensity = (night ? 900 : 120) * flash;
+    },
+    setNight(n: boolean) {
+      night = n;
+      uniforms.uGain.value = n ? 1 : 0.45;
+    },
+  };
+}
+
 export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[]): TifoEffects {
   const group = new THREE.Group();
   group.name = 'tifo-effects';
-  const stand = spec.stands[0];
+  const standOf = (el: TifoElement) => el.stand ?? spec.stands[0];
   const parts: { update(t: number, show?: number): void; setNight?(n: boolean): void }[] = [];
   const textures: THREE.Texture[] = [];
   const pyro = new Map<string, NonNullable<ReturnType<typeof buildPyro>>>();
   for (const el of spec.elements) {
     if (el.kind === 'streamers') {
-      const s = buildStreamers(store, spec, el, voms, stand);
+      const s = buildStreamers(store, spec, el, voms, standOf(el));
       if (s) {
         group.add(s.mesh);
         parts.push(s);
       }
     } else if (el.kind === 'pyro') {
-      const p = buildPyro(store, spec, el, voms, stand);
+      const p = buildPyro(store, spec, el, voms, standOf(el));
       if (p) {
         group.add(p.mesh, ...p.lights);
         parts.push(p);
         pyro.set(el.id, p);
+      }
+    } else if (el.kind === 'fireworks') {
+      const fw = buildFireworks(store, spec, el, standOf(el));
+      if (fw) {
+        group.add(fw.mesh, fw.light);
+        parts.push(fw);
       }
     }
   }
   for (const el of spec.elements) {
     if (el.kind !== 'smoke') continue;
     const lit = (el.litBy ?? []).map((id) => pyro.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
-    const s = buildSmoke(store, spec, el, voms, stand, lit.flatMap((p) => p.flares), lit[0]?.color ?? null);
+    const s = buildSmoke(store, spec, el, voms, standOf(el), lit.flatMap((p) => p.flares), lit[0]?.color ?? null);
     if (s) {
       group.add(s.mesh);
       parts.push(s);

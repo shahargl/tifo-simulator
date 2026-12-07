@@ -1,0 +1,924 @@
+{
+ "specVersion": "0.2",
+ "id": "2025-26-tfarku-otam",
+ "title": {
+  "he": "תפרקו אותם!",
+  "en": "Take them apart!"
+ },
+ "titleNote": "The lettering along the top of the sheet: תפרקו אותם! (\"take them apart!\").",
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "match": {
+  "competition": "Ligat Ha'Al 2025/26",
+  "home": "Hapoel Tel Aviv",
+  "away": null,
+  "date": null,
+  "kickoffLight": "night",
+  "note": "The video (a fan's drone compilation, \"ULTRAS HAPOEL 2025/2026\") names no match. The opponent drawn on the sheet wears blue and white."
+ },
+ "summary": "A drone over the south roof watches Gate 4–5 as the teams line up. A cut-out sheet of two footballers covers the middle of the stand: a Hapoel player in dark red tearing the blue-and-white shirt off a bloodied opponent, under the lettering תפרקו אותם! (\"take them apart!\"). Every seat around it waves a red or white flag. A red flare lights under the sheet where the shirt tears; small fireworks burst in volleys over the stand; a flare and smoke land on the pitch. From 0:10 white flares light along the front, and from 0:15 smoke bombs go off along the whole north end and in front of Gates 2 and 7 on either side: red and pink-white clouds roll over the pitch until the end of the bowl disappears. Press Play to run it.",
+ "palette": [
+  {
+   "id": "red",
+   "color": "#d3121f",
+   "observed": "#c0202a",
+   "note": "hand flags",
+   "match": {
+    "hue": [
+     -45,
+     60
+    ],
+    "minChroma": 14
+   }
+  },
+  {
+   "id": "white",
+   "color": "#f2efe9",
+   "observed": "#d6d2d4",
+   "note": "hand flags",
+   "match": {
+    "maxChroma": 10,
+    "minL": 30,
+    "minLAboveMedian": 12
+   }
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "note": "no flag: bare crowd, gaps"
+  },
+  {
+   "id": "flare-red",
+   "color": "#ff3b1c",
+   "observed": "#ff9aa8",
+   "note": "red hand flares: the core burns near-white on camera"
+  },
+  {
+   "id": "flare-white",
+   "color": "#fff1dc",
+   "observed": "#ffffff",
+   "note": "white flares: blown out to pure white on camera, lighting the smoke round them white"
+  },
+  {
+   "id": "smoke-red",
+   "color": "#b3122e",
+   "observed": "#e0386a",
+   "note": "red smoke pots in front of Gate 2 (coloured smoke; hot pink-red under the LED boards and floodlights)"
+  },
+  {
+   "id": "smoke-pink",
+   "color": "#e9a3b8",
+   "observed": "#f2c6d2",
+   "note": "the cloud that fills the north end: white smoke shot through with the red, lit by the white flares"
+  },
+  {
+   "id": "smoke-white",
+   "color": "#e4e2df",
+   "observed": "#dfe0e6",
+   "note": "white smoke from the flares and the pots on the pitch"
+  },
+  {
+   "id": "smoke-haze",
+   "color": "#b9c3d6",
+   "observed": "#9fb4e0",
+   "note": "the fireworks' smoke drifting over the east end of the stand, blue-white in the east truss's floodlights"
+  },
+  {
+   "id": "fw-gold",
+   "color": "#ffb24a",
+   "note": "gold/orange streaking stars (most shells)"
+  },
+  {
+   "id": "fw-red",
+   "color": "#ff2f3a",
+   "note": "red stars"
+  },
+  {
+   "id": "fw-white",
+   "color": "#fff3e8",
+   "note": "white/pink-white stars"
+  },
+  {
+   "id": "fw-green",
+   "color": "#5cff86",
+   "note": "green crackle"
+  },
+  {
+   "id": "fw-pink",
+   "color": "#ff6fd0",
+   "note": "pink stars"
+  }
+ ],
+ "elements": [
+  {
+   "id": "figures",
+   "kind": "dropBanner",
+   "text": "תפרקו אותם!",
+   "description": "Cut-out sheet of two footballers in the style of a 1950s–60s sports drawing: a dark-haired player in a dark red Hapoel shirt with a white V-collar and white shorts lunges forward, grabbing and tearing the blue-and-white shirt of an opponent with grey-white hair, who reels back with a bloodied mouth, his hands at his face. A strip of jagged red letters along the top reads תפרקו אותם! (\"take them apart!\"). From 0:02.5 a red flare burns under the sheet where the shirt tears, shining through the cloth (flare-rip).",
+   "colors": [
+    "red",
+    "white",
+    "dark"
+   ],
+   "status": "measured",
+   "artwork": "design/figures.png",
+   "mesh": "design/figures.mesh.json",
+   "anchor": {
+    "fromEntrance": "43",
+    "toEntrance": "46",
+    "note": "Centred between 44 and 45, over the middle of the stand; the lettering strip is hoisted up the rear wall."
+   },
+   "rigging": "Carried over the fans' heads from the front rows up the rake and hoisted up the rear wall on ropes (the extractor's default sheet). The footage shows no ropes."
+  },
+  {
+   "id": "flags",
+   "kind": "handFlags",
+   "description": "Red and white hand flags across Gate 4–5, mixed seat by seat.",
+   "colors": [
+    "red",
+    "white"
+   ],
+   "seatMap": "design/seats.json",
+   "status": "measured",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5
+   },
+   "note": "Colours from tools/tifo/flag_field.py on the first shot (2.9–7.3 s, analysis.flagFields): about three in four red, with more white toward the east end."
+  },
+  {
+   "id": "flare-rip",
+   "kind": "pyro",
+   "description": "A red flare held up under the sheet where the red player tears the blue shirt; its light shows through the cloth like the rip glowing.",
+   "placement": {
+    "row": 11,
+    "fromEntrance": "43",
+    "toEntrance": "44",
+    "blocks": [
+     "314"
+    ],
+    "count": 1,
+    "heldM": 2.7
+   },
+   "colors": [
+    "flare-red"
+   ],
+   "status": "measured",
+   "from": 2.4,
+   "note": "Not in the 0:00–0:02 clip, burning from the first frame of the next (0:02.4). Its core in t0004 lies over block 314, row 11 (z −14); held just above the sheet (2.7 m), since the app draws a flare under cloth as hidden, not shining through."
+  },
+  {
+   "id": "flare-pitch",
+   "kind": "pyro",
+   "stand": "east",
+   "description": "A flare thrown onto the pitch in front of Gate 7, about 10 m from the north goal line by the east touchline, burning on the grass.",
+   "placement": {
+    "row": 1,
+    "blocks": [
+     "221"
+    ],
+    "count": 1,
+    "heldM": 0.25,
+    "forwardM": 9
+   },
+   "colors": [
+    "flare-red"
+   ],
+   "status": "measured",
+   "from": 3.4,
+   "note": "On the grass at x 42, z 31 in t0004 (its core cast onto the pitch from the solved camera)."
+  },
+  {
+   "id": "smoke-pitch",
+   "kind": "smoke",
+   "stand": "east",
+   "description": "White smoke from the flare and a smoke pot thrown onto the pitch, drifting over the north-east corner.",
+   "region": {
+    "rows": [
+     1,
+     2
+    ],
+    "blocks": [
+     "221",
+     "222"
+    ],
+    "forwardM": 8,
+    "ground": true
+   },
+   "colors": [
+    "smoke-white"
+   ],
+   "density": 0.55,
+   "emitters": 3,
+   "riseM": 9,
+   "litBy": [
+    "flare-pitch"
+   ],
+   "wind": [
+    -0.35,
+    0.05,
+    -0.15
+   ],
+   "status": "observed",
+   "from": 3.4,
+   "note": "A second pot burns on the grass at x 15, z 31 in t0004; both are left to the region in front of blocks 221–222."
+  },
+  {
+   "id": "smoke-haze",
+   "kind": "smoke",
+   "description": "The fireworks' smoke drifting over the east end of the stand and the corner, blue-white in the floodlights on the east truss.",
+   "region": {
+    "rows": [
+     24,
+     33
+    ],
+    "fromEntrance": "46",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke-haze"
+   ],
+   "density": 0.14,
+   "emitters": 6,
+   "riseM": 20,
+   "scale": 2.0,
+   "wind": [
+    0.2,
+    0.1,
+    0.5
+   ],
+   "status": "observed",
+   "from": 2.6,
+   "note": "Where it hangs in every shot from 0:02.6; its sources (the launch site behind the stand) are not seen. Its blue is the floodlight on smoke, drawn here as the smoke's colour."
+  },
+  {
+   "id": "flares-white",
+   "kind": "pyro",
+   "description": "White flares lit one after another along the front of the stand, entrances 43 to 46, held over the front wall in front of the sheet's foot.",
+   "placement": {
+    "row": 1,
+    "fromEntrance": "43",
+    "toEntrance": "46",
+    "count": 18,
+    "heldM": 1.6,
+    "forwardM": 2,
+    "sizeM": 4.5
+   },
+   "colors": [
+    "flare-white"
+   ],
+   "status": "observed",
+   "from": 10.5,
+   "note": "From 0:10.5 the whole front of the stand and the pitch before it glow white; the cores are blown out together, so the count and spacing are estimated. They burn in front of the sheet's foot (it is lit from the front, not through), so they are set at the front wall, 2 m out from row 1. Lit over about two seconds. sizeM 4.5: the glare of a white flare covers several metres of the picture."
+  },
+  {
+   "id": "flares-white-west",
+   "kind": "pyro",
+   "description": "A cluster of white flares at the front by entrances 42–43, left of the sheet: the brightest light of the display.",
+   "placement": {
+    "row": 7,
+    "fromEntrance": "42",
+    "toEntrance": "43",
+    "count": 6,
+    "heldM": 1.6,
+    "forwardM": 2,
+    "sizeM": 4.5
+   },
+   "colors": [
+    "flare-white"
+   ],
+   "status": "observed",
+   "from": 12.9,
+   "note": "0:13–0:15: two white columns of light either side of the sheet's foot, the larger to the west. Set at the front of block 313 (its first row is 7), 2 m out."
+  },
+  {
+   "id": "smoke-white",
+   "kind": "smoke",
+   "description": "White smoke rising off the white flares along the front.",
+   "colors": [
+    "smoke-white"
+   ],
+   "density": 0.6,
+   "riseM": 18,
+   "scale": 2.0,
+   "litBy": [
+    "flares-white",
+    "flares-white-west"
+   ],
+   "glowRadiusM": 5,
+   "wind": [
+    -0.5,
+    0.15,
+    0.1
+   ],
+   "status": "observed",
+   "from": 10.5
+  },
+  {
+   "id": "smoke-gate2",
+   "kind": "smoke",
+   "stand": "west",
+   "description": "Red smoke pots set down in front of Gate 2, at the north end of the west stand by the corner flag: thick red columns rolling onto the pitch.",
+   "region": {
+    "rows": [
+     1,
+     9
+    ],
+    "blocks": [
+     "208",
+     "209",
+     "309",
+     "310"
+    ],
+    "forwardM": 2.5,
+    "ground": true
+   },
+   "colors": [
+    "smoke-red"
+   ],
+   "density": 1.0,
+   "emitters": 10,
+   "riseM": 12,
+   "scale": 2.0,
+   "wind": [
+    -1.2,
+    0.1,
+    1.8
+   ],
+   "status": "observed",
+   "from": 15.0,
+   "note": "0:15.5–0:17.5 (the close shot): five to seven red columns on the track between the corner flag and about 20 m along the touchline. The close shot has no solved camera; region from the blocks behind them.",
+   "hug": 0.3
+  },
+  {
+   "id": "smoke-north",
+   "kind": "smoke",
+   "description": "Pink-white smoke bombs along the front of the north stand: the cloud rolls out over the north end of the pitch and up past the top of the stand.",
+   "region": {
+    "rows": [
+     1,
+     3
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "forwardM": 3,
+    "ground": true
+   },
+   "colors": [
+    "smoke-pink"
+   ],
+   "density": 1.0,
+   "emitters": 30,
+   "riseM": 22,
+   "scale": 3.6,
+   "wind": [
+    -4.2,
+    0.5,
+    0.1
+   ],
+   "status": "observed",
+   "from": 14.0,
+   "note": "From about 0:14, inside the white glare of the flares (0:13–0:15 the front is blown out); at 0:15.5 the cloud already covers the north end of the pitch. Count and region estimated: the pots themselves are never seen.",
+   "hug": 0.45
+  },
+  {
+   "id": "smoke-gate7",
+   "kind": "smoke",
+   "stand": "east",
+   "description": "Pink-white smoke from the front of Gate 7, the north half of the east stand: it joins the cloud from the north end and fills the north-east corner.",
+   "region": {
+    "rows": [
+     1,
+     8
+    ],
+    "blocks": [
+     "221",
+     "320",
+     "321"
+    ],
+    "forwardM": 2,
+    "ground": true
+   },
+   "colors": [
+    "smoke-pink"
+   ],
+   "density": 1.0,
+   "emitters": 12,
+   "riseM": 20,
+   "scale": 3.2,
+   "wind": [
+    -2.6,
+    0.4,
+    -2.2
+   ],
+   "status": "observed",
+   "from": 14.4,
+   "note": "From 0:15.5 the cloud reaches the east stand's front at its north end and rises past the east truss (0:18–0:24).",
+   "hug": 0.4
+  },
+  {
+   "id": "fireworks",
+   "kind": "fireworks",
+   "description": "Small aerial shells fired from behind the stand in volleys, bursting 30–45 m up over its middle: gold and red streaking stars, a white one, green and gold crackle.",
+   "fireworks": {
+    "shells": [
+     {
+      "t": 2.55,
+      "color": "fw-red"
+     },
+     {
+      "t": 2.8,
+      "color": "fw-white"
+     },
+     {
+      "t": 3.05,
+      "color": "fw-gold"
+     },
+     {
+      "t": 3.3,
+      "color": "fw-gold"
+     },
+     {
+      "t": 3.35,
+      "color": "fw-green",
+      "style": "crackle"
+     },
+     {
+      "t": 3.55,
+      "color": "fw-gold"
+     },
+     {
+      "t": 3.6,
+      "color": "fw-green",
+      "style": "crackle"
+     },
+     {
+      "t": 3.8,
+      "color": "fw-red",
+      "style": "crackle"
+     },
+     {
+      "t": 4.05,
+      "color": "fw-gold",
+      "style": "crackle"
+     },
+     {
+      "t": 6.05,
+      "color": "fw-gold"
+     },
+     {
+      "t": 6.3,
+      "color": "fw-gold"
+     },
+     {
+      "t": 6.55,
+      "color": "fw-red"
+     },
+     {
+      "t": 8.5,
+      "color": "fw-green"
+     },
+     {
+      "t": 10.5,
+      "color": "fw-red"
+     },
+     {
+      "t": 10.75,
+      "color": "fw-red"
+     },
+     {
+      "t": 11.0,
+      "color": "fw-red"
+     },
+     {
+      "t": 11.25,
+      "color": "fw-gold"
+     },
+     {
+      "t": 11.5,
+      "color": "fw-gold"
+     },
+     {
+      "t": 13.0,
+      "color": "fw-red"
+     },
+     {
+      "t": 13.25,
+      "color": "fw-pink"
+     },
+     {
+      "t": 13.5,
+      "color": "fw-red"
+     },
+     {
+      "t": 13.75,
+      "color": "fw-red",
+      "style": "crackle"
+     },
+     {
+      "t": 14.0,
+      "color": "fw-red"
+     },
+     {
+      "t": 15.0,
+      "color": "fw-white"
+     }
+    ],
+    "heightM": [
+     28,
+     45
+    ],
+    "radiusM": [
+     4,
+     6.5
+    ],
+    "alongM": [
+     -20,
+     20
+    ],
+    "behindM": 6
+   },
+   "colors": [
+    "fw-gold",
+    "fw-red"
+   ],
+   "status": "observed",
+   "note": "Burst times and colours read off the footage at 4 frames a second. Heights and spread from the solved camera (t0004): the bursts lie 28–45 m up over z −20…20 whether they are cast onto a plane at the stand's back or 12 m behind it, and about 60 px (6.5 m) across. Where each shell bursts within that range is not measured."
+  }
+ ],
+ "show": {
+  "rest": 4.0,
+  "playFrom": 0,
+  "end": 27.7,
+  "note": "The video's clock, 0:00–0:27.7 (the first part of the compilation). The drone's clips are joined by short dips to black (0:07.4, 0:10.7, 0:12.6); the display runs on through them. Rests at 0:04, the reference frame: the sheet up, the flags waving, the flare under the sheet and the first volley bursting overhead; Play runs it from 0:00."
+ },
+ "notOurs": [
+  {
+   "what": "Club advertising boards, the screen's content",
+   "note": "Club content."
+  },
+  {
+   "what": "0:28–1:07: other matches and a daytime clip",
+   "note": "The rest of the compilation: not this display."
+  }
+ ],
+ "timeline": [
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 0,
+   "event": "The sheet up, flags waving; the teams lining up at the centre circle."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 2.4,
+   "event": "Cut closer: a red flare burns under the sheet where the shirt tears."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 2.55,
+   "event": "First volley of fireworks over the stand (to 0:04.3)."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 3.4,
+   "event": "A flare and a smoke pot on the pitch at the north-east."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 4,
+   "event": "Reference frame (camera solve, sheet, flags)."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 6.05,
+   "event": "Second volley (to 0:06.8); a green shell at 0:08.5."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 10.5,
+   "event": "White flares along the front; third volley (to 0:11.5)."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 13,
+   "event": "The white flares at their brightest; fourth volley (to 0:14)."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 15.2,
+   "event": "Smoke bombs along the north end and in front of Gates 2 and 7."
+  },
+  {
+   "video": "youtube-7xrRFZNhBSo",
+   "t": 18,
+   "event": "The end of the bowl is a single pink-white cloud, rising past the roof trusses (to 0:27.7)."
+  }
+ ],
+ "sources": {
+  "videos": [
+   {
+    "id": "youtube-7xrRFZNhBSo",
+    "url": "https://www.youtube.com/watch?v=7xrRFZNhBSo",
+    "title": "ULTRAS HAPOEL 2025/2026",
+    "channel": "LOCA NUNEZ",
+    "file": "media/video/youtube-7xrRFZNhBSo.webm",
+    "format": "1920x1080, 30 fps (from 2160p)",
+    "tifoFrom": 0,
+    "tifoTo": 27.7,
+    "camera": "A drone over and behind the south roof, moving through each clip. Solved at 0:04 (x −149.3, y 41.4, z 17.0, vertical FOV 27.2°, 3.4 px RMS on the north screen, the goal and the pitch lines).",
+    "shots": "analysis/youtube-7xrRFZNhBSo/shots.json"
+   }
+  ],
+  "photos": []
+ },
+ "analysis": {
+  "poses": [
+   "analysis/youtube-7xrRFZNhBSo/poses/t0004.00.json"
+  ],
+  "banners": [
+   {
+    "element": "figures",
+    "pose": "analysis/youtube-7xrRFZNhBSo/poses/t0004.00.json",
+    "outline": [
+     [
+      [
+       755,
+       430
+      ],
+      [
+       850,
+       429
+      ],
+      [
+       942,
+       429
+      ],
+      [
+       1000,
+       432
+      ],
+      [
+       1050,
+       438
+      ],
+      [
+       1090,
+       445
+      ],
+      [
+       1102,
+       460
+      ],
+      [
+       1098,
+       475
+      ],
+      [
+       1060,
+       476
+      ],
+      [
+       1030,
+       474
+      ],
+      [
+       1005,
+       485
+      ],
+      [
+       1018,
+       500
+      ],
+      [
+       1028,
+       515
+      ],
+      [
+       1040,
+       540
+      ],
+      [
+       1060,
+       570
+      ],
+      [
+       1075,
+       600
+      ],
+      [
+       1087,
+       630
+      ],
+      [
+       1090,
+       644
+      ],
+      [
+       1000,
+       646
+      ],
+      [
+       925,
+       642
+      ],
+      [
+       907,
+       632
+      ],
+      [
+       850,
+       632
+      ],
+      [
+       808,
+       622
+      ],
+      [
+       773,
+       606
+      ],
+      [
+       768,
+       580
+      ],
+      [
+       748,
+       550
+      ],
+      [
+       743,
+       520
+      ],
+      [
+       727,
+       512
+      ],
+      [
+       713,
+       492
+      ],
+      [
+       710,
+       468
+      ],
+      [
+       718,
+       457
+      ],
+      [
+       740,
+       452
+      ],
+      [
+       755,
+       450
+      ]
+     ]
+    ],
+    "outlineBandPx": 6,
+    "texFrames": [
+     [
+      2.9,
+      7.1
+     ]
+    ],
+    "patch": {
+     "frames": [
+      [
+       0.2,
+       2.05
+      ]
+     ],
+     "region": [
+      [
+       240,
+       770
+      ],
+      [
+       480,
+       760
+      ],
+      [
+       505,
+       1000
+      ],
+      [
+       470,
+       1110
+      ],
+      [
+       330,
+       1110
+      ],
+      [
+       240,
+       960
+      ]
+     ],
+     "contextPx": 220,
+     "featherPx": 18,
+     "note": "The glow where the flare under the sheet shines through (the blue player's waist). From 8 frames of 0:00.25–0:02, a farther, overexposed clip: registered through the reference frame and the sheet's mesh, colour-fitted on a ring round the patch, and blended in; a little softer than the rest."
+    }
+   }
+  ],
+  "flagFields": [
+   {
+    "element": "flags",
+    "height": 1.3,
+    "smoothM": 1.4,
+    "minSupport": 3.0,
+    "sheets": [
+     "figures"
+    ],
+    "shots": [
+     {
+      "pose": "analysis/youtube-7xrRFZNhBSo/poses/t0004.00.json",
+      "from": 2.9,
+      "to": 7.3,
+      "fps": 5,
+      "weight": 1.0,
+      "train": {
+       "t": 4.0,
+       "boxes": {
+        "white": [
+         [
+          1262,
+          538,
+          1278,
+          552
+         ],
+         [
+          1290,
+          505,
+          1302,
+          515
+         ],
+         [
+          1150,
+          520,
+          1162,
+          532
+         ],
+         [
+          1227,
+          500,
+          1237,
+          510
+         ]
+        ],
+        "red": [
+         [
+          1170,
+          480,
+          1195,
+          500
+         ],
+         [
+          1200,
+          505,
+          1225,
+          520
+         ],
+         [
+          1130,
+          500,
+          1150,
+          515
+         ]
+        ]
+       },
+       "note": "Small patches of single flags (6× zoom of t0004): white flags read pale lavender under the floodlights and the drifting smoke, red ones crimson."
+      },
+      "notFlags": [
+       [
+        [
+         1235,
+         425
+        ],
+        [
+         1470,
+         425
+        ],
+        [
+         1470,
+         630
+        ],
+        [
+         1235,
+         630
+        ]
+       ]
+      ],
+      "note": "notFlags: the east end of the stand under the fireworks smoke, which the east floodlights turn blue-white: red flags read pale there (from 0:09, through thinner smoke, it is a red and white mix like the rest). Those seats take the mix around them."
+     }
+    ],
+    "coverUnder": true
+   }
+  ],
+  "bannersNote": "Outline traced on t0004 at a 10 px grid (±3 px; GrabCut refines inside the band). The flare under the sheet (from 0:02.4) shines through the cloth in every frame of the reference clip, so the artwork comes from 0:02.9–0:07.1 and the lit patch is taken from the 0:00–0:02 clip, where it isn't lit yet (patch, tools/tifo/patch_texture.py).",
+  "framesNote": "frames/ holds frames.py's 1 fps frames plus, for the sheet's artwork and patch, 0:00.25–0:01.75 every 0.25 s and 0:03.5–0:07 every 0.5 s, extracted with ffmpeg (-ss <t> -frames:v 1 -q:v 2) and named the same way (t0000.25.jpg …)."
+ }
+}

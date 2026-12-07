@@ -23,10 +23,21 @@ export type TifoElementKind =
   | 'pyro'
   /** smoke rising off the stand, optionally lit by the element's flares (effects.ts) */
   | 'smoke'
+  /** aerial shells launched from behind the stand, bursting over it (effects.ts) */
+  | 'fireworks'
   | 'other';
 
 /** Where along the stand: between two entrances (vomitory numbers), inclusive. */
 export interface TifoSpan { fromEntrance: string; toEntrance: string }
+
+/** Where in a stand, for pyro and smoke: between two entrances, and/or in these blocks (seat-plan
+ * section names: the side stands have few entrances the seat plan can place). */
+export type TifoWhere = Partial<TifoSpan> & { blocks?: string[] };
+
+/** One aerial shell: when it bursts (show clock), its colour (palette id; default: the element's
+ * colours in turn) and its kind: `peony` (a sphere of streaking stars) or `crackle` (a cloud of
+ * small twinkling sparks). */
+export interface TifoShell { t: number; color?: string; style?: 'peony' | 'crackle' }
 
 export interface TifoElement {
   id: string;
@@ -46,12 +57,24 @@ export interface TifoElement {
   /** streamers: strip width, gap between strips, how high over the treads they're held, how far the
    * front end hangs down. Colours alternate in `colors` order. */
   strip?: { widthM: number; gapM?: number; heightM?: number; heldM?: number; hangM?: number };
-  /** pyro: `count` flares spread evenly along one row, held `heldM` over the tread. */
-  placement?: TifoSpan & { row: number; count: number; heldM?: number };
-  /** smoke: which seats it rises from; forwardM sets the smoke pots down that far in front of them. */
-  region?: TifoSpan & { rows: [number, number]; forwardM?: number };
+  /** pyro, smoke, streamers: the stand it is in (default: the tifo's first stand). */
+  stand?: StandSide;
+  /** pyro: `count` flares spread evenly along one row, held `heldM` over the tread; with `forwardM`,
+   * thrown that far out in front of the row instead, burning `heldM` above the pitch. `sizeM`: the
+   * glare's size (default 1.3; a white magnesium flare blows out a much larger patch of the picture),
+   * its light scaled with it. */
+  placement?: TifoWhere & { row: number; count: number; heldM?: number; forwardM?: number; sizeM?: number };
+  /** smoke: which seats it rises from; forwardM sets the smoke pots down that far in front of them,
+   * `ground` on the ground there (the track, the pitch) rather than at the seats' height. */
+  region?: TifoWhere & { rows?: [number, number]; forwardM?: number; ground?: boolean };
+  /** smoke: 0–1, the share of it that rolls out along the ground instead of rising (a smoke bomb's
+   * heavy, low cloud); default 0. */
+  hug?: number;
   /** smoke: 0–1, how thick. */
   density?: number;
+  /** smoke: how large each puff grows and how wide a plume spreads, against a flare's (1): a few
+   * smoke bombs filling the end of the bowl are puffs several times the size, not more of them. */
+  scale?: number;
   /** smoke: rise speed, m/s. */
   riseMps?: number;
   /** smoke: how high a plume climbs over its source before it spreads out (m, default 8–14 for a
@@ -66,6 +89,10 @@ export interface TifoElement {
   glowRadiusM?: number;
   /** smoke: wind, m/s, pitch frame. */
   wind?: [number, number, number];
+  /** fireworks: the shells, and where they burst: `heightM` above the pitch, spread `alongM` (the
+   * stand's lateral coordinate, pitch frame: z for an end stand), launched `behindM` behind its top
+   * row; each bursts `radiusM` wide. */
+  fireworks?: { shells: TifoShell[]; heightM: [number, number]; radiusM: [number, number]; alongM: [number, number]; behindM?: number };
   /** pyro, smoke: when it is lit, on the show clock (s of the source video). Only a tifo with a
    * `show` plays it; otherwise everything is shown lit. Banners and seat maps (handFlags, cards) with
    * a `from` or `to` are there only between the two during a show. */

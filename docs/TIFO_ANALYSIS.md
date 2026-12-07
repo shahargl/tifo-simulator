@@ -329,3 +329,61 @@ frame for the median, and the ones who stay are painted out too.
 **Not modelled.** Small aerial shells over the stand at 0:33, 0:40 and 0:58 (`fireworks`, kind
 `other`). The smoke is the effect system's plume model, tuned by eye against the three shots
 (colour, density, `riseM`): an estimate of the look, not a measurement.
+
+## 10. Smoke from three stands, fireworks, a drone (2025-26-tfarku-otam)
+
+Source: the first 27.7 s of "ULTRAS HAPOEL 2025/2026", a fan's drone compilation (LOCA NUNEZ, no
+description: the match isn't named; the opponent drawn on the sheet wears blue and white). The rest of
+the video is other matches. The drone hangs over and behind the south roof, moving through each clip;
+the clips are joined by short dips to black (0:07.4, 0:10.7, 0:12.6), which the show plays through.
+
+| Video | What happens |
+|---|---|
+| 0:00–0:04 | The sheet up (two footballers, תפרקו אותם!), red and white flags; 0:02.4 a red flare under the sheet; 0:02.55–0:04.3 the first volley of shells |
+| 0:03.4 | A flare and a smoke pot on the pitch at the north-east |
+| 0:06–0:11.5 | Two more volleys (and a green shell at 0:08.5) |
+| 0:10.5–0:15 | White flares light along the front; at 0:13–0:15 the front is blown out white |
+| 0:14–0:15.5 | Smoke bombs: along the whole north front, in front of Gate 2 (the north end of the west stand, red) and Gate 7 (the north half of the east stand) |
+| 0:18–0:27.7 | The end of the bowl is one pink-white cloud, rising past the roof trusses |
+
+**Camera.** Solved at 0:04 from the north screen's LED corners, the north goal, both touchlines and the
+halfway line (3.4 px rms; the goal's posts carry most of it). The drone moves, so the solve holds for
+the frames around 0:04 only; it is the tifo's video camera. The other clips (the close shot of the
+smoke at 0:15.5–0:17.5, the high views at 0:13 and 0:18–0:24) have no solved camera.
+
+**The sheet.** Carried over the rake from the front rows and hoisted up the rear wall (the extractor's
+default sheet; 40 × 35 m, covering 1876 seats). From 0:02.4 a flare burns under it where the shirt
+tears and its light shows through the cloth in every frame of the clip, so it was in the median
+artwork. The clip before (0:00–0:02.3) is farther and overexposed, too far from the reference for the
+whole-frame homography (31–49 inliers against 1100+ within the clip). New tool
+`tools/tifo/patch_texture.py` (`analysis.banners[].patch`) takes the lit patch from it instead: the
+early frames' median, reached through the reference frame (artwork → reference from the sheet's own
+mesh projected through the solved camera, 1.2 px; reference → early clip by features round the patch;
+refined at the artwork's scale), colour-fitted on a ring round the patch and blended in. The patch is
+a little softer than the rest. The flare itself is drawn just above the cloth: the app hides a flare
+under a sheet instead of shining it through (backlog #30).
+
+**Flags.** `flag_field.py`'s cover test assumed a hanging sheet (one plane, flags pushed through it
+toward the pitch): this sheet lies over the rake and bends up the wall, the plane fit fell on the wrong
+side and covered nothing. It now also covers seats with the sheet straight above their flag
+(`covered_under`, opt-in: `coverUnder`). The default colour rules read the white flags as red (they look pale lavender
+under the floodlights): trained on single flags at 6× zoom (`train`). The east end of the stand reads
+almost all white under the fireworks smoke, which the east floodlights turn blue-white; from 0:09,
+through thinner smoke, it is a red and white mix like the rest, so that patch is masked (`notFlags`) and
+its seats take the mix around them. Result: about three in four red, more white toward the east.
+
+**Fireworks.** A new effect kind (`fireworks`): small shells rising from behind the stand and bursting
+into streaking stars or crackle, on the show clock. 24 bursts read off the footage at 4 frames a
+second (times, colours, peony or crackle). Cast from the solved camera onto a plane at the stand's back
+or 12 m behind it, the bursts lie 28–45 m up over z −20…20 either way, about 6.5 m in radius. Where
+each one bursts inside that range is seeded, not measured (one camera; the shells change between
+clips).
+
+**Smoke from the side stands.** Pyro and smoke can now sit in any stand (`stand`), placed by block where
+the seat plan has no entrances to name (`blocks`): Gate 2 is blocks 207–209 and 307–310, Gate 7 blocks
+221–224, 319–324 and 419–424 (`stadium.json` gates). Smoke bombs needed three more controls: pots on
+the ground in front of the seats (`region.ground`), a share of the smoke that rolls out low over the
+pitch instead of rising (`hug`), and puffs several times a flare's (`scale`). Pot counts, regions and
+winds are estimates tuned by eye against the high views at 0:16–0:24 (status `observed`): the pots
+are never seen through their own smoke, and the close shot that shows the Gate 2 columns has no
+solved camera.

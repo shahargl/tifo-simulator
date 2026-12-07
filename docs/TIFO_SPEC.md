@@ -68,6 +68,19 @@ A video that dissolves from one display to the next (2026-27-r09-vs-maccabi-haif
 - `riseM` (smoke): how high the plumes climb before spreading (default 8–14 m); a plume sent higher
   also spreads wider in proportion. `riseMps` is recorded but not read by the app.
 
+A display that spills out of its end (2025-26-tfarku-otam) also uses:
+
+- `stand` (pyro, smoke, streamers): the stand it is in, default the tifo's first. The side stands have
+  few entrances the seat plan can place, so `placement` and `region` also take `blocks` (seat-plan
+  section names, e.g. `["208", "209"]` for the front of Gate 2), alone or with an entrance span.
+- `placement.forwardM` (pyro): the flare is thrown that far out in front of its row, burning `heldM`
+  above the pitch (a flare on the grass, a flare held over the front wall); `placement.sizeM`: the
+  glare's size, default 1.3 m (a white flare blows out several metres of the picture), its light
+  scaled with it.
+- `region.ground` (smoke): the pots stand on the ground at `forwardM`, not at the seats' height;
+  `hug` 0–1: the share of the smoke that rolls out low instead of rising; `scale`: how large each
+  puff grows and how wide a plume spreads (smoke bombs filling the end of the bowl: 2–4).
+
 | `kind` | What it is | Data |
 |---|---|---|
 | `handFlags` | Flags, one per person | `seatMap` → `design/seats.json` (several flag displays: one element and file each, e.g. `design/seats-adom.json`) |
@@ -76,10 +89,11 @@ A video that dissolves from one display to the next (2026-27-r09-vs-maccabi-haif
 | `frontBanner` | Banner hung on a balustrade | `text`, `span {fromEntrance, toEntrance}` |
 | `drape` | Plain cloths over vomitory portals | `entrances[]`, `size`, one colour |
 | `streamers` | Long plastic strips passed down the stand over the fans' heads | `rows [front, back]`, `span`, `strip {widthM, gapM, heldM, hangM}`; colours alternate in `colors` order |
-| `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, count, heldM}`, `colors: [flare]`, optional `from` (video seconds) |
-| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM}` (where the smoke pots stand; `forwardM` sets them down in front of the seats), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `riseM` (plume height), `wind` [x, y, z] m/s; the smoke's colour is its palette entry (coloured smoke pots: a red entry) |
+| `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, blocks, count, heldM, forwardM, sizeM}`, `colors: [flare]`, optional `stand`, `from` (video seconds) |
+| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM}` (where the smoke pots stand; `forwardM` sets them down in front of the seats), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `riseM` (plume height), `wind` [x, y, z] m/s, `scale`, `hug`; the smoke's colour is its palette entry (coloured smoke pots: a red entry) |
+| `fireworks` | Aerial shells fired from behind the stand | `fireworks {shells: [{t, color?, style?}], heightM: [lo, hi], radiusM: [lo, hi], alongM: [lo, hi], behindM}`: each shell bursts at `t` (show clock) somewhere in the height and lateral range (`alongM`: the stand's lateral coordinate, pitch frame), launched `behindM` behind its top row; `style` `peony` (streaking stars, default) or `crackle` (twinkling sparks); `color` a palette id, default the element's `colors` in turn. Without a show the volley repeats. |
 
-Streamers, pyro and smoke are placed in stand terms (rows and entrance numbers), resolved against the
+Streamers, pyro, smoke and fireworks are placed in stand terms (rows, entrance numbers, blocks), resolved against the
 stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds
 needs data only. `from` is played only in a tifo with a `show`; otherwise the app shows the display
 fully deployed (backlog #11).
