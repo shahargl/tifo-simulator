@@ -14,7 +14,7 @@
   }
   #rotate h2 { margin: 0; font-size: 20px; font-weight: 650; }
   #rotate p { margin: 0; color: var(--dim); font-size: 14px; max-width: 260px; }
-  #panel, #inspector, #fullscreen, #dock, #dock-sheet, #dock-title { display: none !important; }
+  #panel, #inspector, #fullscreen, #dock, #dock-sheet, #dock-title, #view-dial { display: none !important; }
 }
 .rotate-phone {
   width: 50px; height: 88px; border: 3px solid var(--fg); border-radius: 11px; position: relative;
@@ -92,5 +92,10 @@
     font: 600 17px/1 inherit; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
   #inspector { top: calc(var(--edge-t) + 48px); right: var(--edge-r); min-width: 170px; padding: 8px 11px; font-size: 12px; }
+  /* the compass and zoom sit left of the full-screen button */
+  #view-dial { top: var(--edge-t); right: calc(var(--edge-r) + 48px); gap: 5px; }
+  .vd-compass { width: 40px; height: 40px; }
+  .vd-zoom { height: 40px; padding: 3px; }
+  .vd-zoom button { height: 32px; min-width: 32px; }
   #inspector .big { font-size: 17px; }
 }

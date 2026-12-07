@@ -361,6 +361,19 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     out.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw));
   let flying = false; // a preset flight is under way (clampView(reset = true)): input waits for it
 
+  // The compass and zoom dial (src/view-dial.ts). 100% and "straight ahead" are the view as a
+  // preset or a link left it, taken when navigation starts from it; the dial zooms and turns from
+  // there. Its zoom is the lens in every view, so 200% shows things twice as large: in an orbit
+  // view, moving the camera toward the orbit point (a spot in the air over the pitch) made
+  // "9000%" that looked no closer. Its turns there are eased goals, dropped as soon as the user
+  // grabs the view.
+  const home = { tan: 0.5, yaw: 0, pitch: 0, radius: 1, theta: 0, phi: 0 };
+  const orbitLens = { tan: 0.5, tanS: 0.5 }; // orbit views: tan(fov / 2) asked by the dial, and shown
+  const ORBIT_TAN_MIN = Math.tan(THREE.MathUtils.degToRad(4) / 2); // a long lens: 10× from Aerial's 42°
+  let goal: { radius?: number; theta?: number; phi?: number } | null = null;
+  controls.addEventListener('start', () => (goal = null));
+  const wrapPi = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+
   /** Forget the remembered view (after a preset flight or a pinned pose). */
   const resetNav = () => {
     nav.valid = false;
@@ -441,6 +454,9 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
         look.pitch = look.pitchS = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(lv.y, -1, 1)), PITCH_MIN, PITCH_MAX);
         look.tan = look.tanS = THREE.MathUtils.clamp(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanMin(), TAN_MAX);
         look.valid = true;
+        home.tan = look.tan;
+        home.yaw = look.yaw;
+        home.pitch = look.pitch;
       }
       // ease what is shown toward what was asked: smooth, and fully caught up in a fraction of a second
       const e = 1 - Math.exp(-dt / 0.05);
@@ -475,6 +491,13 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       nav.radius = navSph.radius;
       nav.phi = navSph.phi;
       nav.valid = !reset;
+      goal = null;
+      if (!reset) {
+        home.radius = nav.radius;
+        home.phi = nav.phi;
+        home.theta = navSph.theta;
+        home.tan = orbitLens.tan = orbitLens.tanS = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      }
     } else {
       // what the controls changed since the last frame, applied to the remembered view
       nav.radius *= navSph.radius / Math.max(1e-6, nav.shown.radius);
@@ -482,11 +505,38 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       if (Math.abs(dphi) < 1e-5) dphi = 0; // round-off, not a tilt
       // tilting up starts from what is on screen, so there is no dead zone after a push
       nav.phi = (dphi < 0 ? Math.min(nav.phi, nav.shown.phi) : nav.phi) + dphi;
+      if (goal) {
+        // the dial's zoom or turn, eased like the spectator lens
+        const e = 1 - Math.exp(-dt / 0.09);
+        let done = true;
+        if (goal.radius !== undefined) {
+          nav.radius *= Math.pow(goal.radius / nav.radius, e);
+          done &&= Math.abs(Math.log(goal.radius / nav.radius)) < 1e-3;
+        }
+        if (goal.phi !== undefined) {
+          nav.phi += (goal.phi - nav.phi) * e;
+          done &&= Math.abs(goal.phi - nav.phi) < 1e-4;
+        }
+        if (goal.theta !== undefined) {
+          navSph.theta += wrapPi(goal.theta - navSph.theta) * e;
+          done &&= Math.abs(wrapPi(goal.theta - navSph.theta)) < 1e-4;
+        }
+        if (done) goal = null;
+      }
       nav.radius = THREE.MathUtils.clamp(nav.radius, MIN_DIST, MAX_DIST);
       nav.phi = THREE.MathUtils.clamp(nav.phi, 0.01, controls.maxPolarAngle);
       navSph.radius = nav.radius;
       navSph.phi = nav.phi;
       camera.position.copy(t).add(off.setFromSpherical(navSph));
+      // the dial's lens
+      orbitLens.tanS *= Math.pow(orbitLens.tan / orbitLens.tanS, 1 - Math.exp(-dt / 0.07));
+      const fov = THREE.MathUtils.radToDeg(2 * Math.atan(orbitLens.tanS));
+      if (Math.abs(camera.fov - fov) > 1e-4) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+      // a long lens turns slower, or a drag would swing the view far past the pointer
+      controls.rotateSpeed = 0.55 * Math.min(1, orbitLens.tanS / home.tan);
     }
     if (camera.position.y < BOUND.camYMin) camera.position.y = BOUND.camYMin;
     // keep out of the structure and keep the orbit point in sight (render/camera-bounds.ts)
@@ -590,7 +640,47 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     else aoStandIns.delete(mesh);
   }
 
-  return { renderer, scene, camera, controls, composer, setLight, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds };
+  /** The view dial (src/view-dial.ts): zoom and direction relative to the view a preset or link set. */
+  const dial = {
+    /** the lens's magnification against 100% (2 = everything twice as large); 1 during a flight */
+    zoom(): number {
+      if (nav.mode === 'interior') return look.valid ? home.tan / look.tanS : 1;
+      return nav.valid ? home.tan / orbitLens.tanS : 1;
+    },
+    /** whether the view's framing differs from the preset's: the lens, or an orbit view's distance */
+    changed(): boolean {
+      const z = dial.zoom();
+      if (Math.abs(z - 1) > 0.005) return true;
+      return nav.mode !== 'interior' && nav.valid && Math.abs(nav.radius / home.radius - 1) > 0.02;
+    },
+    /** zoom the lens in by `f` (below 1 zooms out) */
+    zoomBy(f: number) {
+      if (nav.mode === 'interior') {
+        if (spectating()) look.tan = THREE.MathUtils.clamp(look.tan / f, tanMin(), TAN_MAX);
+      } else if (nav.valid && !flying) {
+        orbitLens.tan = THREE.MathUtils.clamp(orbitLens.tan / f, ORBIT_TAN_MIN, TAN_MAX);
+      }
+    },
+    /** back to 100%: the lens, and in an orbit view the distance the wheel changed */
+    zoomHome() {
+      if (nav.mode === 'interior') {
+        if (spectating()) look.tan = THREE.MathUtils.clamp(home.tan, tanMin(), TAN_MAX);
+      } else if (nav.valid && !flying) {
+        orbitLens.tan = home.tan;
+        goal = { ...goal, radius: home.radius };
+      }
+    },
+    /** turn back to the view's own direction, the shortest way round */
+    faceHome() {
+      if (nav.mode === 'interior') {
+        if (!spectating()) return;
+        look.yaw = home.yaw + 2 * Math.PI * Math.round((look.yaw - home.yaw) / (2 * Math.PI));
+        look.pitch = home.pitch;
+      } else if (nav.valid && !flying) goal = { ...goal, theta: home.theta, phi: home.phi };
+    },
+  };
+
+  return { renderer, scene, camera, controls, composer, setLight, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds, dial };
 }
 
 /** Plaza, bowl floor and the surrounding city blocks from OSM footprints. */

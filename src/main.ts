@@ -26,6 +26,7 @@ import {createForeground} from './crowd/foreground';
 import {readView, STREAMERS, type Orbit} from './view-link';
 import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
 import {stage as loadStage, loaded, failed} from './loading';
+import { createViewDial } from './view-dial';
 
 const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
@@ -75,6 +76,8 @@ async function main() {
 
   const canvas = document.getElementById('view') as HTMLCanvasElement;
   const stage = createStage(canvas, spec);
+  const viewDial = createViewDial(stage.dial, stage.camera, spec.stands);
+  let dialReady = false; // shown with the panel, once the stadium is up
   const { scene, camera, controls, composer, renderer } = stage;
 
   const surroundings = buildSurroundings(spec, osm.contextBuildings);
@@ -582,6 +585,7 @@ async function main() {
   }
   const panel=document.getElementById('panel')!;
   panel.hidden=false;
+  dialReady=true;
   if(cleanView){
     panel.remove();
     window.addEventListener('keydown',e=>{
@@ -633,6 +637,8 @@ async function main() {
       controls.update();
       if(!photo?.active)stage.clampView(fly !== null, dt);
     }
+    // the compass and zoom: not in a clean view link, the panoramic photo lens or a pinned pose
+    viewDial.update(dialReady && !cleanView && !photo?.active && !view.frozen);
     // keep depth precision where the camera is looking (GTAO and shadows need it)
     const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.3, 6);
     if (!photo?.active && !view.frozen && Math.abs(near - camera.near) > 0.05) {

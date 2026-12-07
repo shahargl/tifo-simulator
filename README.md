@@ -29,6 +29,8 @@ Things to try in the app:
 - The [Gate 4–5 streamers](http://127.0.0.1:5173/s/bloomfield/tifos/gate-4-5-streamers) reconstruction is out of the menu while it's reworked. Its link still opens it.
 - Colour the seats by their real colours, by gate, by tier, or by fan zone.
 
+The dial in the top right corner shows where you face (its red needle points to Gate 4–5, the north stand; click it to turn back to the view's own direction) and zooms the lens: − and + step (hold to keep going), the percentage is the magnification against the view you picked, and clicking it goes back to that view's framing.
+
 **Copy view link** saves the stadium, tifo, camera (including manual orbit, pan and zoom), light, seat colours, crowd and animation time. Select **Hide controls in link** for a screenshot-style view. [Baim Litrof at night](http://127.0.0.1:5173/s/bloomfield/tifos/2025-26-r01-baim-litrof?light=night) opens from its solved video camera. A local comparison photo is never included.
 
 The address bar follows changes without adding a history entry for each click. Old query links (e.g. `?cam=tv&light=night&mode=gate&ui=0`) still work. Links use the origin where the app is running: use its hosted address to share across machines, not `127.0.0.1`. When hosting `dist`, serve `/s/*` from `/index.html` (Vite already does this; a `_redirects` rule is included for compatible static hosts).
