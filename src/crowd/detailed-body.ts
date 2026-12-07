@@ -57,12 +57,23 @@ function bindings(sk: T.Skeleton, scale: number, style: number) {
     }
     frames.set(name, { native, frame: M, normal: new T.Matrix3().getNormalMatrix(M) });
   };
-  for (const torso of ['Hips', 'Spine', 'Chest']) bind(torso, BONE.body);
-  const neckOffset = new T.Vector3(0, 1.5, 0).sub(source.get('Neck')!);
-  for (const name of ['Neck', 'Head']) bind(name, BONE.head, source.get(name)!.clone().add(neckOffset));
+  const [width,stagger,turn]=footwork[style%footwork.length], loaded=Math.sign(stagger);
+  const rotateAbout=(pivot:T.Vector3,angles:T.Euler)=>{
+    const m=new T.Matrix4().makeRotationFromEuler(angles);
+    return m.setPosition(pivot.clone().sub(pivot.clone().applyMatrix4(m)));
+  };
+  const torso=rotateAbout(source.get('Hips')!,new T.Euler(.028,loaded*turn*.67,loaded*.022,'YXZ'));
+  const head=torso.clone().multiply(rotateAbout(source.get('Neck')!,new T.Euler(-.017,-loaded*.048,-loaded*.015,'YXZ')));
+  const fixed=(name:string,native:number,frame:T.Matrix4)=>frames.set(name,
+    {native,frame,normal:new T.Matrix3().getNormalMatrix(frame)});
+  bind('Hips',BONE.body);
+  for (const name of ['Spine','Chest']) fixed(name,BONE.body,torso);
+  // Keep the source neck length. Moving every sculpt's neck to y=1.5 used
+  // to lengthen the smaller builds by up to 36mm above their shirt collars.
+  for (const name of ['Neck','Head']) fixed(name,BONE.head,head);
   for (const s of [1, -1]) {
     const side = s === 1 ? 'Left' : 'Right';
-    const shoulder = point(JOINT.shoulder, s), elbow = point(JOINT.elbow, s), wrist = point(JOINT.wrist, s);
+    const shoulder = point(JOINT.shoulder, s).applyMatrix4(torso), elbow = point(JOINT.elbow, s), wrist = point(JOINT.wrist, s);
     const fore = s === 1 ? BONE.lFore : BONE.rFore, shin = s === 1 ? BONE.lShin : BONE.rShin;
     bind(side+'UpperArm', fore-1, shoulder, source.get(side+'LowerArm'), elbow);
     bind(side+'LowerArm', fore, elbow, source.get(side+'Hand'), wrist);
@@ -71,7 +82,6 @@ function bindings(sk: T.Skeleton, scale: number, style: number) {
     const palm = source.get(side+'Hand')!.clone().add(new T.Vector3(-s*.017, -.066, .04));
     bind(side+'Hand', fore, wrist, palm, wrist.clone().add(new T.Vector3(0, -.06, .005)));
     const hip = point(JOINT.hip, s), knee = point(JOINT.knee, s), ankle = point(JOINT.ankle, s);
-    const [width,stagger,turn]=footwork[style%footwork.length];
     const toeOut=turn*(stagger*s>0?1:.45)*s;
     knee.x+=s*width*.55;
     knee.z+=.017+s*stagger*.27;

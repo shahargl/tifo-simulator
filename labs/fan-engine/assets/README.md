@@ -109,9 +109,12 @@ Sources are fetched on first run into ignored `make-assets/.source/`: the base
 data from the pinned revision and only the required members of the CC0 archive
 using HTTP range requests. The importer checks SHA-256 against the source lock.
 Subsequent builds use that cache. The build re-fits MHCLO barycentric bindings
-to the morphed human, reposes geometry and joints together, removes covered
-skin, preserves skin weights during simplification, then writes inverse binds
-and a self-contained glTF binary.
+to the morphed human, reposes geometry and joints together, and removes only
+covered skin. Eyelid and lip landmarks are protected during simplification;
+the relaxed expressions, swept fringe, eyebrows and complexion come from the
+mesh and its textures, not from decals added by a particular camera.
+After rebuilding the ordinary GLBs, run `npm run bake:supporters` in the
+simulator root to update the fitted stadium copies.
 
 ```sh
 npm install --prefix make-assets/.source/tools --no-audit --no-fund --ignore-scripts \
@@ -126,3 +129,8 @@ loads each asset in **Three.js r187** in headless Chrome, checks that a rest-pos
 hand vertex is unchanged and that raising its arm actually moves it, and renders
 the contact sheet. It resolves `three` from the enclosing project; set `CHROME`
 to a Chrome executable on non-macOS systems.
+
+From the simulator root, `node --import tsx --test labs/fan-engine/characters.test.ts src/geometry/terrace-survey.test.ts`
+also intersects the two legs of every fitted model at 1 cm intervals (including
+the skin between the shorts and the socks) and checks the concrete under both
+feet of all five rows in Bloomfield blocks 214 and 215.

@@ -19,16 +19,20 @@ const TEXELS = 4;
 const TEX_W = 4096;
 
 const css = new THREE.Color();
-/** sRGB 8-bit rgb packed into one float (exact below 2^24); the shader unpacks and linearises. */
+const paletteCache=new Map<string,number>(),skinStops=SKIN_TONES.map(hex=>new THREE.Color(hex));
+const byte=(v:number)=>Math.round(THREE.MathUtils.clamp(v,0,1)*255);
+const packed=(c:THREE.Color)=>byte(c.r)*65536+byte(c.g)*256+byte(c.b);
+/** Preserve the existing linear-channel quantization, without reparsing an
+ * identical hair / trouser / flag colour for thousands of seats. */
 function pack(color: string): number {
+  const found=paletteCache.get(color);if(found!==undefined)return found;
   css.setStyle(color, THREE.SRGBColorSpace);
-  const [r, g, b] = [css.r, css.g, css.b].map((v) => Math.round(THREE.MathUtils.clamp(v, 0, 1) * 255));
-  return r * 65536 + g * 256 + b;
+  const value=packed(css);if(paletteCache.size<1024)paletteCache.set(color,value);
+  return value;
 }
-function lerpHex(stops: string[], t: number): string {
-  const x = THREE.MathUtils.clamp(t, 0, 1) * (stops.length - 1);
-  const i = Math.min(Math.floor(x), stops.length - 2);
-  return '#' + new THREE.Color(stops[i]).lerp(new THREE.Color(stops[i + 1]), x - i).getHexString();
+function skinColor(t:number) {
+  const x=THREE.MathUtils.clamp(t,0,1)*(skinStops.length-1),i=Math.min(Math.floor(x),skinStops.length-2);
+  return packed(css.setHex(css.lerpColors(skinStops[i],skinStops[i+1],x-i).getHex()));
 }
 function hash01(i: number): number {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -189,6 +193,19 @@ const VERT_POSE = /* glsl */ `
   if (int(aPart + 0.5) == 10) { float x = aArmT * 2.0 - 1.0; p.y -= (1.0 - x * x) * 0.06; }
 
   #ifdef CROWD_DETAIL
+    // Seat-stable shape variation on the six shared sculpts. Deform in bind
+    // space so scalp/hat/brows move together and shirt/scarf fit the same waist.
+    // Taper to zero at the shoulders, wrists and pelvis: posed grip and shoes
+    // keep their original anchors. No extra meshes, textures or draw calls.
+    float headRegion=smoothstep(1.485,1.585,p.y);
+    float waist=smoothstep(.78,.97,p.y)*(1.-smoothstep(1.07,1.41,p.y))
+      *(1.-smoothstep(.17,.235,abs(p.x)));
+    float fullness=fract(f2.z*37.43)-.37;
+    vec3 shape=vec3(1.+headRegion*(fract(f2.z*21.31)-.5)*.16+waist*fullness*.23,
+      1.+headRegion*(fract(f2.z*13.93)-.5)*.075,
+      1.+headRegion*(fract(f2.z*31.29)-.5)*.12+waist*fullness*.36);
+    p=vec3(p.x*shape.x,1.49+(p.y-1.49)*shape.y,p.z*shape.z);
+    nrm=normalize(nrm/shape);
     // The exported finger joints are baked into the Hand. Close just the
     // distal fingers when gripping a pole or making a fist; the metacarpals
     // at the shared prop anchor and the opposite hand stay in their bind pose.
@@ -532,10 +549,11 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   let lastFovX=0,lastFovY=0,lastCheck=-Infinity;
 
   function write(k: number, f: Fan) {
-    const tile = atlas.tiles.get(f.outfit) ?? atlas.tiles.values().next().value!;
+    // Unknown/custom ids must not silently acquire a fabricated club crest.
+    const tile = atlas.tiles.get(f.outfit) ?? atlas.tiles.get('red-tee') ?? atlas.tiles.values().next().value!;
     const o = k * TEXELS * 4;
     data[o + 0] = tile.first + (f.seat % tile.count);
-    data[o + 1] = pack(lerpHex(SKIN_TONES, f.skin));
+    data[o + 1] = skinColor(f.skin);
     data[o + 2] = pack(HAIR_COLORS[f.hairColor] ?? f.hairColor);
     data[o + 3] = pack(PANTS_COLORS[f.pants] ?? f.pants);
     data[o + 4] = f.hair === 'bald' ? 0 : f.hair === 'short' ? 1 : 2;

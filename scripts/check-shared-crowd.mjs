@@ -165,9 +165,12 @@ try {
   const page = await browser.newPage(), errors = [];
   page.setDefaultTimeout(90_000);
   await page.setViewport(viewport);
-  page.on('pageerror', e => errors.push(String(e)));
+  page.on('pageerror', e => errors.push(e.stack??String(e)));
   page.on('console', m => {
     if (m.type() === 'error' || /context lost|shader error|crowd.+fallback|supporter.+unavailable/i.test(m.text())) errors.push(m.text());
+    if(m.type()==='error') for(const arg of m.args()) {
+      void arg.evaluate(x=>x?.stack).then(stack=>{if(stack)console.error(stack);}).catch(()=>{});
+    }
   });
   page.on('requestfailed', r => errors.push(`${r.failure()?.errorText}: ${r.url()}`));
   page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });

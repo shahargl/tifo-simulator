@@ -21,17 +21,21 @@ try {
     await page.waitForFunction(()=>window.__ready,{timeout:60000});
     if(camera==='front')await page.waitForFunction(()=>window.stadium.crowd.group.children.some(m=>m.visible&&m.count&&m.geometry?.attributes.aWeight),{timeout:60000});
     await page.waitForNetworkIdle({idleTime:200});
-    const run=await page.evaluate(async (disableScarf)=>{
+    const run=await page.evaluate(async ({disableScarf,pan})=>{
       const {stage,crowd}=window.stadium,info=stage.renderer.info;
       const scarf=crowd.group.getObjectByName('crowd-neck-scarves');
       if(disableScarf && scarf)scarf.visible=false;
       const next=()=>new Promise(requestAnimationFrame);for(let i=0;i<20;i++)await next();
       const times=[],triangles=[],calls=[];info.autoReset=false;let last=await next();info.reset();
-      for(let i=0;i<75;i++){const t=await next();times.push(t-last);last=t;triangles.push(info.render.triangles);calls.push(info.render.calls);info.reset();}
+      const {camera:eye,controls}=stage,direction=controls.target.clone().sub(eye.position),up=eye.up.clone().normalize();
+      for(let i=0;i<75;i++){
+        if(pan)controls.target.copy(direction).applyAxisAngle(up,.22*Math.sin(i*Math.PI/37)).add(eye.position);
+        const t=await next();times.push(t-last);last=t;triangles.push(info.render.triangles);calls.push(info.render.calls);info.reset();
+      }
       info.autoReset=true;
       return {readyMs:window.__bootMs,times,triangles,calls,roster:crowd.fans().filter(f=>f.present).length};
-    },process.env.NO_SCARVES==='1');
-    const row={trial,camera,readyMs:Math.round(run.readyMs),p50Ms:+q(run.times,.5).toFixed(1),p95Ms:+q(run.times,.95).toFixed(1),
+    },{disableScarf:process.env.NO_SCARVES==='1',pan:process.env.PAN==='1'});
+    const row={trial,camera,pan:process.env.PAN==='1',readyMs:Math.round(run.readyMs),p50Ms:+q(run.times,.5).toFixed(1),p95Ms:+q(run.times,.95).toFixed(1),
       meanMs:+(run.times.reduce((s,n)=>s+n,0)/run.times.length).toFixed(1),triangles:q(run.triangles,.5),calls:q(run.calls,.5),fans:run.roster};
     console.log(JSON.stringify(row));all.push(row);await ctx.close();
   }

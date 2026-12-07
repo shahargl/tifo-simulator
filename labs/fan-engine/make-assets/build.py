@@ -147,11 +147,18 @@ def skin_tex(path,skin):
         draw.polygon([tuple(pt) for pt in skin[3][tri]*im.size],fill=255)
     keep=np.asarray(m.filter(ImageFilter.MaxFilter(9)))>0
     pixels=np.array(im).astype(float)/255
+    # Bright areas of these photographic sheets include the source lighting;
+    # bring them back towards warm diffuse skin before lighting them again.
+    linear=lin(pixels)
+    luma=.2126*linear[:,:,0]+.7152*linear[:,:,1]+.0722*linear[:,:,2]
+    lit=np.clip((luma-.15)/.4,0,1)
+    linear*=1-(lit*lit*(3-2*lit))[:,:,None]*np.array([.15,.28,.36])
+    pixels=srgb(linear)
     valid=pixels[(np.asarray(m)>0) & (pixels.sum(axis=2)>.4)]
     # Leave headroom for lips, lids and cheeks. Clipping the lightest 9% of
     # *each* channel separately erased much of the lip colour on darker skins.
     col=np.percentile(valid,99.5,axis=0).clip(.1,1)
-    ratio=srgb(lin(pixels)/lin(col)).clip(0,1)
+    ratio=srgb(linear/lin(col)).clip(0,1)
     ratio[~keep]=.87
     return col,encoded(Image.fromarray(np.uint8(ratio*255)))
 
@@ -312,6 +319,18 @@ def build(variant,summer=False):
     # the lip seam opens the mouth. Lock the actual source loops at these
     # landmarks, not a uniformly expensive tessellation of the entire body.
     eye=e[e[:,0]>0].mean(axis=0)
+    if hair in ("bob01","short03"):
+        # The unstyled bob hangs 8 cm below one iris and covers the opposite
+        # one as well. Sweep the free fringe around the temple like tucked
+        # hair; the roots, back and silhouette behind the ears stay intact.
+        center_z=eye[2]-.079
+        x,z=h[:,0].copy(),h[:,2]-center_z
+        ease=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+        loose=ease((eye[1]+.077-h[:,1])/.087)*ease((h[:,2]-eye[2]+.025)/.039)
+        angle=loose*(-.58 if hair=="bob01" else -.18)
+        h[:,0]=np.cos(angle)*x+np.sin(angle)*z
+        h[:,2]=center_z-np.sin(angle)*x+np.cos(angle)*z
+        h[:,1]+=loose*(.025 if hair=="bob01" else .019)
     X,Y,Z=abs(body[:,0]),body[:,1]-eye[1],body[:,2]-eye[2]
     lids=((X-eye[0])/.020)**2+(Y/.012)**2<1
     lips=(X/.034)**2+((Y+.067)/.014)**2<1
@@ -319,8 +338,17 @@ def build(variant,summer=False):
     # Relax the upper lids over the tops of the irises; no changes to the
     # eyeball, eyebrow, nose bridge or inner/outer corners of the eyes.
     fall=np.exp(-((X-eye[0])/.014)**4-(Y/.017)**4)*np.clip((Z+.003)/.011,0,1)
-    body[:,1]-=.0022*fall*np.clip((Y+.001)/.004,0,1)
-    head=surface(body,human.w,human.uv,bf,4400 if summer else 3400,landmarks)
+    # The six sculpts are not six copies of the same straight stare. Small,
+    # asymmetric changes to the corners of a relaxed mouth also carry the
+    # surrounding cheek and its albedo along, without painting an expression.
+    squint,corner={
+        "supporter":(.0015,.0022),"supporter-02":(.0018,.0010),"supporter-03":(.0007,.0034),
+        "supporter-04":(.0012,.0014),"supporter-05":(.0015,.0031),"supporter-06":(.0010,.0020)
+    }[slug]
+    body[:,1]-=squint*fall*np.clip((Y+.001)/.004,0,1)
+    body[:,1]+=corner*np.exp(-((X-.025)/.016)**2-((Y+.065)/.024)**2)*np.clip((Z+.015)/.026,0,1)*(1+.17*np.sign(body[:,0]))
+    skin_budget=4400 if summer else (2700 if outfit=="female_casualsuit02" else 3100)
+    head=surface(body,human.w,human.uv,bf,skin_budget,landmarks)
     ancestry,gender,age=target.split("-")
     folder=f"skins/{'middleage' if age=='old' else 'young'}_{ancestry}_{gender}"
     mat=source(f"{folder}/{folder.split('/')[-1]}.mhmat").decode()
@@ -330,7 +358,7 @@ def build(variant,summer=False):
     glb.add("Eyes",surface(e,ew,eu,ef,200),rgb("eae5d9"),encoded(resized_image("eyes/materials/brown_eye.png",256)))
     hmat=source(f"hair/{hair}/{hair}.mhmat").decode()
     file=next(l.split()[1] for l in hmat.splitlines() if l.startswith("diffuseTexture "))
-    hair_mesh,hair_tex=hair_brow_atlas(surface(h,hw,hu,hf,1200),surface(b,bw,bu,bfaces,160),
+    hair_mesh,hair_tex=hair_brow_atlas(surface(h,hw,hu,hf,1000),surface(b,bw,bu,bfaces,160),
                                      "hair/"+hair+"/"+file,f"eyebrows/{brow}/{brow}.png")
     glb.add("Hair",hair_mesh,rgb(hair_col),hair_tex,True)
     glb.save()

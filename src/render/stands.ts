@@ -194,10 +194,11 @@ export function buildTerraces(store: SeatStore): THREE.Group {
       }
     }
 
-    for (const {a,b,front:[fx,fz],y} of surveyedTreads(store,idx)) {
-      const P = ([x,z]: V2, f: number, h: number) => V(x+fx*f,h,z+fz*f);
-      treads.quad(P(a,-.38,y),P(b,-.38,y),P(b,.42,y),P(a,.42,y));
-      treads.quad(P(b,.42,y-.55),P(a,.42,y-.55),P(a,.42,y),P(b,.42,y));
+    for (const {a,b,frontA,frontB,y} of surveyedTreads(store,idx)) {
+      const A = (f: number,h: number) => V(a[0]+frontA[0]*f,h,a[1]+frontA[1]*f);
+      const B = (f: number,h: number) => V(b[0]+frontB[0]*f,h,b[1]+frontB[1]*f);
+      treads.quad(A(-.38,y),B(-.38,y),B(.42,y),A(.42,y));
+      treads.quad(B(.42,y-.55),A(.42,y-.55),A(.42,y),B(.42,y));
     }
   }
 

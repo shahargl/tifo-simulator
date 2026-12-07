@@ -1,7 +1,7 @@
 import type { SeatStore } from './seatplan';
 
 type Point = [number, number];
-export interface TreadRun { a: Point; b: Point; front: Point; y: number }
+export interface TreadRun { a: Point; b: Point; frontA: Point; frontB: Point; y: number }
 
 /** Seat facing is the spectator's sightline, not the normal of a concrete step.
  * The two differ by 27 degrees in block 215. Fit the actual row of seat centres. */
@@ -31,8 +31,18 @@ export function surveyedTreads(store: SeatStore, indices: number[]): TreadRun[] 
         if (d>deviation) { deviation=d; split=k; }
       }
       if (split!==-1) { add(lo,split,endA,false); add(split,hi,false,endB); return; }
-      runs.push({a:[a[0]-(endA?.32:0)*dx,a[1]-(endA?.32:0)*dz],
-        b:[b[0]+(endB?.32:0)*dx,b[1]+(endB?.32:0)*dz],front:[dz,-dx],y:store.position[3*first+1]});
+      const front: Point = [dz,-dx];
+      let frontA = front;
+      if (!endA) {
+        // Join both tread edges at a bend; separate normals would leave a
+        // triangular hole in the outside corner of the floor.
+        const prev=runs[runs.length-1], [px,pz]=prev.frontB;
+        const d=Math.max(.5,1+px*dz-pz*dx);
+        prev.frontB=frontA=[(px+dz)/d,(pz-dx)/d];
+      }
+      const left = endA ? .32 : 0, right = endB ? .32 : 0;
+      runs.push({a:[a[0]-left*dx,a[1]-left*dz], b:[b[0]+right*dx,b[1]+right*dz],
+        frontA,frontB:front,y:store.position[3*first+1]});
     };
     let start=0;
     for (let k=1;k<=points.length;k++) {

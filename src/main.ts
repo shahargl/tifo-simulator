@@ -39,7 +39,7 @@ const CAMERAS: CameraPreset[] = [
   { id: 'aerial', label: 'Aerial', pos: [-175, 125, 195], target: [0, 6, 0] },
   { id: 'tv', label: 'TV camera (2–13)', pos: [0, 21, -74], target: [0, 0, 8], fov: 38, nav: 'interior' },
   { id: 'north', label: 'From 4–5', pos: [76, 13, 2], target: [-30, 6, 0], fov: 55, nav: 'interior' },
-  { id: 'supporters', label: 'Front row · Supporter wear', pos: [58.12,2.52,-4.18], target: [60.86,2.23,-4.87], fov: 28, nav: 'interior' },
+  { id: 'supporters', label: 'Front row · Supporter wear', pos: [55.42,2.12,-15.71], target: [60.02,1.91,-17.15], fov: 31, nav: 'interior' },
   { id: 'photo', label: 'Panorama · Gate 4–5', pos: [84.77,15.26,27.69], target:[37.94,5.06,13.43] },
   { id: 'south', label: 'From 10–11', pos: [-76, 13, -2], target: [30, 6, 0], fov: 55, nav: 'interior' },
   { id: 'east', label: 'From 7–8 upper', pos: [-6, 30, 80], target: [0, 8, -20], fov: 50, nav: 'interior' },
@@ -56,11 +56,11 @@ async function load<T>(path: string): Promise<T> {
 
 async function main() {
   const base = `/stadiums/${STADIUM}`;
-  const [spec, plan, osm, wardrobe] = await Promise.all([
+  const wardrobeReady=loadWardrobe();
+  const [spec, plan, osm] = await Promise.all([
     load<StadiumSpec>(`${base}/stadium.json`),
     load<SeatPlanFile>(`${base}/derived/seatplan.json`),
     load<{ contextBuildings: { footprint: [number, number][]; height: number | null }[] }>(`${base}/derived/osm-frame.json`),
-    loadWardrobe(),
   ]);
   const store = buildSeatStore(spec, plan);
   if (store.warnings.length) console.warn(`seat plan: ${store.warnings.join('; ')}`);
@@ -98,6 +98,7 @@ async function main() {
 
   let tifoView: TifoView | null = null;
   // ── crowd ──
+  const wardrobe=await wardrobeReady;
   const outfitNames = wardrobe.names;
   const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas);
   scene.add(crowd.group);

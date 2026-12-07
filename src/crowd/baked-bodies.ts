@@ -17,14 +17,23 @@ export async function loadBakedBody(index:number):Promise<DetailedBody>{
     if(!attr)throw Error(`Rig ${index+1} missing ${name}`);
     geometry.setAttribute(name,attr);geometry.deleteAttribute(key);
   }
+  if(!Array.isArray(mesh.material))mesh.material.dispose();
   const maps={} as DetailedBody['maps'];
-  for(const name of ['Skin','Pants','Shoes','Hair','Eyes','Shirt'] as const){
+  const loaded=await Promise.allSettled((['Skin','Pants','Shoes','Hair','Eyes','Shirt'] as const).map(async name=>{
     const texture=await parser.getDependency('texture',meta.maps[name]);
     if(!texture)throw Error(`Rig ${index+1} missing ${name} albedo`);
     texture.colorSpace=SRGBColorSpace;maps[name]=texture;
+  }));
+  const failure=loaded.find(r=>r.status==='rejected');
+  if(failure){
+    geometry.dispose();
+    for(const texture of Object.values(maps)){
+      texture.dispose();
+      if(typeof ImageBitmap!=='undefined'&&texture.image instanceof ImageBitmap)texture.image.close();
+    }
+    throw failure.reason;
   }
   geometry.computeBoundingSphere();geometry.boundingSphere!.radius=2.6;
-  if(!Array.isArray(mesh.material))mesh.material.dispose();
   return {geometry,maps,eyes:new Vector3().fromArray(meta.eyes),shoes:new Color().fromArray(meta.shoes),
     complexion:new Color().fromArray(meta.complexion)};
 }

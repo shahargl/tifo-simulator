@@ -4,6 +4,8 @@ A 3D stadium simulator, built as the base for planning and previewing tifos (cho
 and flag displays). It starts with **Bloomfield Stadium, Tel Aviv**. All 29,820 sellable seats
 are placed from the official seat map, each carrying its real block, entrance, row and number.
 
+**Live at [tifo.shahar.blog](https://tifo.shahar.blog)**: try [the devil at the grill](https://tifo.shahar.blog/s/bloomfield/tifos/2026-27-r01-vs-beitar__devil?light=night). On a phone, turn it sideways.
+
 ![Aerial](docs/img/aerial-day.png)
 
 | | |

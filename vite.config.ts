@@ -91,7 +91,7 @@ function spaFallback(): Plugin {
 }
 
 export default defineConfig({
-  // GitHub Pages serves the site under /<repo>/: BASE_PATH=/<repo>/ npm run build (src/base-path.ts)
+  // served from the root of tifo.shahar.blog; under a /<repo>/ path build with BASE_PATH=/<repo>/ (src/base-path.ts)
   base: process.env.BASE_PATH ?? '/',
   server: { port: 5173, host: '127.0.0.1' },
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
