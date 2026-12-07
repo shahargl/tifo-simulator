@@ -444,8 +444,12 @@ function seatGeometry(spec: StadiumSpec): THREE.BufferGeometry {
 
 export interface SeatLayer {
   mesh: THREE.InstancedMesh;
+  /** Undrawn copy with every seat in place, for picking a seat or the fan on it. */
+  pick: THREE.InstancedMesh;
   setColor(i: number, c: THREE.Color): void;
   commit(): void;
+  /** Leave seats out of the picture: a folded seat behind a standing fan reads as clutter. */
+  setHidden(hide: (i: number) => boolean): void;
 }
 
 export function buildSeats(spec: StadiumSpec, store: SeatStore): SeatLayer {
@@ -471,11 +475,34 @@ export function buildSeats(spec: StadiumSpec, store: SeatStore): SeatLayer {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.computeBoundingSphere();
+  // Every seat, always, for clicking: a hidden seat (behind a standing fan) still picks its fan.
+  // Never drawn; raycasting doesn't look at `visible`.
+  const pick = new THREE.InstancedMesh(geo, mat, store.count);
+  pick.name = 'seat-picking';
+  pick.visible = false;
+  pick.instanceMatrix.array.set(mesh.instanceMatrix.array);
+  pick.computeBoundingSphere();
+  const full = Float32Array.from(mesh.instanceMatrix.array);
+  const hidden = new Uint8Array(store.count);
   return {
     mesh,
+    pick,
     setColor: (i, c) => mesh.setColorAt(i, c),
     commit: () => {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    },
+    setHidden(hide) {
+      const a = mesh.instanceMatrix.array as Float32Array;
+      let changed = false;
+      for (let i = 0; i < store.count; i++) {
+        const h = hide(i) ? 1 : 0;
+        if (h === hidden[i]) continue;
+        hidden[i] = h;
+        changed = true;
+        if (h) a.fill(0, i * 16, i * 16 + 16);
+        else a.set(full.subarray(i * 16, i * 16 + 16), i * 16);
+      }
+      if (changed) mesh.instanceMatrix.needsUpdate = true;
     },
   };
 }

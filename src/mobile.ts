@@ -23,12 +23,7 @@ function titled(el: HTMLButtonElement): Pick {
 const plain = (el: HTMLButtonElement): Pick => ({ el, label: el.textContent ?? '', on: el.classList.contains('on') });
 
 const groups: Group[] = [
-  { id: 'tifo', label: 'Tifo', empty: 'None', picks: () => [
-    ...$$('#tifos button').map(titled),
-    ...$$('#matchday-flag-assets:not([hidden]) button').map(el=>({
-      el,label:`Inspect: ${el.textContent?.replace(/^Gate 5 · /,'')}`,on:false
-    })),
-  ] },
+  { id: 'tifo', label: 'Tifo', empty: 'None', picks: () => $$('#tifos button').map(titled) },
   {
     id: 'view',
     label: 'View',

@@ -21,7 +21,13 @@
       <h2>Turn your phone sideways</h2><p>Bloomfield needs the whole width. Rotate to landscape to step into the stadium.</p></div>
     <button type="button" id="fullscreen" aria-label="Full screen" hidden>⤢</button>
     <div id="photo-overlay" aria-hidden="true" hidden><img alt=""><i></i></div>
-    <div id="loading"><div class="spinner"></div><div id="loading-text">Building Bloomfield…</div></div>
+    <div id="loading" role="progressbar" aria-label="Loading the stadium" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="loading-card">
+        <div class="loading-title">Bloomfield Stadium</div>
+        <div class="loading-row"><span id="loading-text">Building the stadium…</span><b id="loading-pct">0%</b></div>
+        <div class="loading-bar"><i id="loading-fill"></i></div>
+      </div>
+    </div>
     <aside id="panel" hidden>
       <header>
         <div class="title">Bloomfield Stadium</div>
@@ -70,7 +76,6 @@
       <section>
         <h3>Tifo</h3>
         <div class="buttons" id="tifos"><button data-tifo="">None</button></div>
-        <div id="matchday-flag-assets" hidden></div>
         <div id="tifo-info"></div>
       </section>
       <section class="stats" id="stats"></section>

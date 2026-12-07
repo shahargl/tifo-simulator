@@ -23,6 +23,7 @@ import type {PhotoCamera} from './match-day/camera';
 import {createForeground} from './crowd/foreground';
 import {readView, STREAMERS, type Orbit} from './view-link';
 import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
+import {stage as loadStage, loaded, failed} from './loading';
 
 const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
@@ -65,6 +66,7 @@ async function main() {
     load<SeatPlanFile>(`${base}/derived/seatplan.json`),
     load<{ contextBuildings: { footprint: [number, number][]; height: number | null }[] }>(`${base}/derived/osm-frame.json`),
   ]);
+  loadStage(12, 28, 'Building the stands…');
   const store = buildSeatStore(spec, plan);
   const flagPrints=loadMatchdayFlags(spec.matchdayFlags?.designs??[],store);
   if (store.warnings.length) console.warn(`seat plan: ${store.warnings.join('; ')}`);
@@ -118,7 +120,13 @@ async function main() {
 
   let tifoView: TifoView | null = null;
   // ── crowd ──
-  const [wardrobe,matchFlags]=await Promise.all([wardrobeReady,flagPrints,podiums.banners.ready]);
+  // shirts, hand flags and rail banners download in parallel: each one in moves the bar on
+  const dressing=[wardrobeReady,flagPrints,podiums.banners.ready] as const;
+  let dressed=0;
+  loadStage(28, 40, 'Dressing the crowd…');
+  for(const p of dressing)void Promise.resolve(p).then(()=>{dressed++;loadStage(28+dressed*11,Math.min(64,40+dressed*11));},()=>{});
+  const [wardrobe,matchFlags]=await Promise.all(dressing);
+  loadStage(61, 74, 'Filling the stands…');
   const outfitNames = wardrobe.names;
   const crowd: CrowdLayer = buildCrowd(store, wardrobe.atlas,matchFlags);
   scene.add(crowd.group);
@@ -182,17 +190,8 @@ async function main() {
   controls.addEventListener('start',()=>tools.hideOverlay());
   for (const [mesh, mat] of crowd.aoStandIns) stage.setAOStandIn(mesh, mat); // posed in the shader: AO must see the pose
   const profiles = new Map<string, CrowdProfile>();
-  const flagBox=document.getElementById('matchday-flag-assets')!;
+  // flag artwork opens from the inspector of a fan carrying it, not from the panel
   const flagNames=new Map(matchFlags.map(f=>[f.asset,f.name]));
-  if(matchFlags.length){
-    const label=document.createElement('small');label.textContent='Gate 5 matchday flags · inspect artwork';
-    const buttons=document.createElement('div');buttons.className='buttons';
-    for(const f of matchFlags){
-      const b=document.createElement('button');b.type='button';b.textContent=f.name;b.dataset.flagAsset=f.asset;
-      b.onclick=()=>openAsset(f.asset);buttons.append(b);
-    }
-    flagBox.append(label,buttons);
-  }
   let crowdId = 'none';
   let crowdRequest=0,tifoRequest=0;
   let baseFans: Fan[] = [];
@@ -218,8 +217,12 @@ async function main() {
     // Choreographed fans use the native instanced GLB bodies with their exact
     // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
     foreground.suspend(!!tifoView);
-    foreground.setRoster(tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans);
-    flagBox.hidden=!!currentTifo || crowdId!==spec.matchdayFlags?.crowd || !matchFlags.length;
+    const roster=tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans;
+    foreground.setRoster(roster);
+    // A standing fan's folded seat shows between their legs as stray coloured blocks: leave it out.
+    const standing=new Uint8Array(store.count);
+    for(const f of roster)if(f.present && f.stance==='stand')standing[f.seat]=1;
+    seats.setHidden(i=>standing[i]===1);
   }
 
   // ── seat colouring ──
@@ -280,7 +283,6 @@ async function main() {
     sceneRevision++;
     streamerLoad?.abort();streamerLoad=undefined;
     currentTifo=id;
-    if(id)flagBox.hidden=true;
     if(activeCam==='video'){activeCam='north';presetOrbit=undefined;setOn('cams','cam',activeCam);}
     if (tifoView) {
       for (const [mesh] of tifoView.aoStandIns) stage.setAOStandIn(mesh, null);
@@ -398,7 +400,7 @@ async function main() {
     share.disabled=true;
     tools.show(true,'Loading panoramic lens…');
     try {
-      photoLoad??=import('./match-day/camera').then(m=>m.createPhotoCamera(stage,store,seats.mesh))
+      photoLoad??=import('./match-day/camera').then(m=>m.createPhotoCamera(stage,store,seats.pick))
         .catch(e=>{photoLoad=undefined;throw e;});
       photo=await photoLoad;
       if(request!==selection)return;
@@ -444,7 +446,7 @@ async function main() {
     else {
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
       ray.setFromCamera(ndc, camera);
-      i=ray.intersectObject(seats.mesh, false)[0]?.instanceId;
+      i=ray.intersectObject(seats.pick, false)[0]?.instanceId;
     }
     if (i === undefined) {
       insp.hidden = true;
@@ -487,12 +489,14 @@ async function main() {
   flyTo(initialCamera.id==='photo'?CAMERAS[0]:initialCamera,true);
   const requestedCrowd=initial.crowd;
   await applyCrowd(requestedCrowd==='none'||spec.crowds?.some(c=>c.id===requestedCrowd) ? requestedCrowd! : spec.crowds?.[0]?.id ?? 'none');
+  loadStage(76, 88, initial.tifo ? 'Raising the tifo…' : 'Opening the gates…');
   if ((initial.tifo===STREAMERS && STADIUM==='bloomfield') ||
       (initial.tifo && (await tifoList.catch(()=>[])).some(t=>t.id===initial.tifo))) {
     await applyTifo(initial.tifo,requestedCrowd!=='none');
     if (initial.cam==='video' && videoCam) flyTo(videoCam, true);
   }
   if(initialCamera.id==='photo')await showPhoto();
+  loadStage(88, 100, 'Switching on the floodlights…'); // first frames compile the shaders
   if(photo?.active) {
     photo.restorePlayback(initial.time ?? 7,initial.playing);
     tools.setPlaying(initial.playing);
@@ -571,7 +575,7 @@ async function main() {
     else composer.render();
     if (++frames === 3) {
       linksReady=true;
-      document.getElementById('loading')!.classList.add('done');
+      loaded();
       (window as unknown as { __ready: boolean }).__ready = true;
     }
   });
@@ -621,5 +625,5 @@ function scoreboardTexture(spec: StadiumSpec): THREE.CanvasTexture {
 
 main().catch((e) => {
   console.error(e);
-  document.getElementById('loading-text')!.textContent = `Failed: ${e.message}`;
+  failed(e.message);
 });
