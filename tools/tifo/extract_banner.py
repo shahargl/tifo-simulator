@@ -20,7 +20,9 @@ Drop banners (tifo.json → analysis.banners[]), for example
       "surface": {"plane": {"inFrontM": 0.3, "leanDeg": 0, "bottomY": 2.0}}  # optional: one view only, a
                                             #   flat sheet; bottomY lifts it so the held edge is at that height
 Front banners (analysis.occluders[] whose element is a frontBanner): a polygon in the pose's frame,
-and optionally "planeD", the measured depth of the plane it hangs in (else: row 7 minus inFrontM).
+and optionally "planeD", the measured depth of the plane it hangs in (else: row 7 minus inFrontM, or
+"row" minus inFrontM), and "texEvery" (default 2): use every n-th extracted frame of texFrames; 1 for a
+short shot where people stand in front of the cloth.
 
 1. Segmentation (drop banners): GrabCut seeded by "the banner is greyscale, the crowd is red",
    sure-foreground rectangles, and the smooth bare wall as sure background.
@@ -273,8 +275,9 @@ def intersect_profile(fr, prof, C, D):
     return t, s
 
 
-def frame_stack(tifo_dir, adir, pose, ranges, ref_img, overlay_boxes):
-    """Reference frame plus frames from the given time ranges, each with its homography from the reference."""
+def frame_stack(tifo_dir, adir, pose, ranges, ref_img, overlay_boxes, every=2):
+    """Reference frame plus frames from the given time ranges (every `every`th extracted frame), each
+    with its homography from the reference."""
     H_, W_ = ref_img.shape[:2]
     fmask = np.full((H_, W_), 255, np.uint8)
     for x0, y0, x1, y1 in overlay_boxes:
@@ -285,7 +288,7 @@ def frame_stack(tifo_dir, adir, pose, ranges, ref_img, overlay_boxes):
     out = [(ref_img, np.eye(3), 1.0)]
     names = sorted(f for f in os.listdir(os.path.join(adir, "frames")) if f.endswith(".jpg"))
     for a, b in ranges:
-        pick = [f for f in names if a <= float(f[1:-4]) <= b and f != pose["frame"]][::2]
+        pick = [f for f in names if a <= float(f[1:-4]) <= b and f != pose["frame"]][::every]
         for f in pick:
             img = cv2.imread(os.path.join(adir, "frames", f))
             H, inl = homography(ref_kp, ref_des, cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), sift, matcher, fmask)
@@ -769,7 +772,8 @@ def front_banner(ctx, oc):
     W, Ht = int((s1 - s0) / texM), int((y1 - y0) / texM)
     Sg, Yg = np.meshgrid(np.linspace(s0, s1, W), np.linspace(y1, y0, Ht))
     Pfun = lambda S, T: fr.world(np.full_like(S, d_plane), T, S)
-    stack, fmask = frame_stack(tifo_dir, adir, pose, oc.get("texFrames", []), img, tifo.get("analysis", {}).get("overlayBoxes", []))
+    stack, fmask = frame_stack(tifo_dir, adir, pose, oc.get("texFrames", []), img, tifo.get("analysis", {}).get("overlayBoxes", []),
+                               oc.get("texEvery", 2))
     rgb, uv = rectify(Pfun(Sg, Yg), fr, stack, fmask)
     m = np.zeros(img.shape[:2], np.uint8)
     cv2.fillConvexPoly(m, poly.astype(np.int32), 255)

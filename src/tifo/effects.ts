@@ -29,12 +29,31 @@ export interface TifoEffects {
 /** "Everything has been lit": a show time past any element (finite: it goes to the GPU). */
 export const SHOW_ALL = 1e9;
 const IGNITE_S = 0.6; // a flare takes this long to flare up
+/** A video's dissolve from one display to the next: what leaves (`to`) fades out over it, what was
+ * already burning (`alreadyLit`) fades in. */
+export const DISSOLVE_S = 0.9;
+/** "Never goes out" (finite: it goes to the GPU, past SHOW_ALL). */
+const NEVER_OUT = 2 * SHOW_ALL;
 
 /** When an element lights on the show clock: its `from`, but nothing before Play starts — an element
- * already burning at `playFrom` lights as the show starts. Without a show, always lit. */
+ * already burning at `playFrom` lights as the show starts. Without a show, always lit. One already
+ * lit when the footage reaches it has been burning since long before. */
 function ignitionOf(spec: TifoSpec, el: TifoElement): number {
-  if (!spec.show || el.from === undefined) return -SHOW_ALL;
+  if (!spec.show || el.from === undefined || el.alreadyLit) return -SHOW_ALL;
   return Math.max(el.from, spec.show.playFrom ?? spec.show.rest);
+}
+
+/** How much of an element is in the picture at show time `show`, 0–1: it fades in with the dissolve
+ * at `from` if it was already burning (not when that is where the show starts), and out with the one
+ * at `to`. Always 1 without a show. */
+function presenceOf(spec: TifoSpec, el: TifoElement): (show: number) => number {
+  const start = spec.show ? (spec.show.playFrom ?? spec.show.rest) : 0;
+  const fadeIn = !!spec.show && !!el.alreadyLit && el.from !== undefined && el.from > start;
+  const fadeOut = !!spec.show && el.to !== undefined;
+  const h = DISSOLVE_S / 2;
+  return (show) =>
+    (fadeIn ? THREE.MathUtils.smoothstep(show, el.from! - h, el.from! + h) : 1) *
+    (fadeOut ? 1 - THREE.MathUtils.smoothstep(show, el.to! - h, el.to! + h) : 1);
 }
 
 // ── the stand's own frame: depth into the stand (away from the pitch) and lateral along it ──
@@ -237,16 +256,20 @@ const FLARE_VS = /* glsl */ `
   uniform float uShow;
   attribute vec3 aOffset;
   attribute float aSeed;
+  uniform float uFlareUp;
   attribute float aIgnite;
+  attribute float aOut;
   varying vec2 vUv;
   varying float vFlick;
   void main() {
-    // not lit yet: no quad. Lighting up: it flares, a little bigger than it will burn
+    // not lit yet: no quad. Lighting up: it flares, a little bigger than it will burn (uFlareUp; not
+    // one the footage dissolves to already burning). Leaving with a dissolve: it fades
     float lit = clamp((uShow - aIgnite) / ${IGNITE_S.toFixed(2)}, 0.0, 1.0);
+    float out_ = clamp((aOut - uShow) / ${DISSOLVE_S.toFixed(2)}, 0.0, 1.0);
     float fl = 0.78 + 0.22 * sin(uTime * 23.0 + aSeed * 17.0) * sin(uTime * 13.7 + aSeed * 5.0);
-    vFlick = fl * lit;
+    vFlick = fl * lit * out_;
     vec4 mv = modelViewMatrix * vec4(aOffset, 1.0);
-    mv.xy += position.xy * uSize * (0.85 + 0.3 * fl) * lit * (1.0 + 0.4 * (1.0 - lit) * step(0.001, lit));
+    mv.xy += position.xy * uSize * (0.85 + 0.3 * fl) * lit * out_ * (1.0 + uFlareUp * (1.0 - lit) * step(0.001, lit));
     gl_Position = projectionMatrix * mv;
     vUv = uv;
   }`;
@@ -411,6 +434,10 @@ interface Flare {
   pos: THREE.Vector3;
   /** show time it lights */
   ignite: number;
+  /** show time it has gone (a dissolve away from this display), NEVER_OUT if it burns on */
+  out: number;
+  /** already burning when the footage reaches it (alreadyLit): its smoke has long risen */
+  burning: boolean;
 }
 
 function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide) {
@@ -426,6 +453,10 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   const flares: Flare[] = [];
   // a row lights up over about two seconds, not all at once
   const ign0 = ignitionOf(spec, el);
+  // already burning when the footage dissolves to it: it fades in over the dissolve, all together
+  const start = spec.show ? (spec.show.playFrom ?? spec.show.rest) : 0;
+  const dissolveIn = !!spec.show && !!el.alreadyLit && el.from !== undefined && el.from > start;
+  const out = spec.show && el.to !== undefined ? el.to + DISSOLVE_S / 2 : NEVER_OUT;
   const rnd = mulberry32(71 + el.id.length * 13);
   for (let k = 0; k < pl.count; k++) {
     const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / pl.count) * seats.length))];
@@ -434,7 +465,9 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     // held up at arm's length, a little in front of the holder
     flares.push({
       pos: new THREE.Vector3(store.position[3 * i] + fx * 0.3, store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * 0.3),
-      ignite: ign0 + 2 * rnd(),
+      ignite: dissolveIn ? el.from! - IGNITE_S / 2 : el.alreadyLit ? -SHOW_ALL : ign0 + 2 * rnd(),
+      out,
+      burning: !!el.alreadyLit,
     });
   }
   const color = new THREE.Color(spec.palette.find((p) => p.id === el.colors?.[0])?.color ?? '#ff3b1c');
@@ -442,7 +475,11 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   g.setAttribute('aOffset', new THREE.InstancedBufferAttribute(new Float32Array(flares.flatMap((q) => q.pos.toArray())), 3));
   g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((_, k) => (k * 0.618) % 1 * 10)), 1));
   g.setAttribute('aIgnite', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.ignite)), 1));
-  const uniforms = { ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 } };
+  g.setAttribute('aOut', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.out)), 1));
+  const uniforms = {
+    ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: 1.3 }, uColor: { value: color }, uGain: { value: 1 },
+    uFlareUp: { value: el.alreadyLit ? 0 : 0.4 },
+  };
   const mat = new THREE.ShaderMaterial({
     uniforms, vertexShader: FLARE_VS, fragmentShader: FLARE_FS,
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
@@ -463,6 +500,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     light.position.copy(c).add(new THREE.Vector3(0, 0.4, 0));
     light.userData.n = grp.length;
     light.userData.ignite = grp.map((q) => q.ignite);
+    light.userData.out = grp.map((q) => q.out);
     lights.push(light);
   }
   let night = true;
@@ -476,7 +514,9 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
       uniforms.uShow.value = show;
       lights.forEach((l, k) => {
         const fl = 0.8 + 0.2 * Math.sin(t * 19 + k * 2.3) * Math.sin(t * 11.3 + k);
-        const lit = (l.userData.ignite as number[]).reduce((a, g) => a + THREE.MathUtils.clamp((show - g) / IGNITE_S, 0, 1), 0);
+        const outs = l.userData.out as number[];
+        const lit = (l.userData.ignite as number[]).reduce(
+          (a, g, j) => a + THREE.MathUtils.clamp((show - g) / IGNITE_S, 0, 1) * THREE.MathUtils.clamp((outs[j] - show) / DISSOLVE_S, 0, 1), 0);
         l.intensity = (night ? 45 : 12) * lit * fl;
       });
     },
@@ -509,15 +549,19 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   // each source smokes from when it is lit (show clock): a flare from its ignition, a pot a moment
   // after the element's `from`
   const ign = ignitionOf(spec, el);
+  const presence = presenceOf(spec, el);
+  const riseOf = (deflt: number) => (el.riseM ? el.riseM * (0.8 + 0.4 * rnd()) : deflt);
+  // a plume widens as it climbs: one sent higher than the usual ~11 m spreads in proportion
+  const widen = Math.max(1, (el.riseM ?? 11) / 11);
   const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number }[] = flares.map((q) => ({
-    p: q.pos.clone(), seed: rnd(), h: 8 + 5 * rnd(), strength: 0.32, ignite: Math.max(q.ignite, ign),
+    p: q.pos.clone(), seed: rnd(), h: riseOf(8 + 5 * rnd()), strength: 0.32, ignite: q.burning ? -SHOW_ALL : Math.max(q.ignite, ign),
   }));
   for (let k = 0; k < pots && seats.length; k++) {
     const i = seats[Math.floor(rnd() * seats.length)];
     const fw = rg?.forwardM ?? 0; // pots set down in front of the seats (the walkway, the front wall)
     src.push({
       p: new THREE.Vector3(store.position[3 * i] + store.facing[2 * i] * fw, store.position[3 * i + 1] + 1.4, store.position[3 * i + 2] + store.facing[2 * i + 1] * fw),
-      seed: rnd(), h: 9 + 5 * rnd(), strength: 1, ignite: ign + 3 * rnd(),
+      seed: rnd(), h: riseOf(9 + 5 * rnd()), strength: 1, ignite: el.alreadyLit ? ign : ign + 3 * rnd(),
     });
   }
   const M = 26; // puffs alive per source
@@ -568,6 +612,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   let simulated = NaN;
   let simulatedShow = NaN;
   function simulate(t: number, show: number) {
+    const here = presence(show);
     for (let e = 0; e < src.length; e++) {
       const s = src[e];
       const burning = show - s.ignite; // a puff older than this was "born" before the source was lit
@@ -575,7 +620,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
         const k = e * M + j;
         const age = (((t / LIFE + j / M + s.seed) % 1) + 1) % 1 * LIFE;
         const rise = s.h * (1 - Math.exp(-age / TAU));
-        const r = spread[k] * Math.sqrt(age) * 1.4;
+        const r = spread[k] * Math.sqrt(age) * 1.4 * widen;
         const x = s.p.x + Math.cos(heading[k]) * r + wind.x * age;
         const y = s.p.y + rise + wind.y * age;
         const z = s.p.z + Math.sin(heading[k]) * r + wind.z * age;
@@ -585,7 +630,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
         const fadeIn = THREE.MathUtils.smoothstep(age, 0, 0.7);
         const fadeOut = 1 - THREE.MathUtils.smoothstep(age, LIFE * 0.55, LIFE);
         D[4 * k] = 1.9 + 1.2 * Math.sqrt(age); // size grows as it spreads
-        D[4 * k + 1] = age > burning ? 0 : Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut / (1 + 0.05 * age);
+        D[4 * k + 1] = age > burning ? 0 : (Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut * here) / (1 + 0.05 * age);
         D[4 * k + 2] = Math.min(1.5, glow);
         D[4 * k + 3] = rot0[k] + spin[k] * age;
       }

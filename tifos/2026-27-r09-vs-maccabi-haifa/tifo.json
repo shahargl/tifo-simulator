@@ -1,0 +1,1157 @@
+{
+ "specVersion": "0.2",
+ "id": "2026-27-r09-vs-maccabi-haifa",
+ "title": {
+  "he": "אדום, לבן, יאללה בלאגן!",
+  "en": "Red, white, yalla balagan!"
+ },
+ "titleNote": "The three front banners read אדום (red), לבן (white) and יאללה בלאגן! (“let's have chaos!”).",
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "match": {
+  "competition": "Ligat Ha'Al 2026/27, round 9",
+  "home": "Hapoel Tel Aviv",
+  "away": "Maccabi Haifa",
+  "score": "1:2",
+  "date": "2026-11-02",
+  "dateNote": "Round, date and score as the video description gives them (\"1:2\", order not stated).",
+  "kickoffLight": "night"
+ },
+ "summary": "Three displays in Gate 4–5, one after the other. Before kick-off, as the teams line up: every seat waves a red hand flag, red smoke pots burn through the middle of the stand, and a red banner along the front reads אדום (red). At kick-off: the flags are white, three columns of grey smoke rise from the middle, and the front banner is white with red letters: לבן (white). During the first half: dozens of red flares light up across the lower and middle stand under a cloud of red-lit smoke, behind a red banner reading יאללה בלאגן! Press Play to run the three in order, or pick one.",
+ "palette": [
+  {
+   "id": "red",
+   "color": "#d3121f",
+   "observed": "#c0202a",
+   "note": "hand flags (the first display)",
+   "match": {
+    "hue": [
+     -45,
+     60
+    ],
+    "minChroma": 14
+   }
+  },
+  {
+   "id": "white",
+   "color": "#f2efe9",
+   "observed": "#d6d2d4",
+   "note": "hand flags (the second display)",
+   "match": {
+    "maxChroma": 10,
+    "minL": 30,
+    "minLAboveMedian": 12
+   }
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "observed": "#2a2326",
+   "note": "no flag: bare crowd, gaps"
+  },
+  {
+   "id": "smoke-red",
+   "color": "#7c161e",
+   "observed": "#a0202a",
+   "note": "red smoke pots (the first display): coloured smoke, not smoke lit red"
+  },
+  {
+   "id": "smoke-grey",
+   "color": "#a3a3a8",
+   "observed": "#5e5e62",
+   "note": "grey smoke (the second display): dark against the night sky, lighter where the floodlights catch it"
+  },
+  {
+   "id": "smoke",
+   "color": "#cbbcb8",
+   "note": "smoke from the flares (the third display), lit red from below"
+  },
+  {
+   "id": "flare",
+   "color": "#ff3b1c",
+   "observed": "#ffd9a0",
+   "note": "red hand flares: the core burns near-white on camera"
+  }
+ ],
+ "elements": [
+  {
+   "id": "banner-adom",
+   "kind": "frontBanner",
+   "text": "אדום",
+   "description": "Red banner with אדום (red) in big white italic letters, hung along the front of the stand in front of the first rows.",
+   "anchor": {
+    "fromEntrance": "43",
+    "toEntrance": "46"
+   },
+   "colors": [
+    "red",
+    "white"
+   ],
+   "status": "measured",
+   "from": 0,
+   "to": 15.55,
+   "artwork": "design/banner-adom.png",
+   "mesh": "design/banner-adom.mesh.json"
+  },
+  {
+   "id": "flags-red",
+   "kind": "handFlags",
+   "description": "A red hand flag on every seat of Gate 4–5.",
+   "colors": [
+    "red"
+   ],
+   "seatMap": "design/seats-adom.json",
+   "status": "measured",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5
+   },
+   "from": 0,
+   "to": 15.55,
+   "note": "Colours from tools/tifo/flag_field.py on the first shot (analysis.flagFields[0])."
+  },
+  {
+   "id": "flare-adom",
+   "kind": "pyro",
+   "description": "A single red flare by entrance 43, about row 15.",
+   "placement": {
+    "row": 15,
+    "fromEntrance": "42",
+    "toEntrance": "44",
+    "count": 1,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "measured",
+   "from": 7,
+   "to": 15.55,
+   "note": "Found in every frame from 0:07 to 0:13 at z −20.7 (the seat nearest the flare core, held 1.9 m up), row 15–16."
+  },
+  {
+   "id": "smoke-adom",
+   "kind": "smoke",
+   "description": "Red smoke pots burning through the middle rows from entrance 42 to 47, thickest between 43 and 46; the smoke rises over the top of the stand.",
+   "region": {
+    "rows": [
+     8,
+     16
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke-red"
+   ],
+   "density": 0.75,
+   "emitters": 14,
+   "litBy": [
+    "flare-adom"
+   ],
+   "wind": [
+    0.0,
+    0.05,
+    0.1
+   ],
+   "status": "observed",
+   "from": 0,
+   "to": 15.55,
+   "alreadyLit": true,
+   "note": "Region and count read off the shot with the stand's rows drawn on it; the pots themselves are hidden in their smoke.",
+   "riseM": 14
+  },
+  {
+   "id": "banner-lavan",
+   "kind": "frontBanner",
+   "text": "לבן",
+   "description": "White banner with לבן (white) in big red italic letters along the front of the stand.",
+   "anchor": {
+    "fromEntrance": "43",
+    "toEntrance": "46"
+   },
+   "colors": [
+    "white",
+    "red"
+   ],
+   "status": "measured",
+   "from": 15.55,
+   "to": 30.1,
+   "artwork": "design/banner-lavan.png",
+   "mesh": "design/banner-lavan.mesh.json"
+  },
+  {
+   "id": "flags-white",
+   "kind": "handFlags",
+   "description": "White hand flags on every seat of Gate 4–5 not behind the banner; the red showing between them is the crowd's shirts.",
+   "colors": [
+    "white"
+   ],
+   "seatMap": "design/seats-lavan.json",
+   "status": "measured",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5
+   },
+   "from": 15.55,
+   "to": 30.1,
+   "note": "Colours from tools/tifo/flag_field.py on the second shot (analysis.flagFields[1])."
+  },
+  {
+   "id": "smoke-lavan",
+   "kind": "smoke",
+   "description": "Three columns of grey smoke rising from the middle rows between entrances 43 and 45.",
+   "region": {
+    "rows": [
+     10,
+     15
+    ],
+    "fromEntrance": "43",
+    "toEntrance": "45"
+   },
+   "colors": [
+    "smoke-grey"
+   ],
+   "density": 0.4,
+   "emitters": 3,
+   "wind": [
+    0.0,
+    0.05,
+    0.1
+   ],
+   "status": "observed",
+   "from": 15.55,
+   "to": 30.1,
+   "alreadyLit": true,
+   "riseM": 16
+  },
+  {
+   "id": "banner-balagan",
+   "kind": "frontBanner",
+   "text": "יאללה בלאגן!",
+   "description": "Red banner with יאללה בלאגן! (“let's have chaos!”) in white italic letters along the front of the stand.",
+   "anchor": {
+    "fromEntrance": "43",
+    "toEntrance": "46"
+   },
+   "colors": [
+    "red",
+    "white"
+   ],
+   "status": "measured",
+   "from": 30.1,
+   "artwork": "design/banner-balagan.png",
+   "mesh": "design/banner-balagan.mesh.json"
+  },
+  {
+   "id": "flares-low",
+   "kind": "pyro",
+   "description": "Flares along the lower stand.",
+   "placement": {
+    "row": 8,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 9,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "measured",
+   "from": 30.1,
+   "alreadyLit": true
+  },
+  {
+   "id": "flares-mid",
+   "kind": "pyro",
+   "description": "Flares through the middle of the stand: the thickest band.",
+   "placement": {
+    "row": 13,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 14,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "measured",
+   "from": 30.1,
+   "alreadyLit": true
+  },
+  {
+   "id": "flares-high",
+   "kind": "pyro",
+   "description": "Flares higher up.",
+   "placement": {
+    "row": 21,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 8,
+    "heldM": 1.9
+   },
+   "colors": [
+    "flare"
+   ],
+   "status": "measured",
+   "from": 30.1,
+   "alreadyLit": true
+  },
+  {
+   "id": "smoke-balagan",
+   "kind": "smoke",
+   "description": "Thick smoke from the flares over the whole middle of the end, lit red from beneath, rising high over the roof line.",
+   "region": {
+    "rows": [
+     6,
+     22
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.6,
+   "emitters": 10,
+   "litBy": [
+    "flares-low",
+    "flares-mid",
+    "flares-high"
+   ],
+   "glowRadiusM": 11,
+   "wind": [
+    0.0,
+    0.05,
+    0.1
+   ],
+   "status": "observed",
+   "from": 30.1,
+   "alreadyLit": true,
+   "riseM": 22
+  },
+  {
+   "id": "smoke-white",
+   "kind": "smoke",
+   "description": "White smoke drifting off the west end of the flares, by entrance 42.",
+   "region": {
+    "rows": [
+     8,
+     12
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "43"
+   },
+   "colors": [
+    "smoke"
+   ],
+   "density": 0.5,
+   "emitters": 2,
+   "wind": [
+    0.0,
+    0.05,
+    0.1
+   ],
+   "status": "observed",
+   "from": 30.1,
+   "alreadyLit": true,
+   "riseM": 12
+  },
+  {
+   "id": "fireworks",
+   "kind": "other",
+   "description": "Small aerial shells bursting high over the stand (0:33, 0:40, 0:58). Not drawn.",
+   "colors": [
+    "flare"
+   ],
+   "status": "observed",
+   "from": 30.1
+  }
+ ],
+ "show": {
+  "rest": 0,
+  "playFrom": 0,
+  "end": 66.4,
+  "chapters": [
+   {
+    "t": 0,
+    "title": {
+     "he": "אדום",
+     "en": "Red"
+    }
+   },
+   {
+    "t": 15.55,
+    "title": {
+     "he": "לבן",
+     "en": "White"
+    }
+   },
+   {
+    "t": 30.1,
+    "title": {
+     "he": "יאללה בלאגן!",
+     "en": "Yalla balagan!"
+    }
+   }
+  ],
+  "note": "The video's own clock: three moments of the evening joined by dissolves at 0:15.1–0:16.0 and 0:29.65–0:30.55, cut here at their midpoints. Each display's elements leave with its dissolve (to) and the next one's arrive already burning (alreadyLit). Rests at the start of the first display; Play runs the whole video, a part button starts at that part."
+ },
+ "notOurs": [
+  {
+   "what": "Club and Ultras Hapoel logo overlay, 0:00–0:04.5 (top left)",
+   "note": "Video editing."
+  },
+  {
+   "what": "The large white banner on the pitch in front of the stand before kick-off",
+   "note": "A charity banner (משנים חיים של ילד) carried by staff, not part of the display."
+  },
+  {
+   "what": "LED advertising boards and the screen's content",
+   "note": "Club content."
+  },
+  {
+   "what": "The outro from 1:06.4",
+   "note": "Video editing."
+  }
+ ],
+ "timeline": [
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 0,
+   "event": "Logo overlay over the first display: red flags, red smoke, the אדום banner; the teams lining up."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 7,
+   "event": "A flare lights by entrance 43."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 13,
+   "event": "Reference frame of the first shot (camera solve, banner, flags)."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 15.1,
+   "event": "Dissolve (to 16.0) to the kick-off: white flags, grey smoke, the לבן banner; scoreboard 0:0."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 22,
+   "event": "Reference frame of the second shot."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 29.65,
+   "event": "Dissolve (to 30.55) to the first half: the flares and the יאללה בלאגן! banner, a wider camera."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 33,
+   "event": "An aerial shell bursts over the stand (again at 0:40 and 0:58)."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 49,
+   "event": "Reference frame of the third shot."
+  },
+  {
+   "video": "youtube-t8VSZHUR5lA",
+   "t": 66.4,
+   "event": "Cut to the outro."
+  }
+ ],
+ "sources": {
+  "videos": [
+   {
+    "id": "youtube-t8VSZHUR5lA",
+    "url": "https://www.youtube.com/watch?v=t8VSZHUR5lA",
+    "title": "Ultras Hapoel - תפאורה ומופע אבוקות נגד מכבי חיפה בבית עונת 26/27",
+    "channel": "ULTRAS HAPOEL",
+    "file": "media/video/youtube-t8VSZHUR5lA.webm",
+    "format": "1920x1080, 25 fps",
+    "tifoFrom": 0,
+    "tifoTo": 66.4,
+    "camera": "Three static shots from the south end, about 6 m up on the long axis. 0:00–0:15 and 0:16–0:29: one position (solved on the second: x −53.5, y 6.1, z −0.7, vertical FOV 25.7°; the first shares it, vertical FOV 24.0°). 0:30–1:06: a second, wider camera beside it (x −55.6, y 6.3, z −0.1, vertical FOV 28.9°).",
+    "shots": "analysis/youtube-t8VSZHUR5lA/shots.json"
+   }
+  ],
+  "photos": []
+ },
+ "analysis": {
+  "overlayBoxes": [
+   [
+    0.0,
+    0.0,
+    0.3,
+    0.25
+   ]
+  ],
+  "overlayNote": "The logo overlay, top left, 0:00–0:04.5; no frame from that span is used.",
+  "poses": [
+   "analysis/youtube-t8VSZHUR5lA/poses/t0013.00.json",
+   "analysis/youtube-t8VSZHUR5lA/poses/t0022.00.json",
+   "analysis/youtube-t8VSZHUR5lA/poses/t0049.00.json"
+  ],
+  "occluders": [
+   {
+    "element": "banner-adom",
+    "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0013.00.json",
+    "polygon": [
+     [
+      555,
+      742
+     ],
+     [
+      1392,
+      726
+     ],
+     [
+      1392,
+      795
+     ],
+     [
+      555,
+      809
+     ]
+    ],
+    "texFrames": [
+     [
+      5,
+      15
+     ]
+    ],
+    "inpaint": [
+     [
+      [
+       904,
+       768
+      ],
+      [
+       918,
+       768
+      ],
+      [
+       918,
+       840
+      ],
+      [
+       904,
+       840
+      ]
+     ],
+     [
+      [
+       1084,
+       765
+      ],
+      [
+       1098,
+       765
+      ],
+      [
+       1098,
+       838
+      ],
+      [
+       1084,
+       838
+      ]
+     ],
+     [
+      [
+       904,
+       771
+      ],
+      [
+       1098,
+       765
+      ],
+      [
+       1098,
+       778
+      ],
+      [
+       904,
+       784
+      ]
+     ],
+     [
+      [
+       826,
+       784
+      ],
+      [
+       868,
+       784
+      ],
+      [
+       868,
+       812
+      ],
+      [
+       826,
+       812
+      ]
+     ],
+     [
+      [
+       893,
+       778
+      ],
+      [
+       927,
+       778
+      ],
+      [
+       927,
+       812
+      ],
+      [
+       893,
+       812
+      ]
+     ],
+     [
+      [
+       973,
+       780
+      ],
+      [
+       1014,
+       780
+      ],
+      [
+       1014,
+       812
+      ],
+      [
+       973,
+       812
+      ]
+     ],
+     [
+      [
+       1048,
+       784
+      ],
+      [
+       1084,
+       784
+      ],
+      [
+       1084,
+       812
+      ],
+      [
+       1048,
+       812
+      ]
+     ],
+     [
+      [
+       1193,
+       766
+      ],
+      [
+       1234,
+       766
+      ],
+      [
+       1234,
+       802
+      ],
+      [
+       1193,
+       802
+      ]
+     ],
+     [
+      [
+       1241,
+       774
+      ],
+      [
+       1274,
+       774
+      ],
+      [
+       1274,
+       802
+      ],
+      [
+       1241,
+       802
+      ]
+     ],
+     [
+      [
+       1366,
+       770
+      ],
+      [
+       1392,
+       770
+      ],
+      [
+       1392,
+       802
+      ],
+      [
+       1366,
+       802
+      ]
+     ],
+     [
+      [
+       728,
+       794
+      ],
+      [
+       780,
+       794
+      ],
+      [
+       780,
+       814
+      ],
+      [
+       728,
+       814
+      ]
+     ]
+    ],
+    "texEvery": 1,
+    "note": "inpaint: the goal, and the stewards along the foot of the banner (they hold the charity banner on the pitch and barely move in this shot).",
+    "planeD": 58.5
+   },
+   {
+    "element": "banner-lavan",
+    "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0022.00.json",
+    "polygon": [
+     [
+      640,
+      709
+     ],
+     [
+      1360,
+      697
+     ],
+     [
+      1360,
+      763
+     ],
+     [
+      640,
+      776
+     ]
+    ],
+    "texFrames": [
+     [
+      16.2,
+      29.5
+     ]
+    ],
+    "inpaint": [
+     [
+      [
+       949,
+       735
+      ],
+      [
+       963,
+       735
+      ],
+      [
+       963,
+       803
+      ],
+      [
+       949,
+       803
+      ]
+     ],
+     [
+      [
+       1116,
+       731
+      ],
+      [
+       1130,
+       731
+      ],
+      [
+       1130,
+       800
+      ],
+      [
+       1116,
+       800
+      ]
+     ],
+     [
+      [
+       949,
+       738
+      ],
+      [
+       1130,
+       732
+      ],
+      [
+       1130,
+       745
+      ],
+      [
+       949,
+       751
+      ]
+     ],
+     [
+      [
+       742,
+       752
+      ],
+      [
+       808,
+       752
+      ],
+      [
+       808,
+       780
+      ],
+      [
+       742,
+       780
+      ]
+     ],
+     [
+      [
+       1138,
+       718
+      ],
+      [
+       1248,
+       718
+      ],
+      [
+       1248,
+       772
+      ],
+      [
+       1138,
+       772
+      ]
+     ],
+     [
+      [
+       1028,
+       748
+      ],
+      [
+       1052,
+       748
+      ],
+      [
+       1052,
+       774
+      ],
+      [
+       1028,
+       774
+      ]
+     ]
+    ],
+    "texEvery": 1,
+    "note": "inpaint: the goal, the photographers sitting below the banner's west half, and the players standing in front of its east half through most of the shot (plain white cloth there).",
+    "planeD": 58.5
+   },
+   {
+    "element": "banner-balagan",
+    "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0049.00.json",
+    "polygon": [
+     [
+      700,
+      775
+     ],
+     [
+      1328,
+      763
+     ],
+     [
+      1328,
+      818
+     ],
+     [
+      700,
+      830
+     ]
+    ],
+    "texFrames": [
+     [
+      31,
+      66
+     ]
+    ],
+    "inpaint": [
+     [
+      [
+       936,
+       795
+      ],
+      [
+       950,
+       795
+      ],
+      [
+       950,
+       856
+      ],
+      [
+       936,
+       856
+      ]
+     ],
+     [
+      [
+       1082,
+       792
+      ],
+      [
+       1096,
+       792
+      ],
+      [
+       1096,
+       853
+      ],
+      [
+       1082,
+       853
+      ]
+     ],
+     [
+      [
+       936,
+       798
+      ],
+      [
+       1096,
+       792
+      ],
+      [
+       1096,
+       805
+      ],
+      [
+       936,
+       811
+      ]
+     ]
+    ],
+    "texEvery": 1,
+    "planeD": 58.5
+   }
+  ],
+  "occludersNote": "Polygons traced on 2–3× zoomed grids (±3 px). The banners hang in front of the first row: planeD 58.5, half a metre in front of its most forward seat in their span (row 1 is not straight: x 59.1 at the west end of block 214, 60.8 in block 216; a plane at the row's median put the fans of block 214 in front of the cloth). The goal stands in front of every banner: posts and crossbar, projected from the solved cameras, are painted out (inpaint). Players and stewards walking in front are left to the median over texFrames.",
+  "flagFields": [
+   {
+    "element": "flags-red",
+    "height": 1.3,
+    "smoothM": 1.4,
+    "minSupport": 3.0,
+    "sheets": [
+     "banner-adom"
+    ],
+    "shots": [
+     {
+      "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0013.00.json",
+      "from": 5,
+      "to": 15,
+      "fps": 5,
+      "weight": 1.0,
+      "train": {
+       "t": 13.0,
+       "boxes": {
+        "red": [
+         [
+          0,
+          690,
+          420,
+          770
+         ],
+         [
+          1500,
+          680,
+          1880,
+          750
+         ]
+        ]
+       },
+       "note": "Red flags in the lower stand either side of the smoke. No white patch: the display is red."
+      },
+      "notFlags": [
+       [
+        [
+         0,
+         400
+        ],
+        [
+         1920,
+         400
+        ],
+        [
+         1920,
+         505
+        ],
+        [
+         1600,
+         511
+        ],
+        [
+         1200,
+         528
+        ],
+        [
+         800,
+         528
+        ],
+        [
+         400,
+         526
+        ],
+        [
+         0,
+         524
+        ]
+       ]
+      ],
+      "note": "notFlags: the lit rear wall above the top row (the top rows' flags, projected 1.3 m up, land on it)."
+     }
+    ],
+    "note": "The red smoke in front of the flags reads as red; so do the flags behind it."
+   },
+   {
+    "element": "flags-white",
+    "height": 1.3,
+    "smoothM": 1.4,
+    "minSupport": 3.0,
+    "sheets": [
+     "banner-lavan"
+    ],
+    "shots": [
+     {
+      "pose": "analysis/youtube-t8VSZHUR5lA/poses/t0022.00.json",
+      "from": 16.2,
+      "to": 29.5,
+      "fps": 5,
+      "weight": 1.0,
+      "train": {
+       "t": 22.0,
+       "boxes": {
+        "white": [
+         [
+          1450,
+          600,
+          1650,
+          660
+         ],
+         [
+          1250,
+          560,
+          1400,
+          620
+         ]
+        ]
+       },
+       "note": "White: the flags between entrances 45 and 47. No red patch: the shot holds no saturated red (the 99th percentile of red excess, R − max(G, B), over the stand is 29, against 111 in the red display). The red between the white flags is shirts in shadow, so it reads as crowd."
+      },
+      "notFlags": [
+       [
+        [
+         0,
+         380
+        ],
+        [
+         1920,
+         380
+        ],
+        [
+         1920,
+         495
+        ],
+        [
+         1600,
+         503
+        ],
+        [
+         1200,
+         515
+        ],
+        [
+         800,
+         515
+        ],
+        [
+         400,
+         512
+        ],
+        [
+         0,
+         500
+        ]
+       ],
+       [
+        [
+         690,
+         470
+        ],
+        [
+         815,
+         470
+        ],
+        [
+         815,
+         700
+        ],
+        [
+         690,
+         700
+        ]
+       ],
+       [
+        [
+         955,
+         470
+        ],
+        [
+         1145,
+         470
+        ],
+        [
+         1145,
+         705
+        ],
+        [
+         955,
+         705
+        ]
+       ]
+      ],
+      "note": "notFlags: the lit rear wall above the top row, and the grey smoke columns (both would read as white flags)."
+     }
+    ],
+    "note": "Every seat not behind the banner holds a white flag: the display is white, and nothing in the shot measures as a red flag."
+   }
+  ],
+  "findings": "docs/TIFO_ANALYSIS.md §8 (three displays in one video)."
+ },
+ "wanted": [
+  "A phone video from inside Gate 4–5 or from Gate 7–8 / 2–13 during any of the three displays: the smoke pots' and flares' real positions, which this end-on camera can only place by row and entrance.",
+  "The second display without the smoke: the seats behind the grey columns are filled in from either side."
+ ]
+}

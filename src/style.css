@@ -61,6 +61,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0a12; fon
 #show-bar .tifo-play.on { background: #ffffff1f; box-shadow: none; }
 #show-bar .tifo-reset { width: 34px; height: 34px; padding: 0; margin-left: -4px; border: 1px solid #ffffff1c; background: #ffffff0d; font-size: 15px; }
 #show-bar .tifo-reset[hidden] { display: none; }
+/* a show in parts: numbered part buttons between the name and Play */
+#show-bar .show-parts { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: #ffffff0d; border: 1px solid #ffffff14; }
+#show-bar .show-part { display: flex; align-items: center; gap: 6px; padding: 5px 11px 5px 6px; border: 0; background: transparent; color: var(--dim); font-size: 12.5px; white-space: nowrap; transition: background .15s, color .15s; }
+#show-bar .show-part:hover { background: #ffffff14; color: #fff; }
+#show-bar .show-part i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #ffffff1a; font-style: normal; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#show-bar .show-part b { font-weight: 600; }
+#show-bar .show-part.on { background: #ffffff1f; color: #fff; }
+#show-bar .show-part.on i { background: #e0303a; color: #fff; }
 @media (max-width: 600px) { #show-bar { left: 50%; top: 60px; max-width: calc(100vw - 16px); } }
 /* the compass and zoom, top right (src/view-dial.ts) */
 #view-dial { position: fixed; z-index: 5; top: 16px; right: 16px; display: flex; align-items: center; gap: 6px; }

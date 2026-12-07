@@ -42,7 +42,7 @@ poses only, never `media/` or `analysis/`.
 | `analysis` | Inputs for tools/tifo: `poses`, `banners[]` (segmentation seeds per drop banner), `occluders[]` (hand-drawn polygons of things in front of seats), `overlayBoxes` (broadcaster logos to keep out of matching), `minVoteShare`, `openIssues`. |
 | `wanted[]` | Material that would make the rebuild better. Ask for it. |
 | `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, hidden?, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
-| `show` | Optional: the display plays. `{rest, playFrom?, end, note?}` in source-video seconds. The app opens at `rest` with what is up by then; **Play** (beside the tifo's name: a bar over the stadium on desktop, the title chip on phones) runs from `playFrom` (default `rest`) to `end` at real speed and holds there. Elements with a `from` later than that wait for it; anything due earlier lights when Play starts. A link with `play=1` opens at rest and plays by itself after a moment; the address carries it while the show is playing or has played through, so a link copied then plays for whoever opens it. Paused partway, the address keeps the moment (`t=`). Without `show` everything is shown at once, as before. |
+| `show` | Optional: the display plays. `{rest, playFrom?, end, note?}` in source-video seconds. The app opens at `rest` with what is up by then; **Play** (beside the tifo's name: a bar over the stadium on desktop, the title chip on phones) runs from `playFrom` (default `rest`) to `end` at real speed and holds there. Elements with a `from` later than that wait for it; anything due earlier lights when Play starts. A link with `play=1` opens at rest and plays by itself after a moment; the address carries it while the show is playing or has played through, so a link copied then plays for whoever opens it. Paused partway, the address keeps the moment (`t=`). Without `show` everything is shown at once, as before. A show of several displays lists `chapters [{t, title{he,en}}]`: a numbered button per part beside Play, each starting the show at its `t` (desktop; phones have Play only). |
 | `hidden` | Optional, on a phase or the whole tifo: left out of the app's menus while it isn't ready to show. A direct link still opens it, for work in progress. |
 
 ### Elements
@@ -56,16 +56,27 @@ over a second or two around it), and a `dropBanner` can carry `moveTo {mesh, fro
 with the same vertices in the same order (`tools/tifo/lower_banner.py` writes one), which the sheet
 moves to between those seconds.
 
+A video that dissolves from one display to the next (2026-27-r09-vs-maccabi-haifa) also uses:
+
+- `to` (seconds): the element leaves the picture. Flares and smoke fade out over the dissolve
+  (0.9 s centred on `to`); banners and seat maps are there only from `from` until `to`. Each flag
+  display has its own `handFlags` element and seat map; the crowd is recast when the show moves from
+  one to the next.
+- `alreadyLit: true` (pyro, smoke): already burning when the footage reaches `from`. It fades in with
+  the dissolve, smoke fully risen, instead of lighting then.
+- `riseM` (smoke): how high the plumes climb before spreading (default 8–14 m); a plume sent higher
+  also spreads wider in proportion. `riseMps` is recorded but not read by the app.
+
 | `kind` | What it is | Data |
 |---|---|---|
-| `handFlags` | Flags, one per person | `seatMap` → `design/seats.json` |
+| `handFlags` | Flags, one per person | `seatMap` → `design/seats.json` (several flag displays: one element and file each, e.g. `design/seats-adom.json`) |
 | `cards` | Card display | `seatMap` → `design/seats.json` |
 | `dropBanner` | A large banner or cut-out over the crowd | `artwork` (RGBA png), `mesh` (geometry), `anchor`, `rigging`, `size` |
 | `frontBanner` | Banner hung on a balustrade | `text`, `span {fromEntrance, toEntrance}` |
 | `drape` | Plain cloths over vomitory portals | `entrances[]`, `size`, one colour |
 | `streamers` | Long plastic strips passed down the stand over the fans' heads | `rows [front, back]`, `span`, `strip {widthM, gapM, heldM, hangM}`; colours alternate in `colors` order |
 | `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, count, heldM}`, `colors: [flare]`, optional `from` (video seconds) |
-| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM}` (where the smoke pots stand; `forwardM` sets them down in front of the seats), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `wind` [x, y, z] m/s |
+| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM}` (where the smoke pots stand; `forwardM` sets them down in front of the seats), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `riseM` (plume height), `wind` [x, y, z] m/s; the smoke's colour is its palette entry (coloured smoke pots: a red entry) |
 
 Streamers, pyro and smoke are placed in stand terms (rows and entrance numbers), resolved against the
 stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds

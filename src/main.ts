@@ -217,6 +217,10 @@ async function main() {
   const flagNames=new Map(matchFlags.map(f=>[f.asset,f.name]));
   let crowdId = 'none';
   let crowdRequest=0,tifoRequest=0,showSeeked=false,autoPlay:TifoPlayer|undefined;
+  // the roles the crowd was last cast with: a show of several displays moves on to other flags
+  let castKey='';
+  // a show in parts: keeps the part buttons on the part being shown
+  let showTick:(()=>void)|undefined;
   let baseFans: Fan[] = [];
   let stairFans:StairSupporter[]=[];
   let ordinaryFans: Fan[] = [];
@@ -244,6 +248,7 @@ async function main() {
     // Choreographed fans use the native instanced GLB bodies with their exact
     // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
     foreground.suspend(!!tifoView);
+    castKey=tifoView?.castKey?.()??'';
     const roster=tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans;
     finalCast=roster;
     const percussion=drums?.setRoster(roster,crowdId==='hapoel-home');
@@ -333,6 +338,7 @@ async function main() {
     tifoInfo.innerHTML = '';
     showBar.replaceChildren();
     showBar.hidden = true;
+    showTick = undefined;
     setOn('tifos', 'tifo', id);
     if (id===STREAMERS && STADIUM==='bloomfield') {
       const loading=streamerLoad=new AbortController();
@@ -383,7 +389,11 @@ async function main() {
       if (tifoView.player) {
         // a tifo that plays: its name and Play float over the stadium, not down in the panel
         // (phones put the same Play in their title chip, src/mobile.ts)
+        // a show in parts: a button per part, each starting the show there
+        const parts = t.spec.show?.chapters ?? [];
         showBar.innerHTML = `<div class="show-name"><b dir="rtl">${t.spec.title.he ?? ''}</b><span>${t.spec.title.en}</span></div>
+          ${parts.length ? `<div class="show-parts" role="group" aria-label="Parts">${parts.map((c, k) =>
+            `<button class="show-part" type="button" data-part="${k}" title="${k + 1}. ${c.title.en} (from ${c.t.toFixed(0)} s)"><i>${k + 1}</i><b dir="rtl">${c.title.he ?? c.title.en}</b></button>`).join('')}</div>` : ''}
           <button id="tifo-play" class="tifo-play" type="button"></button>
           <button id="tifo-reset" class="tifo-reset" type="button" title="Back to the start" aria-label="Back to the start">↺</button>`;
         showBar.hidden = cleanView;
@@ -413,6 +423,21 @@ async function main() {
           reset.hidden = player.time() === player.show.rest;
         };
         player.onChange = () => { label(); queueLink(); };
+        const parts = player.show.chapters ?? [];
+        if (parts.length) {
+          const buttons = [...showBar.querySelectorAll<HTMLButtonElement>('.show-part')];
+          buttons.forEach((b, k) => (b.onclick = () => { player.seek(parts[k].t); player.play(); }));
+          let shown = -2;
+          showTick = () => {
+            const now = player.time();
+            let k = -1;
+            parts.forEach((c, j) => { if (now >= c.t - 1e-3) k = j; });
+            if (k === shown) return;
+            shown = k;
+            buttons.forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', String(j === k)); });
+          };
+          showTick();
+        }
         play.onclick = () => (player.playing() ? player.pause() : player.play());
         reset.onclick = () => player.reset();
         label();
@@ -647,6 +672,9 @@ async function main() {
     }
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     tifoView?.update(lastShowTime);
+    showTick?.();
+    // the show moved on to another display's flags: cast the crowd again
+    if (tifoView?.castKey && tifoView.castKey() !== castKey) refreshCrowd();
     for (const l of leaders) l.update(lastShowTime,camera,baseFans.length>0,!!photo?.active);
     drums?.update(lastShowTime,camera,!!photo?.active);
     foreground.update(lastShowTime,camera,canvas.clientHeight);

@@ -54,6 +54,9 @@ export interface TifoElement {
   density?: number;
   /** smoke: rise speed, m/s. */
   riseMps?: number;
+  /** smoke: how high a plume climbs over its source before it spreads out (m, default 8–14 for a
+   * flare's, 9–14 for a pot's); each plume takes 80–120% of it. */
+  riseM?: number;
   /** smoke: the pyro elements whose light colours it; each of their flares also sends up a plume. */
   litBy?: string[];
   /** smoke: extra smoke pots in the region (default from density and area). */
@@ -64,8 +67,15 @@ export interface TifoElement {
   /** smoke: wind, m/s, pitch frame. */
   wind?: [number, number, number];
   /** pyro, smoke: when it is lit, on the show clock (s of the source video). Only a tifo with a
-   * `show` plays it; otherwise everything is shown lit. */
+   * `show` plays it; otherwise everything is shown lit. Banners and seat maps (handFlags, cards) with
+   * a `from` or `to` are there only between the two during a show. */
   from?: number;
+  /** When it leaves the picture, on the show clock: a video that dissolves from one display to the
+   * next. Flares and smoke fade out over the dissolve (about a second either side of `to`). */
+  to?: number;
+  /** pyro, smoke: already burning when the show reaches `from` (the footage dissolves to it): it fades
+   * in with the dissolve, smoke fully risen, instead of being lit then. */
+  alreadyLit?: boolean;
   /** dropBanner: during the show the sheet moves to this second mesh (same vertices, e.g. a curtain
    * let down, tools/tifo/lower_banner.py), between `from` and `to` on the show clock. */
   moveTo?: { mesh: string; from: number; to: number };
@@ -78,7 +88,14 @@ export interface TifoShow {
   rest: number;
   playFrom?: number;
   end: number;
+  /** A show of several displays: one button per part, each starting the show at its `t`. */
+  chapters?: TifoChapter[];
   note?: string;
+}
+
+export interface TifoChapter {
+  t: number;
+  title: Localized;
 }
 
 /** One display of several in the same tifo directory (e.g. a pre-match choreo and an in-match pyro

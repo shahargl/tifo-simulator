@@ -1,6 +1,6 @@
 """Measure a hand-flag display: the colour of every seat's flag across the whole end, from every shot.
 
-    tools/.venv/bin/python tools/tifo/flag_field.py <tifo-dir> [--design] [--refit]
+    tools/.venv/bin/python tools/tifo/flag_field.py <tifo-dir> [--design] [--refit] [--field <element>]
 
 Why not sample_seats.py: that tool reads one colour per seat and leaves a seat flagless when the
 footage is unsure. A flag display is the opposite case: every seat in the end holds a flag (they are
@@ -46,8 +46,13 @@ every seat holds a flag, the dark share beyond `gap` (what the gaps between flag
 as that palette colour's flags: black = max(0, dark − gap) / (1 − gap) of a seat's samples. The run
 prints the dark share by height band, to set `gap` from the rows that clearly hold coloured flags.
 
+A tifo with several flag displays (one after another in a show) lists one config per display in
+analysis.flagFields instead; each is measured on its own and written to its element's seatMap, its
+analysis files under flagfield/<element>/. --field measures only that element's.
+
 Writes analysis/<stem>/flagfield/field.json (per seat: shares, support), check images (the result
-drawn on each reference frame, and a map of the end), and with --design design/seats.json.
+drawn on each reference frame, and a map of the end), and with --design design/seats.json (or the
+element's seatMap).
 """
 import argparse
 import itertools
@@ -323,10 +328,21 @@ def main():
     ap.add_argument("tifo_dir")
     ap.add_argument("--design", action="store_true", help="write design/seats.json")
     ap.add_argument("--refit", action="store_true", help="redo the depth fit (else reuse the stored k)")
+    ap.add_argument("--field", help="analysis.flagFields: measure only this element's")
     a = ap.parse_args()
     tdir = a.tifo_dir
     tifo = json.load(open(os.path.join(tdir, "tifo.json")))
-    cfg = tifo["analysis"]["flagField"]
+    multi = "flagFields" in tifo["analysis"]
+    fields = tifo["analysis"]["flagFields"] if multi else [tifo["analysis"]["flagField"]]
+    if a.field:
+        fields = [f for f in fields if f.get("element") == a.field]
+        if not fields:
+            sys.exit(f"no flag field for element {a.field}")
+    for cfg in fields:
+        run(a, tdir, tifo, cfg, multi)
+
+
+def run(a, tdir, tifo, cfg, multi):
     stadium = tifo["stadium"]
     spec = json.load(open(os.path.join(ROOT, "stadiums", stadium, "stadium.json")))
     seats = json.load(open(os.path.join(ROOT, "stadiums", stadium, "derived", "seats3d.json")))
@@ -363,7 +379,7 @@ def main():
         pose_path = os.path.join(tdir, sh["pose"])
         pose = json.load(open(pose_path))
         vdir = os.path.dirname(os.path.dirname(pose_path))
-        out_dir = out_dir or os.path.join(vdir, "flagfield")
+        out_dir = out_dir or os.path.join(vdir, "flagfield", *([cfg.get("element", "flags")] if multi else []))
         os.makedirs(out_dir, exist_ok=True)
         stem = os.path.basename(vdir)
         video = next((v for v in (os.path.join(tdir, "media", "video", f"{stem}.{x}") for x in ("mp4", "webm", "mkv")) if os.path.exists(v)),
@@ -567,8 +583,10 @@ def main():
             "seats": {ids[inst[i]]: palette[colour[i]]["id"] for i in range(n) if colour[i] >= 0},
             "covered": {eid: [ids[inst[i]] for i in np.flatnonzero(c)] for eid, c in covered.items()},
         }
-        json.dump(design, open(os.path.join(tdir, "design", "seats.json"), "w"), ensure_ascii=False)
-        print("wrote", os.path.join(tdir, "design", "seats.json"))
+        seat_map = next((e.get("seatMap") for e in tifo["elements"] if e["id"] == el), None) or "design/seats.json"
+        os.makedirs(os.path.dirname(os.path.join(tdir, seat_map)), exist_ok=True)
+        json.dump(design, open(os.path.join(tdir, seat_map), "w"), ensure_ascii=False)
+        print("wrote", os.path.join(tdir, seat_map))
 
 
 if __name__ == "__main__":

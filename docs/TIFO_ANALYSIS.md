@@ -278,3 +278,51 @@ front of the front fence and the capo platform, because in the footage the foot 
 banners. From this low camera a metre of depth changes the size by about 1%. The crossbar crosses the
 lettering and is left in: painting it out smeared the white letters.
 
+## 9. Three displays in one video (2026-27-r09-vs-maccabi-haifa)
+
+Source: a 72 s Ultras Hapoel video, Hapoel – Maccabi Haifa, 2 November 2026 (round 9). Three moments
+of the evening, each a static shot from the south end, joined by dissolves:
+
+| Part | Video | Display |
+|---|---|---|
+| אדום (red) | 0:00–0:15.1 | a red hand flag on every seat, red smoke pots through rows 8–16, one flare by entrance 43, a red banner reading אדום |
+| לבן (white) | 0:16.0–0:29.65 | a white hand flag on every seat, three grey smoke columns between 43 and 45, a white banner reading לבן |
+| יאללה בלאגן! | 0:30.55–1:06.4 | about 30 flares across rows 7–24, a red-lit smoke cloud, a red banner reading יאללה בלאגן! |
+
+It plays as one `show` on the video's clock, cut at the dissolves' midpoints (15.55, 30.1), with a
+part button for each (`show.chapters`). Each part's elements have `to` (they fade out with the
+dissolve) and the next part's are `alreadyLit` (they fade in burning, smoke risen).
+
+**Reading the banners.** The second banner first read as "127": its letters are a stylised ל־ב־ן,
+read right to left. The three slogans make the show's theme: red, white, then "let's have chaos!".
+
+**Cameras.** Parts 1 and 2 share a position (t0022 solved from the goal, the screen's corners, the
+halfway line and the boards, 0.56 px rms; t0013 solved for rotation and focal length only at that
+position, 1.32 px). Part 3 is a second, wider camera beside it (t0049, 0.91 px). The bright line rising
+right of x ≈ 1300 in t0022 is unexplained (not the centre circle); plates 42, 43 and 47 read 16–43 px
+wider than the solve and carry no weight.
+
+**Where the pyro is.** The flare cores (V ≥ 250, low saturation, 6–600 px blobs, masked off the banner,
+boards, screen and floodlights) were matched to the nearest seat projected 1.9 m up, in every frame
+of each part. Part 1: one flare, z −20.7 (entrance 43), row 15–16, from 0:07. Part 2: none. Part 3:
+25–37 cores a frame, about a quarter in rows 7–9, half in 10–15, a quarter in 16–24, from just west of
+42 to 47; modelled as rows 8, 13 and 21 with 9, 14 and 8 flares. Smoke pots hide in their own smoke:
+their regions are read off the shots with the stand's rows drawn on (status `observed`).
+
+**Flags.** `flag_field.py` takes a list now (`analysis.flagFields`, one per display, written to each
+element's `seatMap`). Both displays come out uniform: every seat not behind the banner holds red, then
+white. Part 2's red is not flags: the shot holds no saturated red anywhere on the stand (99th percentile
+of R − max(G, B) is 29, against 111 in part 1), and a red endmember trained there was dim maroon,
+which turned the dark gaps between white flags into "red flags" (36% of seats, even at the white east
+end). The lit rear wall above the top row read as white too: masked by `notFlags` in both shots.
+
+**Banners.** Front banners on a plane in front of row 1 (`planeD` 58.5). Row 1 is not straight
+(x 59.1 at the west end of block 214, 60.8 in block 216), so the default (row median less 0.6 m) put
+block 214's fans in front of the cloth. The goal stands in front of all three: posts and crossbar,
+projected from the solved cameras, are painted out. Stewards (part 1) and players (part 2) stand in
+front of the banners' foot through most of their short shots: `texEvery: 1` uses every extracted
+frame for the median, and the ones who stay are painted out too.
+
+**Not modelled.** Small aerial shells over the stand at 0:33, 0:40 and 0:58 (`fireworks`, kind
+`other`). The smoke is the effect system's plume model, tuned by eye against the three shots
+(colour, density, `riseM`): an estimate of the look, not a measurement.
