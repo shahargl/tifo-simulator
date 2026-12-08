@@ -17,3 +17,11 @@ jobs:
       - run: npm run typecheck
       - run: npx vite build
       - run: node --test scripts/og-previews.test.mjs
+      - run: npx vite build
+        env:
+          BASE_PATH: /tifo-simulator/
+          OG_ORIGIN: https://fork-owner.github.io
+      - run: node --test scripts/og-previews.test.mjs
+        env:
+          BASE_PATH: /tifo-simulator/
+          OG_ORIGIN: https://fork-owner.github.io

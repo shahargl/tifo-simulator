@@ -91,6 +91,10 @@ function ogPreviews(): Plugin {
         '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;', "'": '&#39;',
       };
       const escape = (value: string) => value.replace(/[&"<>']/g, (c) => entities[c]);
+      const publicURL = (path: string) => new URL(
+        `${process.env.BASE_PATH ?? '/'}${path.slice(1)}`,
+        process.env.OG_ORIGIN ?? 'https://tifo.shahar.blog',
+      ).href;
       for (const entry of tifoIndex(import.meta.dirname)) {
         const spec = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'tifos', entry.dir, 'tifo.json'), 'utf8'));
         const phase = spec.phases?.find((p: { id: string }) => entry.id === `${entry.dir}__${p.id}`);
@@ -105,8 +109,8 @@ function ogPreviews(): Plugin {
           ['property', 'og:type', 'website'],
           ['property', 'og:title', `${title} — Tifo Simulator`],
           ['property', 'og:description', `Explore ${title} in the 3D tifo simulator.`],
-          ['property', 'og:url', `https://tifo.shahar.blog${route}`],
-          ['property', 'og:image', `https://tifo.shahar.blog${image}`],
+          ['property', 'og:url', publicURL(route)],
+          ['property', 'og:image', publicURL(image)],
           ['property', 'og:image:alt', `${title} tifo artwork`],
           ['name', 'twitter:card', 'summary_large_image'],
         ].map(([kind, name, value]) => `<meta ${kind}="${name}" content="${escape(value)}">`).join('\n    ');

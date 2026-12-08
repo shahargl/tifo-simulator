@@ -47,6 +47,17 @@ The build writes an HTML page for each listed tifo route under `/s/<stadium>/tif
 
 GitHub Pages serves the same static HTML for every query string on a route. The card therefore shows the tifo's artwork, not a render of the selected camera, pose, light, crowd, playback time or play state. A link with those selections opens the selected view in the app, but its social preview cannot show that exact view on this hosting setup. The Pages site is deployed only from `main`, so a new preview URL cannot be demonstrated on the live domain before merge; the pull request workflow checks the generated HTML and image paths, but cannot provide a publicly crawlable Pages preview link.
 
+To verify a live preview before merging, fork this repository under your GitHub account with the name `tifo-simulator`, then copy the open PR branch into that fork from a local checkout:
+
+```bash
+git fetch https://github.com/shahargl/tifo-simulator.git refs/heads/feat/str-6-og-previews:refs/heads/preview-str-6
+git push https://github.com/<YOUR_GITHUB_USERNAME>/tifo-simulator.git preview-str-6
+```
+
+In the fork, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Open **Actions → Deploy to GitHub Pages → Run workflow**, select `preview-str-6`, and run it. The fork build uses `/<repo>/` for app assets and links, sets its Open Graph origin to `https://<YOUR_GITHUB_USERNAME>.github.io`, and removes the production `CNAME` from the uploaded artifact. It does not change the production deployment. Use the actual Pages URL shown in the fork after deployment; do not set a custom domain on the fork.
+
+Before merging, open `<FORK_PAGES_URL>/s/bloomfield/tifos/2025-26-tfarku-otam/?cam=tv&light=night&crowd=hapoel-home&play=1`. Confirm the response is HTTP 200 HTML with `og:title` for **Take them apart!**, `og:url` at the fork's `/tifo-simulator/s/.../` route without query settings, and `og:image` at the fork's `/tifo-simulator/tifos/2025-26-tfarku-otam/design/figures.png`. Confirm the image URL responds with HTTP 200 PNG, then share the fork link with a social preview client. The card should show that tifo's artwork; the opened app should apply the query settings. Record the observed link and card result on the PR. The live preview and image remain unverified until this fork deployment is performed.
+
 ## How it's organised
 
 - [`roadmap/`](roadmap/ROADMAP.md) — **what gets built next**, in three parallel tracks: more

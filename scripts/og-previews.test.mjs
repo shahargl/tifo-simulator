@@ -4,6 +4,8 @@ import fs from 'node:fs';
 
 const dist = new URL('../dist/', import.meta.url);
 const entries = JSON.parse(fs.readFileSync(new URL('tifos/index.json', dist), 'utf8'));
+const origin = process.env.OG_ORIGIN ?? 'https://tifo.shahar.blog';
+const basePath = process.env.BASE_PATH ?? '/';
 
 test('every tifo share route has its own crawlable artwork and title', () => {
   assert.ok(entries.length > 0);
@@ -12,10 +14,14 @@ test('every tifo share route has its own crawlable artwork and title', () => {
     const html = fs.readFileSync(new URL(route, dist), 'utf8');
     const title = entry.title.en;
     assert.ok(html.includes(`property="og:title" content="${title} — Tifo Simulator"`), route);
-    assert.ok(html.includes(`property="og:url" content="https://tifo.shahar.blog/${route.replace(/index\.html$/, '')}"`), route);
-    const image = html.match(/property="og:image" content="https:\/\/tifo\.shahar\.blog(\/tifos\/[^\"]+)"/);
+    assert.ok(html.includes(`property="og:url" content="${origin}${basePath}${route.replace(/index\.html$/, '')}"`), route);
+    const image = html.match(/property="og:image" content="([^\"]+)"/);
     assert.ok(image, route);
-    assert.ok(fs.existsSync(new URL(`.${image[1]}`, dist)), route);
+    const imageURL = new URL(image[1]);
+    assert.equal(imageURL.origin, origin, route);
+    assert.ok(imageURL.pathname.startsWith(`${basePath}tifos/`), route);
+    assert.ok(fs.existsSync(new URL(imageURL.pathname.slice(basePath.length), dist)), route);
+    assert.ok(html.includes(`${basePath}assets/`), route);
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), route);
   }
 });
