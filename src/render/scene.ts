@@ -563,7 +563,8 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   // (OrbitControls' own key handling pans.)
   const held = new Set<string>();
   window.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey ||
+      (e.target instanceof Element && e.target.closest('input,select,textarea,[contenteditable="true"],[role="grid"]'))) return;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '=', '+', '-', '_'].includes(e.key)) {
       held.add(e.key);
       e.preventDefault();

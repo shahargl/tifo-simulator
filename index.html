@@ -18,7 +18,8 @@
     <script type="module" src="/src/base-path.ts"></script>
     <canvas id="view"></canvas>
     <div id="rotate" role="dialog" aria-label="Rotate your phone"><div class="rotate-phone" aria-hidden="true"></div>
-      <h2>Turn your phone sideways</h2><p>Bloomfield needs the whole width. Rotate to landscape to step into the stadium.</p></div>
+      <h2>Turn your phone sideways</h2><p>Bloomfield needs the whole width. Rotate to landscape to step into the stadium.</p>
+      <button id="portrait-builder" type="button" disabled>Open tifo builder</button></div>
     <button type="button" id="fullscreen" aria-label="Full screen" hidden>⤢</button>
     <div id="photo-overlay" aria-hidden="true" hidden><img alt=""><i></i></div>
     <div id="loading" role="progressbar" aria-label="Loading the stadium" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -32,6 +33,11 @@
       <header>
         <div class="title">Bloomfield Stadium</div>
         <div class="subtitle">אצטדיון בלומפילד · Tel Aviv-Yafo</div>
+        <div class="buttons builder-entry">
+          <button type="button" id="create-tifo">Create a tifo</button>
+          <button type="button" id="remix-tifo" hidden>Explore &amp; remix</button>
+        </div>
+        <small id="builder-status" role="status"></small>
         <div class="buttons share-actions">
           <button type="button" id="share-view">Copy view link</button>
           <button type="button" id="open-assets" aria-haspopup="dialog" aria-controls="asset-library">Asset library</button>

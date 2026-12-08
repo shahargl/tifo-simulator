@@ -1,0 +1,125 @@
+#paint-editor {
+  --pe-fg: #f5f2fb; --pe-dim: #b7aecb; --pe-line: #ffffff21; --pe-accent: #d0baff;
+  color-scheme: dark; position: fixed; z-index: 20;
+  top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+  width: min(390px, calc(100vw - 24px)); max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px));
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #605570 transparent;
+  border: 1px solid #6c598a; border-radius: 17px;
+  background: linear-gradient(155deg, #322642 0, #211c2e 145px, #191622 430px);
+  color: var(--pe-fg); box-shadow: 0 15px 48px #08070db0;
+  font: 13px/1.45 system-ui, -apple-system, sans-serif; outline: none;
+}
+#paint-editor [hidden], #paint-print { display: none !important; }
+#paint-editor * { box-sizing: border-box; }
+#paint-editor h1, #paint-editor h2, #paint-editor h3, #paint-editor h4, #paint-editor p { margin: 0; }
+#paint-editor h1 { font-size: 25px; letter-spacing: -.05em; line-height: 1.12; }
+#paint-editor h2 { font-size: 21px; letter-spacing: -.035em; }
+#paint-editor button, #paint-editor select, #paint-editor input {
+  font: inherit; color: var(--pe-fg); background-color: #312a40; border: 1px solid #685975;
+  border-radius: 8px; padding: 6px 10px; min-height: 34px;
+}
+#paint-editor button, #paint-editor summary, #paint-editor select { cursor: pointer; }
+#paint-editor button:hover:not(:disabled), #paint-editor select:hover { background-color: #443850; border-color: #bda8d5; }
+#paint-editor button:disabled { opacity: .46; cursor: default; }
+#paint-editor :is(button, select, summary, input, svg):focus-visible {
+  outline: 2px solid #dac7ff; outline-offset: 2px;
+}
+#paint-editor .pe-head, #paint-editor .pe-map-top, #paint-editor .pe-title, #paint-editor .pe-history,
+#paint-editor .pe-map-cap, #paint-editor .pe-preview-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#paint-editor .pe-head { padding: 9px 15px; border-bottom: 1px solid var(--pe-line); }
+#paint-editor .pe-brand { display: flex; align-items: center; gap: 8px; font-size: 9px; font-weight: 720; letter-spacing: .13em; color: #decff5; }
+#paint-editor .pe-brand b { color: #a38baa; padding: 0 3px; }
+#paint-editor .pe-brand i { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid #9375b2; border-radius: 6px; background: #503c6f; font: 17px/1 sans-serif; }
+#paint-editor .pe-head .pe-close { font-size: 11px; background: transparent; padding: 2px 8px; min-height: 28px; }
+#paint-editor .pe-main, #paint-editor .pe-sheets, #paint-editor .pe-preview { padding: 14px 15px 8px; }
+#paint-editor .pe-kicker { color: var(--pe-accent); font-size: 9px; font-weight: 700; letter-spacing: .14em; margin: 0 0 3px; }
+#paint-editor .pe-save { font-size: 10px; color: #bbdec8; background: #23332d; border: 1px solid #52735f; border-radius: 30px; padding: 3px 7px; white-space: nowrap; }
+#paint-editor .pe-intro, #paint-editor #paint-map-help, #paint-editor .pe-sheets > p:not(.pe-kicker) { color: var(--pe-dim); font-size: 12px; }
+#paint-editor .pe-intro { margin: 6px 0 11px; }
+#paint-editor .pe-map-top { margin-bottom: 6px; }
+#paint-editor .pe-map-top label, #paint-editor legend { font-weight: 640; font-size: 12px; }
+#paint-editor .pe-map-top select { padding: 4px 8px; min-height: 30px; }
+#paint-editor .pe-map-frame { border: 1px solid #5c506b; border-radius: 10px; background: #16131d; overflow: hidden; }
+#paint-editor .pe-map-cap { padding: 7px 10px 0; font-size: 9px; letter-spacing: .12em; color: #b4a8c6; }
+#paint-editor .pe-map-cap strong { font-size: 10px; letter-spacing: .02em; font-weight: 550; font-variant-numeric: tabular-nums; }
+#paint-map { display: block; width: calc(100% - 12px); height: clamp(150px, 26dvh, 295px); margin: 2px 6px; touch-action: none; user-select: none; }
+#paint-map text { fill: #b5aac3; font: .67px system-ui, sans-serif; text-anchor: end; pointer-events: none; }
+#paint-map g { cursor: crosshair; }
+#paint-map path { stroke: #b9aac6; stroke-width: .045; fill: #655b75; pointer-events: none; }
+#paint-map g[data-kind="empty"] path { stroke-width: 0; }
+#paint-map g:hover path { stroke: white; stroke-width: .12; }
+#paint-map .pe-map-cursor { fill: none; stroke: #d5bdff; stroke-width: .1; vector-effect: none; }
+#paint-editor .pe-pitch { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 0 10px 6px; color: #a495b5; font-size: 8px; letter-spacing: .18em; }
+#paint-editor .pe-pitch i { height: 1px; background: #4a4055; width: 15%; }
+#paint-editor .pe-location { font-size: 11px; color: #dfd1f6; margin: 5px 0 10px; min-height: 1.45em; }
+#paint-editor .pe-tools { display: grid; gap: 7px; }
+#paint-editor fieldset { display: grid; grid-template-columns: 67px minmax(0, 1fr); align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+#paint-editor legend { float: left; padding: 0; }
+#paint-editor .pe-segments, #paint-editor .pe-colors { display: flex; gap: 3px; }
+#paint-editor .pe-segments button, #paint-editor .pe-colors button { flex: 1; padding: 4px; font-size: 11px; min-width: 0; white-space: nowrap; }
+#paint-editor .pe-segments button[aria-pressed="true"], #paint-editor .pe-colors button[aria-pressed="true"] {
+  background: #634e82; color: white; border-color: #cfadde; box-shadow: inset 0 0 0 1px #cfadde;
+}
+#paint-editor .pe-colors i { display: inline-block; vertical-align: -1px; height: 10px; width: 10px; margin-right: 3px; border-radius: 50%; border: 1px solid #ffffff8b; }
+#paint-editor #paint-map-help { font-size: 11px; line-height: 1.45; margin: 8px 0 5px; }
+#paint-editor summary { color: #e5d5ff; padding: 5px 0; font-weight: 580; }
+#paint-editor .pe-ticket-picker { font-size: 12px; }
+#paint-editor .pe-ticket-picker > div { display: flex; align-items: end; gap: 5px; margin: 3px 0 5px; }
+#paint-editor .pe-ticket-picker label, #paint-editor .pe-cues label { display: grid; gap: 3px; color: var(--pe-dim); min-width: 0; }
+#paint-editor .pe-ticket-picker select { max-width: 155px; min-width: 50px; }
+#paint-editor .pe-history { border-block: 1px solid var(--pe-line); margin: 7px 0; padding: 6px 0; justify-content: flex-start; gap: 4px; }
+#paint-editor .pe-history strong { margin-right: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+#paint-editor .pe-history button { min-height: 29px; font-size: 11px; padding: 4px 7px; }
+#paint-editor .pe-actions, #paint-editor .pe-sheet-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+#paint-editor .pe-actions button { flex: auto; padding: 5px; font-size: 11px; }
+#paint-editor [data-action="sheet"], #paint-editor [data-action="print"], #paint-editor .pe-preview [data-action="map"] { background: #d5c2ee; color: #25172f; font-weight: 660; }
+#paint-editor [data-action="sheet"]:hover:not(:disabled), #paint-editor [data-action="print"]:hover:not(:disabled),
+#paint-editor .pe-preview [data-action="map"]:hover:not(:disabled) { background: #e8d9f9; }
+#paint-editor .pe-status { font-size: 11px; min-height: 1.4em; margin: 0 15px 10px; color: #c9bfd6; }
+#paint-editor .pe-warning { color: #ffda9d; }
+#paint-editor .pe-save.pe-warning { background: #3c3022; border-color: #987549; }
+#paint-editor .pe-preview-row + .pe-preview-row { margin-top: 6px; color: var(--pe-dim); }
+#paint-editor .pe-sheets > h2 { margin: 0 0 4px; }
+#paint-editor .pe-sheet-actions { margin: 10px 0; }
+#paint-editor .pe-cues { padding: 5px 10px; border: 1px solid var(--pe-line); border-radius: 8px; }
+#paint-editor .pe-cues label { font-size: 12px; margin: 5px 0; }
+#paint-sheet-content > p { padding: 15px 0; }
+.paint-block-sheet { color: inherit; padding: 13px 0 4px; }
+.paint-block-sheet + .paint-block-sheet { border-top: 1px solid #81748e; margin-top: 14px; }
+.paint-block-sheet small { font-size: 8px; font-weight: 700; letter-spacing: .14em; }
+#paint-editor .paint-block-sheet h3 { font-size: 19px; margin: 3px 0; }
+#paint-editor .paint-block-sheet h4 { font-size: 13px; margin: 10px 0 3px; }
+.paint-block-sheet p, .paint-block-sheet li { font-size: 12px; }
+.paint-block-sheet ul { padding-inline-start: 20px; margin: 3px 0; }
+.paint-block-sheet table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.paint-block-sheet :is(th, td) { text-align: start; vertical-align: top; border-bottom: 1px solid #897a9670; padding: 5px 3px; }
+.paint-block-sheet td:nth-child(2) { unicode-bidi: plaintext; }
+.paint-block-sheet th { font-size: 11px; }
+#paint-editor .paint-block-sheet td:nth-child(2) { overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  #paint-editor :is(button, select, summary) { min-height: 40px; }
+  #paint-editor summary { display: list-item; align-content: center; }
+  #paint-editor .pe-head .pe-close, #paint-editor .pe-history button, #paint-editor .pe-map-top select { min-height: 36px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  body:has(> #paint-editor) #rotate { display: none !important; }
+  #paint-editor { left: max(5px, env(safe-area-inset-left)); bottom: max(5px, env(safe-area-inset-bottom)); top: auto;
+    width: calc(100vw - max(5px, env(safe-area-inset-left)) - max(5px, env(safe-area-inset-right))); max-height: 76dvh; }
+  #paint-editor[data-view="preview"] { max-height: 40dvh; }
+}
+@media (orientation: landscape) and (max-height: 545px) {
+  #paint-editor { width: min(365px, 50vw); top: max(5px, env(safe-area-inset-top)); max-height: calc(100dvh - 10px); }
+  #paint-map { height: 180px; }
+}
+@media print {
+  html:has(#paint-print), body:has(> #paint-print) { height: auto !important; overflow: visible !important; background: white !important; color: #111 !important; }
+  body:has(> #paint-print) > :not(#paint-print) { display: none !important; }
+  #paint-print { display: block !important; color-scheme: light; color: #111; background: white; font: 11pt/1.4 system-ui, sans-serif; }
+  #paint-print .paint-block-sheet { padding: 0; break-after: page; }
+  #paint-print .paint-block-sheet:last-child { break-after: auto; }
+  #paint-print .paint-block-sheet + .paint-block-sheet { border: 0; margin: 0; }
+  #paint-print h3 { font-size: 20pt; margin: 4pt 0; }
+  #paint-print h4 { margin: 10pt 0 3pt; }
+  #paint-print p { margin: 3pt 0; }
+  #paint-print tr { break-inside: avoid; }
+}

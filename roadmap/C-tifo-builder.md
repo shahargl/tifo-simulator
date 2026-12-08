@@ -64,27 +64,29 @@ the crowd, and inflatables. Track A adds others as real tifos reveal them (A-T2)
 
 ### C-0 · Foundations
 
-- [ ] **C-0.1. Unique seat ids** (A-T1). This blocks saving any design.
-- [ ] **C-0.2. Several seat maps, of different kinds.** `buildTifo()` currently casts every
-  seat map as flags (backlog #14). Support one map per element, so a design can have cards
-  in one block and flags in the next. **Done:** a mixed card and flag test file renders both,
-  and the five replays don't change.
+- [ ] **C-0.1. Unique seat ids** (A-T1). Permanent vendor IDs are still needed to survive
+  changes to survey coordinates. The first release handles all 22 printed-label collisions
+  with surveyed coordinates, without changing historical IDs.
+- [x] **C-0.2. Several seat maps, of different kinds.** A downloaded design plays cards
+  and flags at the same time. Legacy flag chapters retain their original selection order.
 - [~] (branch: `c-native-tifo-builder`) **C-0.3. An editable tifo in memory.** A tifo document model in `src/builder/`, with
   operations such as "paint seats", "add element" and "set field", undo and redo, and
   apply-to-scene without a reload. It serialises to exactly the `tifo.json`, `seats.json`
   and artwork the replays use.
-- [~] (branch: `c-native-tifo-builder`) **C-0.4. Builder mode in the app.** A route, `/s/<stadium>/build` with
+- [x] **C-0.4. Builder mode in the app.** A route, `/s/<stadium>/build` with
   `/s/<stadium>/build/<tifo>` to remix one, with its own panel layout. Loaded on demand
   (B-P6), so the replays don't carry its weight.
 
 ### C-1 · Paint the stand (the first version people can use)
 
-- [ ] **C-1.1. The unfolded stand map.** A 2D view of each stand from the seat plan:
+- [~] **C-1.1. The unfolded stand map.** Gate 4–5 supports ticket, row and whole-block painting.
+  Other stands and multi-row bands remain. The full goal is a 2D view of each stand from the seat plan:
   blocks, rows and seats at their real spacing, with aisles and vomitories visible. Brush,
   fill and row-band tools, with a palette.
-- [ ] **C-1.2. Paint in 3D.** The same tools straight on the 3D stand, with hover showing
+- [~] **C-1.2. Paint in 3D.** Tapping a native seat applies the current tool and selects
+  its real ticket on the map. Continuous 3D strokes and hover remain. Goal: hover showing
   block, row and seat.
-- [ ] **C-1.3. Flags or cards per region**, with C-0.2. The crowd updates live (B-P5).
+- [x] **C-1.3. Flags or cards per region**, with C-0.2. The crowd updates live in sparse batches.
 - [ ] **C-1.4. Image to mosaic.** Upload a picture or type a slogan. It's fitted to a
   stretch of stand, reduced to the palette, and dithered to real seats, with a preview of
   how it reads from across the pitch.
@@ -127,13 +129,13 @@ the crowd, and inflatables. Track A adds others as real tifos reveal them (A-T2)
 
 ### C-5 · Templates, and match day
 
-- [ ] **C-5.1. The five real tifos as templates**, from A-T2's breakdowns. Each opens with
-  its parts named and editable.
-- [ ] **C-5.2. Sheets for each block.** For each block, list each row's seats and what each
+- [~] **C-5.1. The five real tifos as templates.** All have [named parts](../docs/BUILDER-RECIPES.md).
+  Existing measured curtain movement can be retimed. Other parts are inspect-only.
+- [x] **C-5.2. Sheets for each painted block.** For each block, list each row's seats and what each
   holds. A sheet should read like "Block 316: rows 12–20, seats 401–440, red card, raised
   at the whistle". Print or export it as a PDF. This is what makes a design real on match
   day.
-- [ ] **C-5.3. Quantities**: cards and flags per colour, cloth area per banner, the number
+- [~] **C-5.3. Quantities**: card and flag counts per colour work today. Still to do: cloth area per banner, the number
   of flares and smoke pots, and the people needed.
 
 ### C-6 · Polish

@@ -1,5 +1,8 @@
 # Rebuilding a tifo from video
 
+For the five displays broken down by simulator part, including the hidden Beitar phase,
+the Winged Devil's curtain cue and what the builder can edit, see [Builder recipes](BUILDER-RECIPES.md).
+
 The goal is to read a real display back off footage precisely enough to re-simulate it: which
 seat held which colour, and where each banner hung. The method rests on one fact: **the stadium
 model is metric and exact in plan**. Once a frame's camera is solved against it, every seat has a

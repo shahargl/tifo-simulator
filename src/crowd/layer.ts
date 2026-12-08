@@ -469,6 +469,8 @@ export interface CrowdLayer {
   setFans(fans: Fan[],stairs?:readonly StairSupporter[]): void;
   /** Change one fan in place (by its index in the last setFans list); call commit() after. */
   updateFan(k: number, fan: Fan): void;
+  /** Apply and commit a stroke of replacement fans, keyed by ticket-list index (not seat id). */
+  updateFans(changes: ReadonlyMap<number, Fan>): void;
   commit(): void;
   fans(): readonly Fan[];
   /** Unticketed standing extras, drawn through the SAME LOD batches and detail budget. */
@@ -815,6 +817,70 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     }
   }
 
+  function detailChanged(prev: Fan, fan: Fan) {
+    return fan.height!==prev.height || fan.hair!==prev.hair || fan.outfit!==prev.outfit || fan.stance!==prev.stance;
+  }
+  function commit() { tex.needsUpdate = true; revision++; }
+
+  function updateFans(changes: ReadonlyMap<number, Fan>) {
+    if (!changes.size) return;
+    // A changed physical cast invalidates every slot-based index. Install the
+    // entire stroke before repacking, including all untouched stair supporters.
+    for (const [k, fan] of changes) {
+      const prev = tickets[k];
+      if (prev && (fan.present !== slotOf.has(k) || (fan.present && fan.seat !== prev.seat))) {
+        for (const [i, replacement] of changes) if (tickets[i]) tickets[i] = replacement;
+        return setFans(tickets, stairFans); // already commits the texture and revision
+      }
+    }
+
+    type Batch = ReturnType<typeof part>;
+    const ranges = new Map<Batch, {first: number; last: number}>();
+    function put(batch: Batch, indices: Int32Array, i: number, slot: number) {
+      indices[slot] = i;
+      const arr = batch.mesh.instanceMatrix.array;
+      for (let j=0; j<16; j++) arr[i*16+j] = mats[slot*16+j];
+      batch.aFan.setX(i, slot + (selected.has(slot) ? .25 : 0));
+      const range = ranges.get(batch);
+      if (range) { range.first = Math.min(range.first,i); range.last = Math.max(range.last,i); }
+      else ranges.set(batch,{first:i,last:i});
+    }
+    function transfer(slot: number, indices: Int32Array, from?: Batch, to?: Batch) {
+      if (from === to) return;
+      if (from) {
+        // Swap the tail into the hole, retaining its reverse index for the
+        // next stroke (or markProp when the detail LOD changes).
+        const hole = indices[slot], last = --from.mesh.count;
+        if (hole !== last) put(from,indices,hole,Math.floor(from.aFan.getX(last)));
+      }
+      if (to) put(to,indices,to.mesh.count++,slot);
+    }
+    const handBatch = (f: Fan) => f.prop === 'none' ? undefined : printFor(f) ?? props[f.prop];
+    let written = false;
+    for (const [k, fan] of changes) {
+      const prev = tickets[k];
+      if (!prev) continue; // never address stairs through the ticket API
+      tickets[k] = current[k] = fan;
+      const slot = slotOf.get(k);
+      if (slot === undefined) continue;
+      write(slot, fan);
+      written = true;
+      if (prev.prop !== fan.prop || prev.flagAsset !== fan.flagAsset)
+        transfer(slot,propIndex,handBatch(prev),handBatch(fan));
+      if (!!prev.neckScarf !== !!fan.neckScarf)
+        transfer(slot,wearIndex,prev.neckScarf ? wornScarves : undefined,fan.neckScarf ? wornScarves : undefined);
+      if (detailChanged(prev,fan)) dirty = true;
+    }
+    for (const [batch,{first,last}] of ranges) {
+      const count = last-first+1;
+      batch.mesh.instanceMatrix.addUpdateRange(first*16,count*16);
+      batch.mesh.instanceMatrix.needsUpdate = true;
+      batch.aFan.addUpdateRange(first,count);
+      batch.aFan.needsUpdate = true;
+    }
+    if (written) commit();
+  }
+
   return {
     group,
     get revision(){return revision;},
@@ -828,9 +894,10 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       if (s === undefined || fan.present !== prev.present || fan.seat !== prev.seat) return setFans(tickets,stairFans);
       write(s, fan);
       if (fan.prop !== prev.prop || fan.flagAsset!==prev.flagAsset || fan.neckScarf !== prev.neckScarf) assignProps();
-      if(fan.height!==prev.height || fan.hair!==prev.hair || fan.outfit!==prev.outfit || fan.stance!==prev.stance) dirty=true;
+      if(detailChanged(prev,fan)) dirty=true;
     },
-    commit: () => {tex.needsUpdate = true;revision++;},
+    updateFans,
+    commit,
     fans: () => tickets,
     stairFans:()=>stairFans,
     update(time, cam, singleLensPixelHeight=0) {
