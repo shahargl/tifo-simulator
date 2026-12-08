@@ -48,6 +48,7 @@ every field the kind has, sensible defaults, and a preview in the scene.
 | Cards | `cards` | Card colour per seat, both sides (a flip reveals a second picture), and when they're raised. |
 | Drop banner | `dropBanner` | Upload artwork, place it over a stretch of stand, and set its size, the rows that hold it, and its rigging. Animate it rising, lowering (`moveTo`) or being pulled up. |
 | Front banner | `frontBanner` | Text or artwork, between two entrances, on the rail. |
+| Manuela | `manuela` | The slogan under the picture: type the line, choose where the picture splits it, and it hangs along the front of the stand, held by the front rows. The club cloths behind it come down while it is up. |
 | Drapes | `drape` | Cloth over the vomitory portals: which entrances, and the colour. |
 | Streamers | `streamers` | The rows, the span, the colours in order, and the strip width and gap. |
 | Flares | `pyro` | Brush along a row or tap seats. Colour, count, size, held high or thrown in front, and when they light. |

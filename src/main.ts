@@ -228,6 +228,12 @@ async function main() {
   let crowdRequest=0,tifoRequest=0,showSeeked=false,autoPlay:TifoPlayer|undefined;
   // the roles the crowd was last cast with: a show of several displays moves on to other flags
   let castKey='';
+  // club cloths taken down for this tifo: bare in its footage, or behind its manuela while that is up
+  let bareCloths:readonly string[]=[], clothKey='';
+  const syncCloths=()=>{
+    const ids=[...bareCloths,...(tifoView?.covered?.()??[])], key=ids.join();
+    if(key!==clothKey){clothKey=key;podiums.banners.setAbsent(ids);}
+  };
   // a show in parts: keeps the part buttons on the part being shown
   let showTick:(()=>void)|undefined;
   let baseFans: Fan[] = [];
@@ -363,6 +369,7 @@ async function main() {
     sceneRevision++;
     streamerLoad?.abort();streamerLoad=undefined;
     currentTifo=id;
+    bareCloths=[];clothKey='';
     podiums.banners.setAbsent();
     if(activeCam==='video'){activeCam='north';presetOrbit=undefined;setOn('cams','cam',activeCam);}
     if (tifoView) {
@@ -410,7 +417,7 @@ async function main() {
       if(!t)return;
       if(request!==tifoRequest){for(const b of t.banners)b.texture.dispose();return;}
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
-      podiums.banners.setAbsent(t.spec.absentStandCloths);
+      bareCloths=t.spec.absentStandCloths??[];syncCloths();
       tifoView.setNight(lightMode === 'night');
       scene.add(tifoView.group);
       for (const [mesh, mat] of tifoView.aoStandIns) stage.setAOStandIn(mesh, mat);
@@ -721,6 +728,7 @@ async function main() {
     tickDissolve();
     // the show moved on to another display's flags: cast the crowd again
     if (tifoView?.castKey && tifoView.castKey() !== castKey) refreshCrowd();
+    if (tifoView?.covered) syncCloths();
     for (const l of leaders) l.update(lastShowTime,camera,baseFans.length>0,!!photo?.active);
     drums?.update(lastShowTime,camera,!!photo?.active);
     foreground.update(lastShowTime,camera,canvas.clientHeight);

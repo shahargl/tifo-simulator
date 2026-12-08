@@ -17,6 +17,10 @@ export interface TifoPaletteEntry {
 
 export type TifoElementKind =
   | 'dropBanner' | 'handFlags' | 'frontBanner' | 'drape' | 'cards'
+  /** the slogan cloth along the front of the stand that goes with the picture (the drop banner, the
+   * flag mosaic): hung on the front edge, held up by the front rows. One element per piece when the
+   * picture splits it; `slogan` is the whole line, `with` the picture's element id. */
+  | 'manuela'
   /** long plastic strips passed down the stand over the fans' heads (effects.ts) */
   | 'streamers'
   /** hand flares: a burning core, its light and flicker (effects.ts) */
@@ -61,6 +65,13 @@ export interface TifoElement {
   entrances?: string[];
   size?: { widthM?: number; heightM?: number };
   status: 'designed' | 'measured' | 'observed' | 'estimated';
+  /** manuela: the whole slogan its pieces read together (`text` is this piece's part). */
+  slogan?: string;
+  /** manuela: the element it goes with, the picture it is the caption of. */
+  with?: string;
+  /** manuela: club cloths fixed to the stand (stadium.json standBanners ids) hanging behind it,
+   * taken down while it is up. */
+  covers?: string[];
   /** streamers: the rows they run over (front, back) and where along the stand. */
   rows?: [number, number];
   span?: TifoSpan;
@@ -202,7 +213,7 @@ export interface TifoSeatDesign {
 /** design/<element>.mesh.json, written by tools/tifo/extract_banner.py. Pitch frame, metres. */
 export interface TifoBannerMesh {
   element: string;
-  kind?: 'dropBanner' | 'frontBanner';
+  kind?: 'dropBanner' | 'frontBanner' | 'manuela';
   texture: string;
   size?: { widthM: number; lengthM: number; bottomY: number; topY: number };
   positions: number[];

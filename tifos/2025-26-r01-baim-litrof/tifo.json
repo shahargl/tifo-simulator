@@ -116,9 +116,11 @@
   },
   {
    "id": "banner-baim",
-   "kind": "frontBanner",
+   "kind": "manuela",
    "text": "באים",
-   "description": "Dark banner, red outlined letters, Hapoel crest at its east end.",
+   "slogan": "באים לטרוף!",
+   "with": "figure",
+   "description": "East half of the manuela: dark cloth, red letters outlined in white, the Hapoel crest at its east end. Hung over the supporter fence along the front of blocks 215–216, its top edge held up by the front rows.",
    "span": {
     "fromEntrance": "45",
     "toEntrance": "46"
@@ -127,13 +129,20 @@
     "dark",
     "red"
    ],
-   "status": "observed"
+   "status": "observed",
+   "covers": [
+    "north-100-anti",
+    "north-ussishkin"
+   ],
+   "note": "Manuela: the slogan cloth along the front of the stand that goes with the picture (the figure between the two halves), read across both: באים … לטרוף!. In the club's photo of the display it runs the whole front of Gate 4–5, split either side of the figure's foot. covers (derived): the cloth runs 21.0–40.1 m along gate45-front-fence; north-100-anti and north-ussishkin hang wholly behind it, so they are down while it is up. north-long-wordmark (42% behind it) and north-yaldei-hasatan (12%) stay up; the manuela hangs in front of their covered part."
   },
   {
    "id": "banner-litrof",
-   "kind": "frontBanner",
+   "kind": "manuela",
    "text": "לטרוף!",
-   "description": "Dark banner, red outlined letters, a winged-devil emblem at its west end.",
+   "slogan": "באים לטרוף!",
+   "with": "figure",
+   "description": "West half of the manuela: dark cloth, red letters outlined in white, a winged-devil emblem at its west end. Hung down the front of the raised first row (row 7) of blocks 312–313, its top edge held up by the fans there.",
    "span": {
     "fromEntrance": "42",
     "toEntrance": "43"
@@ -142,7 +151,8 @@
     "dark",
     "red"
    ],
-   "status": "observed"
+   "status": "observed",
+   "note": "Manuela: the slogan cloth along the front of the stand that goes with the picture (the figure between the two halves), read across both: באים … לטרוף!. In the club's photo of the display it runs the whole front of Gate 4–5, split either side of the figure's foot."
   }
  ],
  "notOurs": [
@@ -556,8 +566,7 @@
       272,
       306
      ]
-    ],
-    "planeD": 60.4
+    ]
    },
    {
     "element": "banner-baim",
@@ -586,7 +595,6 @@
       306
      ]
     ],
-    "planeD": 60.4,
     "inpaint": [
      [
       [
@@ -629,7 +637,7 @@
     ]
    }
   ],
-  "occludersNote": "Front banners hang in a plane held up by the front rows, in front of the row 1 fans (planeD 60.4). Triangulating the letters of ליטרוף in t0182 + t0133 gives x 61.0-62.3, but t0182's camera carries a ~1 m bias along its view (front-banner epipolar error grows to 43 px at the right edge), and behind row 1 (x 60.8) is physically impossible for a banner the front rows hold up. The north goal's right post and net stand in front of the left end of באים: repaired like the figure.",
+  "occludersNote": "The two manuela halves hang on the front edge of the stand (extract_banner.py front_edge): באים over the supporter fence in front of blocks 215–216 (x 58.8–59.2), לטרוף! down the front of row 7 of blocks 312–313 (x 59.0–62.5, following the curved front), meeting the fence in front of block 214 at its east end. This agrees with triangulating the letters of לטרוף! in t0182 + t0133 (x 61.0–62.3, with t0182's ~1 m bias along its view): the earlier flat plane at x 60.4 was chosen because behind row 1 (x 60.8) looked impossible, but row 1 is in blocks 215–216; in front of 312–313 the first row is row 7, at x 61–62.5. The north goal's right post and net stand in front of the left end of באים: repaired like the figure.",
   "minVoteShare": 0.3,
   "openIssues": [
    "North stand geometry: top rows project 1.3 m (west end) to 3.3 m (east end) above the real crowd line in frame t0182; ad boards align with no tilt, so it is the stand (height or depth), not camera roll. Needs a two-view fit — shot 2 (128–139 s) is a second camera, high on the west side.",

@@ -230,8 +230,9 @@
   },
   {
    "id": "banner-1999",
-   "kind": "frontBanner",
+   "kind": "manuela",
    "text": "הידועים לשמצה מאז 1999",
+   "with": "devil",
    "description": "Long dark banner with big red outlined letters, held across the front of the main tier from entrance 43 to past 46.",
    "span": {
     "fromEntrance": "43",
@@ -244,7 +245,7 @@
    "artwork": "design/banner-1999.png",
    "mesh": "design/banner-1999.mesh.json",
    "status": "measured",
-   "note": "Read from the in-match camera (shot 6) with the flares burning behind it: their glow is part of the artwork."
+   "note": "Read from the in-match camera (shot 6) with the flares burning behind it: their glow is part of the artwork. A manuela on the front of the main tier (row 7), above blocks 215–216: measured there (analysis.occluders row 7), so it stays in that plane rather than on the fence at the stand's front edge."
   },
   {
    "id": "flares-1999",

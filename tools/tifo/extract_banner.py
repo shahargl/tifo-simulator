@@ -23,6 +23,14 @@ Front banners (analysis.occluders[] whose element is a frontBanner): a polygon i
 and optionally "planeD", the measured depth of the plane it hangs in (else: row 7 minus inFrontM, or
 "row" minus inFrontM), and "texEvery" (default 2): use every n-th extracted frame of texFrames; 1 for a
 short shot where people stand in front of the cloth.
+Manuelas (the same occluder entries, for a manuela element) hang on the front edge of the stand
+instead of in one plane: at each point along the stand, on the pitch side of whatever is frontmost
+there, a supporter fence (stadium.json structures.supporterFences, "fenceGapM" in front of its top
+tube, default 0.15), the first row of seats ("inFrontM" in front of it, default 0.45), or the walls
+of a stair down from a raised portal where they rise above the cloth's bottom. Where the
+stand front steps (a fence in front of one block, a raised first row next to it) the cloth runs
+smoothly from one to the other ("edgeSmoothM", default 1.5). Its top edge is held ("heldM", default
+0.3 of cloth): the fans behind it hold it up. "planeD" or "row" still hang it in that plane.
 
 1. Segmentation (drop banners): GrabCut seeded by "the banner is greyscale, the crowd is red",
    sure-foreground rectangles, and the smooth bare wall as sure background.
@@ -759,19 +767,22 @@ def front_banner(ctx, oc):
     rows = np.array([int(i.split("-")[-2]) if i.split("-")[-2].isdigit() else -1 for i in seats["ids"]])
     sel = np.array([st == stand for st in seats["stand"]]) & (rows == oc.get("row", 7))
     dd, yy, _ = fr.dys(P[sel])
-    # a measured plane (triangulated letters, see triangulate.py) beats the row heuristic
-    d_plane = oc["planeD"] if "planeD" in oc else np.median(dd) - oc.get("inFrontM", 0.6)
-    Cw, D = fr.rays(poly[:, 0], poly[:, 1])
-    Cd, Cy, Cs = fr.dys(Cw[None])
-    Dd, Dy, Ds = fr.dys(D)
-    lam = (d_plane - Cd[0]) / Dd
-    cs = Cs[0] + lam * Ds
-    cy = Cy[0] + lam * Dy
+    # a manuela measured in a plane (planeD) or on a row's front (row) stays there
+    manuela = ctx["kind"] == "manuela" and "planeD" not in oc and "row" not in oc
+    if manuela:
+        # twice: the stairs it must clear depend on how low the cloth hangs, found in the first pass
+        dfun = front_edge(ctx, oc)
+        dfun = front_edge(ctx, oc, corners(fr, poly, dfun)[1].min())
+    else:
+        # a measured plane (triangulated letters, see triangulate.py) beats the row heuristic
+        d_plane = oc["planeD"] if "planeD" in oc else np.median(dd) - oc.get("inFrontM", 0.6)
+        dfun = lambda S: np.full_like(np.asarray(S, float), d_plane)
+    cs, cy = corners(fr, poly, dfun)
     s0, s1, y0, y1 = cs.min(), cs.max(), cy.min(), cy.max()
     texM = 0.02
     W, Ht = int((s1 - s0) / texM), int((y1 - y0) / texM)
     Sg, Yg = np.meshgrid(np.linspace(s0, s1, W), np.linspace(y1, y0, Ht))
-    Pfun = lambda S, T: fr.world(np.full_like(S, d_plane), T, S)
+    Pfun = lambda S, T: fr.world(dfun(S), T, S)
     stack, fmask = frame_stack(tifo_dir, adir, pose, oc.get("texFrames", []), img, tifo.get("analysis", {}).get("overlayBoxes", []),
                                oc.get("texEvery", 2))
     rgb, uv = rectify(Pfun(Sg, Yg), fr, stack, fmask)
@@ -784,10 +795,74 @@ def front_banner(ctx, oc):
     art = finish_artwork(rgb, alpha)
     if flip:
         art, alpha = art[:, ::-1], alpha[:, ::-1]
-    pos, uvs, sts, sup, tri = grid_mesh(fr, Pfun, s0, s1, y0, y1, alpha, 0.5, flip, lambda t: 0.0, fr.cam[4])
+    held = oc.get("heldM", 0.3) if manuela else -1
+    support = lambda t: 1.0 if t >= y1 - held else 0.0
+    pos, uvs, sts, sup, tri = grid_mesh(fr, Pfun, s0, s1, y0, y1, alpha, 0.5, flip, support, fr.cam[4])
     size = {"widthM": round(float(s1 - s0), 1), "lengthM": round(float(y1 - y0), 1), "bottomY": round(float(y0), 1), "topY": round(float(y1), 1)}
-    save(tifo_dir, element, "frontBanner", np.dstack([art, alpha]), pos, uvs, sts, sup, tri, {"size": size, "ropes": [], "texelM": texM})
-    print(f"{element}: {W}x{Ht} texels from {len(stack)} frames; plane d={d_plane:.2f}; size {size}")
+    extra = {"size": size, "ropes": [], "texelM": texM}
+    if manuela:
+        extra["source"] = {"pose": oc["pose"], "frames": len(stack), "depth": "front edge of the stand (fence or first row)"}
+    save(tifo_dir, element, ctx["kind"], np.dstack([art, alpha]), pos, uvs, sts, sup, tri, extra)
+    dq = dfun(np.linspace(s0, s1, 5))
+    print(f"{element}: {W}x{Ht} texels from {len(stack)} frames; depth {' '.join(f'{v:.2f}' for v in dq)} "
+          f"(s {s0:.1f}..{s1:.1f}); size {size}")
+
+
+def corners(fr, poly, dfun):
+    """(s, y) where the rays through the polygon's corners meet the hanging surface d = dfun(s):
+    a fixed point, converged in a few steps."""
+    Cw, D = fr.rays(poly[:, 0], poly[:, 1])
+    Cd, Cy, Cs = fr.dys(Cw[None])
+    Dd, Dy, Ds = fr.dys(D)
+    cs = Cs[0] + (dfun(Cs[0]) - Cd[0]) / Dd * Ds
+    for _ in range(20):
+        lam = (dfun(cs) - Cd[0]) / Dd
+        cs = Cs[0] + lam * Ds
+    return cs, Cy[0] + lam * Dy
+
+
+def front_edge(ctx, oc, bottom=None):
+    """d(s): the pitch side of the frontmost structure of the stand at each s, for a manuela. With
+    `bottom` (the cloth's lowest height), also in front of the stairs down from raised portals
+    (seats3d.json obstacles, kind stair) wherever their side walls rise above it."""
+    fr, seats, tifo = ctx["fr"], ctx["seats"], ctx["tifo"]
+    stand = tifo["stands"][0]
+    P = np.array(seats["position"], float).reshape(-1, 3)
+    d, _, s = fr.dys(P[np.array([st == stand for st in seats["stand"]])])
+    step = 0.25
+    grid = np.arange(s.min() - 2, s.max() + 2 + step, step)
+    edge = np.full(grid.shape, np.inf)
+    # first row: the frontmost seat within half a seat pitch along
+    k = np.round((s - grid[0]) / step).astype(int)
+    for off in (-1, 0, 1):
+        np.minimum.at(edge, np.clip(k + off, 0, len(grid) - 1), d - oc.get("inFrontM", 0.45))
+    # supporter fences, where they run
+    for fence in ctx["stadium"]["structures"].get("supporterFences", []):
+        fd, _, fs = fr.dys(np.array(fence["top"], float))
+        o = np.argsort(fs)
+        inside = (grid >= fs[o][0]) & (grid <= fs[o][-1])
+        edge[inside] = np.minimum(edge[inside], np.interp(grid[inside], fs[o], fd[o]) - oc.get("fenceGapM", 0.15))
+    # stairs: the line across the flight where its walls' tops fall to the cloth's bottom
+    for ob in seats.get("obstacles", []) if bottom is not None else []:
+        if ob["kind"] != "stair" or ob.get("stand") != stand:
+            continue
+        top_m, top_f = ob["top"]
+        f = float(np.clip((top_m - bottom) / (top_m - top_f), 0, 1))
+        q = np.array(ob["footprint"], float)
+        line = q[:2] + f * (q[2:] - q[:2])  # [x, z] at either side
+        ld, _, ls = fr.dys(np.stack([line[:, 0], np.zeros(2), line[:, 1]], -1))
+        o = np.argsort(ls)
+        inside = (grid >= ls[o][0]) & (grid <= ls[o][-1])
+        edge[inside] = np.minimum(edge[inside], np.interp(grid[inside], ls[o], ld[o]) - oc.get("fenceGapM", 0.15))
+    ok = np.isfinite(edge)
+    edge = np.interp(grid, grid[ok], edge[ok])
+    # in front of everything within the smoothing width, then smoothed: never behind the edge by more
+    # than the smoothing leaves, and no kinks a hung cloth couldn't make
+    w = max(1, int(oc.get("edgeSmoothM", 1.5) / step))
+    pad = np.pad(edge, w, mode="edge")
+    low = np.array([pad[i:i + 2 * w + 1].min() for i in range(len(edge))])
+    sm = smooth1d(low, w)
+    return lambda S: np.interp(np.asarray(S, float), grid, sm)
 
 
 def main():
@@ -798,14 +873,17 @@ def main():
     seats = json.load(open(os.path.join(root, "stadiums", tifo["stadium"], "derived", "seats3d.json")))
     kinds = {e["id"]: e["kind"] for e in tifo["elements"]}
     an = tifo.get("analysis", {})
-    jobs = [("drop", b) for b in an.get("banners", [])] + [("front", o) for o in an.get("occluders", []) if kinds.get(o["element"]) == "frontBanner"]
+    stadium = json.load(open(os.path.join(root, "stadiums", tifo["stadium"], "stadium.json")))
+    jobs = [("drop", b) for b in an.get("banners", [])] + [("front", o) for o in an.get("occluders", [])
+                                                         if kinds.get(o["element"]) in ("frontBanner", "manuela")]
     for kind, cfg in jobs:
         if only and cfg["element"] not in only:
             continue
         pose_path = os.path.join(tifo_dir, cfg["pose"])
         pose = json.load(open(pose_path))
         adir = os.path.dirname(os.path.dirname(pose_path))
-        ctx = {"dir": tifo_dir, "tifo": tifo, "seats": seats, "pose": pose, "adir": adir,
+        ctx = {"dir": tifo_dir, "tifo": tifo, "seats": seats, "pose": pose, "adir": adir, "stadium": stadium,
+               "kind": kinds.get(cfg["element"]),
                "img": cv2.imread(os.path.join(adir, "frames", pose["frame"])),
                "fr": Frame(tifo["stands"][0], camera(pose["solution"], pose["size"]))}
         (drop_banner if kind == "drop" else front_banner)(ctx, cfg)

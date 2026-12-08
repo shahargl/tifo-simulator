@@ -10,6 +10,7 @@ import type { Vomitory } from '../geometry/vomitories';
 import type { SeatStore } from '../geometry/seatplan';
 import { buildStandBanners, type StageRail } from './stand-banners';
 import { capoFrame } from '../geometry/capo-platform';
+import { portalStair, STAIR_WALL } from '../geometry/portal-stair';
 
 const concrete = () => new THREE.MeshStandardMaterial({ color: '#aeaba5', roughness: 0.85 });
 const dark = () => new THREE.MeshStandardMaterial({ color: '#0e0e12', roughness: 0.95 });
@@ -66,34 +67,6 @@ function prism(P: number[][]) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
   g.computeVertexNormals();
   return g;
-}
-
-/** The widest clear lane (lateral offsets in the vomitory's frame, +x = right of its facing) in
- * front of a vomitory's mouth for `run` metres: no seat at any height. Null if under `min` wide. */
-function clearLane(store: SeatStore, v: Vomitory, run: number, half: number, min: number): [number, number] | null {
-  const [fx, fz] = v.facing;
-  const blocked: [number, number][] = [];
-  for (let i = 0; i < store.count; i++) {
-    const ox = store.position[i * 3] - v.mouth[0];
-    const oz = store.position[i * 3 + 2] - v.mouth[2];
-    const ahead = ox * fx + oz * fz;
-    // local +x in frame(): rotation by atan2(fx, fz) about Y sends +x to (fz, -fx)
-    const side = ox * fz - oz * fx;
-    if (ahead > 0.2 && ahead < run + 0.4 && Math.abs(side) < half + 0.8) blocked.push([side - 0.55, side + 0.55]);
-  }
-  blocked.sort((p, q) => p[0] - q[0]);
-  let best: [number, number] | null = null;
-  let from = -half;
-  const take = (lo: number, hi: number) => {
-    if (hi - lo >= min && (!best || hi - lo > best[1] - best[0])) best = [lo, hi];
-  };
-  for (const [lo, hi] of blocked) {
-    if (lo > from) take(from, Math.min(lo, half));
-    from = Math.max(from, hi);
-    if (from >= half) break;
-  }
-  if (from < half) take(from, half);
-  return best;
 }
 
 export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatStore, crown?: readonly THREE.Vector3[]) {
@@ -167,10 +140,9 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
       // A portal at the step between a low front section and the raised tier opens a couple of
       // metres up with nothing in front of it: a stair comes down from it to the walkway, between
       // side walls whose tops fall with it (the sloping walls either side of 43 and 46).
-      const nSteps = Math.ceil(v.floorY / 0.17);
-      const run = nSteps * 0.28;
-      const lane = store && v.floorY > 1.2 ? clearLane(store, v, run, w / 2 + 0.25, 1.4) : null;
-      if (lane) {
+      const stair = store ? portalStair(store, v) : null;
+      if (stair) {
+        const { nSteps, run, lane } = stair;
         const rise = v.floorY / nSteps;
         const sw = lane[1] - lane[0];
         const cx = (lane[0] + lane[1]) / 2;
@@ -182,8 +154,8 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
           const z0 = L / 2 - 0.3;
           const z1 = L / 2 + run;
           const t = 0.11;
-          const yA = v.floorY + 1.05;
-          const yB = 1.05;
+          const yA = v.floorY + STAIR_WALL;
+          const yB = STAIR_WALL;
           const P = [
             [sx - t, 0, z0], [sx + t, 0, z0], [sx + t, yA, z0], [sx - t, yA, z0],
             [sx - t, 0, z1], [sx + t, 0, z1], [sx + t, yB, z1], [sx - t, yB, z1],

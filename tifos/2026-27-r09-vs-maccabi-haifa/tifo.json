@@ -79,8 +79,9 @@
  "elements": [
   {
    "id": "banner-adom",
-   "kind": "frontBanner",
+   "kind": "manuela",
    "text": "אדום",
+   "with": "flags-red",
    "description": "Red banner with אדום (red) in big white italic letters, hung along the front of the stand in front of the first rows.",
    "anchor": {
     "fromEntrance": "43",
@@ -94,7 +95,13 @@
    "from": 0,
    "to": 15.1,
    "artwork": "design/banner-adom.png",
-   "mesh": "design/banner-adom.mesh.json"
+   "mesh": "design/banner-adom.mesh.json",
+   "covers": [
+    "north-long-wordmark",
+    "north-100-anti",
+    "north-ussishkin"
+   ],
+   "note": "Manuela, hung on the front edge of the stand. covers (derived): it runs 0.6–37.4 m along gate45-front-fence, in front of the long wordmark and the 100% anti cloth wholly and the ussishkin cloth 100%: those are down while it is up."
   },
   {
    "id": "flags-red",
@@ -166,8 +173,9 @@
   },
   {
    "id": "banner-lavan",
-   "kind": "frontBanner",
+   "kind": "manuela",
    "text": "לבן",
+   "with": "flags-white",
    "description": "White banner with לבן (white) in big red italic letters along the front of the stand.",
    "anchor": {
     "fromEntrance": "43",
@@ -181,7 +189,13 @@
    "from": 15.1,
    "to": 29.65,
    "artwork": "design/banner-lavan.png",
-   "mesh": "design/banner-lavan.mesh.json"
+   "mesh": "design/banner-lavan.mesh.json",
+   "covers": [
+    "north-long-wordmark",
+    "north-100-anti",
+    "north-ussishkin"
+   ],
+   "note": "Manuela, hung on the front edge of the stand. covers (derived): it runs 1.3–35.3 m along gate45-front-fence, in front of the long wordmark and the 100% anti cloth wholly and the ussishkin cloth 64%: those are down while it is up."
   },
   {
    "id": "flags-white",
@@ -230,7 +244,7 @@
   },
   {
    "id": "banner-balagan",
-   "kind": "frontBanner",
+   "kind": "manuela",
    "text": "יאללה בלאגן!",
    "description": "Red banner with יאללה בלאגן! (“let's have chaos!”) in white italic letters along the front of the stand.",
    "anchor": {
@@ -244,7 +258,13 @@
    "status": "measured",
    "from": 29.65,
    "artwork": "design/banner-balagan.png",
-   "mesh": "design/banner-balagan.mesh.json"
+   "mesh": "design/banner-balagan.mesh.json",
+   "covers": [
+    "north-long-wordmark",
+    "north-100-anti",
+    "north-ussishkin"
+   ],
+   "note": "Manuela, hung on the front edge of the stand. covers (derived): it runs 3.0–37.1 m along gate45-front-fence, in front of the long wordmark and the 100% anti cloth wholly and the ussishkin cloth 98%: those are down while it is up."
   },
   {
    "id": "flares-low",
@@ -731,8 +751,7 @@
      ]
     ],
     "texEvery": 1,
-    "note": "inpaint: the goal, and the stewards along the foot of the banner (they hold the charity banner on the pitch and barely move in this shot).",
-    "planeD": 58.5
+    "note": "inpaint: the goal, and the stewards along the foot of the banner (they hold the charity banner on the pitch and barely move in this shot)."
    },
    {
     "element": "banner-lavan",
@@ -872,8 +891,7 @@
      ]
     ],
     "texEvery": 1,
-    "note": "inpaint: the goal, the photographers sitting below the banner's west half, and the players standing in front of its east half through most of the shot (plain white cloth there).",
-    "planeD": 58.5
+    "note": "inpaint: the goal, the photographers sitting below the banner's west half, and the players standing in front of its east half through most of the shot (plain white cloth there)."
    },
    {
     "element": "banner-balagan",
@@ -958,11 +976,10 @@
       ]
      ]
     ],
-    "texEvery": 1,
-    "planeD": 58.5
+    "texEvery": 1
    }
   ],
-  "occludersNote": "Polygons traced on 2–3× zoomed grids (±3 px). The banners hang in front of the first row: planeD 58.5, half a metre in front of its most forward seat in their span (row 1 is not straight: x 59.1 at the west end of block 214, 60.8 in block 216; a plane at the row's median put the fans of block 214 in front of the cloth). The goal stands in front of every banner: posts and crossbar, projected from the solved cameras, are painted out (inpaint). Players and stewards walking in front are left to the median over texFrames.",
+  "occludersNote": "Polygons traced on 2–3× zoomed grids (±3 px). The three manuelas hang on the front edge of the stand (extract_banner.py front_edge): over the supporter fence in front of blocks 214–216, which runs in front of row 1 (x 59.1 at the west end of block 214, 60.8 in block 216). They were a flat plane at x 58.5 before, half a metre in front of the most forward seat in their span; the fence is the structure that plane stood in for. The goal stands in front of every banner: posts and crossbar, projected from the solved cameras, are painted out (inpaint). Players and stewards walking in front are left to the median over texFrames.",
   "flagFields": [
    {
     "element": "flags-red",

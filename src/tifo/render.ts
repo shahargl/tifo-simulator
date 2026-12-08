@@ -53,7 +53,7 @@ export async function loadTifo(id: string): Promise<LoadedTifo> {
     : full;
   const poseFile = (phase && full.analysis?.phasePoses?.[phase.id]) ?? full.analysis?.poses?.[0];
   const mapped = spec.elements.filter((e) => e.seatMap);
-  const sheets = spec.elements.filter((e) => e.kind === 'dropBanner' || e.kind === 'frontBanner');
+  const sheets = spec.elements.filter((e) => e.kind === 'dropBanner' || e.kind === 'frontBanner' || e.kind === 'manuela');
   const [maps, pose, ...meshes] = await Promise.all([
     Promise.all(mapped.map((e) => json<TifoSeatDesign>(`${dir}/${e.seatMap}`))),
     poseFile ? json<TifoPose>(`${dir}/${poseFile}`) : null,
@@ -94,6 +94,8 @@ export interface TifoView {
   casting(fans: Fan[]): Fan[];
   /** Changes when the show moves on to other roles (another display's flags): cast the crowd again. */
   castKey?(): string;
+  /** Club cloths fixed to the stand (standBanners ids) hidden behind a manuela up now. */
+  covered?(): string[];
   /** t: the animation clock. A tifo with a show also runs its own show clock off it. */
   update(t: number): void;
   /** Present when the tifo plays (tifo.json show). */
@@ -208,8 +210,8 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
         clip: target.clipY ?? -Infinity, from: move.from, to: move.to, at: 0,
       });
     }
-    const front = mesh.kind === 'frontBanner';
-    // a front banner is tied along the railing: barely moves, no hanging folds
+    const front = mesh.kind === 'frontBanner' || mesh.kind === 'manuela';
+    // a front banner (a manuela) is tied along the railing: barely moves, no hanging folds
     const cloth = makeCloth(texture, sheetAxes(mesh.positions, st), front ? { folds: 0.03, billow: 0.04, stripM: 1.5 } : {});
     cloths.push(cloth);
     const b = new THREE.Mesh(g, cloth.material);
@@ -334,6 +336,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     aoStandIns,
     casting,
     castKey: () => String(activeFlags()),
+    covered: () => tifo.spec.elements.flatMap((e) => (e.kind === 'manuela' && e.covers && (!show || within({ from: e.from, to: e.to }, showT)) ? e.covers : [])),
     player,
     update: (t) => {
       const dt = lastT === null ? 0 : Math.min(0.25, Math.max(0, t - lastT));

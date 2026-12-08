@@ -96,11 +96,21 @@ A display that spills out of its end (2025-26-tfarku-otam) also uses:
 | `cards` | Card display | `seatMap` → `design/seats.json` |
 | `dropBanner` | A large banner or cut-out over the crowd | `artwork` (RGBA png), `mesh` (geometry), `anchor`, `rigging`, `size` |
 | `frontBanner` | Banner hung on a balustrade | `text`, `span {fromEntrance, toEntrance}` |
+| `manuela` | The slogan cloth along the front of the stand that goes with the picture: the caption under the drop banner or the flag mosaic | `text` (this piece), `slogan` (the whole line, when the picture splits it into pieces: one element per piece), `with` (the picture's element id), `covers[]` (club cloths on the stand, `stadium.json` standBanners ids, hanging behind it: down while it is up), `span`; artwork and mesh as a front banner |
 | `drape` | Plain cloths over vomitory portals | `entrances[]`, `size`, one colour |
 | `streamers` | Long plastic strips passed down the stand over the fans' heads | `rows [front, back]`, `span`, `strip {widthM, gapM, heldM, hangM}`; colours alternate in `colors` order |
 | `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, blocks, count, heldM, forwardM, sizeM, points}`, `colors: [flare]`, optional `stand`, `from` (video seconds) |
 | `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM, ground, points}` (where the smoke pots stand; `forwardM` sets them down in front of the seats; `points`, measured places on the ground), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `riseM` (plume height), `wind` [x, y, z] m/s, `scale`, `hug`; the smoke's colour is its palette entry (coloured smoke pots: a red entry) |
 | `fireworks` | Aerial shells fired from behind the stand | `fireworks {shells: [{t, color?, style?}], heightM: [lo, hi], radiusM: [lo, hi], alongM: [lo, hi], behindM}`: each shell bursts at `t` (show clock) somewhere in the height and lateral range (`alongM`: the stand's lateral coordinate, pitch frame), launched `behindM` behind its top row; `style` `peony` (streaking stars, default) or `crackle` (twinkling sparks); `color` a palette id, default the element's `colors` in turn. Without a show the volley repeats. |
+
+**Manuela.** Ultras call the long slogan banner hung along the front of the stand a *manuela*. A
+choreo is usually a picture and its manuela: the winged-devil tifo's figure stands between באים and
+לטרוף!, and the manuela reads across it. `extract_banner.py` hangs a manuela on the stand's front edge
+rather than in one plane: at each point along it, on the pitch side of whatever is frontmost, the
+supporter fence, the first row of seats, or the walls of the stair down from a raised portal. Its top
+edge is held, so the fans behind it are cast as holders. A manuela measured in one plane (`planeD`, or
+`row` in its `analysis.occluders` entry) stays in that plane. Used by 2025-26-r01-baim-litrof,
+2026-27-r09-vs-maccabi-haifa (three in turn, each with its flag display) and 2026-27-r01-vs-beitar.
 
 Streamers, pyro, smoke and fireworks are placed in stand terms (rows, entrance numbers, blocks), resolved against the
 stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds
@@ -122,11 +132,11 @@ happened yet) is the same file without `source`.
 
 ### design/&lt;element&gt;.mesh.json
 
-Written by `extract_banner.py`, for drop and front banners alike:
+Written by `extract_banner.py`, for drop and front banners and manuelas alike:
 
 | field | |
 |---|---|
-| `kind` | `dropBanner` or `frontBanner` |
+| `kind` | `dropBanner`, `frontBanner` or `manuela` |
 | `positions`, `indices` | the measured sheet, pitch frame, metres; quads wound to face the pitch |
 | `uvs` | into `texture` (RGBA: the artwork as paint reflectance, alpha = the sheet's outline) |
 | `st` | sheet coordinates in metres (across, up): the cloth's folds, seams and weave are laid out in them |
