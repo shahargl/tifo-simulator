@@ -138,9 +138,14 @@ curl -s https://overpass-api.de/api/interpreter --data-urlencode 'data=
 out geom;' > stadiums/<id>/reference/osm_<id>.json
 ```
 
-`scripts/osm-to-frame.mjs` **reads `reference/osm_bloomfield.json` by name**. That is the
-first code change: take the file name from the stadium folder, for example
-`osm_${path.basename(dir)}.json`, and rename Bloomfield's file to match. Then run:
+If the Overpass servers refuse you (they ban busy IPs), fetch the same ways from the main OSM
+API instead:
+
+```bash
+node scripts/fetch-osm.mjs stadiums/<id> <lat> <lon> [radius=400]
+```
+
+`scripts/osm-to-frame.mjs` reads `reference/osm_<folder name>.json`. Then run:
 
 ```bash
 npm run osm -- stadiums/<id> <pitchWayId> <stadiumWayId> <roughBearingOfPlusX>
@@ -153,6 +158,11 @@ grass size into `pitch.grass`.
 
 **Check:** the grass should come out near 105–115 × 68–75 m. If it doesn't, you have the
 wrong way, or OSM drew the whole surround.
+
+The `leisure=stadium` way is sometimes the whole site, not the building (Sammy Ofer's is
+432 × 402 m). Then trace the building's outer edge another way, for example off satellite
+imagery or the ring drawn on the seat map. Mark it `estimated`, and say in the README
+which one you used and why.
 
 ### 3. The seat map: every seat
 
@@ -208,8 +218,9 @@ the README:
 ### 4. Stands and gates
 
 - `seatPlan.standOfGate` maps each gate label in the seat map to `west`, `north`, `east` or
-  `south`. A seat whose gate is missing falls back to `west`, and spec:check reports its
-  block.
+  `south`. A block sold with no gate, or through a gate on another side of the ground, goes in
+  `seatPlan.standOfSection` (block name → side). spec:check fails on a gateless block that
+  isn't listed there.
 - Only four stands exist (`StandSide`). Give a corner block to the stand whose rows it
   continues.
 - `gates[]` holds the published counts. `planGates` says which seat-map gate labels each
@@ -265,10 +276,13 @@ and row with no height.
 - a white tiled skin with a zigzag top (girdle)
 - a crown, a soffit and a colonnade
 
-The fields are generic, but the shape isn't. If the new stadium looks different (a
-full roof, a separate upper tier, a running track, an open end), add **new optional
-fields** to `src/spec/types.ts` and a renderer for them, for example `structures.roofs`.
-Don't bend Bloomfield's facade fields to imitate another building.
+The fields are generic, but the shape isn't. A building whose roof covers the whole bowl and
+comes down as the facade (Sammy Ofer) uses `envelope.roof` instead, drawn by
+`src/render/roof.ts`. It is lofted through plan loops (rounded rectangles, or the outline
+inset), from the opening out to the facade foot, and it keeps its underside above the last
+row on its own. If the new stadium looks like neither (a separate upper tier, a running
+track, an open end), add **new optional fields** to `src/spec/types.ts` and a renderer for
+them. Don't bend either set of fields to imitate another building.
 
 **Structures.** Fill these in, or leave the arrays empty:
 
@@ -324,15 +338,14 @@ you changed.
 
 | Where | What | What to do |
 |---|---|---|
-| `scripts/osm-to-frame.mjs` | reads `osm_bloomfield.json` | take the name from the folder (step 2) |
-| `src/main.ts` `CAMERAS` | presets are Bloomfield's coordinates and gate labels ("TV camera (2–13)", "From 4–5", "Panorama · Gate 4–5", "Front row · Supporter wear") | add an optional `views` list to the spec; fall back to today's list when it is absent |
+| `src/main.ts` `CAMERAS` | presets are Bloomfield's coordinates and gate labels | give the new stadium a `views` list in its spec; without one it gets Bloomfield's |
 | `src/main.ts` | `STADIUM==='bloomfield'` gates the stair marks, the streamers, the Panorama photo, and the Gate 4–5 fence/capo/drummer cameras | leave as is; these simply don't appear for the new stadium |
-| `src/render/structures.ts` (`words`) | the ad boards say BLOOMFIELD / SPORT PALACES | move the board text to the spec (`structures.boards`), defaulting to today's words |
+| `src/render/structures.ts` (`buildBoards`) | the boards' purple gradient | fine to keep; the text comes from `structures.boards.words` |
 | `src/main.ts` `scoreboardTexture` | already uses `spec.name` and capacity; the purple is Bloomfield's | fine to keep |
-| `index.html` | the page title, the loading title and the rotate-phone hint say Bloomfield | set them from `spec.name` at load time |
+| `index.html` | Bloomfield's titles and rotate-phone hint | replaced from `spec.name` at load time for any other stadium; the loading screen shows Bloomfield's for a moment first |
 | `src/view-link.ts` | the default stadium is `bloomfield` | keep; the new stadium is reached at `/s/<id>/…` |
 | `scripts/screenshot.mjs`, `render-pose.mjs`, the `check-*.mjs` scripts | URLs fixed to Bloomfield | `scripts/shots.mjs` already takes a query: use `stadium=<id>` |
-| `src/render/shell.ts` | Bloomfield's facade shape | new optional structure types (step 7) |
+| `src/render/shell.ts`, `src/render/roof.ts` | two facade types: Bloomfield's open bowl, Sammy Ofer's full roof | a new optional type if neither fits (step 7) |
 
 If the human wants a stadium switcher in the UI, ask first. It's a product decision, not
 part of adding the data.

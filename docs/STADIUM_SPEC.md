@@ -96,9 +96,10 @@ matches the data.
 | `profiles` | row heights (rake) per stand, plus overrides | section drawings, or estimates from photos |
 | `gates` | published gates, their blocks and seat counts | Wikipedia, club |
 | `seating` | seat size, palette (sampled from photos), colour pattern | photos |
-| `envelope` | facade outline (OSM) and the heights of soffit, girdle, crown, colonnade and balcony | OSM, photos, elevations |
+| `envelope` | facade outline, then either an open bowl's soffit, girdle, crown, colonnade and balcony heights, or a full roof (`roof`: plan loops from the opening to the facade foot) | OSM or satellite, photos, elevations |
 | `structures` | pylons, floodlight arches, canopies, screens, boards, dugouts, goals | photos, drawings |
 | `fanZones` | supporter groups and their blocks | club sites, fan groups |
+| `views` | optional camera presets (else Bloomfield's) | — |
 | `references` | every source and photo, with licence and URL | — |
 
 ## Adding a stadium

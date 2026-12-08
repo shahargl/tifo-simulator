@@ -53,6 +53,8 @@ The address bar follows changes without adding a history entry for each click. O
   Bloomfield-only. Claude Code loads it as a skill (ask it to "add a stadium").
 - [`stadiums/bloomfield/`](stadiums/bloomfield/) — Bloomfield's spec, derived data, sources,
   and [its open questions](stadiums/bloomfield/README.md).
+- [`stadiums/sammy-ofer/`](stadiums/sammy-ofer/) — Sammy Ofer Stadium, Haifa (30,920 seats),
+  opened at `/s/sammy-ofer/views/aerial`, and [its open questions](stadiums/sammy-ofer/README.md).
 - `src/geometry/seatplan.ts` — turns the seat plan and the spec into a flat seat store
   (positions, facing, ids).
 - `src/render/` — pitch, stands (seats are one `InstancedMesh` with per-seat colour), facade

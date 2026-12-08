@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { StadiumSpec } from '../spec/types';
+import type { EnvelopeSpec, StadiumSpec } from '../spec/types';
 import type { SeatStore } from '../geometry/seatplan';
 
 const smooth = (a: number, b: number, x: number) => {
@@ -30,7 +30,7 @@ function skinMaterial(color: string): THREE.MeshStandardMaterial {
 }
 
 export function buildShell(spec: StadiumSpec, store: SeatStore) {
-  const env = spec.envelope;
+  const env = spec.envelope as Required<Omit<EnvelopeSpec, 'roof'>>;
   const group = new THREE.Group();
   group.name = 'envelope';
   const G = env.outline;
