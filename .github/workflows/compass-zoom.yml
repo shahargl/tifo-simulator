@@ -1,0 +1,47 @@
+name: Compass zoom
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix baseline
+      - run: npm run typecheck
+      - run: npx vite build
+      - name: Capture before and after; check dial interaction
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium)
+          npm --prefix baseline run dev -- --host 127.0.0.1 --port 5173 > /tmp/compass-baseline.log 2>&1 &
+          npm run dev -- --host 127.0.0.1 --port 5174 > /tmp/compass-current.log 2>&1 &
+          for port in 5173 5174; do
+            for attempt in {1..30}; do
+              if curl -fsS "http://127.0.0.1:$port/" > /dev/null; then break; fi
+              sleep 2
+            done
+            curl -fsS "http://127.0.0.1:$port/" > /dev/null
+          done
+          mkdir -p compass-shots
+          BASE=http://127.0.0.1:5173 CHROME="$CHROME" node scripts/compass-zoom.mjs shot compass-shots/before.png
+          BASE=http://127.0.0.1:5174 CHROME="$CHROME" node scripts/compass-zoom.mjs shot compass-shots/after.png
+          BASE=http://127.0.0.1:5174 CHROME="$CHROME" node scripts/compass-zoom.mjs check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compass-zoom-screenshots
+          path: compass-shots/*.png
+          if-no-files-found: warn

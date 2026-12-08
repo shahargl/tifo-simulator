@@ -17,6 +17,7 @@ type Dial = {
 type Stands = Partial<Record<'north' | 'east' | 'south' | 'west', { name: { en: string } }>>;
 
 const STEP = 1.25; // one click: a quarter closer
+const HOLD_STEP = 1.05;
 
 export function createViewDial(dial: Dial, camera: THREE.Camera, stands: Stands) {
   const root = document.createElement('div');
@@ -48,13 +49,16 @@ export function createViewDial(dial: Dial, camera: THREE.Camera, stands: Stands)
 
   const zoom = document.createElement('div');
   zoom.className = 'vd-zoom';
+  const zoomLabel = document.createElement('span');
+  zoomLabel.className = 'vd-label';
+  zoomLabel.textContent = 'Zoom';
   const out = button('vd-out', '−', 'Zoom out');
   const level = button('vd-level', '100%', 'Back to 100%');
   const into = button('vd-in', '+', 'Zoom in');
   level.onclick = () => dial.zoomHome();
-  hold(out, () => dial.zoomBy(1 / STEP));
-  hold(into, () => dial.zoomBy(STEP));
-  zoom.append(out, level, into);
+  hold(out, () => dial.zoomBy(1 / STEP), () => dial.zoomBy(1 / HOLD_STEP));
+  hold(into, () => dial.zoomBy(STEP), () => dial.zoomBy(HOLD_STEP));
+  zoom.append(zoomLabel, out, level, into);
   root.append(compass, zoom);
   document.body.append(root);
 
@@ -91,6 +95,7 @@ export function createViewDial(dial: Dial, camera: THREE.Camera, stands: Stands)
       if (pct !== shownPct) {
         shownPct = pct;
         level.textContent = `${pct}%`;
+        level.setAttribute('aria-label', `Zoom ${pct}%. Reset to 100%`);
       }
       const changed = dial.changed();
       if (level.classList.contains('changed') !== changed) level.classList.toggle('changed', changed);
@@ -109,7 +114,7 @@ function button(cls: string, text: string, label: string) {
 }
 
 /** a step on press, then steady steps while held; the keyboard's Enter/Space gives one step */
-function hold(b: HTMLButtonElement, step: () => void) {
+function hold(b: HTMLButtonElement, step: () => void, repeat: () => void) {
   let timer = 0;
   const stop = () => {
     clearTimeout(timer);
@@ -119,7 +124,7 @@ function hold(b: HTMLButtonElement, step: () => void) {
     if (e.button !== 0) return;
     step();
     stop();
-    timer = window.setTimeout(() => (timer = window.setInterval(step, 110)), 380);
+    timer = window.setTimeout(() => (timer = window.setInterval(repeat, 110)), 380);
   });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel'] as const) b.addEventListener(ev, stop);
   b.addEventListener('click', (e) => {
