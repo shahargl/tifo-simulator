@@ -99,8 +99,9 @@ How-tos:
     (youtube-C0AbEZ4okAc); the mesh, fitted to the drone's head-on view, lies closer to the rake. Fit it
     to both views.
   - the crossbar in the devil's lettering: #21
-  - baim-litrof's rigging mast: a lattice mast behind the cable in the club's photo. The cable has no peak there,
-    so the mast doesn't carry it, and one view can't place it. Not drawn. A second view would.
+  - baim-litrof's rigging: the six eastern lines are seen head-on only (they take the western lines' measured
+    lean), and the lattice mast behind the cable in the club's photo isn't in the second photo, so it isn't
+    placed or drawn. A view of the east half from a side stand would settle both.
 - [ ] **A-T7. `frames.py` misses dissolves.** Three videos so far: backlog #18, #22 and #23.
   Add a slow-change detector that compares frames about a second apart. It saves time on
   every future tifo.

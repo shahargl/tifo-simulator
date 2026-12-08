@@ -115,9 +115,9 @@ edge is held, so the fans behind it are cast as holders. A manuela measured in o
 
 **Rigging.** `ropes` on any element: the ropes that hold it, measured from footage, as
 `[x0,y0,z0, x1,y1,z1]` segments in the pitch frame. They're drawn as thin lines while the element is
-up. 2025-26-r01-baim-litrof's figure hangs from a cable strung across above the front of the stand,
-with ten lines down to its top edge and two guys at the cable's west end (its `rigging` says how they
-were measured). The extractor's `mesh.ropes` are a rule, not a measurement, and aren't drawn.
+up. 2025-26-r01-baim-litrof's figure hangs under a cable strung across above the front of the stand,
+with ten lines running back from it into the upper tier (a net behind the figure) and two guys at its
+west end, triangulated from two photos (its `rigging` says how). The extractor's `mesh.ropes` are a rule, not a measurement, and aren't drawn.
 
 Streamers, pyro, smoke and fireworks are placed in stand terms (rows, entrance numbers, blocks), resolved against the
 stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds

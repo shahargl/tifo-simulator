@@ -61,183 +61,183 @@
     "entrance": "44",
     "note": "Entrance 44 is a landmark for the measured figure, not the capo platform. The bottom edge is held by the front rows of blocks 315–316."
    },
-   "rigging": "Hung from a cable strung across above the front of the stand, about 23–25 m up (it sags to 23.2 m near the middle), with ten lines hanging from it to the figure's top edge (hands, head, shoulders; the two outermost go down beside it), and two guys at its west end: one straight down to the top of לטרוף! by entrance 43, one diagonally down into block 313. The bottom edge is held by hand in the front rows. Measured (ropes): the club's photo of the display, solved from the goal, the boards and plates 43/45/46 (0.7 px; its distance is loose, which barely moves things at the north end), the lines taken to lie in planes parallel to the stand front (each leans about 8° east in the photo; lying across the stand instead would throw their tops out over the pitch); the guys triangulated from the photo and t0182. A lattice mast stands behind the cable in the photo; the cable has no peak there, so it doesn't carry it, and one view can't place it: not drawn.",
+   "rigging": "Hung under a cable strung across above the front of the stand: 23.2–25.3 m up, sagging in the middle, in a vertical plane (x = 60.95 + 0.06 z). From the cable ten lines run back and down at about 45° into the upper tier behind the figure (x 73–75), a net across the stand behind it; two guys hold its west end, one straight down to the walkway by entrance 43, one back and down into block 313. The bottom edge is held by hand in the front rows. Measured (ropes) from two photos of the display solved from the pitch markings: the club's, head-on (0.7 px), and a fan's from the upper west stand (0.4 px). The cable points and the three western lines and both guys are triangulated from the two (the rays meet within 0.05–0.24 m); the six eastern lines are seen head-on only and take the western lines' measured lean, their tops on the cable's plane. Where the lines meet the stand is where they run into the treads, at hand height: the footage loses them against the crowd. A lattice mast stands behind the cable in the club's photo; the cable has no peak there, so it doesn't carry it, and it isn't in the second photo: not drawn.",
    "ropes": [
     [
-     59.45,
-     24.19,
-     -18.98,
-     59.45,
-     14.46,
-     -20.7
+     60.09,
+     24.24,
+     -18.9,
+     72.98,
+     9.57,
+     -20.29
     ],
     [
-     60.39,
-     23.86,
-     -15.11,
-     60.39,
-     20.16,
-     -15.65
+     60.04,
+     23.78,
+     -15.16,
+     74.71,
+     10.05,
+     -15.41
     ],
     [
-     60.68,
-     23.41,
-     -11.1,
-     60.68,
-     17.42,
-     -11.95
+     60.11,
+     23.38,
+     -11.19,
+     74.63,
+     9.63,
+     -11.08
     ],
     [
-     61.32,
-     23.35,
-     -3.32,
-     61.32,
-     19.68,
-     -3.72
-    ],
-    [
-     61.37,
-     23.25,
-     0.58,
-     61.37,
-     18.56,
-     -0.08
-    ],
-    [
-     61.29,
-     23.4,
-     4.47,
-     61.29,
-     16.94,
-     3.01
-    ],
-    [
-     60.99,
-     23.58,
-     8.14,
-     60.99,
-     14.02,
-     6.84
-    ],
-    [
-     60.65,
-     23.68,
-     11.82,
-     60.65,
-     11.77,
-     9.45
-    ],
-    [
-     59.45,
-     24.84,
+     59.61,
+     24.74,
      -22.86,
-     59.45,
-     15.7,
-     -23.06
+     73.74,
+     10.4,
+     -21.89
     ],
     [
-     60.65,
-     24.26,
-     16.19,
-     60.65,
-     18.06,
-     15.79
+     60.74,
+     23.28,
+     -3.44,
+     74.37,
+     9.15,
+     -2.41
     ],
     [
-     57.78,
-     25.16,
-     -26.84,
-     57.7,
-     4.65,
-     -26.94
+     60.98,
+     23.21,
+     0.49,
+     74.52,
+     9.15,
+     1.33
     ],
     [
-     58.67,
-     24.67,
-     -22.93,
-     64.69,
-     6.45,
-     -33.9
+     61.22,
+     23.39,
+     4.45,
+     74.96,
+     9.44,
+     4.3
     ],
     [
-     57.78,
-     25.16,
-     -26.84,
-     59.45,
-     24.84,
+     61.44,
+     23.63,
+     8.26,
+     74.7,
+     9.6,
+     9.66
+    ],
+    [
+     61.68,
+     23.81,
+     12.12,
+     74.83,
+     10.05,
+     12.84
+    ],
+    [
+     61.95,
+     24.42,
+     16.59,
+     74.56,
+     10.5,
+     19.54
+    ],
+    [
+     59.17,
+     25.32,
+     -26.74,
+     59.66,
+     0.3,
+     -26.83
+    ],
+    [
+     59.61,
+     24.74,
+     -22.86,
+     72.21,
+     10.49,
+     -31.32
+    ],
+    [
+     59.17,
+     25.32,
+     -26.74,
+     59.61,
+     24.74,
      -22.86
     ],
     [
-     59.45,
-     24.84,
+     59.61,
+     24.74,
      -22.86,
-     59.45,
-     24.19,
-     -18.98
+     60.09,
+     24.24,
+     -18.9
     ],
     [
-     59.45,
-     24.19,
-     -18.98,
-     60.39,
-     23.86,
-     -15.11
+     60.09,
+     24.24,
+     -18.9,
+     60.04,
+     23.78,
+     -15.16
     ],
     [
-     60.39,
-     23.86,
-     -15.11,
-     60.68,
-     23.41,
-     -11.1
+     60.04,
+     23.78,
+     -15.16,
+     60.11,
+     23.38,
+     -11.19
     ],
     [
-     60.68,
-     23.41,
-     -11.1,
-     61.32,
-     23.35,
-     -3.32
+     60.11,
+     23.38,
+     -11.19,
+     60.74,
+     23.28,
+     -3.44
     ],
     [
-     61.32,
-     23.35,
-     -3.32,
-     61.37,
-     23.25,
-     0.58
+     60.74,
+     23.28,
+     -3.44,
+     60.98,
+     23.21,
+     0.49
     ],
     [
-     61.37,
-     23.25,
-     0.58,
-     61.29,
-     23.4,
-     4.47
+     60.98,
+     23.21,
+     0.49,
+     61.22,
+     23.39,
+     4.45
     ],
     [
-     61.29,
-     23.4,
-     4.47,
-     60.99,
-     23.58,
-     8.14
+     61.22,
+     23.39,
+     4.45,
+     61.44,
+     23.63,
+     8.26
     ],
     [
-     60.99,
-     23.58,
-     8.14,
-     60.65,
-     23.68,
-     11.82
+     61.44,
+     23.63,
+     8.26,
+     61.68,
+     23.81,
+     12.12
     ],
     [
-     60.65,
-     23.68,
-     11.82,
-     60.65,
-     24.26,
-     16.19
+     61.68,
+     23.81,
+     12.12,
+     61.95,
+     24.42,
+     16.59
     ]
    ],
    "size": {
