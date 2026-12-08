@@ -639,21 +639,31 @@
         },
         {
           "outline": true,
-          "inset": 2.5,
+          "inset": 2.2,
           "height": {
-            "north": 15,
-            "east": 15,
-            "south": 15,
-            "west": 15
+            "north": 23.5,
+            "east": 22.5,
+            "south": 23.5,
+            "west": 23
+          }
+        },
+        {
+          "outline": true,
+          "inset": 0.6,
+          "height": {
+            "north": 21,
+            "east": 20,
+            "south": 21,
+            "west": 19
           }
         },
         {
           "outline": true,
           "height": {
-            "north": 8.5,
-            "east": 8.5,
-            "south": 8.5,
-            "west": 8.5
+            "north": 18.5,
+            "east": 17.5,
+            "south": 18.5,
+            "west": 15.5
           }
         }
       ],
@@ -671,6 +681,56 @@
         "loop": 1,
         "lights": 200
       },
+      "belly": {
+        "soffit": {
+          "north": 15.5,
+          "east": 14.5,
+          "south": 15.5,
+          "west": 11.5
+        },
+        "tuck": 3,
+        "glazingSetback": 2.5
+      },
+      "columns": {
+        "count": 31,
+        "trunk": 2.5,
+        "spread": 9,
+        "diameter": 1.1
+      },
+      "shingles": {
+        "width": 2.4,
+        "height": 1.0
+      },
+      "signs": [
+        {
+          "lines": [
+            {
+              "text": "אצטדיון סמי עופר",
+              "height": 2.8
+            },
+            {
+              "text": "SAMMY OFER STADIUM",
+              "height": 2.0
+            }
+          ],
+          "gap": 0.7,
+          "bearing": -40,
+          "y": 21,
+          "color": "#eceae4"
+        }
+      ],
+      "ribbons": [
+        {
+          "from": -58,
+          "to": -128,
+          "y": 24,
+          "height": 1.1
+        }
+      ],
+      "lighting": {
+        "facade": "#ffb347",
+        "underside": "#1ed760"
+      },
       "colors": {
         "cladding": "#c6a35e",
         "underside": "#dcdad4",
@@ -678,11 +738,67 @@
         "trusses": "#e6e4de"
       }
     },
+    "plinth": {
+      "outline": [
+        [126, -113],
+        [126, 100],
+        [-121, 100],
+        [-121, -108],
+        [-107, -108],
+        [-107, -128],
+        [86, -138],
+        [86, -113]
+      ],
+      "height": 8.5,
+      "banks": {
+        "edges": [
+          1
+        ],
+        "width": 14
+      },
+      "shopfronts": {
+        "edges": [
+          5
+        ],
+        "height": 6
+      },
+      "stairs": [
+        {
+          "id": "north-west",
+          "x": [126, 155],
+          "z": [-113, -91],
+          "down": "+x",
+          "flights": 5,
+          "lanes": 9
+        },
+        {
+          "id": "south-west",
+          "x": [-119, -107],
+          "z": [-134, -108],
+          "down": "-z",
+          "flights": 4,
+          "lanes": 4
+        }
+      ],
+      "pavilions": [
+        {
+          "at": [121, -88],
+          "size": [9, 9],
+          "height": 5
+        }
+      ],
+      "colors": {
+        "wall": "#cdc6b8",
+        "deck": "#a9a49b",
+        "glass": "#3d6f80",
+        "rails": "#d9dcdf"
+      }
+    },
     "colors": {
       "skin": "#c6a35e",
       "soffit": "#dcdad4",
       "columns": "#f4f4f2",
-      "glazing": "#2c3138"
+      "glazing": "#4d6070"
     }
   },
   "structures": {
@@ -826,6 +942,13 @@
       "fov": 40
     },
     {
+      "id": "entrance",
+      "label": "North-west stairs",
+      "pos": [205, 2.2, -112],
+      "target": [100, 15, -84],
+      "fov": 46
+    },
+    {
       "id": "top",
       "label": "Plan",
       "pos": [0, 330, 0.01],
@@ -909,6 +1032,30 @@
         "title": "Wikimedia Commons — Category:Sammy Ofer Stadium",
         "url": "https://commons.wikimedia.org/wiki/Category:Sammy_Ofer_Stadium",
         "retrieved": "2026-12-08"
+      },
+      {
+        "id": "maccabi-stadium",
+        "title": "Maccabi Haifa — the club: Sammy Ofer Stadium (exterior at golden hour and at night)",
+        "url": "https://www.mhaifafc.com/the-club?tab=%D7%90%D7%A6%D7%98%D7%93%D7%99%D7%95%D7%9F%20%D7%A1%D7%9E%D7%99%20%D7%A2%D7%95%D7%A4%D7%A8",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "radio-haifa",
+        "title": "Radio Haifa 107.5 — aerial of the stadium lit at night",
+        "url": "https://new.1075.fm/item/182711",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "hkn",
+        "title": "Haifa News (hkn.co.il) — bowl lit for a night match",
+        "url": "https://hkn.co.il/archives/61469",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "youtube-still",
+        "title": "YouTube video still — bowl and roof lamps at night",
+        "url": "https://i.ytimg.com/vi/Nz3VRq1vrmI/maxresdefault.jpg",
+        "retrieved": "2026-12-08"
       }
     ],
     "photos": [
@@ -943,9 +1090,15 @@
         "url": "https://commons.wikimedia.org/wiki/File:SammyOfer6.JPG"
       },
       {
+        "file": "SammyOfer25.JPG",
+        "shows": "The north-west grand stair from the plaza up to the deck, with handrail lanes",
+        "viewpoint": "outside, north-west",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOfer25.JPG"
+      },
+      {
         "file": "PikiWiki_Israel_59467_sami_ofer_stadium.jpg",
-        "shows": "Gold shingle shell rising from the glazed podium",
-        "viewpoint": "outside",
+        "shows": "Gold shingle shell on V columns over the glazed concourse; the name in Hebrew and English above the north-west stair",
+        "viewpoint": "outside, north-west",
         "date": "2019-11",
         "license": "CC BY 2.5",
         "url": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_59467_sami_ofer_stadium.jpg"
@@ -1128,6 +1281,64 @@
         "hewiki"
       ],
       "note": "≈200 floodlights on a catwalk of ≈400 m; placed at the inner edge of the opaque roof (≈465 m round), as in photos"
+    },
+    "/envelope/roof/belly": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "maccabi-stadium"
+      ],
+      "note": "The shell curls under itself to a soffit ≈15 m above the plaza (≈11.5 m on the west); the glazed concourse stands back ≈5.5 m from the girth. Read off photos"
+    },
+    "/envelope/roof/columns": {
+      "status": "estimated",
+      "sources": [
+        "hewiki",
+        "photos"
+      ],
+      "note": "31 V-shaped columns is verified (hewiki); they are spaced evenly round the facade here, while their real spacing and fork angle are read off photos"
+    },
+    "/envelope/roof/shingles": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "mansfeld-kehat"
+      ],
+      "note": "Diamond lattice of gold aluminium shingles; tile size read off photos"
+    },
+    "/envelope/roof/signs": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "maccabi-stadium"
+      ],
+      "note": "The name in Hebrew and English over the north-west stair; letter heights and position read off photos"
+    },
+    "/envelope/roof/ribbons": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "The strip of windows in the west shell, read off the aerial photo"
+    },
+    "/envelope/roof/lighting": {
+      "status": "estimated",
+      "sources": [
+        "radio-haifa",
+        "maccabi-stadium",
+        "hkn",
+        "youtube-still"
+      ],
+      "note": "At night the facade is uplit gold, the roof top stays dark and the bowl shows a ring of lamps under the inner edge; colours read off photos"
+    },
+    "/envelope/plinth": {
+      "status": "estimated",
+      "sources": [
+        "esri",
+        "srtm",
+        "photos"
+      ],
+      "note": "The deck the stadium stands on: outline traced off satellite; ≈8.5 m above the plaza from its shadow widths (≈10 m north, ≈5 m west) and SRTM, where the ground rises to the deck on the east (a bank). Stairs, west shopfronts and the north-west pavilion placed off satellite and photos"
     },
     "/envelope/colors": {
       "status": "estimated",

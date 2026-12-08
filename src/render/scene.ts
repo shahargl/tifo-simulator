@@ -288,7 +288,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     if (floodlights) (floodlights.heads.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 5 : 0;
     spots.forEach((s) => (s.visible = night));
     wash.forEach((s) => (s.visible = night));
-    for (const m of emissives) m.userData.setNight?.(night);
+    for (const m of emissives) m.userData.setLight?.(mode);
   }
 
   function attachFloodlights(f: Floodlights) {
@@ -318,8 +318,17 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     }
   }
 
-  function registerEmissive(m: THREE.MeshStandardMaterial, day: number, night: number) {
-    m.userData.setNight = (n: boolean) => (m.emissiveIntensity = n ? night : day);
+  function registerEmissive(m: THREE.MeshStandardMaterial, day: number, night: number, golden = day) {
+    m.userData.setLight = (mode: LightMode) => {
+      m.emissiveIntensity = mode === 'night' ? night : mode === 'golden' ? golden : day;
+      // the night environment is the lit bowl seen from inside; outside it, surfaces opt to take less
+      // (scene.environment ignores envMapIntensity, so these carry their own envMap at night)
+      if (m.userData.nightEnv != null) {
+        m.envMap = mode === 'night' ? nightEnvironment().texture : null;
+        m.envMapIntensity = mode === 'night' ? m.userData.nightEnv : 1;
+        m.needsUpdate = true;
+      }
+    };
     emissives.push(m);
   }
 

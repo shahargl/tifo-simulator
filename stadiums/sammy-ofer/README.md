@@ -73,29 +73,44 @@ and terrain heights. None of them is measured. In order of visual impact:
    imagery. Heights come from the roof's highest points above sea level (≈53 m west, ≈46 m
    east), SRTM ground heights and the pitch sitting 8.5 m below the concourse (he.wikipedia).
    That makes the inner edge ≈43 m above the pitch at mid-west and ≈36 m at mid-east, with ≈30 m
-   over the ends, where photos show it dip. The 31 V-shaped columns that carry the roof are not drawn.
+   over the ends, where photos show it dip. Outside, the shell bulges out and curls under itself
+   (`roof.belly`) to a soffit ≈15 m above the plaza (≈11.5 m on the west). The glazed concourse
+   stands ≈5.5 m back under it, and 31 V-shaped columns (the count is from he.wikipedia) carry
+   the shell. The columns are spaced evenly here. The shingles are a diamond lattice of
+   ≈2.4 × 1 m tiles. The fork angle, the soffit height and the tile size are read off photos.
    *Would fix it:* a section drawing through the roof (KSS or Mansfeld-Kehat), or the
    municipality's building-permit file.
-2. **The outline** (`envelope.outline`). It was traced off satellite imagery on a 10 m grid and
+2. **The deck and stairs** (`envelope.plinth`). The stadium stands on a deck ≈8.5 m above the
+   plaza. That height comes from its shadow widths on satellite imagery (≈10 m north, ≈5 m
+   west) and from SRTM, where the ground rises to meet the deck on the east (drawn as a grass
+   bank). The deck outline, the two grand stairs (north-west, 5 flights, and south-west), the
+   west shopfronts and the north-west pavilion were traced off satellite imagery and photos. Flight
+   counts and lane widths are estimates. *Would fix it:* a site plan with levels.
+3. **Name, windows and night lighting** (`roof.signs`, `roof.ribbons`, `roof.lighting`). The name
+   in Hebrew and English sits over the north-west stair as in the photos, and a window strip runs
+   along the west shell. At night the facade is uplit gold, the roof top stays dark, the underside
+   is washed green and the inner edge shows its ring of lamps. That matches the night aerial
+   (107.5 FM), the club's photos and match photos. Letter sizes and light colours are estimates.
+4. **The outline** (`envelope.outline`). It was traced off satellite imagery on a 10 m grid and
    shifted 5 m along +X for parallax. The ring drawn on the seat map matches it within ≈3 m at
    the north, east and south. On the west it stops 25–30 m short, because the roof covers the
    main building too. At the south-west and north-west corners the sky-box rooms come within
    ≈3 m of the traced edge. The roof rises there to cover them (all seats are covered,
    per Mansfeld-Kehat), which suggests the trace is a little tight at those corners.
    *Would fix it:* a site plan, or an OSM building outline for the roof.
-3. **Row heights / rake** (`profiles`). Row depths are measured on the seat map. The risers follow a
+5. **Row heights / rake** (`profiles`). Row depths are measured on the seat map. The risers follow a
    sightline rake (C ≈ 6 cm, eye 1.2 m above the tread) that tops the lower tier out at 8.4 m.
    The tier wall between rows 24 and 25 (≈3 m, with the vomitories) is read off photos. The
    main stand's 4xx tier and 5xx balconies sit at 11.6 m and 21.5 m.
    *Would fix it:* a dimensioned section through one end stand and the main stand.
-4. **Seat colours.** A seeded random mix of azure #2179dd, navy #1c4799 and sky #6da5d3 with
+6. **Seat colours.** A seeded random mix of azure #2179dd, navy #1c4799 and sky #6da5d3 with
    about 2% white, sampled from photos. It matches statistically but not seat by seat.
    *Would fix it:* a high-resolution, straight-on photo of each stand while empty.
-5. **Screens.** They hang from the roof in the SE and NW corners at about 21 m. The size
+7. **Screens.** They hang from the roof in the SE and NW corners at about 21 m. The size
    (12 × 6 m) follows the published ≈72 m². *Would fix it:* a solved video frame that shows a
    corner.
-6. **Dugouts** on the west touchline, ±11 m from halfway, placed from photos.
-7. **Vomitories.** The seat map draws its lower-tier gangways as narrow aisles, so the detector
+8. **Dugouts** on the west touchline, ±11 m from halfway, placed from photos.
+9. **Vomitories.** The seat map draws its lower-tier gangways as narrow aisles, so the detector
    finds only 2 of them. The tier wall is there; most portal frames are not.
 
 ### Fans: Maccabi Haifa only

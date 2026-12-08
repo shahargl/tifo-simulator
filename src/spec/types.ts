@@ -230,6 +230,8 @@ export interface EnvelopeSpec {
    * drawn instead of the open-bowl facade that the fields below describe (src/render/shell.ts).
    */
   roof?: RoofSpec;
+  /** The raised concourse deck the roof stands on, with its stairs down to the plaza. */
+  plinth?: PlinthSpec;
   soffitHeight?: number;
   soffitInset?: number;
   girdleHeight?: { ends: number; sides: number; zigzag: number };
@@ -249,7 +251,8 @@ export interface EnvelopeSpec {
 export interface RoofSpec {
   /**
    * Loops from the inner edge outward, each further out than the one before in every direction.
-   * The last one is the facade foot; the glazed ground floor runs under it down to the ground.
+   * The last one is the facade foot (or, with `belly`, its widest girth); the glazed ground floor
+   * runs under it down to the ground.
    */
   loops: RoofLoop[];
   /** The roof is translucent from loops[0] out to loops[translucentTo] (0: no translucent band). */
@@ -262,7 +265,40 @@ export interface RoofSpec {
   trusses: { spacing: number; depth: number };
   /** Floodlights on the catwalk that runs round loops[catwalk.loop]. */
   catwalk: { loop: number; lights: number };
+  /**
+   * Below the last loop the shell curls back under itself: a rounded belly `tuck` metres in and
+   * down to `soffit`, over a glazed concourse `glazingSetback` further in, standing on the plinth.
+   * Without it the facade drops straight from the last loop to the ground.
+   */
+  belly?: { soffit: Record<StandSide, number>; tuck: number; glazingSetback: number };
+  /** Columns under the belly, evenly spaced round the facade, each a trunk that forks into a V. */
+  columns?: { count: number; trunk: number; spread: number; diameter: number };
+  /** Diamond shingles of the cladding, metres across and up the surface. */
+  shingles?: { width: number; height: number };
+  /** Lettering on the shell, centred on the ray at `bearing` (degrees from +X toward +Z) at height `y`. */
+  signs?: { lines: { text: string; height: number }[]; gap: number; bearing: number; y: number; color: string }[];
+  /** Glazed slits in the shell, round from one bearing to the other at height `y`. */
+  ribbons?: { from: number; to: number; y: number; height: number }[];
+  /** Lit at night (and the facade, less, at golden hour): the facade uplight and the underside wash. */
+  lighting?: { facade: string; underside?: string };
   colors: { cladding: string; underside: string; translucent: string; trusses: string };
+}
+
+/** A raised deck round the stadium, walled where the plaza lies below it, banked where the ground meets it. */
+export interface PlinthSpec {
+  /** Plan of the deck, pitch frame, counter-clockwise or clockwise. */
+  outline: Vec2[];
+  /** Deck level above the pitch. */
+  height: number;
+  /** Edges (i: outline[i] → outline[i+1]) where the ground rises to the deck: a slope this wide instead of a wall. */
+  banks?: { edges: number[]; width: number };
+  /** Edges with a glazed shopfront in the wall, this high from the plaza. */
+  shopfronts?: { edges: number[]; height: number };
+  /** Straight stairs from the deck down to the plaza over a plan rectangle; `down` is the way they descend. */
+  stairs: { id: string; x: Vec2; z: Vec2; down: '+x' | '-x' | '+z' | '-z'; flights: number; lanes: number }[];
+  /** Glass boxes on the deck (lift and stair heads). */
+  pavilions?: { at: Vec2; size: Vec2; height: number }[];
+  colors: { wall: string; deck: string; glass: string; rails: string };
 }
 
 export interface RoofLoop {

@@ -280,7 +280,11 @@ The fields are generic, but the shape isn't. A building whose roof covers the wh
 comes down as the facade (Sammy Ofer) uses `envelope.roof` instead, drawn by
 `src/render/roof.ts`. It is lofted through plan loops (rounded rectangles, or the outline
 inset), from the opening out to the facade foot, and it keeps its underside above the last
-row on its own. If the new stadium looks like neither (a separate upper tier, a running
+row on its own. Its optional parts: a `belly` (the shell curling under to a glazed concourse),
+`columns`, `shingles`, `signs`, window `ribbons` and night `lighting`. A roofed building can
+stand on an `envelope.plinth`, a raised deck with stairs down to the plaza (only `roof.ts`
+draws it so far). Read its height off shadow
+widths on satellite imagery and check it against SRTM. If the new stadium looks like neither (a separate upper tier, a running
 track, an open end), add **new optional fields** to `src/spec/types.ts` and a renderer for
 them. Don't bend either set of fields to imitate another building.
 
