@@ -50,6 +50,10 @@ How-tos:
   - the Gate 4–5 height disagreement: backlog #4 and #15
   - the screen and plate positions: #19 and #24
   - block 216, rows 6–9: see `stadiums/bloomfield/README.md`
+  - the east stand's height: a fan's phone in block 324, solved from the north goal and pitch lines
+    (`tifos/2025-26-tfarku-otam/analysis/youtube-C0AbEZ4okAc/poses/t0032.00.json`, 1.8 px RMS), sits
+    about 1.5 m below the modelled treads, and keeping it above them costs fit. Either the rake or the
+    picks are off; a solve with high landmarks (the screen, the arch) would settle it.
 
   Each fix needs held-out landmarks, as the backlog describes.
 
@@ -89,7 +93,11 @@ How-tos:
   - flag reconstruction and coverage: backlog #3
   - the drone's other clips: #26
   - firework burst positions: #27
-  - which match tfarku-otam is: #29
+  - which match tfarku-otam is: #29 (the derby, on or just before 19 October 2025, from the upload
+    dates of two more videos)
+  - tfarku-otam's sheet stands nearly upright up the stand in the fan's side view
+    (youtube-C0AbEZ4okAc); the mesh, fitted to the drone's head-on view, lies closer to the rake. Fit it
+    to both views.
   - the crossbar in the devil's lettering: #21
 - [ ] **A-T7. `frames.py` misses dissolves.** Three videos so far: backlog #18, #22 and #23.
   Add a slow-change detector that compares frames about a second apart. It saves time on

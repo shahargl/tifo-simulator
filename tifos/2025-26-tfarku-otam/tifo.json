@@ -17,9 +17,9 @@
   "away": "Maccabi Tel Aviv",
   "date": null,
   "kickoffLight": "night",
-  "note": "The Tel Aviv derby (the owner, 2026-12-08); the opponent drawn on the sheet wears Maccabi's blue and white. The video (a fan's drone compilation, \"ULTRAS HAPOEL 2025/2026\") names no match, so the date is still unknown."
+  "note": "The Tel Aviv derby (the owner, 2026-12-08); the opponent drawn on the sheet wears Maccabi's blue and white. The video (a fan's drone compilation, \"ULTRAS HAPOEL 2025/2026\") names no match, so the date was unknown. Two videos of the same display the owner gave on 2026-12-08 were uploaded on 19 and 20 October 2025 (youtube-C0AbEZ4okAc, youtube-L2vDlu7S2qE): the derby was on or just before 19 October 2025."
  },
- "summary": "A drone over the south roof watches Gate 4–5 as the teams line up. A cut-out sheet of two footballers covers the middle of the stand: a Hapoel player in dark red tearing the blue-and-white shirt off a bloodied opponent, under the lettering תפרקו אותם! (\"take them apart!\"). Every seat around it waves a red or white flag. A red flare lights under the sheet where the shirt tears; small fireworks burst in volleys over the stand; a flare and smoke land on the pitch. From 0:10 white flares light along the front, and from 0:15 smoke bombs go off along the whole north end and in front of Gates 2 and 7 on either side: red and pink-white clouds roll over the pitch until the end of the bowl disappears. Press Play to run it.",
+ "summary": "A drone over the south roof watches Gate 4–5 as the teams line up. A cut-out sheet of two footballers covers the middle of the stand: a Hapoel player in dark red tearing the blue-and-white shirt off a bloodied opponent, under the lettering תפרקו אותם! (\"take them apart!\"). Every seat around it waves a red or white flag. A red flare lights under the sheet where the shirt tears; small fireworks burst in volleys over the stand; a flare and smoke land on the pitch. From 0:10 white flares light along the front, red smoke bombs are thrown onto the pitch along the east touchline (placed from a fan's video in the east stand), and from 0:15 more go off along the whole north end and in front of Gate 2: red and pink-white clouds roll over the pitch until the end of the bowl disappears. Press Play to run it.",
  "palette": [
   {
    "id": "red",
@@ -72,13 +72,13 @@
    "id": "smoke-pink",
    "color": "#e8788e",
    "observed": "#c36b7b",
-   "note": "smoke bombs. observed: median of the cloud's mid-tones at 0:21 and 0:24 (hue 348°, saturation 0.45; 0:17's cloud is mostly blown out); color: that hue and saturation as the smoke's own colour, lit to the footage's brightness by the volume's light"
+   "note": "smoke bombs. observed: median of the cloud's mid-tones at 0:21 and 0:24 (hue 348°, saturation 0.45; 0:17's cloud is mostly blown out); color: that hue and saturation as the smoke's own colour, lit to the footage's brightness by the volume's light. The fan's video (youtube-C0AbEZ4okAc, 0:48–1:04) shows one hue, 348–351°, from the crimson cores of the pots on the grass (#ac2b42–#d43850) to the thin cloud (#f7a5b6): one red smoke, deep where thick and pink where thin. The volume renders that deepening (smoke-volume.ts, uDeep)"
   },
   {
    "id": "smoke-white",
    "color": "#e4e2df",
    "observed": "#dfe0e6",
-   "note": "white smoke from the flares and the pots on the pitch"
+   "note": "white smoke from the flares and the pots on the pitch. The fan's video reads it cream under the floodlights (#d6d3bf–#dddac5, 0:52–0:56)"
   },
   {
    "id": "smoke-haze",
@@ -197,22 +197,18 @@
    "stand": "east",
    "description": "White smoke from the flare and a smoke pot thrown onto the pitch, drifting over the north-east corner.",
    "region": {
-    "rows": [
-     1,
-     2
-    ],
-    "blocks": [
-     "221",
-     "222"
-    ],
-    "forwardM": 8,
-    "ground": true
+    "points": [
+     {
+      "x": 15.0,
+      "z": 31.0,
+      "note": "drone t0004; the fan's camera puts the same pot's base at x 17–19.5, z 27–32 (0:52, 0:56)"
+     }
+    ]
    },
    "colors": [
     "smoke-white"
    ],
    "density": 0.55,
-   "emitters": 3,
    "riseM": 9,
    "litBy": [
     "flare-pitch"
@@ -222,9 +218,9 @@
     0.05,
     -0.15
    ],
-   "status": "observed",
+   "status": "measured",
    "from": 3.4,
-   "note": "A second pot burns on the grass at x 15, z 31 in t0004; both are left to the region in front of blocks 221–222."
+   "note": "The flare (flare-pitch) and a white pot on the grass at x 15, z 31, both from the drone's solved frame (t0004). Two independent solves agree: a fan's phone in the east stand (youtube-C0AbEZ4okAc), its camera solved at 0:32 (1.8 px RMS on the north goal, the penalty and goal areas, the penalty arc and the east touchline; at x 9.4, y 6.3, z 55.8, about 1.5 m below the modelled treads there, roadmap A-S5: the ground positions don't depend on that height, and two places the drone measured agree to 1.6–2 m) and later frames registered to it by homography (the phone turns at one seat, so each frame maps onto 0:32 exactly), each base cast onto the grass, puts the flare at x 43–44, z 30–31 in five frames (0:32–0:56)."
   },
   {
    "id": "smoke-haze",
@@ -295,6 +291,28 @@
    "note": "0:13–0:15: two white columns of light either side of the sheet's foot, the larger to the west. Set at the front of block 313 (its first row is 7), 2 m out."
   },
   {
+   "id": "flare-pitch-west",
+   "kind": "pyro",
+   "description": "A white flare burning on the grass in front of the advertising boards, at the west end of the goal line.",
+   "placement": {
+    "points": [
+     {
+      "x": 52.3,
+      "z": -23.1,
+      "note": "fan 0:32, 0:44, 0:48: x 50.9–52.3, z −21.3 to −23.6"
+     }
+    ],
+    "heldM": 0.25,
+    "sizeM": 2.5
+   },
+   "colors": [
+    "flare-white"
+   ],
+   "status": "measured",
+   "from": 7.4,
+   "note": "Position from a fan's phone in the east stand (youtube-C0AbEZ4okAc), its camera solved at 0:32 (1.8 px RMS on the north goal, the penalty and goal areas, the penalty arc and the east touchline; at x 9.4, y 6.3, z 55.8, about 1.5 m below the modelled treads there, roadmap A-S5: the ground positions don't depend on that height, and two places the drone measured agree to 1.6–2 m) and later frames registered to it by homography (the phone turns at one seat, so each frame maps onto 0:32 exactly), each base cast onto the grass. Seen burning from the fan's 0:32 to 0:52; time placed with smoke-pitch-red's (estimated). sizeM 2.5 (estimated): one flare, smaller in that view than the drone's clusters."
+  },
+  {
    "id": "smoke-white",
    "kind": "smoke",
    "description": "White smoke rising off the white flares along the front.",
@@ -306,7 +324,8 @@
    "scale": 2.0,
    "litBy": [
     "flares-white",
-    "flares-white-west"
+    "flares-white-west",
+    "flare-pitch-west"
    ],
    "glowRadiusM": 5,
    "wind": [
@@ -388,40 +407,53 @@
    "rollS": 5
   },
   {
-   "id": "smoke-gate7",
+   "id": "smoke-pitch-red",
    "kind": "smoke",
    "stand": "east",
-   "description": "Pink-white smoke from the front of Gate 7, the north half of the east stand: it joins the cloud from the north end and fills the north-east corner.",
+   "description": "Red smoke bombs thrown onto the pitch along the east touchline, in front of Gate 7: thick crimson columns on the grass, their smoke drifting west over the north end and turning pink as it thins.",
    "region": {
-    "rows": [
-     1,
-     8
-    ],
-    "blocks": [
-     "221",
-     "320",
-     "321"
-    ],
-    "forwardM": 2,
-    "ground": true
+    "points": [
+     {
+      "x": 44.3,
+      "z": 28.3,
+      "from": 7.4,
+      "note": "beside the flare; dense red from the fan's 0:32 (0:32–0:56, 3 frames)"
+     },
+     {
+      "x": 32.4,
+      "z": 31.1,
+      "from": 12.0,
+      "note": "fan 0:44 (1 frame)"
+     },
+     {
+      "x": 38.2,
+      "z": 26.5,
+      "from": 12.3,
+      "note": "fan 0:48–1:00 (4 frames, within 4 m)"
+     },
+     {
+      "x": 26.0,
+      "z": 34.3,
+      "from": 12.3,
+      "note": "on the touchline; fan 0:48–1:00 (4 frames, within 2 m)"
+     }
+    ]
    },
    "colors": [
     "smoke-pink"
    ],
    "density": 1.0,
-   "emitters": 12,
-   "riseM": 28,
-   "scale": 4.0,
+   "riseM": 16,
+   "scale": 1.5,
+   "hug": 0.45,
    "wind": [
-    -2.6,
+    -1.2,
     0.4,
-    -2.2
+    -2.6
    ],
-   "status": "observed",
-   "from": 14.4,
-   "note": "From 0:15.5 the cloud reaches the east stand's front at its north end and rises past the east truss (0:18–0:24).",
-   "hug": 0.5,
-   "rollMps": 10
+   "status": "measured",
+   "from": 7.4,
+   "note": "Positions measured from a fan's phone in the east stand (youtube-C0AbEZ4okAc), its camera solved at 0:32 (1.8 px RMS on the north goal, the penalty and goal areas, the penalty arc and the east touchline; at x 9.4, y 6.3, z 55.8, about 1.5 m below the modelled treads there, roadmap A-S5: the ground positions don't depend on that height, and two places the drone measured agree to 1.6–2 m) and later frames registered to it by homography (the phone turns at one seat, so each frame maps onto 0:32 exactly), each base cast onto the grass (±1–2 m). Wind observed: in that view the smoke trails west and a little south. Times estimated: the drone's clips can't be tied to the fan's clock by one event (the flare by the east touchline already burns when the fan first frames that part of the pitch, at 0:12), so they go by order: the pot by the flare, seen from the fan's 0:32, from the drone's cut at 7.4; the pots first seen at 0:44 and 0:48 just before the drone's last clip (12.6), which runs unbroken as the cloud fills the north end. Replaces smoke-gate7, pots estimated at the front of the east stand: the fan sits in that stand and sees no smoke at its front up to 0:56, but these pots on the grass in front of it."
   },
   {
    "id": "fireworks",
@@ -616,7 +648,7 @@
   {
    "video": "youtube-7xrRFZNhBSo",
    "t": 15.2,
-   "event": "Smoke bombs along the north end and in front of Gates 2 and 7."
+   "event": "Smoke bombs along the north end and in front of Gate 2; red pots burning on the pitch along the east touchline (youtube-C0AbEZ4okAc, from its 0:32)."
   },
   {
    "video": "youtube-7xrRFZNhBSo",
@@ -637,6 +669,25 @@
     "tifoTo": 27.7,
     "camera": "A drone over and behind the south roof, moving through each clip. Solved at 0:04 (x −149.3, y 41.4, z 17.0, vertical FOV 27.2°, 3.4 px RMS on the north screen, the goal and the pitch lines).",
     "shots": "analysis/youtube-7xrRFZNhBSo/shots.json"
+   },
+   {
+    "id": "youtube-C0AbEZ4okAc",
+    "url": "https://www.youtube.com/watch?v=C0AbEZ4okAc",
+    "title": "מופע אבוקות הכי מטורף בהיסטוריה של אוהדי הפועל תל אביב בדרבי התל אביבי",
+    "uploaded": "2025-10-19",
+    "format": "1920x1080, 30 fps",
+    "tifoFrom": 0,
+    "tifoTo": 244,
+    "camera": "A fan's phone in the lower east stand (Gate 7), one seat throughout, looking north-west at Gate 4–5. Solved at 0:32: x 9.4, y 6.3, z 55.8 (about 1.5 m below the modelled treads, roadmap A-S5), vertical FOV 33.9°, 1.8 px RMS (analysis/youtube-C0AbEZ4okAc/poses/t0032.00.json); other frames registered to it by homography.",
+    "note": "One continuous take of the display, given by the owner (2026-12-08): fireworks from 0:00, pots thrown onto the pitch from about 0:32, the north end a single cloud by 1:00 and the filming stand inside it by 1:20. Not committed (third-party video)."
+   },
+   {
+    "id": "youtube-L2vDlu7S2qE",
+    "url": "https://www.youtube.com/watch?v=L2vDlu7S2qE",
+    "title": "פיצוץ הדרבי התל אביבי: עימותים קשים בין אוהדים לשוטרים לאחר סיום המשחק",
+    "uploaded": "2025-10-20",
+    "format": "1920x1080, 25 fps",
+    "note": "A news report (i24) cutting between fans' phone videos of the same display, 0:00–0:20; reference only, not solved."
    }
   ],
   "photos": []

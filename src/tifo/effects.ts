@@ -464,10 +464,12 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   if (!pl) return null;
   const f = frameOf(stand);
   const range = spanRange(pl, voms, stand, f);
-  const seats = seatsWhere(store, stand, f, [pl.row, pl.row], range, pl.blocks).sort(
+  const pts = pl.points ?? [];
+  const row = pl.row ?? 1;
+  const seats = pts.length ? [] : seatsWhere(store, stand, f, [row, row], range, pl.blocks).sort(
     (a, b) => store.position[3 * a + f.lat] - store.position[3 * b + f.lat],
   );
-  if (!seats.length) return null;
+  if (!seats.length && !pts.length) return null;
   const held = pl.heldM ?? 2.0;
   const flares: Flare[] = [];
   // a row lights up over about two seconds, not all at once
@@ -483,8 +485,13 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   const outS = cutOut ? CUT_S : DISSOLVE_S;
   const out = spec.show && el.to !== undefined ? (cutOut ? el.to : el.to + DISSOLVE_S / 2) : NEVER_OUT;
   const rnd = mulberry32(71 + el.id.length * 13);
-  for (let k = 0; k < pl.count; k++) {
-    const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / pl.count) * seats.length))];
+  // measured places on the ground (thrown onto the pitch): lit when each was first seen
+  for (const q of pts) {
+    flares.push({ pos: new THREE.Vector3(q.x, held, q.z), ignite: q.from ?? ign0, out, burning: !!el.alreadyLit });
+  }
+  const count = seats.length ? (pl.count ?? 1) : 0;
+  for (let k = 0; k < count; k++) {
+    const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / count) * seats.length))];
     const fx = store.facing[2 * i];
     const fz = store.facing[2 * i + 1];
     // held up at arm's length, a little in front of the holder; or thrown out onto the pitch
@@ -573,8 +580,9 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const rg = el.region;
   const f = frameOf(stand);
   const range = spanRange(rg, voms, stand, f);
-  const seats = seatsWhere(store, stand, f, rg?.rows ?? null, range, rg?.blocks);
-  if (!seats.length && !flares.length) {
+  const points = rg?.points ?? [];
+  const seats = points.length ? [] : seatsWhere(store, stand, f, rg?.rows ?? null, range, rg?.blocks);
+  if (!seats.length && !flares.length && !points.length) {
     console.warn(`tifo: smoke ${el.id} has no seats in the ${stand} stand and no flares`);
     return null;
   }
@@ -595,6 +603,14 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number; face?: [number, number] }[] = flares.map((q) => ({
     p: q.pos.clone(), seed: rnd(), h: riseOf(8 + 5 * rnd()), strength: 0.32, ignite: q.burning ? -SHOW_ALL : Math.max(q.ignite, ign),
   }));
+  // measured pots on the ground, each from when it was first seen (after the flares, so the random
+  // stream of the seat pots below is the same as without them). A smoke bomb pours out far more
+  // than one stream of puffs: three per pot, so its column is as thick as in the derby footage.
+  for (const q of points) {
+    for (let j = 0; j < 3; j++) {
+      src.push({ p: new THREE.Vector3(q.x, 0.5, q.z), seed: rnd(), h: riseOf(9 + 5 * rnd()), strength: 1, ignite: q.from ?? ign });
+    }
+  }
   for (let k = 0; k < pots && seats.length; k++) {
     const i = seats[Math.floor(rnd() * seats.length)];
     const fw = rg?.forwardM ?? 0; // pots set down in front of the seats (the walkway, the front wall)

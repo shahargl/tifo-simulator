@@ -39,6 +39,16 @@ export type TifoWhere = Partial<TifoSpan> & { blocks?: string[] };
  * small twinkling sparks). */
 export interface TifoShell { t: number; color?: string; style?: 'peony' | 'crackle' }
 
+/** A place on the ground in the pitch frame (metres; +x north, +z east), measured from a solved
+ * camera: a smoke pot or a flare thrown onto the pitch. `from` (show clock) is when it is first
+ * seen burning; default the element's own ignition. */
+export interface TifoGroundPoint {
+  x: number;
+  z: number;
+  from?: number;
+  note?: string;
+}
+
 export interface TifoElement {
   id: string;
   kind: TifoElementKind;
@@ -62,11 +72,13 @@ export interface TifoElement {
   /** pyro: `count` flares spread evenly along one row, held `heldM` over the tread; with `forwardM`,
    * thrown that far out in front of the row instead, burning `heldM` above the pitch. `sizeM`: the
    * glare's size (default 1.3; a white magnesium flare blows out a much larger patch of the picture),
-   * its light scaled with it. */
-  placement?: TifoWhere & { row: number; count: number; heldM?: number; forwardM?: number; sizeM?: number };
+   * its light scaled with it. With `points`, the flares lie at those measured places instead (row
+   * and count are then not used), `heldM` above the ground. */
+  placement?: TifoWhere & { row?: number; count?: number; heldM?: number; forwardM?: number; sizeM?: number; points?: TifoGroundPoint[] };
   /** smoke: which seats it rises from; forwardM sets the smoke pots down that far in front of them,
-   * `ground` on the ground there (the track, the pitch) rather than at the seats' height. */
-  region?: TifoWhere & { rows?: [number, number]; forwardM?: number; ground?: boolean };
+   * `ground` on the ground there (the track, the pitch) rather than at the seats' height. With
+   * `points`, the pots stand on the ground at those measured places instead of on seats. */
+  region?: TifoWhere & { rows?: [number, number]; forwardM?: number; ground?: boolean; points?: TifoGroundPoint[] };
   /** smoke: 0–1, the share of it that rolls out along the ground instead of rising (a smoke bomb's
    * heavy, low cloud); default 0. */
   hug?: number;

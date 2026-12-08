@@ -149,6 +149,7 @@ const MARCH_FS = /* glsl */ `
   uniform float uEdge;
   uniform float uExt;
   uniform float uShadow;
+  uniform float uDeep;
   varying vec3 vWorld;
   void main() {
     vec3 ro = cameraPosition;
@@ -196,9 +197,15 @@ const MARCH_FS = /* glsl */ `
       float above = texture(uDensity, (p + vec3(0.0, 4.0, 0.0) - uMin).xzy / uSize.xzy).a * 4.0
                   + texture(uDensity, (p + vec3(0.0, 11.0, 0.0) - uMin).xzy / uSize.xzy).a * 7.0;
       float occ = exp(-above * uExt * uShadow);
+      // Coloured smoke absorbs the colours it isn't (1 − albedo): light that has come down through
+      // it is tinted, so the shadowed depths of a red cloud and the foot of each column go crimson
+      // while the floodlit crown stays pale pink, as in the derby footage. Relative to the
+      // brightest channel, so a white cloud's shadow stays grey and its light white.
+      vec3 alb = col / max(max(col.r, col.g), max(col.b, 1e-4));
+      vec3 tint = exp(-above * uExt * uDeep * (1.0 - alb));
       // the small lumps shade too: where the fine noise is high the smoke bulges toward the light
       float lump = mix(0.55, 1.2, clamp(n3 * 0.6 + n4 * 0.4, 0.0, 1.0));
-      vec3 li = (texture(uLightGrid, u.xzy).rgb * mix(0.4, 1.0, occ) + uAmbient * mix(0.5, 1.0, occ)) * lump + texture(uFlareGrid, u.xzy).rgb;
+      vec3 li = (texture(uLightGrid, u.xzy).rgb * mix(0.4, 1.0, occ) + uAmbient * mix(0.5, 1.0, occ)) * tint * lump + texture(uFlareGrid, u.xzy).rgb;
       float a = 1.0 - exp(-sig * dt);
       L += T * a * col * li;
       T *= 1.0 - a;
@@ -308,7 +315,7 @@ export function createSmokeVolume(sets: PuffSet[], lights: (t: number, show: num
   const marchUniforms = {
     ...fxUniforms, ...volUniforms,
     uDensity: { value: densityRT.texture }, uLightGrid: { value: lightRT.texture }, uFlareGrid: { value: flareRT.texture }, uNoise: { value: noise },
-    uTime: { value: 0 }, uWind: { value: wind.clone() }, uAmbient: { value: new THREE.Vector3() }, uEdge: { value: 3.4 }, uExt: { value: 0.55 }, uShadow: { value: 1.2 },
+    uTime: { value: 0 }, uWind: { value: wind.clone() }, uAmbient: { value: new THREE.Vector3() }, uEdge: { value: 3.4 }, uExt: { value: 0.55 }, uShadow: { value: 1.2 }, uDeep: { value: 1.0 },
   };
   const marchMat = new THREE.ShaderMaterial({
     uniforms: marchUniforms, vertexShader: MARCH_VS, fragmentShader: MARCH_FS, side: THREE.BackSide,

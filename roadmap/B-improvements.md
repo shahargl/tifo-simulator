@@ -108,7 +108,13 @@ one to do.
 - [~] **B-L1. Light inside smoke.** *(First version: `src/tifo/smoke-volume.ts`, opt-in per tifo, used by
   2025-26-tfarku-otam. Smoke is a raymarched volume lit by a light grid of floodlights, boards and flares.
   Next: half-resolution march for phones, the lamps' white glare, then move the other tifos over after
-  comparing each with its footage.)* In footage, a cloud lit by flares and floodlights is
+  comparing each with its footage. Since then: the shadow is coloured (light that has come down through
+  red smoke loses green and blue, so a cloud's depths and the foot of each column go crimson while its
+  floodlit crown stays pale, as a fan's video of the derby shows). Learned: the 2.5 m density cells read
+  as soft blobs within ~30 m of the camera, where the footage shows sharp billows; close views need finer
+  cells near the camera. A forward-scattering glare term per floodlight head (32 heads, Henyey–Greenstein
+  g 0.75) cost 7 fps and barely showed from the drone, because the lamps face away from it: taken out.
+  The footage's glare is the beams lit where the cloud reaches 35 m and up.)* In footage, a cloud lit by flares and floodlights is
   luminous; ours look like cotton (backlog #28). Light each puff by its distance to the
   burning flares, and keep the smoke's own colour: lighting it with white flares must not
   turn pink smoke white.

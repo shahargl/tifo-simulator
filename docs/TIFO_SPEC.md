@@ -83,6 +83,12 @@ A display that spills out of its end (2025-26-tfarku-otam) also uses:
   puff grows and how wide a plume spreads (smoke bombs filling the end of the bowl: 2–4); `rollMps`:
   the low share (`hug`) rolls out toward the pitch at that speed, slowing over `rollS` seconds (default 3),
   since the stand behind the pots blocks the other way.
+- `placement.points` (pyro), `region.points` (smoke): measured places on the ground in the pitch frame,
+  `[{"x", "z", "from"?, "note"?}]` (metres, +x north, +z east), for flares and smoke bombs thrown onto
+  the pitch and located from a solved camera. They replace the seat-based placement (`row`, `count`,
+  `emitters` are then not used); each point lights at its own `from` (show clock), default the
+  element's. A pot is drawn as a thick smoke bomb (three streams of puffs). First used by
+  2025-26-tfarku-otam (`smoke-pitch-red`, `flare-pitch-west`).
 
 | `kind` | What it is | Data |
 |---|---|---|
@@ -92,8 +98,8 @@ A display that spills out of its end (2025-26-tfarku-otam) also uses:
 | `frontBanner` | Banner hung on a balustrade | `text`, `span {fromEntrance, toEntrance}` |
 | `drape` | Plain cloths over vomitory portals | `entrances[]`, `size`, one colour |
 | `streamers` | Long plastic strips passed down the stand over the fans' heads | `rows [front, back]`, `span`, `strip {widthM, gapM, heldM, hangM}`; colours alternate in `colors` order |
-| `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, blocks, count, heldM, forwardM, sizeM}`, `colors: [flare]`, optional `stand`, `from` (video seconds) |
-| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM}` (where the smoke pots stand; `forwardM` sets them down in front of the seats), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `riseM` (plume height), `wind` [x, y, z] m/s, `scale`, `hug`; the smoke's colour is its palette entry (coloured smoke pots: a red entry) |
+| `pyro` | Hand flares | `placement {row, fromEntrance, toEntrance, blocks, count, heldM, forwardM, sizeM, points}`, `colors: [flare]`, optional `stand`, `from` (video seconds) |
+| `smoke` | Smoke plumes | `region {rows, fromEntrance, toEntrance, forwardM, ground, points}` (where the smoke pots stand; `forwardM` sets them down in front of the seats; `points`, measured places on the ground), `emitters` (pot count), `density` 0–1, `litBy[]` (pyro ids: each flare sends up its own plume, and their light colours the smoke), `glowRadiusM` (how far that light carries, default 3.2), `riseM` (plume height), `wind` [x, y, z] m/s, `scale`, `hug`; the smoke's colour is its palette entry (coloured smoke pots: a red entry) |
 | `fireworks` | Aerial shells fired from behind the stand | `fireworks {shells: [{t, color?, style?}], heightM: [lo, hi], radiusM: [lo, hi], alongM: [lo, hi], behindM}`: each shell bursts at `t` (show clock) somewhere in the height and lateral range (`alongM`: the stand's lateral coordinate, pitch frame), launched `behindM` behind its top row; `style` `peony` (streaking stars, default) or `crackle` (twinkling sparks); `color` a palette id, default the element's `colors` in turn. Without a show the volley repeats. |
 
 Streamers, pyro, smoke and fireworks are placed in stand terms (rows, entrance numbers, blocks), resolved against the
