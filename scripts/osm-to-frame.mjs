@@ -20,7 +20,7 @@ if (!dir || !pitchId || !stadiumId) {
   console.error('usage: osm-to-frame.mjs <stadiumDir> <pitchWayId> <stadiumWayId> [plusXBearingHintDeg]');
   process.exit(1);
 }
-const raw = JSON.parse(fs.readFileSync(path.join(dir, 'reference', 'osm_bloomfield.json'), 'utf8'));
+const raw = JSON.parse(fs.readFileSync(path.join(dir, 'reference', `osm_${path.basename(path.resolve(dir))}.json`), 'utf8'));
 const byId = new Map(raw.elements.map((e) => [e.id, e]));
 
 const pitchWay = byId.get(Number(pitchId));

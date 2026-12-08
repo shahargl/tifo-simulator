@@ -1,0 +1,1404 @@
+{
+  "specVersion": "0.1",
+  "id": "sammy-ofer",
+  "name": {
+    "en": "Sammy Ofer Stadium",
+    "he": "אצטדיון סמי עופר"
+  },
+  "status": {
+    "describes": "As built 2014 (KSS with Mansfeld-Kehat), seat plan as sold by Hapoel Haifa for the 2026/27 season",
+    "asOf": "2026-12-08"
+  },
+  "location": {
+    "lat": 32.7830422,
+    "lon": 34.9652811,
+    "address": {
+      "en": "2 Pinchas and Abraham Rotenberg St, Haifa",
+      "he": "רחוב פנחס ואברהם רוטנברג 2, חיפה"
+    },
+    "city": "Haifa",
+    "country": "IL",
+    "timezone": "Asia/Jerusalem"
+  },
+  "frame": {
+    "plusX": "north end (Avi Ran stand, gate D)",
+    "plusZ": "east stand (gates F–G)",
+    "plusXBearingDeg": 359.95
+  },
+  "stands": {
+    "west": {
+      "name": {
+        "en": "Main stand",
+        "he": "היציע המערבי"
+      },
+      "short": "Main",
+      "role": "Main stand along the touchline: Silver, Gold and Diamond clubs, press, sky boxes, dressing rooms"
+    },
+    "north": {
+      "name": {
+        "en": "Avi Ran stand",
+        "he": "יציע אבי רן"
+      },
+      "short": "Avi Ran",
+      "role": "Behind the goal — Maccabi Haifa ultras (Green Apes) in the lower tier"
+    },
+    "east": {
+      "name": {
+        "en": "East stand",
+        "he": "היציע המזרחי"
+      },
+      "short": "East",
+      "role": "Across the field, lower and upper tiers"
+    },
+    "south": {
+      "name": {
+        "en": "South stand",
+        "he": "היציע הדרומי"
+      },
+      "short": "South",
+      "role": "Behind the goal; away fans in the south-west corner (gate K)"
+    }
+  },
+  "facts": {
+    "capacity": 30955,
+    "executiveSuites": 36,
+    "opened": "2014-08-27",
+    "architects": [
+      "KSS (London)",
+      "Mansfeld-Kehat Architects"
+    ],
+    "owner": "Haifa Municipality",
+    "operator": "Haifa Municipality (built by the Haifa Economic Corporation)",
+    "tenants": [
+      {
+        "club": "Maccabi Haifa",
+        "homeEnd": "north",
+        "ultras": "Green Apes — Avi Ran stand, lower tier"
+      },
+      {
+        "club": "Hapoel Haifa"
+      },
+      {
+        "club": "Israel national team (selected matches)"
+      }
+    ],
+    "costNIS": 500000000
+  },
+  "pitch": {
+    "length": 105,
+    "width": 68,
+    "grass": {
+      "length": 110.8,
+      "width": 72.3
+    },
+    "surface": "grass",
+    "mowing": {
+      "pattern": "transverse-stripes",
+      "stripes": 18
+    },
+    "lineWidth": 0.12
+  },
+  "seatPlan": {
+    "source": "vivenu",
+    "file": "derived/seatplan.json",
+    "build": "node scripts/fetch-vivenu-seatmap.mjs 6adf2f6fa2db0c6696aaedfd stadiums/sammy-ofer/reference/vivenu && node scripts/build-seatmap.mjs stadiums/sammy-ofer",
+    "calibration": {
+      "unitsPerBackgroundPx": 3,
+      "goalLinesPx": [1363.0, 3467.83],
+      "touchLinesPx": [1204.5, 2565.5],
+      "flipX": true,
+      "flipZ": true,
+      "squashedRowDepth": 0.55,
+      "repairRowDepth": 0.75,
+      "stairMargin": 0.55,
+      "maxSeatPitch": 0.56
+    },
+    "rowNumbering": "Rows count up from the pitch. North, east and south: lower tier rows 1–24, upper tier 25–41 (25–37 in the four corner blocks). West: rows 1–25 in the 3xx tier, 1–13 in the Gold/Diamond 4xx tier, 1–2 on each sky-box balcony (5xx). The press blocks 306/308 start at row 11 and name two rows 'דשא' and 'רדיו'.",
+    "seatNumbering": "As sold in the official seat map, per block and row",
+    "standOfGate": {
+      "D": "north",
+      "E": "north",
+      "F": "east",
+      "G": "east",
+      "H": "south",
+      "J": "south",
+      "K": "south",
+      "A": "west",
+      "B": "west",
+      "VIP": "west",
+      "תקשורת": "west"
+    },
+    "standOfSection": {
+      "222": "east",
+      "312": "west"
+    }
+  },
+  "profiles": {
+    "stands": {
+      "west": [
+        {
+          "rows": [1, 8],
+          "y0": 0.9,
+          "riser": 0.29
+        },
+        {
+          "rows": [9, 16],
+          "y0": 3.24,
+          "riser": 0.32
+        },
+        {
+          "rows": [17, 25],
+          "y0": 5.82,
+          "riser": 0.345
+        }
+      ],
+      "north": [
+        {
+          "rows": [1, 8],
+          "y0": 0.9,
+          "riser": 0.29
+        },
+        {
+          "rows": [9, 16],
+          "y0": 3.24,
+          "riser": 0.32
+        },
+        {
+          "rows": [17, 24],
+          "y0": 5.82,
+          "riser": 0.345
+        },
+        {
+          "rows": [25, 41],
+          "y0": 11.2,
+          "riser": 0.5
+        }
+      ],
+      "east": [
+        {
+          "rows": [1, 8],
+          "y0": 0.9,
+          "riser": 0.29
+        },
+        {
+          "rows": [9, 16],
+          "y0": 3.24,
+          "riser": 0.32
+        },
+        {
+          "rows": [17, 24],
+          "y0": 5.82,
+          "riser": 0.345
+        },
+        {
+          "rows": [25, 41],
+          "y0": 11.2,
+          "riser": 0.5
+        }
+      ],
+      "south": [
+        {
+          "rows": [1, 8],
+          "y0": 0.9,
+          "riser": 0.29
+        },
+        {
+          "rows": [9, 16],
+          "y0": 3.24,
+          "riser": 0.32
+        },
+        {
+          "rows": [17, 24],
+          "y0": 5.82,
+          "riser": 0.345
+        },
+        {
+          "rows": [25, 41],
+          "y0": 11.2,
+          "riser": 0.5
+        }
+      ]
+    },
+    "sectionOverrides": [
+      {
+        "sections": [
+          "401",
+          "402",
+          "403",
+          "404",
+          "405",
+          "406",
+          "407",
+          "408",
+          "409",
+          "410",
+          "601"
+        ],
+        "rows": [1, 13],
+        "y0": 11.6,
+        "riser": 0.48,
+        "note": "Gold and Diamond clubs (4xx) and the president's box (601), the west stand's second tier"
+      },
+      {
+        "sections": [
+          "501",
+          "502",
+          "503",
+          "504",
+          "505",
+          "507-506",
+          "508",
+          "509",
+          "510",
+          "511",
+          "512",
+          "513",
+          "514",
+          "515",
+          "516",
+          "518-517",
+          "519-520",
+          "521",
+          "522",
+          "523",
+          "524",
+          "525",
+          "526",
+          "527",
+          "528",
+          "529",
+          "531-530",
+          "532",
+          "533",
+          "534",
+          "535",
+          "536"
+        ],
+        "rows": [1, 2],
+        "y0": 21.5,
+        "riser": 0.4,
+        "note": "Sky-box balconies (5th floor)"
+      }
+    ]
+  },
+  "gates": [
+    {
+      "id": "A/B",
+      "entrances": "A, B",
+      "stand": "west",
+      "blocks": [
+        "301",
+        "302",
+        "303",
+        "304",
+        "305",
+        "307",
+        "309",
+        "310",
+        "311",
+        "312"
+      ],
+      "planGates": [
+        "A",
+        "B"
+      ],
+      "use": "Silver Club"
+    },
+    {
+      "id": "press",
+      "entrances": "A, B",
+      "stand": "west",
+      "blocks": [
+        "306",
+        "308"
+      ],
+      "planGates": [
+        "תקשורת"
+      ],
+      "use": "Press tribune"
+    },
+    {
+      "id": "VIP",
+      "entrances": "VIP",
+      "stand": "west",
+      "blocks": [
+        "401",
+        "402",
+        "403",
+        "404",
+        "405",
+        "406",
+        "407",
+        "408",
+        "409",
+        "410",
+        "501",
+        "502",
+        "503",
+        "504",
+        "505",
+        "506",
+        "507",
+        "508",
+        "509",
+        "510",
+        "511",
+        "512",
+        "513",
+        "514",
+        "515",
+        "516",
+        "517",
+        "518",
+        "519",
+        "520",
+        "521",
+        "522",
+        "523",
+        "524",
+        "525",
+        "526",
+        "527",
+        "528",
+        "529",
+        "530",
+        "531",
+        "532",
+        "533",
+        "534",
+        "535",
+        "536"
+      ],
+      "planGates": [
+        "VIP"
+      ],
+      "use": "Gold and Diamond clubs (401–410), sky boxes (501–536), president's box (601)"
+    },
+    {
+      "id": "C/D",
+      "entrances": "C, D",
+      "stand": "north",
+      "blocks": [
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "201",
+        "202",
+        "203",
+        "204",
+        "205",
+        "206",
+        "207",
+        "208",
+        "209",
+        "210",
+        "211",
+        "212"
+      ],
+      "planGates": [
+        "D"
+      ],
+      "use": "North stand (Avi Ran) — Maccabi Haifa's active-support end"
+    },
+    {
+      "id": "E/G",
+      "entrances": "E, G",
+      "stand": "east",
+      "blocks": [
+        "110",
+        "111",
+        "112",
+        "113",
+        "119",
+        "120",
+        "121",
+        "122",
+        "213",
+        "214",
+        "215",
+        "216",
+        "217",
+        "223",
+        "224",
+        "225",
+        "226",
+        "227"
+      ],
+      "planGates": [
+        "E",
+        "G"
+      ],
+      "use": "Family stand (both ends of the east stand)"
+    },
+    {
+      "id": "F",
+      "entrances": "F",
+      "stand": "east",
+      "blocks": [
+        "114",
+        "115",
+        "116",
+        "117",
+        "118",
+        "218",
+        "219",
+        "220",
+        "221",
+        "222"
+      ],
+      "planGates": [
+        "F"
+      ],
+      "use": "East stand"
+    },
+    {
+      "id": "H/J",
+      "entrances": "H, J",
+      "stand": "south",
+      "blocks": [
+        "123",
+        "124",
+        "125",
+        "126",
+        "127",
+        "128",
+        "228",
+        "229",
+        "230",
+        "231",
+        "232",
+        "233",
+        "234"
+      ],
+      "planGates": [
+        "H",
+        "J"
+      ],
+      "use": "South stand"
+    },
+    {
+      "id": "K",
+      "entrances": "K",
+      "stand": "south",
+      "blocks": [
+        "129",
+        "130",
+        "131",
+        "132",
+        "235",
+        "236",
+        "237",
+        "238",
+        "239",
+        "240"
+      ],
+      "planGates": [
+        "K"
+      ],
+      "use": "Away fans (south-west corner)"
+    }
+  ],
+  "seating": {
+    "seatSize": {
+      "width": 0.45,
+      "backHeight": 0.42,
+      "depth": 0.4
+    },
+    "palette": [
+      {
+        "id": "azure",
+        "name": "Azure",
+        "hex": "#2179dd"
+      },
+      {
+        "id": "navy",
+        "name": "Navy",
+        "hex": "#1c4799"
+      },
+      {
+        "id": "sky",
+        "name": "Sky blue",
+        "hex": "#6da5d3"
+      },
+      {
+        "id": "white",
+        "name": "White",
+        "hex": "#e9edf0"
+      }
+    ],
+    "pattern": {
+      "type": "stochastic-gradient",
+      "seed": 2014,
+      "stops": [
+        {
+          "t": 0.0,
+          "weights": {
+            "azure": 52,
+            "navy": 34,
+            "sky": 12,
+            "white": 2
+          }
+        },
+        {
+          "t": 1.0,
+          "weights": {
+            "azure": 50,
+            "navy": 24,
+            "sky": 24,
+            "white": 2
+          }
+        }
+      ]
+    }
+  },
+  "envelope": {
+    "outline": [
+      [103, 0],
+      [102, 45],
+      [99, 60],
+      [91, 72],
+      [79, 80],
+      [65, 83],
+      [35, 84],
+      [-55, 84],
+      [-73, 82],
+      [-87, 76],
+      [-97, 64],
+      [-102, 48],
+      [-103, 0],
+      [-102, -40],
+      [-96, -63],
+      [-83, -85],
+      [-65, -100],
+      [-40, -109],
+      [-10, -113],
+      [20, -113],
+      [50, -108],
+      [73, -97],
+      [90, -80],
+      [99, -62],
+      [102, -45]
+    ],
+    "outlineSource": "Outer edge of the roof traced off Esri World Imagery (z19) on a 10 m grid, shifted 5 m along +X for roof-height parallax",
+    "roof": {
+      "loops": [
+        {
+          "rect": {
+            "x": [-60.5, 60.5],
+            "z": [-38, 45],
+            "radius": 10
+          },
+          "height": {
+            "north": 30,
+            "east": 30,
+            "south": 30,
+            "west": 30
+          },
+          "arch": {
+            "west": 13,
+            "east": 6
+          }
+        },
+        {
+          "rect": {
+            "x": [-71.5, 71.5],
+            "z": [-49, 56],
+            "radius": 18
+          },
+          "height": {
+            "north": 29,
+            "east": 29,
+            "south": 29,
+            "west": 29
+          },
+          "arch": {
+            "west": 13,
+            "east": 6
+          }
+        },
+        {
+          "outline": true,
+          "inset": {
+            "north": 6,
+            "east": 6,
+            "south": 6,
+            "west": 18
+          },
+          "height": {
+            "north": 25,
+            "east": 25,
+            "south": 25,
+            "west": 30
+          }
+        },
+        {
+          "outline": true,
+          "inset": 2.2,
+          "height": {
+            "north": 23.5,
+            "east": 22.5,
+            "south": 23.5,
+            "west": 23
+          }
+        },
+        {
+          "outline": true,
+          "inset": 0.6,
+          "height": {
+            "north": 21,
+            "east": 20,
+            "south": 21,
+            "west": 19
+          }
+        },
+        {
+          "outline": true,
+          "height": {
+            "north": 18.5,
+            "east": 17.5,
+            "south": 18.5,
+            "west": 15.5
+          }
+        }
+      ],
+      "translucentTo": 1,
+      "edgeDepth": 2.5,
+      "underside": {
+        "behindLastRow": 1.0,
+        "clearance": 3.5
+      },
+      "trusses": {
+        "spacing": 10,
+        "depth": 2.6
+      },
+      "catwalk": {
+        "loop": 1,
+        "lights": 200
+      },
+      "belly": {
+        "soffit": {
+          "north": 15.5,
+          "east": 14.5,
+          "south": 15.5,
+          "west": 11.5
+        },
+        "tuck": 3,
+        "glazingSetback": 2.5
+      },
+      "columns": {
+        "count": 31,
+        "trunk": 2.5,
+        "spread": 9,
+        "diameter": 1.1
+      },
+      "shingles": {
+        "width": 2.4,
+        "height": 1.0
+      },
+      "signs": [
+        {
+          "lines": [
+            {
+              "text": "אצטדיון סמי עופר",
+              "height": 2.8
+            },
+            {
+              "text": "SAMMY OFER STADIUM",
+              "height": 2.0
+            }
+          ],
+          "gap": 0.7,
+          "bearing": -40,
+          "y": 21,
+          "color": "#eceae4"
+        }
+      ],
+      "ribbons": [
+        {
+          "from": -58,
+          "to": -128,
+          "y": 24,
+          "height": 1.1
+        }
+      ],
+      "lighting": {
+        "facade": "#ffb347",
+        "underside": "#1ed760"
+      },
+      "colors": {
+        "cladding": "#c6a35e",
+        "underside": "#dcdad4",
+        "translucent": "#eef2f1",
+        "trusses": "#e6e4de"
+      }
+    },
+    "plinth": {
+      "outline": [
+        [126, -113],
+        [126, 100],
+        [-121, 100],
+        [-121, -108],
+        [-107, -108],
+        [-107, -128],
+        [86, -138],
+        [86, -113]
+      ],
+      "height": 8.5,
+      "banks": {
+        "edges": [
+          1
+        ],
+        "width": 14
+      },
+      "shopfronts": {
+        "edges": [
+          5
+        ],
+        "height": 6
+      },
+      "stairs": [
+        {
+          "id": "north-west",
+          "x": [126, 155],
+          "z": [-113, -91],
+          "down": "+x",
+          "flights": 5,
+          "lanes": 9
+        },
+        {
+          "id": "south-west",
+          "x": [-119, -107],
+          "z": [-134, -108],
+          "down": "-z",
+          "flights": 4,
+          "lanes": 4
+        }
+      ],
+      "pavilions": [
+        {
+          "at": [121, -88],
+          "size": [9, 9],
+          "height": 5
+        }
+      ],
+      "colors": {
+        "wall": "#cdc6b8",
+        "deck": "#a9a49b",
+        "glass": "#3d6f80",
+        "rails": "#d9dcdf"
+      }
+    },
+    "colors": {
+      "skin": "#c6a35e",
+      "soffit": "#dcdad4",
+      "columns": "#f4f4f2",
+      "glazing": "#4d6070"
+    }
+  },
+  "structures": {
+    "pylons": [],
+    "arches": [],
+    "canopies": [],
+    "screens": [
+      {
+        "id": "north-west-screen",
+        "at": [64, 21.5, -47],
+        "facing": [-0.806, 0.592],
+        "width": 12,
+        "height": 6,
+        "hung": true
+      },
+      {
+        "id": "south-east-screen",
+        "at": [-64, 21.5, 50],
+        "facing": [0.788, -0.616],
+        "width": 12,
+        "height": 6,
+        "hung": true
+      }
+    ],
+    "boards": {
+      "height": 0.9,
+      "offset": 3.6,
+      "words": [
+        "SAMMY OFER STADIUM",
+        "HAIFA",
+        "אצטדיון סמי עופר",
+        "חיפה"
+      ]
+    },
+    "dugouts": [
+      {
+        "centreX": -11.0,
+        "length": 12.0,
+        "z": -37.6
+      },
+      {
+        "centreX": 11.0,
+        "length": 12.0,
+        "z": -37.6
+      }
+    ],
+    "goals": {
+      "width": 7.32,
+      "height": 2.44,
+      "depth": 2.2
+    }
+  },
+  "fanZones": [
+    {
+      "id": "green-apes",
+      "name": "Green Apes (Maccabi Haifa)",
+      "gate": "C/D",
+      "blocks": [
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109"
+      ],
+      "color": "#0a8a43",
+      "note": "Lower Avi Ran stand, which Maccabi Haifa designates its active-support stand (standing and flags all match)"
+    },
+    {
+      "id": "maccabi-families",
+      "name": "Maccabi families (south upper)",
+      "gate": "H/J",
+      "blocks": [
+        "228",
+        "229",
+        "230",
+        "231",
+        "232",
+        "233",
+        "234"
+      ],
+      "color": "#7fc8a9",
+      "note": "Families and children's stand from 2026/27, unreserved seating"
+    }
+  ],
+  "views": [
+    {
+      "id": "aerial",
+      "label": "Aerial",
+      "pos": [-185, 135, 200],
+      "target": [0, 8, 0]
+    },
+    {
+      "id": "tv",
+      "label": "TV camera (main stand)",
+      "pos": [0, 24, -78],
+      "target": [0, 0, 8],
+      "fov": 38,
+      "nav": "interior"
+    },
+    {
+      "id": "north",
+      "label": "From Avi Ran",
+      "pos": [76, 9.5, 0],
+      "target": [-30, 4, 0],
+      "fov": 55,
+      "nav": "interior"
+    },
+    {
+      "id": "south",
+      "label": "From the south stand",
+      "pos": [-76, 9.5, 0],
+      "target": [30, 4, 0],
+      "fov": 55,
+      "nav": "interior"
+    },
+    {
+      "id": "east",
+      "label": "From East upper",
+      "pos": [0, 17.5, 69],
+      "target": [0, 4, -20],
+      "fov": 50,
+      "nav": "interior"
+    },
+    {
+      "id": "pitch",
+      "label": "Centre circle",
+      "pos": [-4, 1.7, -6],
+      "target": [60, 9, 8],
+      "fov": 60,
+      "nav": "interior"
+    },
+    {
+      "id": "outside",
+      "label": "Outside",
+      "pos": [-120, 25, -240],
+      "target": [-30, 18, -100],
+      "fov": 40
+    },
+    {
+      "id": "entrance",
+      "label": "North-west stairs",
+      "pos": [205, 2.2, -112],
+      "target": [100, 15, -84],
+      "fov": 46
+    },
+    {
+      "id": "top",
+      "label": "Plan",
+      "pos": [0, 330, 0.01],
+      "target": [0, 0, 0],
+      "fov": 40
+    }
+  ],
+  "references": {
+    "sources": [
+      {
+        "id": "vivenu",
+        "title": "Official seat map (vivenu, sold via tickets.leaan.net) — Hapoel Haifa 2026/27 event",
+        "url": "https://tickets.leaan.net/event/--ufsq45",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "enwiki",
+        "title": "Sammy Ofer Stadium — English Wikipedia (gates table, capacity, cost)",
+        "url": "https://en.wikipedia.org/wiki/Sammy_Ofer_Stadium",
+        "retrieved": "2026-12-08",
+        "license": "CC BY-SA 4.0"
+      },
+      {
+        "id": "hewiki",
+        "title": "אצטדיון סמי עופר — Hebrew Wikipedia (stands, pitch level, roof, catwalk, screens)",
+        "url": "https://he.wikipedia.org/wiki/%D7%90%D7%A6%D7%98%D7%93%D7%99%D7%95%D7%9F_%D7%A1%D7%9E%D7%99_%D7%A2%D7%95%D7%A4%D7%A8",
+        "retrieved": "2026-12-08",
+        "license": "CC BY-SA 4.0"
+      },
+      {
+        "id": "stadium-site",
+        "title": "Sammy Ofer Stadium — official site (about, stand map)",
+        "url": "https://www.haifa-stadium.com/about_us",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "mansfeld-kehat",
+        "title": "Mansfeld-Kehat Architects — Sammy Ofer Stadium (gold aluminium shingle roof, screen corners, west building levels)",
+        "url": "https://mansfeld-kehat.co.il/en/projects/%d7%aa%d7%a8%d7%91%d7%95%d7%aa-%e2%80%a2-%d7%a1%d7%a4%d7%95%d7%a8%d7%98-%e2%80%a2-%d7%90%d7%95%d7%9c%d7%9e%d7%95%d7%aa-%d7%9e%d7%95%d7%a4%d7%a2%d7%99%d7%9d/%d7%90%d7%99%d7%a6%d7%98%d7%93%d7%99%d7%95%d7%9f-%d7%a1%d7%9e%d7%99-%d7%a2%d7%95%d7%a4%d7%a8/",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "kss",
+        "title": "KSS — Sammy Ofer Stadium",
+        "url": "https://www.kssgroup.com/projects/sammy-ofer-stadium",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "football-co-il",
+        "title": "Israel Football League (מנהלת הליגות) — Maccabi Haifa page: stands and blocks",
+        "url": "https://www.football.co.il/maccabi-haifa/",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "maccabi",
+        "title": "Maccabi Haifa — 2026/27 season-ticket Q&A (active-support stand, south upper families)",
+        "url": "https://www.mhaifafc.com/news/37497",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "osm",
+        "title": "OpenStreetMap — pitch (way 744310762), stadium site (way 1162457988) and surrounding buildings",
+        "url": "https://www.openstreetmap.org/way/744310762",
+        "retrieved": "2026-12-08",
+        "license": "ODbL 1.0 © OpenStreetMap contributors"
+      },
+      {
+        "id": "esri",
+        "title": "Esri World Imagery (measured only, not redistributed)",
+        "url": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "srtm",
+        "title": "SRTM 30 m ground elevations via OpenTopoData",
+        "url": "https://www.opentopodata.org/datasets/srtm/",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "photos",
+        "title": "Wikimedia Commons — Category:Sammy Ofer Stadium",
+        "url": "https://commons.wikimedia.org/wiki/Category:Sammy_Ofer_Stadium",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "maccabi-stadium",
+        "title": "Maccabi Haifa — the club: Sammy Ofer Stadium (exterior at golden hour and at night)",
+        "url": "https://www.mhaifafc.com/the-club?tab=%D7%90%D7%A6%D7%98%D7%93%D7%99%D7%95%D7%9F%20%D7%A1%D7%9E%D7%99%20%D7%A2%D7%95%D7%A4%D7%A8",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "radio-haifa",
+        "title": "Radio Haifa 107.5 — aerial of the stadium lit at night",
+        "url": "https://new.1075.fm/item/182711",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "hkn",
+        "title": "Haifa News (hkn.co.il) — bowl lit for a night match",
+        "url": "https://hkn.co.il/archives/61469",
+        "retrieved": "2026-12-08"
+      },
+      {
+        "id": "youtube-still",
+        "title": "YouTube video still — bowl and roof lamps at night",
+        "url": "https://i.ytimg.com/vi/Nz3VRq1vrmI/maxresdefault.jpg",
+        "retrieved": "2026-12-08"
+      }
+    ],
+    "photos": [
+      {
+        "file": "Sammy_Ofer_Stadium_air.jpg",
+        "shows": "Whole roof from the air: opening, translucent inner band, D-shaped west building, shingle cladding",
+        "viewpoint": "aerial, from the west",
+        "date": "2022-01-08",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Sammy_Ofer_Stadium_air.jpg"
+      },
+      {
+        "file": "Sammy_Ofer_Stadium_panorama.JPG",
+        "shows": "Bowl from the south during a match: two tiers on three sides, inner roof edge arching over the sides, hung screen in the NW corner",
+        "viewpoint": "south stand",
+        "date": "2015-01-11",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Sammy_Ofer_Stadium_panorama.JPG"
+      },
+      {
+        "file": "SammyOferSTD.jpg",
+        "shows": "Inner roof edge rising from the north end to mid-west; tier wall with vomitories between the lower and upper tiers",
+        "date": "2014-06-27",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOferSTD.jpg"
+      },
+      {
+        "file": "SammyOfer6.JPG",
+        "shows": "Video screen hung under the roof",
+        "date": "2015-08-20",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOfer6.JPG"
+      },
+      {
+        "file": "SammyOfer25.JPG",
+        "shows": "The north-west grand stair from the plaza up to the deck, with handrail lanes",
+        "viewpoint": "outside, north-west",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOfer25.JPG"
+      },
+      {
+        "file": "PikiWiki_Israel_59467_sami_ofer_stadium.jpg",
+        "shows": "Gold shingle shell on V columns over the glazed concourse; the name in Hebrew and English above the north-west stair",
+        "viewpoint": "outside, north-west",
+        "date": "2019-11",
+        "license": "CC BY 2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_59467_sami_ofer_stadium.jpg"
+      },
+      {
+        "file": "PikiWiki_Israel_59473_sami_ofer_stadium.jpg",
+        "shows": "Seat colours, dugouts on the west touchline, roof underside trusses",
+        "viewpoint": "west stand",
+        "date": "2019-11",
+        "license": "CC BY 2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_59473_sami_ofer_stadium.jpg"
+      },
+      {
+        "file": "סמי_עופר_היציע_המערבי.jpg",
+        "shows": "West stand tiers: Silver (3xx), Gold/Diamond (4xx), sky-box level",
+        "date": "2014-09-15",
+        "license": "GFDL",
+        "url": "https://commons.wikimedia.org/wiki/File:%D7%A1%D7%9E%D7%99_%D7%A2%D7%95%D7%A4%D7%A8_%D7%94%D7%99%D7%A6%D7%99%D7%A2_%D7%94%D7%9E%D7%A2%D7%A8%D7%91%D7%99.jpg"
+      }
+    ]
+  },
+  "provenance": {
+    "/facts": {
+      "status": "verified",
+      "sources": [
+        "hewiki",
+        "enwiki",
+        "mansfeld-kehat",
+        "kss"
+      ],
+      "note": "Sources disagree: suites 36 (hewiki, Mansfeld-Kehat) vs 35 (enwiki); cost ₪500m (hewiki) vs ₪530m (enwiki); capacity 30,955 (both infoboxes) vs 30,950 (enwiki text)"
+    },
+    "/location": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ],
+      "note": "Centre of the OSM pitch polygon"
+    },
+    "/frame/plusXBearingDeg": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ],
+      "note": "Mean bearing of the OSM pitch polygon's long edges"
+    },
+    "/pitch/length": {
+      "status": "verified",
+      "sources": [
+        "hewiki"
+      ]
+    },
+    "/pitch/width": {
+      "status": "verified",
+      "sources": [
+        "hewiki"
+      ]
+    },
+    "/pitch/grass": {
+      "status": "derived",
+      "sources": [
+        "osm"
+      ]
+    },
+    "/pitch/mowing": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ]
+    },
+    "/seatPlan": {
+      "status": "verified",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "Every seat's block, entrance, row, number and plan position comes from the official seat map"
+    },
+    "/seatPlan/calibration/goalLinesPx": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "Pixel columns of the goal lines in the seat map background"
+    },
+    "/seatPlan/calibration/touchLinesPx": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ]
+    },
+    "/seatPlan/calibration/squashedRowDepth": {
+      "status": "estimated",
+      "note": "Bloomfield's respacing defaults; the Sammy Ofer map is drawn to scale (0.80 m rows lower, ≈0.89 m upper)"
+    },
+    "/seatPlan/calibration/repairRowDepth": {
+      "status": "estimated"
+    },
+    "/seatPlan/calibration/stairMargin": {
+      "status": "estimated"
+    },
+    "/seatPlan/calibration/maxSeatPitch": {
+      "status": "estimated"
+    },
+    "/seatPlan/standOfGate": {
+      "status": "verified",
+      "sources": [
+        "vivenu",
+        "enwiki",
+        "football-co-il"
+      ]
+    },
+    "/seatPlan/standOfSection": {
+      "status": "derived",
+      "sources": [
+        "vivenu"
+      ],
+      "note": "222 is sold with no gate (it sits between F and G in the east upper tier); 312 is sold through gate K but sits at the north end of the west stand"
+    },
+    "/profiles": {
+      "status": "estimated",
+      "sources": [
+        "hewiki",
+        "photos"
+      ],
+      "note": "Row depths are measured on the to-scale seat map; risers follow a sightline (C ≈ 6 cm) rake, with the tier wall between rows 24 and 25 read off photos. Pitch level 8.5 m below the concourse (hewiki)"
+    },
+    "/profiles/sectionOverrides": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "mansfeld-kehat"
+      ],
+      "note": "West building levels: clubs on the 4th floor, 36 boxes on the 5th"
+    },
+    "/gates": {
+      "status": "verified",
+      "sources": [
+        "enwiki",
+        "hewiki",
+        "football-co-il"
+      ],
+      "note": "No seat counts are published per gate. The plan has no gate C, so the north stand's C/D maps to plan gate D; blocks 305 and 307 are published but not sold"
+    },
+    "/seating/palette": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ]
+    },
+    "/seating/pattern": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "A random mix of three blues with a few white seats, read off photos; no pattern is published"
+    },
+    "/seating/seatSize": {
+      "status": "estimated"
+    },
+    "/envelope/outline": {
+      "status": "estimated",
+      "sources": [
+        "esri"
+      ],
+      "note": "Traced off satellite imagery. The ring drawn on the seat map matches it within ≈3 m on the north, east and south but stops 25–30 m short on the west, where the roof covers the main building"
+    },
+    "/envelope/roof": {
+      "status": "estimated",
+      "sources": [
+        "esri",
+        "photos",
+        "srtm",
+        "hewiki"
+      ],
+      "note": "Opening ≈121×83 m and translucent band ≈11 m measured off satellite; heights from SRTM ground + pitch 8.5 m below the concourse, roof max ≈53 m (west) / 46 m (east) above sea level, edge profile from photos. Roof covers ≈27,000 m² (hewiki)"
+    },
+    "/envelope/roof/catwalk": {
+      "status": "verified",
+      "sources": [
+        "hewiki"
+      ],
+      "note": "≈200 floodlights on a catwalk of ≈400 m; placed at the inner edge of the opaque roof (≈465 m round), as in photos"
+    },
+    "/envelope/roof/belly": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "maccabi-stadium"
+      ],
+      "note": "The shell curls under itself to a soffit ≈15 m above the plaza (≈11.5 m on the west); the glazed concourse stands back ≈5.5 m from the girth. Read off photos"
+    },
+    "/envelope/roof/columns": {
+      "status": "estimated",
+      "sources": [
+        "hewiki",
+        "photos"
+      ],
+      "note": "31 V-shaped columns is verified (hewiki); they are spaced evenly round the facade here, while their real spacing and fork angle are read off photos"
+    },
+    "/envelope/roof/shingles": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "mansfeld-kehat"
+      ],
+      "note": "Diamond lattice of gold aluminium shingles; tile size read off photos"
+    },
+    "/envelope/roof/signs": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "maccabi-stadium"
+      ],
+      "note": "The name in Hebrew and English over the north-west stair; letter heights and position read off photos"
+    },
+    "/envelope/roof/ribbons": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "The strip of windows in the west shell, read off the aerial photo"
+    },
+    "/envelope/roof/lighting": {
+      "status": "estimated",
+      "sources": [
+        "radio-haifa",
+        "maccabi-stadium",
+        "hkn",
+        "youtube-still"
+      ],
+      "note": "At night the facade is uplit gold, the roof top stays dark and the bowl shows a ring of lamps under the inner edge; colours read off photos"
+    },
+    "/envelope/plinth": {
+      "status": "estimated",
+      "sources": [
+        "esri",
+        "srtm",
+        "photos"
+      ],
+      "note": "The deck the stadium stands on: outline traced off satellite; ≈8.5 m above the plaza from its shadow widths (≈10 m north, ≈5 m west) and SRTM, where the ground rises to the deck on the east (a bank). Stairs, west shopfronts and the north-west pavilion placed off satellite and photos"
+    },
+    "/envelope/colors": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "kss"
+      ]
+    },
+    "/structures/screens": {
+      "status": "estimated",
+      "sources": [
+        "mansfeld-kehat",
+        "hewiki",
+        "photos"
+      ],
+      "note": "Two screens in the SE and NW corners (Mansfeld-Kehat), ≈72 m² each (hewiki); position and height read off photos"
+    },
+    "/structures/boards": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Generic venue text; the real LED boards carry sponsors"
+    },
+    "/structures/dugouts": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ]
+    },
+    "/structures/goals": {
+      "status": "verified",
+      "note": "Laws of the Game"
+    },
+    "/fanZones": {
+      "status": "verified",
+      "sources": [
+        "maccabi",
+        "football-co-il",
+        "enwiki"
+      ],
+      "note": "Only Maccabi Haifa is modelled; the guest stand (gate K) is filled by Maccabi fans like any other block"
+    },
+    "/crowds": {
+      "status": "estimated",
+      "sources": [
+        "maccabi",
+        "photos"
+      ],
+      "note": "A Maccabi Haifa home crowd in green; shares are first estimates, not attendance data"
+    },
+    "/views": {
+      "status": "estimated",
+      "note": "Camera presets chosen for this model"
+    }
+  },
+  "crowds": [
+    {
+      "id": "maccabi-home",
+      "file": "crowds/maccabi-home.json"
+    }
+  ]
+}

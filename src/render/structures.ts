@@ -5,7 +5,7 @@ import type { SeatStore } from '../geometry/seatplan';
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** Collects cylinder members (start → end, radius) into one InstancedMesh. */
-class Members {
+export class Members {
   private items: { a: THREE.Vector3; b: THREE.Vector3; r: number }[] = [];
   add(a: THREE.Vector3, b: THREE.Vector3, r: number) {
     this.items.push({ a: a.clone(), b: b.clone(), r });
@@ -189,21 +189,8 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
   trusses.userData.cameraSolid = false; // see-through: the camera may pass between the members
   group.add(trusses);
 
-  // floodlight heads (emissive faces aimed at the pitch)
-  const headGeo = new THREE.BoxGeometry(0.75, 0.55, 0.28);
-  const headMat = new THREE.MeshStandardMaterial({ color: '#2a2a2e', emissive: new THREE.Color('#fff6e8'), emissiveIntensity: 0.0, roughness: 0.4, metalness: 0.6 });
-  const heads = new THREE.InstancedMesh(headGeo, headMat, lights.length);
-  const m = new THREE.Matrix4();
-  const o = new THREE.Object3D();
-  lights.forEach((l, i) => {
-    o.position.copy(l.pos);
-    o.lookAt(l.aim);
-    o.updateMatrix();
-    heads.setMatrixAt(i, m.copy(o.matrix));
-  });
-  heads.userData.cameraSolid = false;
-  group.add(heads);
-  const rigs = lights.filter((_, i) => i % Math.ceil(lights.length / 14) === 0).map((l) => ({ pos: l.pos, target: l.aim }));
+  const floodlights = floodlightHeads(lights);
+  group.add(floodlights.heads);
 
   // screens: white frame on legs, emissive LED face
   const screens: THREE.Mesh[] = [];
@@ -226,7 +213,15 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
     face.name = sc.id;
     screens.push(face);
     g.add(frame, face);
-    for (const lx of [-sc.width / 2 + 1, -sc.width / 6, sc.width / 6, sc.width / 2 - 1]) {
+    if (sc.hung) {
+      for (const lx of [-sc.width / 2 + 1, sc.width / 2 - 1]) {
+        const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.5, 0.12), white);
+        hanger.position.set(lx, sc.height / 2 + 1.25, 0);
+        hanger.userData.cameraSolid = false;
+        g.add(hanger);
+      }
+    }
+    for (const lx of sc.hung ? [] : [-sc.width / 2 + 1, -sc.width / 6, sc.width / 6, sc.width / 2 - 1]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, legLen, 0.35), white);
       leg.position.set(lx, -sc.height / 2 - legLen / 2, 0);
       leg.castShadow = true;
@@ -300,11 +295,29 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
     group.add(bench);
   }
 
-  return { group, floodlights: { heads, rigs } as Floodlights, screens, boards };
+  return { group, floodlights, screens, boards };
+}
+
+/** Emissive floodlight heads aimed at the pitch, and the subset that casts real light. */
+export function floodlightHeads(lights: { pos: THREE.Vector3; aim: THREE.Vector3 }[]): Floodlights {
+  const headGeo = new THREE.BoxGeometry(0.75, 0.55, 0.28);
+  const headMat = new THREE.MeshStandardMaterial({ color: '#2a2a2e', emissive: new THREE.Color('#fff6e8'), emissiveIntensity: 0.0, roughness: 0.4, metalness: 0.6 });
+  const heads = new THREE.InstancedMesh(headGeo, headMat, lights.length);
+  const m = new THREE.Matrix4();
+  const o = new THREE.Object3D();
+  lights.forEach((l, i) => {
+    o.position.copy(l.pos);
+    o.lookAt(l.aim);
+    o.updateMatrix();
+    heads.setMatrixAt(i, m.copy(o.matrix));
+  });
+  heads.userData.cameraSolid = false;
+  const rigs = lights.filter((_, i) => i % Math.ceil(lights.length / 14) === 0).map((l) => ({ pos: l.pos, target: l.aim }));
+  return { heads, rigs };
 }
 
 function buildBoards(spec: StadiumSpec) {
-  const { height, offset, lightNorthEnd } = spec.structures.boards;
+  const { height, offset, lightNorthEnd, words = ['BLOOMFIELD', 'TEL AVIV–YAFO', 'אצטדיון בלומפילד', 'SPORT PALACES'] } = spec.structures.boards;
   const L = spec.pitch.length / 2 + offset;
   const W = spec.pitch.width / 2 + offset;
   // canvas: repeating generic venue graphics (no third-party brands)
@@ -321,7 +334,6 @@ function buildBoards(spec: StadiumSpec) {
   c.fillStyle = '#ffffff';
   c.font = 'bold 38px -apple-system, Helvetica, Arial';
   c.textBaseline = 'middle';
-  const words = ['BLOOMFIELD', 'TEL AVIV–YAFO', 'אצטדיון בלומפילד', 'SPORT PALACES'];
   let x = 20;
   for (let i = 0; x < 2048; i++) {
     const wd = words[i % words.length];

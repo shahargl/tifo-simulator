@@ -4,6 +4,7 @@ import { buildSeatStore, seatId, seatPaletteId, type SeatPlanFile, type SeatStor
 import { buildPitch } from './render/pitch';
 import { buildSeats, buildTerraces } from './render/stands';
 import { buildShell } from './render/shell';
+import { buildRoof } from './render/roof';
 import { buildStructures } from './render/structures';
 import { buildPodiums } from './render/podiums';
 import { detectVomitories } from './geometry/vomitories';
@@ -70,6 +71,13 @@ async function main() {
     load<SeatPlanFile>(`${base}/derived/seatplan.json`),
     load<{ contextBuildings: { footprint: [number, number][]; height: number | null }[] }>(`${base}/derived/osm-frame.json`),
   ]);
+  if (STADIUM !== 'bloomfield') {
+    document.title = `Tifo Simulator — ${spec.name.en}`;
+    document.querySelectorAll('.loading-title, .title').forEach((e) => (e.textContent = spec.name.en));
+    document.querySelector('#panel .subtitle')!.textContent = `${spec.name.he} · ${spec.location.city}`;
+    document.querySelector('#rotate p')!.textContent = `${spec.name.en} needs the whole width. Rotate to landscape to step into the stadium.`;
+  }
+  if (spec.views) CAMERAS.splice(0, CAMERAS.length, ...spec.views);
   loadStage(12, 28, 'Building the stands…');
   const store = buildSeatStore(spec, plan);
   const flagPrints=loadMatchdayFlags(spec.matchdayFlags?.designs??[],store);
@@ -88,7 +96,8 @@ async function main() {
   const terraces = buildTerraces(store, { fences: spec.structures.supporterFences, vomitories,
     stairMarks:STADIUM==='bloomfield'?stairMarks:undefined });
   const seats = buildSeats(spec, store);
-  const shell = buildShell(spec, store);
+  const roof = spec.envelope.roof ? buildRoof(spec, store) : null;
+  const shell = roof ?? buildShell(spec, store);
   scene.add(surroundings, pitch, terraces, seats.mesh, shell);
   const podiums = buildPodiums(spec, vomitories, store, shell.crown);
   scene.add(podiums.group);
@@ -122,10 +131,11 @@ async function main() {
     bowl: [terraces, seats.mesh, shell, podiums.group, st.group],
   });
   stage.setCameraBounds(cameraBounds);
-  stage.attachFloodlights(st.floodlights);
+  const floodlights = roof && !st.floodlights.rigs.length ? roof.floodlights : st.floodlights;
+  stage.attachFloodlights(floodlights);
   // what the volumetric smoke lights itself with, and the box it may fill
   fxStage.renderer = renderer;
-  fxStage.floodlights = st.floodlights.rigs.map((r) => r.pos.clone());
+  fxStage.floodlights = floodlights.rigs.map((r) => r.pos.clone());
   fxStage.boards = { halfL: spec.pitch.length / 2 + spec.structures.boards.offset, halfW: spec.pitch.width / 2 + spec.structures.boards.offset, y: spec.structures.boards.height / 2 };
   {
     const xs = spec.envelope.outline.map((p) => p[0]), zs = spec.envelope.outline.map((p) => p[1]);
@@ -133,6 +143,7 @@ async function main() {
   }
   stage.registerEmissive(st.boards.material, 0.55, 1.6);
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
+  for (const e of roof?.emissives ?? []) stage.registerEmissive(e.material, e.day, e.night, e.golden);
   const screenTex = scoreboardTexture(spec);
   for (const s of st.screens) {
     const m = s.material as THREE.MeshStandardMaterial;

@@ -58,12 +58,17 @@ function check(id: string): boolean {
   for (const w of store.warnings) if (!w.includes('has no row number')) warns.push(`seat plan: ${w}`);
   const unknownStand = store.sections.filter((_, k) => !store.sectionStand[k]);
   if (unknownStand.length) errors.push(`blocks with no stand (add their gate to seatPlan.standOfGate): ${unknownStand.map((s) => s.name).join(', ')}`);
+  const gateless = store.sections.filter((s) => !s.gate);
+  const unplaced = gateless.filter((s) => !spec.seatPlan.standOfSection?.[s.name]);
+  if (unplaced.length) errors.push(`blocks with no gate fall back to west (add them to seatPlan.standOfSection): ${unplaced.map((s) => s.name).join(', ')}`);
+  if (gateless.length > unplaced.length) warns.push(`seat plan: blocks with no gate, placed by seatPlan.standOfSection: ${gateless.filter((s) => !unplaced.includes(s)).map((s) => s.name).join(', ')}`);
 
   // ── gates: published counts vs the seat plan ──
   say('');
   say('gate   published   seat plan        Δ   blocks');
   let pubTotal = 0;
   let planTotal = 0;
+  let unpublished = 0;
   const covered = new Map<string, string>();
   const planGateSeats = new Map<string, number>();
   for (let i = 0; i < store.count; i++) {
@@ -83,12 +88,15 @@ function check(id: string): boolean {
       const sum = Object.values(g.split).reduce((a, b) => a + b, 0);
       if (sum !== g.seats) errors.push(`gate ${g.id}: split sums to ${sum}, not ${g.seats}`);
     }
-    pubTotal += g.seats;
-    planTotal += n;
-    say(`${g.id.padEnd(6)} ${String(g.seats).padStart(9)} ${String(n).padStart(11)} ${fmtDelta(n - g.seats).padStart(8)}   ${g.blocks.join(' ')}`);
+    const pub = g.seats;
+    if (pub !== undefined) {
+      pubTotal += pub;
+      planTotal += n;
+    } else unpublished += n;
+    say(`${g.id.padEnd(6)} ${(pub === undefined ? '—' : String(pub)).padStart(9)} ${String(n).padStart(11)} ${(pub === undefined ? '—' : fmtDelta(n - pub)).padStart(8)}   ${g.blocks.join(' ')}`);
   }
-  say(`${'total'.padEnd(6)} ${String(pubTotal).padStart(9)} ${String(planTotal).padStart(11)} ${fmtDelta(planTotal - pubTotal).padStart(8)}`);
-  const orphan = [...planGateSeats.keys()].filter((g) => !covered.has(g));
+  say(`${'total'.padEnd(6)} ${String(pubTotal).padStart(9)} ${String(planTotal).padStart(11)} ${fmtDelta(planTotal - pubTotal).padStart(8)}${unpublished ? `   (+ ${unpublished.toLocaleString()} seats in gates with no published count)` : ''}`);
+  const orphan = [...planGateSeats.keys()].filter((g) => g && !covered.has(g));
   if (orphan.length) errors.push(`seat-plan gates not covered by any published gate: ${orphan.map((g) => `"${g}"`).join(', ')}`);
 
   // ── fan zones ──

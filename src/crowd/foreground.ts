@@ -4,7 +4,7 @@ import { generateSupporter } from '../../labs/fan-engine/identity';
 import { selectHeroes, type Candidate } from '../../labs/fan-engine/select-heroes';
 import type { SeatStore } from '../geometry/seatplan';
 import type { CrowdLayer } from './layer';
-import { OUTFITS } from './outfits';
+import { CLUB_OUTFITS, OUTFITS } from './outfits';
 import { isSupporterShirt } from './supporter-shirts';
 import { HAIR_COLORS, HAT_COLORS, PANTS_COLORS, SKIN_TONES } from './palette';
 import type { Fan, StairSupporter } from './types';
@@ -20,8 +20,8 @@ const templates = [
   new URL('../../labs/fan-engine/assets/supporter-06.glb', import.meta.url).href,
 ];
 const CELL = 8, RADIUS = 16, BUDGET = 8, CACHE = 2 * BUDGET;
-const kit = new Map(OUTFITS.map(o => [o.id, o.sleeveColor]));
-const printed = new Set(['hapoel-home', 'hapoel-away', 'hapoel-black', 'ultras-tee', 'retro-hapoel']);
+const kit = new Map([...OUTFITS, ...CLUB_OUTFITS].map(o => [o.id, o.sleeveColor]));
+const printed = new Set(['hapoel-home', 'hapoel-away', 'hapoel-black', 'ultras-tee', 'retro-hapoel', 'maccabi-haifa-home']);
 const tones = SKIN_TONES.map(hex => new Color(hex));
 type Seat = Candidate & { index: number };
 type Actor = ReturnType<typeof createHeroRow>;
