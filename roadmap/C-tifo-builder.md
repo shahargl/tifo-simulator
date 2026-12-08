@@ -69,11 +69,11 @@ the crowd, and inflatables. Track A adds others as real tifos reveal them (A-T2)
   seat map as flags (backlog #14). Support one map per element, so a design can have cards
   in one block and flags in the next. **Done:** a mixed card and flag test file renders both,
   and the five replays don't change.
-- [ ] **C-0.3. An editable tifo in memory.** A tifo document model in `src/builder/`, with
+- [~] (branch: `c-native-tifo-builder`) **C-0.3. An editable tifo in memory.** A tifo document model in `src/builder/`, with
   operations such as "paint seats", "add element" and "set field", undo and redo, and
   apply-to-scene without a reload. It serialises to exactly the `tifo.json`, `seats.json`
   and artwork the replays use.
-- [ ] **C-0.4. Builder mode in the app.** A route, `/s/<stadium>/build` with
+- [~] (branch: `c-native-tifo-builder`) **C-0.4. Builder mode in the app.** A route, `/s/<stadium>/build` with
   `/s/<stadium>/build/<tifo>` to remix one, with its own panel layout. Loaded on demand
   (B-P6), so the replays don't carry its weight.
 
