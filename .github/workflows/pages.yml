@@ -24,14 +24,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
       # vite build directly: the type check lives in `npm run build` and in local dev, and an
       # in-progress module elsewhere in the tree shouldn't take the live site down.
-      # Served from the root of tifo.shahar.blog (public/CNAME), so no base path; for a
-      # <user>.github.io/<repo>/ deploy set BASE_PATH: /<repo>/ (src/base-path.ts)
       - run: npx vite build
         env:
-          BASE_PATH: /
+          BASE_PATH: ${{ format('{0}/', steps.pages.outputs.base_path) }}
+          OG_ORIGIN: ${{ format('https://{0}', steps.pages.outputs.host) }}
+      - if: github.repository != 'shahargl/tifo-simulator'
+        run: rm dist/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
