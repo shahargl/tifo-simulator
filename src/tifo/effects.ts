@@ -20,6 +20,7 @@ import type { Vomitory } from '../geometry/vomitories';
 import type { StandSide } from '../spec/types';
 import type { TifoElement, TifoSpec, TifoWhere } from './types';
 import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer';
+import { createSmokeVolume, type PuffSet, type VolumeLight } from './smoke-volume';
 
 export interface TifoEffects {
   group: THREE.Group;
@@ -530,11 +531,19 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   }
   const glare = (pl.sizeM ?? 1.3) / 1.3;
   let night = true;
+  /** Each flare as a light inside volumetric smoke: the same flare-up, flicker and fade as its glow. */
+  const volumeLights = (t: number, show: number): VolumeLight[] =>
+    flares.map((q, k) => {
+      const lit = THREE.MathUtils.clamp((show - q.ignite) / inS, 0, 1) * THREE.MathUtils.clamp((q.out - show) / outS, 0, 1);
+      const fl = 0.78 + 0.22 * Math.sin(t * 23 + k * 1.7) * Math.sin(t * 13.7 + k * 0.5);
+      return { pos: q.pos, color, intensity: (night ? 1.1 : 0.25) * glare * lit * fl, radius: 3.5 * Math.sqrt(glare) };
+    });
   return {
     mesh,
     lights,
     flares,
     color,
+    volumeLights,
     update(t: number, show = SHOW_ALL) {
       uniforms.uTime.value = t;
       uniforms.uShow.value = show;
@@ -583,7 +592,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   // a plume widens as it climbs: one sent higher than the usual ~11 m spreads in proportion
   const scale = el.scale ?? 1;
   const widen = Math.max(1, (el.riseM ?? 11) / 11) * scale;
-  const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number }[] = flares.map((q) => ({
+  const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number; face?: [number, number] }[] = flares.map((q) => ({
     p: q.pos.clone(), seed: rnd(), h: riseOf(8 + 5 * rnd()), strength: 0.32, ignite: q.burning ? -SHOW_ALL : Math.max(q.ignite, ign),
   }));
   for (let k = 0; k < pots && seats.length; k++) {
@@ -592,6 +601,7 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
     src.push({
       p: new THREE.Vector3(store.position[3 * i] + store.facing[2 * i] * fw, rg?.ground ? 0.5 : store.position[3 * i + 1] + 1.4, store.position[3 * i + 2] + store.facing[2 * i + 1] * fw),
       seed: rnd(), h: riseOf(9 + 5 * rnd()), strength: 1, ignite: el.alreadyLit ? ign : ign + 3 * rnd(),
+      face: [store.facing[2 * i], store.facing[2 * i + 1]],
     });
   }
   const M = 26; // puffs alive per source
@@ -616,6 +626,25 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
     rot0[k] = rnd() * Math.PI * 2;
     spin[k] = (rnd() - 0.5) * 0.25;
     variant[k] = Math.floor(rnd() * 4);
+  }
+  // rolling out over the pitch (el.rollMps): a direction per low puff, within 55° of its pot's facing.
+  // Its own random stream, so displays without it keep their puffs exactly.
+  const rollV = el.rollMps ?? 0;
+  const rollS = el.rollS ?? 3;
+  const rollX = new Float32Array(n), rollZ = new Float32Array(n);
+  if (rollV > 0) {
+    const rr = mulberry32(911 + el.id.length * 7);
+    for (let e = 0; e < src.length; e++) {
+      const fc = src[e].face;
+      for (let j = 0; j < M; j++) {
+        const k = e * M + j;
+        const a = (rr() - 0.5) * 2 * 0.96, v = rollV * (0.55 + 0.45 * rr());
+        if (!fc || lift[k] >= 1) continue;
+        const c = Math.cos(a), sn = Math.sin(a);
+        rollX[k] = (fc[0] * c - fc[1] * sn) * v;
+        rollZ[k] = (fc[0] * sn + fc[1] * c) * v;
+      }
+    }
   }
   const g = quadGeometry(n);
   const aPos = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
@@ -658,9 +687,10 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
         const age = (((t / LIFE + j / M + s.seed) % 1) + 1) % 1 * LIFE;
         const rise = s.h * lift[k] * (1 - Math.exp(-age / TAU));
         const r = spread[k] * Math.sqrt(age) * 1.4 * widen * roll[k];
-        const x = s.p.x + Math.cos(heading[k]) * r + wind.x * age;
+        const out = rollV > 0 ? rollS * (1 - Math.exp(-age / rollS)) : 0;
+        const x = s.p.x + Math.cos(heading[k]) * r + wind.x * age + rollX[k] * out;
         const y = s.p.y + rise + wind.y * age;
-        const z = s.p.z + Math.sin(heading[k]) * r + wind.z * age;
+        const z = s.p.z + Math.sin(heading[k]) * r + wind.z * age + rollZ[k] * out;
         P[3 * k] = x; P[3 * k + 1] = y; P[3 * k + 2] = z;
         let glow = 0;
         for (const q of flares) glow += Math.exp(-((q.pos.x - x) ** 2 + (q.pos.y - y) ** 2 + (q.pos.z - z) ** 2) * glowK);
@@ -696,9 +726,20 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
     aPos.needsUpdate = aData.needsUpdate = aVariant.needsUpdate = true;
     uniforms.uLightDir.value.copy(key).transformDirection(camera.matrixWorldInverse);
   };
+  const puffs: PuffSet = {
+    n, P, D, color: smoke,
+    refresh(t: number, show: number) {
+      if (t === simulated && show === simulatedShow) return;
+      simulate(t, show);
+      simulated = t;
+      simulatedShow = show;
+    },
+  };
   return {
     mesh,
     map,
+    puffs,
+    wind,
     update(t: number, show = SHOW_ALL) {
       time = t;
       showTime = show;
@@ -926,15 +967,35 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[])
       }
     }
   }
+  // smoke as a lit volume (render.smoke "volume", src/tifo/smoke-volume.ts), or as billboard puffs
+  const volumeMode = spec.render?.smoke === 'volume';
+  const puffSets: PuffSet[] = [];
+  const winds: THREE.Vector3[] = [];
   for (const el of spec.elements) {
     if (el.kind !== 'smoke') continue;
     const lit = (el.litBy ?? []).map((id) => pyro.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
     const s = buildSmoke(store, spec, el, voms, standOf(el), lit.flatMap((p) => p.flares), lit[0]?.color ?? null);
-    if (s) {
+    if (!s) continue;
+    textures.push(s.map);
+    if (volumeMode) {
+      puffSets.push(s.puffs);
+      winds.push(s.wind);
+      s.mesh.geometry.dispose();
+      (s.mesh.material as THREE.Material).dispose();
+    } else {
       group.add(s.mesh);
       parts.push(s);
-      textures.push(s.map);
     }
+  }
+  let volume: ReturnType<typeof createSmokeVolume> = null;
+  if (volumeMode && puffSets.length) {
+    const flareSets = [...pyro.values()];
+    const wind = winds.reduce((a, w) => a.add(w), new THREE.Vector3()).divideScalar(winds.length);
+    volume = createSmokeVolume(puffSets, (t, show) => flareSets.flatMap((p) => p.volumeLights(t, show)), wind);
+    if (volume) {
+      group.add(volume.mesh);
+      parts.push(volume);
+    } else console.warn('tifo: no stage for volumetric smoke');
   }
   let fxCount = 0;
   group.traverse((o) => {
@@ -957,6 +1018,7 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[])
         if (o instanceof THREE.PointLight) o.dispose();
       });
       textures.forEach((t) => t.dispose());
+      volume?.dispose();
     },
   };
 }

@@ -14,10 +14,10 @@
  "match": {
   "competition": "Ligat Ha'Al 2025/26",
   "home": "Hapoel Tel Aviv",
-  "away": null,
+  "away": "Maccabi Tel Aviv",
   "date": null,
   "kickoffLight": "night",
-  "note": "The video (a fan's drone compilation, \"ULTRAS HAPOEL 2025/2026\") names no match. The opponent drawn on the sheet wears blue and white."
+  "note": "The Tel Aviv derby (the owner, 2026-12-08); the opponent drawn on the sheet wears Maccabi's blue and white. The video (a fan's drone compilation, \"ULTRAS HAPOEL 2025/2026\") names no match, so the date is still unknown."
  },
  "summary": "A drone over the south roof watches Gate 4–5 as the teams line up. A cut-out sheet of two footballers covers the middle of the stand: a Hapoel player in dark red tearing the blue-and-white shirt off a bloodied opponent, under the lettering תפרקו אותם! (\"take them apart!\"). Every seat around it waves a red or white flag. A red flare lights under the sheet where the shirt tears; small fireworks burst in volleys over the stand; a flare and smoke land on the pitch. From 0:10 white flares light along the front, and from 0:15 smoke bombs go off along the whole north end and in front of Gates 2 and 7 on either side: red and pink-white clouds roll over the pitch until the end of the bowl disappears. Press Play to run it.",
  "palette": [
@@ -70,9 +70,9 @@
   },
   {
    "id": "smoke-pink",
-   "color": "#e9a3b8",
-   "observed": "#f2c6d2",
-   "note": "the cloud that fills the north end: white smoke shot through with the red, lit by the white flares"
+   "color": "#e8788e",
+   "observed": "#c36b7b",
+   "note": "smoke bombs. observed: median of the cloud's mid-tones at 0:21 and 0:24 (hue 348°, saturation 0.45; 0:17's cloud is mostly blown out); color: that hue and saturation as the smoke's own colour, lit to the footage's brightness by the volume's light"
   },
   {
    "id": "smoke-white",
@@ -241,7 +241,7 @@
    "colors": [
     "smoke-haze"
    ],
-   "density": 0.14,
+   "density": 0.09,
    "emitters": 6,
    "riseM": 20,
    "scale": 2.0,
@@ -341,8 +341,8 @@
    ],
    "density": 1.0,
    "emitters": 10,
-   "riseM": 12,
-   "scale": 2.0,
+   "riseM": 24,
+   "scale": 3.2,
    "wind": [
     -1.2,
     0.1,
@@ -351,7 +351,8 @@
    "status": "observed",
    "from": 15.0,
    "note": "0:15.5–0:17.5 (the close shot): five to seven red columns on the track between the corner flag and about 20 m along the touchline. The close shot has no solved camera; region from the blocks behind them.",
-   "hug": 0.3
+   "hug": 0.3,
+   "rollMps": 8
   },
   {
    "id": "smoke-north",
@@ -372,17 +373,19 @@
    ],
    "density": 1.0,
    "emitters": 30,
-   "riseM": 22,
-   "scale": 3.6,
+   "riseM": 30,
+   "scale": 4.2,
    "wind": [
-    -4.2,
+    -6.0,
     0.5,
     0.1
    ],
    "status": "observed",
    "from": 14.0,
    "note": "From about 0:14, inside the white glare of the flares (0:13–0:15 the front is blown out); at 0:15.5 the cloud already covers the north end of the pitch. Count and region estimated: the pots themselves are never seen.",
-   "hug": 0.45
+   "hug": 0.55,
+   "rollMps": 14,
+   "rollS": 5
   },
   {
    "id": "smoke-gate7",
@@ -407,8 +410,8 @@
    ],
    "density": 1.0,
    "emitters": 12,
-   "riseM": 20,
-   "scale": 3.2,
+   "riseM": 28,
+   "scale": 4.0,
    "wind": [
     -2.6,
     0.4,
@@ -417,7 +420,8 @@
    "status": "observed",
    "from": 14.4,
    "note": "From 0:15.5 the cloud reaches the east stand's front at its north end and rises past the east truss (0:18–0:24).",
-   "hug": 0.4
+   "hug": 0.5,
+   "rollMps": 10
   },
   {
    "id": "fireworks",
@@ -549,6 +553,9 @@
    "note": "Burst times and colours read off the footage at 4 frames a second. Heights and spread from the solved camera (t0004): the bursts lie 28–45 m up over z −20…20 whether they are cast onto a plane at the stand's back or 12 m behind it, and about 60 px (6.5 m) across. Where each shell bursts within that range is not measured."
   }
  ],
+ "render": {
+  "smoke": "volume"
+ },
  "show": {
   "rest": 4.0,
   "playFrom": 0,

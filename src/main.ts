@@ -27,6 +27,7 @@ import {readView, STREAMERS, type Orbit} from './view-link';
 import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
 import {stage as loadStage, loaded, failed} from './loading';
 import { createViewDial } from './view-dial';
+import { fxStage } from './render/fx-layer';
 
 const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
@@ -122,6 +123,14 @@ async function main() {
   });
   stage.setCameraBounds(cameraBounds);
   stage.attachFloodlights(st.floodlights);
+  // what the volumetric smoke lights itself with, and the box it may fill
+  fxStage.renderer = renderer;
+  fxStage.floodlights = st.floodlights.rigs.map((r) => r.pos.clone());
+  fxStage.boards = { halfL: spec.pitch.length / 2 + spec.structures.boards.offset, halfW: spec.pitch.width / 2 + spec.structures.boards.offset, y: spec.structures.boards.height / 2 };
+  {
+    const xs = spec.envelope.outline.map((p) => p[0]), zs = spec.envelope.outline.map((p) => p[1]);
+    fxStage.bounds = new THREE.Box3(new THREE.Vector3(Math.min(...xs) - 20, 0, Math.min(...zs) - 20), new THREE.Vector3(Math.max(...xs) + 20, 80, Math.max(...zs) + 20));
+  }
   stage.registerEmissive(st.boards.material, 0.55, 1.6);
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
   const screenTex = scoreboardTexture(spec);

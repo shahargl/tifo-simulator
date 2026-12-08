@@ -75,6 +75,11 @@ export interface TifoElement {
   /** smoke: how large each puff grows and how wide a plume spreads, against a flare's (1): a few
    * smoke bombs filling the end of the bowl are puffs several times the size, not more of them. */
   scale?: number;
+  /** smoke: the low share of the cloud (`hug`) rolls out toward the pitch at this speed (m/s),
+   * slowing over `rollS` seconds (default 3): smoke bombs on the ground in front of a stand fill the
+   * pitch, since the stand behind them blocks the other way. */
+  rollMps?: number;
+  rollS?: number;
   /** smoke: rise speed, m/s. */
   riseMps?: number;
   /** smoke: how high a plume climbs over its source before it spreads out (m, default 8–14 for a
@@ -154,6 +159,9 @@ export interface TifoSpec {
   summary?: string;
   palette: TifoPaletteEntry[];
   elements: TifoElement[];
+  /** How the app draws parts of this display. `smoke: "volume"` draws all its smoke as one lit
+   * volume (src/tifo/smoke-volume.ts) instead of billboard puffs; default "puffs". */
+  render?: { smoke?: 'puffs' | 'volume' };
   phases?: TifoPhase[];
   show?: TifoShow;
   /** Left out of the menus (still opens from a direct link), with all its phases. */

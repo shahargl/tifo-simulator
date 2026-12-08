@@ -43,6 +43,7 @@ poses only, never `media/` or `analysis/`.
 | `wanted[]` | Material that would make the rebuild better. Ask for it. |
 | `phases[]` | Optional: several displays in one match (a pre-match choreo, an in-match pyro show). `{id, title{he,en}, when, hidden?, elements[]}`. Each phase is listed in the app as its own entry, `<dir>__<phase>` (two underscores, so the id stays a URL slug), and shows only its elements under its own title. `analysis.phasePoses{phase: pose}` picks each phase's video camera; `timeline[].phase` says which display an event belongs to. |
 | `show` | Optional: the display plays. `{rest, playFrom?, end, note?}` in source-video seconds. The app opens at `rest` with what is up by then; **Play** (beside the tifo's name: a bar over the stadium on desktop, the title chip on phones) runs from `playFrom` (default `rest`) to `end` at real speed and holds there. Elements with a `from` later than that wait for it; anything due earlier lights when Play starts. A link with `play=1` opens at rest and plays by itself after a moment; the address carries it while the show is playing or has played through, so a link copied then plays for whoever opens it. Paused partway, the address keeps the moment (`t=`). Without `show` everything is shown at once, as before. A show of several displays lists `chapters [{t, title{he,en}, dissolveS?, pose?}]`: a numbered button per part beside Play, each starting the show at its `t` (desktop; phones have Play only). With `dissolveS` the app crossfades the whole picture into the part as the video does: the last frame of the part that ends fades out over that many seconds while the next part, already in place, shows through; `pose` is the part's video camera, which the view cuts to under the dissolve when watching from the video camera. |
+| `render` | Optional: how the app draws parts of the display. `{"smoke": "volume"}` draws all its smoke as one lit volume (`src/tifo/smoke-volume.ts`): splatted into a 3D density texture over the bowl, lit from inside by the floodlights, the LED boards and every burning flare, and raymarched against the scene. Without it smoke is billboard puffs, as before. First used by 2025-26-tfarku-otam. |
 | `hidden` | Optional, on a phase or the whole tifo: left out of the app's menus while it isn't ready to show. A direct link still opens it, for work in progress. |
 
 ### Elements
@@ -79,7 +80,9 @@ A display that spills out of its end (2025-26-tfarku-otam) also uses:
   scaled with it.
 - `region.ground` (smoke): the pots stand on the ground at `forwardM`, not at the seats' height;
   `hug` 0–1: the share of the smoke that rolls out low instead of rising; `scale`: how large each
-  puff grows and how wide a plume spreads (smoke bombs filling the end of the bowl: 2–4).
+  puff grows and how wide a plume spreads (smoke bombs filling the end of the bowl: 2–4); `rollMps`:
+  the low share (`hug`) rolls out toward the pitch at that speed, slowing over `rollS` seconds (default 3),
+  since the stand behind the pots blocks the other way.
 
 | `kind` | What it is | Data |
 |---|---|---|

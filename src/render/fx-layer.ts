@@ -31,3 +31,17 @@ export const FX_DEPTH_GLSL = /* glsl */ `
     float scene = fxLinear(texture2D(uSceneDepth, gl_FragCoord.xy / uTargetSize).r);
     return clamp((scene - fxLinear(gl_FragCoord.z)) / fade, 0.0, 1.0);
   }`;
+
+/**
+ * What the volumetric smoke (src/tifo/smoke-volume.ts) needs to know about the stadium it lights:
+ * the renderer (it renders its density and light volumes before the frame), the floodlight rigs,
+ * the LED boards round the pitch, and the box the smoke may fill. Set once by main.ts.
+ */
+export const fxStage = {
+  renderer: null as THREE.WebGLRenderer | null,
+  floodlights: [] as THREE.Vector3[],
+  /** LED boards: half length and half width of the loop they run round, their height. */
+  boards: null as { halfL: number; halfW: number; y: number } | null,
+  /** The volume the smoke may fill: the bowl and the air over it. */
+  bounds: null as THREE.Box3 | null,
+};

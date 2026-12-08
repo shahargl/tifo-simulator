@@ -105,7 +105,10 @@ one to do.
 
 ### Pyro and smoke (`src/tifo/effects.ts`)
 
-- [ ] **B-L1. Light inside smoke.** In footage, a cloud lit by flares and floodlights is
+- [~] **B-L1. Light inside smoke.** *(First version: `src/tifo/smoke-volume.ts`, opt-in per tifo, used by
+  2025-26-tfarku-otam. Smoke is a raymarched volume lit by a light grid of floodlights, boards and flares.
+  Next: half-resolution march for phones, the lamps' white glare, then move the other tifos over after
+  comparing each with its footage.)* In footage, a cloud lit by flares and floodlights is
   luminous; ours look like cotton (backlog #28). Light each puff by its distance to the
   burning flares, and keep the smoke's own colour: lighting it with white flares must not
   turn pink smoke white.
