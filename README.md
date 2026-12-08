@@ -41,6 +41,12 @@ The address bar follows changes without adding a history entry for each click. O
 | `npm run shot -- <dir> aerial:day tv:night:gate …` | Renders views headlessly (needs the dev server and Chrome) |
 | `npm run build` | Builds the static site into `dist/`, including the stadium data the app loads |
 
+### Link previews on GitHub Pages
+
+The build writes an HTML page for each listed tifo route under `/s/<stadium>/tifos/<id>/`. Social crawlers can read that route's title and tifo artwork, including separate artwork for multi-phase tifos. The page still loads the simulator, so query settings work when a person opens the link. View routes and legacy root-query links still use the generic SPA fallback and have no tifo-specific card.
+
+GitHub Pages serves the same static HTML for every query string on a route. The card therefore shows the tifo's artwork, not a render of the selected camera, pose, light, crowd, playback time or play state. A link with those selections opens the selected view in the app, but its social preview cannot show that exact view on this hosting setup. The Pages site is deployed only from `main`, so a new preview URL cannot be demonstrated on the live domain before merge; the pull request workflow checks the generated HTML and image paths, but cannot provide a publicly crawlable Pages preview link.
+
 ## How it's organised
 
 - [`roadmap/`](roadmap/ROADMAP.md) — **what gets built next**, in three parallel tracks: more

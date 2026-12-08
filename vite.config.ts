@@ -80,6 +80,45 @@ function tifoData(): Plugin {
   };
 }
 
+function ogPreviews(): Plugin {
+  return {
+    name: 'og-previews',
+    apply: 'build',
+    closeBundle() {
+      const out = path.resolve(import.meta.dirname, 'dist');
+      const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+      const entities: Record<string, string> = {
+        '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;', "'": '&#39;',
+      };
+      const escape = (value: string) => value.replace(/[&"<>']/g, (c) => entities[c]);
+      for (const entry of tifoIndex(import.meta.dirname)) {
+        const spec = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'tifos', entry.dir, 'tifo.json'), 'utf8'));
+        const phase = spec.phases?.find((p: { id: string }) => entry.id === `${entry.dir}__${p.id}`);
+        const element = spec.elements?.find((e: { id: string; artwork?: string }) =>
+          e.artwork && (!phase || phase.elements.includes(e.id)));
+        if (!element?.artwork || !fs.existsSync(path.join(import.meta.dirname, 'tifos', entry.dir, element.artwork)))
+          throw new Error(`Missing Open Graph artwork for ${entry.id}`);
+        const title = (entry.title as { en?: string }).en ?? entry.id;
+        const route = `/s/${entry.stadium}/tifos/${entry.id}/`;
+        const image = `/tifos/${entry.dir}/${element.artwork}`;
+        const tags = [
+          ['property', 'og:type', 'website'],
+          ['property', 'og:title', `${title} — Tifo Simulator`],
+          ['property', 'og:description', `Explore ${title} in the 3D tifo simulator.`],
+          ['property', 'og:url', `https://tifo.shahar.blog${route}`],
+          ['property', 'og:image', `https://tifo.shahar.blog${image}`],
+          ['property', 'og:image:alt', `${title} tifo artwork`],
+          ['name', 'twitter:card', 'summary_large_image'],
+        ].map(([kind, name, value]) => `<meta ${kind}="${name}" content="${escape(value)}">`).join('\n    ');
+        const page = html.replace('</head>', `    ${tags}\n  </head>`);
+        const destination = path.join(out, route.slice(1), 'index.html');
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.writeFileSync(destination, page);
+      }
+    },
+  };
+}
+
 /** GitHub Pages has no rewrites: its 404 page is the app, so a shared /s/... view link still opens. */
 function spaFallback(): Plugin {
   return {
@@ -97,5 +136,5 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   server: { port: 5173, host: '127.0.0.1' },
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
-  plugins: [stadiumData(), tifoData(), spaFallback()],
+  plugins: [stadiumData(), tifoData(), spaFallback(), ogPreviews()],
 });
