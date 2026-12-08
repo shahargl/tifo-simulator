@@ -45,6 +45,9 @@ The address bar follows changes without adding a history entry for each click. O
 
 - [`docs/STADIUM_SPEC.md`](docs/STADIUM_SPEC.md) — the per-stadium spec: pitch frame,
   provenance rules, and how to add a stadium.
+- [`.claude/skills/add-a-stadium/`](.claude/skills/add-a-stadium/SKILL.md) — adding a second
+  stadium, step by step: research, the seat map, OSM, heights, structures, and what is still
+  Bloomfield-only. Claude Code loads it as a skill (ask it to "add a stadium").
 - [`stadiums/bloomfield/`](stadiums/bloomfield/) — Bloomfield's spec, derived data, sources,
   and [its open questions](stadiums/bloomfield/README.md).
 - `src/geometry/seatplan.ts` — turns the seat plan and the spec into a flat seat store

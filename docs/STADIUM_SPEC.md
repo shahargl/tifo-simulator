@@ -12,7 +12,9 @@ stadiums/<id>/
   README.md             sources, what is verified, what is estimated, what is still missing
 ```
 
-Nothing stadium-specific lives in `src/`. To add a stadium you add a folder, not code.
+The aim is that nothing stadium-specific lives in `src/`, so a stadium is a folder, not code.
+A few Bloomfield specifics remain (camera presets, board text, the page title). The
+[add-a-stadium skill](../.claude/skills/add-a-stadium/SKILL.md) lists them.
 The TypeScript contract is [`src/spec/types.ts`](../src/spec/types.ts). This page covers the
 conventions that the types can't express.
 
@@ -100,6 +102,9 @@ matches the data.
 | `references` | every source and photo, with licence and URL | — |
 
 ## Adding a stadium
+
+The full walkthrough, written for a coding agent (Claude Code picks it up as a skill), is
+[`.claude/skills/add-a-stadium/SKILL.md`](../.claude/skills/add-a-stadium/SKILL.md). In short:
 
 1. Make `stadiums/<id>/`, then fetch OSM for the stadium and pitch ways and run
    `npm run osm -- stadiums/<id> <pitchWayId> <stadiumWayId> <approxBearingDeg>`. The bearing only needs to be roughly right; it picks which end counts as +X. This fixes the
