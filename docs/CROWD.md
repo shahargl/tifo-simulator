@@ -59,7 +59,9 @@ sleeves:
 
 - To use a real kit image, `ctx.drawImage(img, 0, 0, w, h)` inside `draw` (load the image first).
 - Profiles refer to outfits by `id`. A new id is usable as soon as it's in `OUTFITS`.
-- The atlas holds 32 tiles (8 × 4). Variants count as tiles.
+- Other clubs' drawn shirts (Maccabi Haifa's green, for Sammy Ofer's `maccabi-home`) go in
+  `CLUB_OUTFITS`. They are packed after the prepared wraps, so adding one doesn't move any existing tile.
+- The atlas holds 32 tiles (8 × 4). Variants count as tiles, and all 32 are now in use.
 
 For the Hapoel home profile, `npm run bake:wardrobe` packs the prepared wraps from `public/supporter-wear/shirts/manifest.json` into the shared shirt sheet and writes its tile index. The stadium normally loads one ready-made texture, not the individual wraps or reference photographs. If that sheet is unavailable, the individual garments and their solid-colour fallbacks still work. Shirt IDs remain attached to their seats through animation and LOD changes. Profiles weight Gate 4–5, other stands and hospitality differently; these are illustrative weights, not historical attendance data.
 

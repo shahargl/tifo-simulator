@@ -98,15 +98,19 @@ and terrain heights. None of them is measured. In order of visual impact:
 7. **Vomitories.** The seat map draws its lower-tier gangways as narrow aisles, so the detector
    finds only 2 of them. The tier wall is there; most portal frames are not.
 
-### Fan zones
+### Fans: Maccabi Haifa only
 
-- **Green Apes** (Maccabi Haifa): lower Avi Ran stand, blocks 101–109. The club designates it its
-  active-support stand: standing and flags all match.
+The model supports Maccabi Haifa's fans only. Hapoel Haifa and away fans are deliberately not
+modelled: the guest stand (gate K) fills with Maccabi fans like any other block.
+
+- **Green Apes**: lower Avi Ran stand, blocks 101–109. The club designates it its active-support
+  stand: standing and flags all match.
 - **Maccabi families**: south upper tier, blocks 228–234, unreserved, from 2026/27.
-- **Away fans**: the plan's gate K blocks (128–132, 234–240).
-- **Hapoel Haifa's ultras (Gate 5 / שער 5)** are not placed yet. The Sport5 article only says the
-  two clubs' fan groups sit in different stands; which blocks Hapoel's ultras use at
-  Hapoel home matches still needs confirming.
+- **Crowd** `crowds/maccabi-home.json` (`?crowd=maccabi-home`): a full house in green. The Green
+  Apes all stand and move, the families' stand and the rest mostly sit, and the west building's
+  clubs, boxes and press are seated in fewer shirts. It wears the `maccabi-haifa-home` and
+  `green-tee` outfits from `CLUB_OUTFITS` in `src/crowd/outfits.ts`, which are drawn shirts, not
+  photographed kits. The shares are first estimates.
 
 ## Reference material
 

@@ -1,5 +1,5 @@
 import {TextureLoader} from 'three';
-import {buildOutfitAtlas,configureOutfitTexture,OUTFITS,type OutfitAtlas} from './outfits';
+import {buildOutfitAtlas,CLUB_OUTFITS,configureOutfitTexture,OUTFITS,type OutfitAtlas} from './outfits';
 import {loadSupporterShirts} from './supporter-shirts';
 import layout from './generated/wardrobe.json';
 import sheetUrl from './generated/wardrobe.png?url';
@@ -13,7 +13,7 @@ export async function loadWardrobe():Promise<{atlas:OutfitAtlas;names:Map<string
       cols:layout.cols,rows:layout.rows}};
   } catch(error) {
     console.warn('Baked crowd wardrobe unavailable; rebuilding from individual garments.',error);
-    const outfits=[...OUTFITS,...await loadSupporterShirts()];
+    const outfits=[...OUTFITS,...await loadSupporterShirts(),...CLUB_OUTFITS];
     const atlas=buildOutfitAtlas(outfits,true);
     atlas.texture.userData.tiles=Object.fromEntries(atlas.tiles);
     return {atlas,names:new Map(outfits.map(o=>[o.id,o.name]))};

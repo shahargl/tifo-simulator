@@ -230,6 +230,39 @@ export const OUTFITS: Outfit[] = [
   },
 ];
 
+const GREEN = '#00753a';
+
+/** Packed after the authentic shirts, so those keep their atlas cells. */
+export const CLUB_OUTFITS: Outfit[] = [
+  {
+    id: 'maccabi-haifa-home',
+    name: 'Maccabi Haifa home shirt (green)',
+    sleeves: 'short',
+    sleeveColor: GREEN,
+    variants: 2,
+    draw(ctx, w, h, v) {
+      base(ctx, w, h, GREEN);
+      vCollar(ctx, w, WHITE);
+      crest(ctx, w, GREEN, WHITE);
+      if (v) backNumber(ctx, w, '10', WHITE);
+    },
+  },
+  {
+    id: 'green-tee',
+    name: 'Plain green T-shirt',
+    sleeves: 'short',
+    sleeveColor: '#0b5d32',
+    draw(ctx, w, h) {
+      base(ctx, w, h, '#0b5d32');
+      ctx.strokeStyle = '#08482a';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(w / 2, -6, 22, 0, Math.PI);
+      ctx.stroke();
+    },
+  },
+];
+
 export interface OutfitAtlas {
   texture: THREE.Texture;
   /** outfit id → first tile index and number of variant tiles */

@@ -769,27 +769,6 @@
       ],
       "color": "#7fc8a9",
       "note": "Families and children's stand from 2026/27, unreserved seating"
-    },
-    {
-      "id": "away",
-      "name": "Away fans",
-      "gate": "K",
-      "blocks": [
-        "128",
-        "129",
-        "130",
-        "131",
-        "132",
-        "234",
-        "235",
-        "236",
-        "237",
-        "238",
-        "239",
-        "240"
-      ],
-      "color": "#8a8f98",
-      "note": "Plan gate K (published guest stand 129–132, 235–240; the plan also sells 128 and 234 through K)"
     }
   ],
   "views": [
@@ -1189,11 +1168,26 @@
         "maccabi",
         "football-co-il",
         "enwiki"
-      ]
+      ],
+      "note": "Only Maccabi Haifa is modelled; the guest stand (gate K) is filled by Maccabi fans like any other block"
+    },
+    "/crowds": {
+      "status": "estimated",
+      "sources": [
+        "maccabi",
+        "photos"
+      ],
+      "note": "A Maccabi Haifa home crowd in green; shares are first estimates, not attendance data"
     },
     "/views": {
       "status": "estimated",
       "note": "Camera presets chosen for this model"
     }
-  }
+  },
+  "crowds": [
+    {
+      "id": "maccabi-home",
+      "file": "crowds/maccabi-home.json"
+    }
+  ]
 }
