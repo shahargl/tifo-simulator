@@ -1,14 +1,14 @@
 /**
  * What the two LED screens show: the match, laid out as Bloomfield's screens show it before kickoff
- * (observed in tifo 2026-27-r09-vs-maccabi-haifa, youtube-t8VSZHUR5lA t0021, north screen):
- * a red field with a few thin light streaks, the score in big white digits at both edges, the two
- * crests in white between them and the clock under the crests. The home side is on the right (the
- * right-hand crest in that frame is Hapoel's), in Hebrew reading order. The sponsor line along the
- * bottom is left off, and the crests are drawn as a white ring with the club's name: club marks
- * are not reproduced.
+ * (observed on the north screen in tifo 2026-27-r09-vs-maccabi-haifa, youtube-t8VSZHUR5lA
+ * t0017–t0034): a red field with faint vertical bands and thin white strokes, the score in tall
+ * narrow white digits at both edges, the two crests as white badges between them, the clock under
+ * the crests and a line of sponsors along the bottom. The home side is on the right (the right-hand
+ * crest is Hapoel's). Club marks and sponsors are not reproduced: the badges carry the clubs'
+ * initials and the bottom line generic words.
  *
  * Tifos go up before kickoff, so a match shows 0 : 0 and 00:00, which is what the footage shows
- * while they are up. Without a match the home club is shown against an unnamed guest.
+ * while they are up. Without a match the home club is shown against a blank badge.
  */
 import * as THREE from 'three';
 
@@ -17,28 +17,56 @@ export interface ScreenMatch {
   away?: string;
 }
 
-/** Short Hebrew names as the screens and the press write them; anything else shows as given. */
-const SHORT: Record<string, string> = {
-  'Hapoel Tel Aviv': 'הפועל ת״א',
-  'Maccabi Tel Aviv': 'מכבי ת״א',
-  'Beitar Jerusalem': 'בית״ר ירושלים',
-  'Maccabi Haifa': 'מכבי חיפה',
-  'Ironi Kiryat Shmona': 'עירוני ק״ש',
+/** Initials in the stand-in crests; anything else shows its first letters. */
+const INITIALS: Record<string, string> = {
+  'Hapoel Tel Aviv': 'הפ״ת',
+  'Maccabi Tel Aviv': 'מכ״ת',
+  'Beitar Jerusalem': 'בית״ר',
+  'Maccabi Haifa': 'מ״ח',
+  'Ironi Kiryat Shmona': 'ק״ש',
 };
 const HOME = 'Hapoel Tel Aviv';
-const GUEST = 'אורחת';
 
 const W = 1024;
 const H = 576;
 const FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+/** The screens' digits are tall, narrow and heavy (a pill-shaped 0 with a slit inside). */
+const CONDENSED = 'Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Narrow", sans-serif';
 
-function streaks(c: CanvasRenderingContext2D) {
-  c.strokeStyle = 'rgba(255,255,255,0.32)';
-  c.lineWidth = 5;
-  // 50° strokes running down to the right, in the top-right and bottom-left corners: [start x, y, length]
-  const lines: [number, number, number][] = [[880, 0, 150], [940, 0, 210], [990, 45, 110], [15, 450, 140], [70, 500, 110]];
-  const dx = Math.cos(0.87), dy = Math.sin(0.87);
-  for (const [x, y, len] of lines) {
+/** Text stretched to fill a box: centred on (cx, cy), `w` wide and `h` from the top of its ink to the bottom. */
+function fit(c: CanvasRenderingContext2D, text: string, cx: number, cy: number, w: number, h: number, font: string) {
+  c.save();
+  c.font = `200px ${font}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+  const m = c.measureText(text);
+  const asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+  c.translate(cx, cy);
+  c.scale(w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight || m.width), h / (asc + desc));
+  c.fillText(text, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (asc - desc) / 2);
+  c.restore();
+}
+
+// Positions are fractions of the screen, read off the north screen in 18 frames of the Haifa video
+// (t0017–t0034): digits centred at 18% and 81% across, 21–77% down, 17% wide; crests at 41% and 60%
+// across, 38% down, 23% of the height across; the clock under them at 64%; a line of text along
+// the bottom at 88%.
+function background(c: CanvasRenderingContext2D) {
+  c.fillStyle = '#e1272d';
+  c.fillRect(0, 0, W, H);
+  // faint vertical bands
+  for (let x = 0; x < W; x += 36) {
+    c.fillStyle = (x / 36) % 2 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)';
+    c.fillRect(x, 0, 36, H);
+  }
+  // thin white strokes running down to the right: along the right side and at the bottom left
+  c.strokeStyle = 'rgba(255,255,255,0.45)';
+  c.lineWidth = 4;
+  const strokes: [number, number, number][] = [
+    [868, 0, 175], [915, 0, 150], [960, 0, 95], [935, 215, 105], [968, 300, 70], [0, 320, 160], [0, 410, 120], [40, 505, 80],
+  ];
+  const dx = Math.cos(0.84), dy = Math.sin(0.84);
+  for (const [x, y, len] of strokes) {
     c.beginPath();
     c.moveTo(x, y);
     c.lineTo(x + dx * len, y + dy * len);
@@ -46,46 +74,37 @@ function streaks(c: CanvasRenderingContext2D) {
   }
 }
 
-function crest(c: CanvasRenderingContext2D, x: number, y: number, name: string) {
-  const r = 74;
-  c.strokeStyle = '#fff';
-  c.lineWidth = 9;
+/** A white badge standing in for the club's crest (club marks are not reproduced). */
+function crest(c: CanvasRenderingContext2D, x: number, y: number, initials: string) {
+  const r = 0.115 * H;
+  c.fillStyle = '#fff';
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#e1272d';
+  c.lineWidth = 4;
+  c.beginPath();
+  c.arc(x, y, r * 0.8, 0, Math.PI * 2);
   c.stroke();
-  const words = name.split(' ');
-  const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [name];
-  c.fillStyle = '#fff';
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  let size = 40;
-  c.font = `800 ${size}px ${FONT}`;
-  const widest = Math.max(...lines.map((l) => c.measureText(l).width));
-  if (widest > r * 1.6) size = Math.floor((size * r * 1.6) / widest);
-  c.font = `800 ${size}px ${FONT}`;
-  lines.forEach((l, k) => c.fillText(l, x, y + (k - (lines.length - 1) / 2) * size * 1.05, r * 1.7));
+  if (!initials) return;
+  c.fillStyle = '#e1272d';
+  fit(c, initials, x, y, Math.min(r * 1.15, initials.length * r * 0.32), r * 0.5, `900 ${FONT}`);
 }
 
 function paint(c: CanvasRenderingContext2D, m: ScreenMatch | null) {
-  const g = c.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#e2282e');
-  g.addColorStop(1, '#c81a22');
-  c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
-  streaks(c);
-  const home = SHORT[m?.home ?? HOME] ?? m?.home ?? HOME;
-  const away = m?.away ? (SHORT[m.away] ?? m.away) : GUEST;
+  background(c);
+  const home = INITIALS[m?.home ?? HOME] ?? (m?.home ?? HOME).slice(0, 3);
+  const away = m?.away ? (INITIALS[m.away] ?? m.away.slice(0, 3)) : '';
   c.fillStyle = '#fff';
-  c.textAlign = 'center';
-  c.textBaseline = 'alphabetic';
-  c.font = `900 330px ${FONT}`;
   // away score on the left, home on the right
-  c.fillText('0', 175, 430);
-  c.fillText('0', W - 175, 430);
-  crest(c, 405, 225, away);
-  crest(c, W - 405, 225, home);
-  c.font = `800 92px ${FONT}`;
-  c.fillText('00:00', W / 2, 420);
+  fit(c, '0', 0.18 * W, 0.49 * H, 0.17 * W, 0.56 * H, CONDENSED);
+  fit(c, '0', 0.815 * W, 0.49 * H, 0.17 * W, 0.56 * H, CONDENSED);
+  crest(c, 0.41 * W, 0.38 * H, away);
+  crest(c, 0.6 * W, 0.38 * H, home);
+  c.fillStyle = '#fff';
+  fit(c, '00:00', 0.505 * W, 0.645 * H, 0.28 * W, 0.15 * H, CONDENSED);
+  // the sponsors' line, in generic words
+  fit(c, 'BLOOMFIELD  ·  TEL AVIV–YAFO', 0.5 * W, 0.875 * H, 0.66 * W, 0.065 * H, `800 ${FONT}`);
 }
 
 export function createScoreboard() {

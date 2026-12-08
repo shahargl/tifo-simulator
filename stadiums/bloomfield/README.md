@@ -122,9 +122,10 @@ from every angle the photos cover, but none of them is measured. In order of vis
    colour of every seat can then be read off and stored per seat. This matters for tifo
    work, because the seat colour is the background of every card display.
 6. **Screens.** Two LED screens, about 12 × 6.75 m. They show the match being viewed in the screens'
-   pre-match layout, observed in the Haifa video (t0021): a red field, the score in big white digits
-   with the home side on the right, the crests between them and the clock under the crests. The
-   crests are drawn as rings with the clubs' names, and the sponsor line is left off. The **north** screen's position is
+   pre-match layout, measured in 18 frames of the Haifa video (t0017–t0034): a red field with faint
+   bands and thin white strokes, the score in tall narrow white digits with the home side on the
+   right, the crests between them, the clock under the crests and a sponsor line along the bottom.
+   The crests are white badges with the clubs' initials, and the sponsor line has generic words. The **north** screen's position is
    *measured*: face centre (80.5, 19.4, −44.6), from rays through its corners in a solved video
    frame (tifo 2025-26-r01-baim-litrof, t0182). The south screen is placed by symmetry.
    *Would fix it:* a solved frame that shows the south end; the screen size from the manufacturer or the club.
