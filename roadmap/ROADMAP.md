@@ -104,6 +104,7 @@ existing files keep working.
 
 | Date | Change | PR |
 |---|---|---|
+| 2026-12-08 | `ropes` on an element (measured rigging, drawn as lines) | (local) |
 | 2026-12-08 | `manuela` kind (`slogan`, `with`, `covers`); `TifoBannerMesh.kind` `manuela`; `TifoView.covered()`; seats3d.json `obstacles` gain `kind: "stair"` (with `stand`, a sloping `top`) | (local) |
 | 2026-12-08 | `placement.points`, `region.points` (measured ground places, `TifoGroundPoint`); `placement.row`/`count` optional with points | (local) |
 | 2026-12-08 | `render.smoke: "volume"` on a tifo; `rollMps`, `rollS` on smoke | (local) |

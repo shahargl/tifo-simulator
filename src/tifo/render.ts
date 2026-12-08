@@ -191,6 +191,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   const aoStandIns: [THREE.Mesh, THREE.Material][] = [];
   const moving: { g: THREE.BufferGeometry; a: Float32Array; b: Float32Array; sa: Float32Array; sb: Float32Array; clip: number; from: number; to: number; at: number }[] = [];
   const timed: { mesh: THREE.Mesh; window: ShowWindow }[] = []; // sheets up for part of a show
+  const timedRopes: { obj: THREE.Object3D; window: ShowWindow }[] = [];
   for (const { mesh, texture, target, move, window } of tifo.banners) {
     const g = new THREE.BufferGeometry();
     const n = mesh.positions.length / 3;
@@ -223,6 +224,24 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     aoStandIns.push([b, cloth.ao]);
     group.add(b);
     if (window.from !== undefined || window.to !== undefined) timed.push({ mesh: b, window });
+  }
+
+  // ── rigging: the ropes a sheet hangs from, as measured (element.ropes). The extractor's mesh.ropes
+  // are a rule (sheet top to the rear wall), not seen in footage, so they aren't drawn. ──
+  // Thin lines: a rope is a few millimetres across, under a pixel from any seat, and floodlit it
+  // reads as a fine pale line against the night sky.
+  const ropeMat = new THREE.LineBasicMaterial({ color: '#d9d6cc', transparent: true, opacity: 0.75 });
+  for (const el of tifo.spec.elements) {
+    const segs = (el.ropes ?? []).filter((r) => r.length === 6);
+    if (!segs.length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(segs.flat(), 3));
+    const lines = new THREE.LineSegments(g, ropeMat);
+    lines.name = `tifo-${el.id}-ropes`;
+    lines.frustumCulled = false;
+    lines.userData.cameraSolid = false;
+    group.add(lines);
+    if (el.from !== undefined || el.to !== undefined) timedRopes.push({ obj: lines, window: { from: el.from, to: el.to } });
   }
 
   // ── drapes: plain cloths hung over the front of vomitory portals, below the number plate ──
@@ -371,6 +390,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
         m.g.computeVertexNormals();
       }
       if (show) for (const { mesh, window } of timed) mesh.visible = within(window, showT);
+      if (show) for (const { obj, window } of timedRopes) obj.visible = within(window, showT);
       cloths.forEach((c) => c.setTime(t));
       effects.update(t, showT);
     },
@@ -381,6 +401,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     dispose: () => {
       effects.dispose();
       group.traverse((o) => {
+        if (o instanceof THREE.LineSegments) o.geometry.dispose();
         if (o instanceof THREE.Mesh) {
           o.geometry.dispose();
           (o.material as THREE.Material).dispose();
@@ -389,6 +410,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
         }
       });
       tifo.banners.forEach((b) => b.texture.dispose());
+      ropeMat.dispose();
     },
   };
   return view;

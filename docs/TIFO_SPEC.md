@@ -106,11 +106,18 @@ A display that spills out of its end (2025-26-tfarku-otam) also uses:
 **Manuela.** Ultras call the long slogan banner hung along the front of the stand a *manuela*. A
 choreo is usually a picture and its manuela: the winged-devil tifo's figure stands between באים and
 לטרוף!, and the manuela reads across it. `extract_banner.py` hangs a manuela on the stand's front edge
-rather than in one plane: at each point along it, on the pitch side of whatever is frontmost, the
-supporter fence, the first row of seats, or the walls of the stair down from a raised portal. Its top
+rather than in one plane: on the pitch side of whatever is frontmost, the supporter fence, the first
+row of seats, or the walls of the stair down from a raised portal, pulled taut across (straight in
+front of whatever stands furthest out, never folded back into a recess between). Its top
 edge is held, so the fans behind it are cast as holders. A manuela measured in one plane (`planeD`, or
 `row` in its `analysis.occluders` entry) stays in that plane. Used by 2025-26-r01-baim-litrof,
 2026-27-r09-vs-maccabi-haifa (three in turn, each with its flag display) and 2026-27-r01-vs-beitar.
+
+**Rigging.** `ropes` on any element: the ropes that hold it, measured from footage, as
+`[x0,y0,z0, x1,y1,z1]` segments in the pitch frame. They're drawn as thin lines while the element is
+up. 2025-26-r01-baim-litrof's figure hangs from a cable strung across above the front of the stand,
+with ten lines down to its top edge and two guys at the cable's west end (its `rigging` says how they
+were measured). The extractor's `mesh.ropes` are a rule, not a measurement, and aren't drawn.
 
 Streamers, pyro, smoke and fireworks are placed in stand terms (rows, entrance numbers, blocks), resolved against the
 stadium's seats and vomitories at load time (`src/tifo/effects.ts`), so a new display of these kinds

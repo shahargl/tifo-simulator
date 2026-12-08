@@ -99,10 +99,8 @@ How-tos:
     (youtube-C0AbEZ4okAc); the mesh, fitted to the drone's head-on view, lies closer to the rake. Fit it
     to both views.
   - the crossbar in the devil's lettering: #21
-  - baim-litrof's manuela, west end: from the solved camera t0182, two structures stand in front of the
-    winged devil and the foot of ט/ר: the corner stair of the west stand's vomitory by entrance 30 (stair-vom-8 in
-    seats3d.json obstacles) and a box near portal 42 that isn't a stair. In the footage nothing does. Either the
-    corner geometry is off or the cloth hangs further out there; a second view of the corner would settle it.
+  - baim-litrof's rigging mast: a lattice mast behind the cable in the club's photo. The cable has no peak there,
+    so the mast doesn't carry it, and one view can't place it. Not drawn. A second view would.
 - [ ] **A-T7. `frames.py` misses dissolves.** Three videos so far: backlog #18, #22 and #23.
   Add a slow-change detector that compares frames about a second apart. It saves time on
   every future tifo.

@@ -28,9 +28,10 @@ instead of in one plane: at each point along the stand, on the pitch side of wha
 there, a supporter fence (stadium.json structures.supporterFences, "fenceGapM" in front of its top
 tube, default 0.15), the first row of seats ("inFrontM" in front of it, default 0.45), or the walls
 of a stair down from a raised portal where they rise above the cloth's bottom. Where the
-stand front steps (a fence in front of one block, a raised first row next to it) the cloth runs
-smoothly from one to the other ("edgeSmoothM", default 1.5). Its top edge is held ("heldM", default
-0.3 of cloth): the fans behind it hold it up. "planeD" or "row" still hang it in that plane.
+stand front steps (a fence in front of one block, a raised first row next to it) the cloth is pulled
+taut across: straight in front of whatever stands furthest out, never folded back into a recess.
+Its top edge is held ("heldM", default 0.3 of cloth): the fans behind it hold it up. "planeD" or
+"row" still hang it in that plane.
 
 1. Segmentation (drop banners): GrabCut seeded by "the banner is greyscale, the crowd is red",
    sure-foreground rectangles, and the smooth bare wall as sure background.
@@ -772,7 +773,10 @@ def front_banner(ctx, oc):
     if manuela:
         # twice: the stairs it must clear depend on how low the cloth hangs, found in the first pass
         dfun = front_edge(ctx, oc)
-        dfun = front_edge(ctx, oc, corners(fr, poly, dfun)[1].min())
+        cs, cy = corners(fr, poly, dfun)
+        dfun = front_edge(ctx, oc, cy.min())
+        cs, cy = corners(fr, poly, dfun)
+        dfun = front_edge(ctx, oc, cy.min(), (cs.min(), cs.max()))
     else:
         # a measured plane (triangulated letters, see triangulate.py) beats the row heuristic
         d_plane = oc["planeD"] if "planeD" in oc else np.median(dd) - oc.get("inFrontM", 0.6)
@@ -821,10 +825,12 @@ def corners(fr, poly, dfun):
     return cs, Cy[0] + lam * Dy
 
 
-def front_edge(ctx, oc, bottom=None):
+def front_edge(ctx, oc, bottom=None, span=None):
     """d(s): the pitch side of the frontmost structure of the stand at each s, for a manuela. With
     `bottom` (the cloth's lowest height), also in front of the stairs down from raised portals
-    (seats3d.json obstacles, kind stair) wherever their side walls rise above it."""
+    (seats3d.json obstacles, kind stair) wherever their side walls rise above it. With `span` (the
+    cloth's s range), the cloth is pulled taut across it: the convex minorant of the edge there, a
+    rubber band in front of whatever stands furthest out, not folded back into the recesses between."""
     fr, seats, tifo = ctx["fr"], ctx["seats"], ctx["tifo"]
     stand = tifo["stands"][0]
     P = np.array(seats["position"], float).reshape(-1, 3)
@@ -862,7 +868,25 @@ def front_edge(ctx, oc, bottom=None):
     pad = np.pad(edge, w, mode="edge")
     low = np.array([pad[i:i + 2 * w + 1].min() for i in range(len(edge))])
     sm = smooth1d(low, w)
+    if span is not None:
+        inside = (grid >= span[0] - 0.5) & (grid <= span[1] + 0.5)
+        sm = sm.copy()
+        sm[inside] = convex_minorant(grid[inside], np.minimum(sm[inside], low[inside]))
     return lambda S: np.interp(np.asarray(S, float), grid, sm)
+
+
+def convex_minorant(x, y):
+    """The largest convex function under the points (x sorted): their lower hull, interpolated."""
+    hull = []
+    for i in range(len(x)):
+        while len(hull) >= 2:
+            a, b = hull[-2], hull[-1]
+            if (y[b] - y[a]) * (x[i] - x[a]) >= (y[i] - y[a]) * (x[b] - x[a]):
+                hull.pop()
+            else:
+                break
+        hull.append(i)
+    return np.interp(x, x[hull], y[hull])
 
 
 def main():

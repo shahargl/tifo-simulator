@@ -65,6 +65,9 @@ export interface TifoElement {
   entrances?: string[];
   size?: { widthM?: number; heightM?: number };
   status: 'designed' | 'measured' | 'observed' | 'estimated';
+  /** The rigging that holds it, measured from footage: [x0,y0,z0, x1,y1,z1] per rope, pitch frame
+   * (a cable, the lines hanging from it, its guys). Drawn as thin lines while the element is up. */
+  ropes?: number[][];
   /** manuela: the whole slogan its pieces read together (`text` is this piece's part). */
   slogan?: string;
   /** manuela: the element it goes with, the picture it is the caption of. */
