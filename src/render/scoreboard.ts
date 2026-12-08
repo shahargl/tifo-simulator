@@ -8,7 +8,7 @@
  * initials and the bottom line generic words.
  *
  * Tifos go up before kickoff, so a match shows 0 : 0 and 00:00, which is what the footage shows
- * while they are up. Without a match the home club is shown against a blank badge.
+ * while they are up. Without a match they show the cheer they show between scores.
  */
 import * as THREE from 'three';
 
@@ -34,16 +34,26 @@ const FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
 const CONDENSED = 'Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Narrow", sans-serif';
 
 /** Text stretched to fill a box: centred on (cx, cy), `w` wide and `h` from the top of its ink to the bottom. */
-function fit(c: CanvasRenderingContext2D, text: string, cx: number, cy: number, w: number, h: number, font: string) {
+function fit(c: CanvasRenderingContext2D, text: string, cx: number, cy: number, w: number, h: number, font: string, heavy = 0) {
   c.save();
-  c.font = `200px ${font}`;
+  // the weight, if any, goes before the size ("900 200px …"): canvas ignores a font string otherwise
+  c.font = font.replace(/^((?:\d{3}|bold)\s+)?/, (w) => `${w}200px `);
+  c.direction = /[\u0590-\u05ff]/.test(text) ? 'rtl' : 'ltr';
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
   const m = c.measureText(text);
   const asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
   c.translate(cx, cy);
   c.scale(w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight || m.width), h / (asc + desc));
-  c.fillText(text, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (asc - desc) / 2);
+  const x = (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, y = (asc - desc) / 2;
+  // system Hebrew faces stop at bold: a matching outline thickens the strokes to the screens' block letters
+  if (heavy) {
+    c.strokeStyle = c.fillStyle;
+    c.lineWidth = heavy;
+    c.lineJoin = 'round';
+    c.strokeText(text, x, y);
+  }
+  c.fillText(text, x, y);
   c.restore();
 }
 
@@ -52,7 +62,7 @@ function fit(c: CanvasRenderingContext2D, text: string, cx: number, cy: number, 
 // across, 38% down, 23% of the height across; the clock under them at 64%; a line of text along
 // the bottom at 88%.
 function background(c: CanvasRenderingContext2D) {
-  c.fillStyle = '#e1272d';
+  c.fillStyle = '#d01b23';
   c.fillRect(0, 0, W, H);
   // faint vertical bands
   for (let x = 0; x < W; x += 36) {
@@ -81,20 +91,31 @@ function crest(c: CanvasRenderingContext2D, x: number, y: number, initials: stri
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
   c.fill();
-  c.strokeStyle = '#e1272d';
+  c.strokeStyle = '#d01b23';
   c.lineWidth = 4;
   c.beginPath();
   c.arc(x, y, r * 0.8, 0, Math.PI * 2);
   c.stroke();
   if (!initials) return;
-  c.fillStyle = '#e1272d';
-  fit(c, initials, x, y, Math.min(r * 1.15, initials.length * r * 0.32), r * 0.5, `900 ${FONT}`);
+  c.fillStyle = '#d01b23';
+  fit(c, initials, x, y, Math.min(r * 1.15, initials.length * r * 0.32), r * 0.5, `900 ${FONT}`, 4);
+}
+
+/** Between scores the screens cheer the team on: "יאללה הפועל!" in white on plain red, in two lines
+ * (a club photo of a home match at the line-up, supplied by the owner on 2026-12-08). */
+function cheer(c: CanvasRenderingContext2D) {
+  c.fillStyle = '#d01b23';
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff';
+  fit(c, 'יאללה', 0.5 * W, 0.3 * H, 0.6 * W, 0.28 * H, `900 ${FONT}`, 6);
+  fit(c, 'הפועל!', 0.5 * W, 0.7 * H, 0.72 * W, 0.28 * H, `900 ${FONT}`, 6);
 }
 
 function paint(c: CanvasRenderingContext2D, m: ScreenMatch | null) {
+  if (!m) return cheer(c);
   background(c);
-  const home = INITIALS[m?.home ?? HOME] ?? (m?.home ?? HOME).slice(0, 3);
-  const away = m?.away ? (INITIALS[m.away] ?? m.away.slice(0, 3)) : '';
+  const home = INITIALS[m.home ?? HOME] ?? (m.home ?? HOME).slice(0, 3);
+  const away = m.away ? (INITIALS[m.away] ?? m.away.slice(0, 3)) : '';
   c.fillStyle = '#fff';
   // away score on the left, home on the right
   fit(c, '0', 0.18 * W, 0.49 * H, 0.17 * W, 0.56 * H, CONDENSED);

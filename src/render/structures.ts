@@ -219,7 +219,7 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
     const bottom = sc.at[1] > 0 ? sc.at[1] - sc.height / 2 : top + 3.2;
     const legLen = Math.max(3.6, bottom - top + 0.4);
     const g = new THREE.Group();
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(sc.width + 0.8, sc.height + 0.8, 0.9), white);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(sc.width + 0.3, sc.height + 0.3, 0.9), white); // a thin frame, as in photos
     frame.castShadow = true;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(sc.width, sc.height), new THREE.MeshStandardMaterial({ color: '#050507', emissive: '#ffffff', emissiveIntensity: 0.0, roughness: 0.3 }));
     face.position.z = 0.46;

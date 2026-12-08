@@ -139,7 +139,9 @@ async function main() {
     const m = s.material as THREE.MeshStandardMaterial;
     m.emissiveMap = scoreboard.texture;
     m.color.set('#000');
-    stage.registerEmissive(m, 0.9, 1.4);
+    // an LED screen outshines daylight: under the ACES tone mapping (day exposure 0.9) 0.9 left its
+    // white grey and its red dull
+    stage.registerEmissive(m, 2.2, 1.4);
   }
 
   let tifoView: TifoView | null = null;
