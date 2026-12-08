@@ -14,7 +14,8 @@ import { createDrumline } from './crowd/drumline';
 import { buildSurroundings, createStage, type LightMode, type NavMode } from './render/scene';
 import { buildCameraBounds } from './render/camera-bounds';
 import { buildTifo, loadTifo, type TifoView, type TifoPlayer } from './tifo/render';
-import type { TifoIndexEntry, TifoPose } from './tifo/types';
+import type { TifoIndexEntry, TifoPose, TifoSpec } from './tifo/types';
+import type { EditorSession } from './builder/session';
 import { buildCrowd, type CrowdLayer } from './crowd/layer';
 import { loadWardrobe } from './crowd/baked-wardrobe';
 import { generateCrowd, generateStairCrowd } from './crowd/generate';
@@ -160,6 +161,12 @@ async function main() {
   let photo:PhotoCamera|undefined,photoLoad:Promise<PhotoCamera>|undefined;
   let streamerLoad:AbortController|undefined;
   let selection=0,photoPending=false,currentTifo='';
+  let recipe:TifoSpec | undefined;
+  let editor:EditorSession | undefined, editMode:'paint'|'remix'|undefined, editorRequest=0;
+  const createEntry = document.querySelector<HTMLButtonElement>('#create-tifo')!;
+  const remixEntry = document.querySelector<HTMLButtonElement>('#remix-tifo')!;
+  const portraitEntry = document.querySelector<HTMLButtonElement>('#portrait-builder')!;
+  const editStatus = document.getElementById('builder-status')!;
   let sceneRevision=0;
   const railStudy=document.querySelector<HTMLInputElement>('#rail-study')!;
   const hasStudy=!!spec.structures.standBanners?.some(s=>s.placement==='estimated');
@@ -196,7 +203,8 @@ async function main() {
       stadium: STADIUM, cam: activeCam, tifo: currentTifo, light: lightMode, mode: seatMode, crowd: crowdId,
       pose: custom ? p : undefined,
       time: photo?.active ? photo.time : show ? showAt : snapshot ? lastShowTime : undefined,
-      playing: !!photo?.playing || showRuns, clean, railStudy:railStudy.checked,
+      playing: !!photo?.playing || showRuns, clean, railStudy:railStudy.checked, builder:!!editMode,
+      ...(editMode === 'remix' && show ? {time:Math.round(show.time()*10)/10} : {}),
     });
   }
   function replaceAddress(url: URL) {
@@ -256,11 +264,18 @@ async function main() {
   function refreshCrowd() {
     // Choreographed fans use the native instanced GLB bodies with their exact
     // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
-    foreground.suspend(!!tifoView);
+    foreground.suspend(!!tifoView || editMode==='paint');
     castKey=tifoView?.castKey?.()??'';
-    const roster=tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans;
-    finalCast=roster;
-    const percussion=drums?.setRoster(roster,crowdId==='hapoel-home');
+    // Reserve standing bodies once when opening an original Gate 4–5 design. Painting
+    // changes hand props, not the instance roster, even on normally unoccupied tickets.
+    const roster=editMode==='paint' ? baseFans.map(f=>store.stand[f.seat]==='north'
+      ? {...f,present:true,stance:'stand' as const} : f) :
+      tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans;
+    // updateFans replaces entries of the layer's roster in place. Keep unpainted
+    // references separately so Undo / Erase actually remove a prop in the stadium.
+    finalCast=editMode==='paint'?roster.slice():roster;
+    const originalField=recipe?.elements.length && recipe.elements.every(e=>e.status==='designed' && (e.kind==='cards'||e.kind==='handFlags'));
+    const percussion=drums?.setRoster(roster,crowdId==='hapoel-home' && editMode!=='paint' && !originalField);
     percussionSeats=percussion?.claimed??new Set();
     // Historical casting is keyed to actual tickets. Keep stair spectators in the same scene
     // but out of its flag/sheet assignments and the photographer's reserved foreground.
@@ -359,6 +374,8 @@ async function main() {
     return { id: 'video', label: 'Video camera', pos, target: tgt, fov: sol.vfovDeg };
   };
   async function applyTifo(id: string, fillEmpty = true) {
+    closeEditor(false);
+    recipe=undefined; remixEntry.hidden=true;
     const request=++tifoRequest;
     sceneRevision++;
     streamerLoad?.abort();streamerLoad=undefined;
@@ -410,6 +427,9 @@ async function main() {
       if(!t)return;
       if(request!==tifoRequest){for(const b of t.banners)b.texture.dispose();return;}
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
+      recipe=t.spec;
+      remixEntry.hidden=false;
+      remixEntry.textContent=t.spec.elements.some(e=>e.moveTo)?'Remix this tifo':'Explore this recipe';
       podiums.banners.setAbsent(t.spec.absentStandCloths);
       tifoView.setNight(lightMode === 'night');
       scene.add(tifoView.group);
@@ -580,6 +600,79 @@ async function main() {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const insp = document.getElementById('inspector')!;
+  function closeEditor(restore = true) {
+    editorRequest++;
+    const was=editMode, session=editor;
+    editor=undefined;
+    if (!was) return;
+    session?.dispose();
+    editMode=undefined; delete document.body.dataset.builder;
+    if (was==='paint' && restore) refreshCrowd();
+    if (restore) {
+      replaceAddress(sharedURL(false,false));
+      (was==='remix' ? remixEntry : createEntry).focus({preventScroll:true});
+    }
+  }
+  async function openEditor(mode:'paint'|'remix', fromLink=false) {
+    if(editMode || (mode==='remix' && (!recipe || !tifoView))) return;
+    editStatus.textContent='';
+    if(mode==='paint' && currentTifo) await applyTifo('');
+    const request=++editorRequest;
+    const stale=()=>request!==editorRequest;
+    try {
+      if(mode==='paint' && !baseFans.length && spec.crowds?.length) await applyCrowd(spec.crowds[0].id);
+      if(stale())return;
+      fly=null; autoPlay=undefined; tifoView?.player?.pause();
+      const activeView=tifoView, source=recipe;
+      if(mode==='remix' && activeView && source) {
+        const {remixSession}=await import('./builder/session');
+        if(stale())return;
+        editMode=mode;
+        editor=remixSession(currentTifo,source,activeView,()=>closeEditor());
+      } else if(mode==='paint') {
+        const {mountPaint}=await import('./builder/paint');
+        if(stale())return;
+        editMode=mode;
+        refreshCrowd();
+        const draftCamera:CameraPreset={...CAMERAS.find(p=>p.id==='pitch')!,pos:[-12,9,0],target:[68,8,0],fov:36};
+        if(!fromLink || (!initial.pose && initial.cam==='pitch')) {
+          flyTo(draftCamera,true);presetOrbit=undefined;
+        }
+        let lastOrbit:ReturnType<typeof orbit>|undefined, lastCamera=activeCam;
+        editor=mountPaint({store, close:()=>closeEditor(), preview:opposite=>{
+          if(opposite) {
+            if(!lastOrbit){lastOrbit=orbit(); lastCamera=activeCam;}
+            flyTo(CAMERAS.find(p=>p.id==='south')!,true);
+          } else if(lastOrbit) {
+            const [x,y,z,tx,ty,tz,fov]=lastOrbit;
+            flyTo({id:lastCamera,label:'Editing view',pos:[x,y,z],target:[tx,ty,tz],fov,nav:'interior'},true);
+            lastOrbit=undefined; presetOrbit=undefined;
+          }
+        }, repaint:changes=>{
+          const batch=new Map<number,Fan>();
+          for(const [i,role] of changes) {
+            const base=finalCast[i];
+            if(!base)continue;
+            batch.set(i,role ? {...base,prop:role.kind,propColor:role.color,flagAsset:undefined,
+              pose:role.kind,motion:role.kind==='flag'?'wave':'hold'} : base);
+          }
+          if(batch.size)crowd.updateFans(batch);
+        }});
+      }
+      if(!editor)return;
+      document.body.dataset.builder=mode;
+      insp.hidden=true;
+      replaceAddress(sharedURL(false,false));
+    } catch(error) {
+      if(stale())return;
+      closeEditor();
+      editStatus.textContent='The builder could not open. Select it to try again.';
+      console.error('Opening tifo builder:',error);
+    }
+  }
+  createEntry.onclick=()=>void openEditor('paint');
+  remixEntry.onclick=()=>void openEditor('remix');
+  portraitEntry.onclick=()=>void openEditor(recipe?'remix':'paint');
   let down: [number, number] | null = null;
   canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
   canvas.addEventListener('pointerup', (e) => {
@@ -589,8 +682,10 @@ async function main() {
     else {
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
       ray.setFromCamera(ndc, camera);
+      if(editor?.pickPart){editor.pickPart(ray);return;}
       i=ray.intersectObject(seats.pick, false)[0]?.instanceId;
     }
+    if(editor){if(i!==undefined)editor.selectSeat?.(i);return;}
     if (i === undefined) {
       insp.hidden = true;
       return;
@@ -655,6 +750,11 @@ async function main() {
   }
   const panel=document.getElementById('panel')!;
   panel.hidden=false;
+  portraitEntry.disabled=false;
+  if(initial.builder){
+    if(!initial.tifo || recipe) await openEditor(initial.tifo?'remix':'paint',true);
+    else editStatus.textContent='This display has no editable recipe. Choose a tifo or create a new design.';
+  }
   dialReady=true;
   if(cleanView){
     panel.remove();
@@ -734,7 +834,7 @@ async function main() {
       // let the loading screen fade and the display be seen at rest before it plays
       const p = autoPlay;
       autoPlay = undefined;
-      if (p) setTimeout(() => { if (tifoView?.player === p && !p.playing()) p.play(); }, 1500);
+      if (p) setTimeout(() => { if (!editMode && tifoView?.player === p && !p.playing()) p.play(); }, 1500);
       (window as unknown as { __ready: boolean }).__ready = true;
     }
   });

@@ -27,7 +27,10 @@ const groups: Group[] = [
     id: 'tifo',
     label: 'Tifo',
     empty: 'None',
-    picks: () => $$('#tifos button').map(titled),
+    picks: () => [
+      ...$$('#tifos button').map(titled),
+      ...$$('.builder-entry button:not([hidden])').map(plain),
+    ],
   },
   {
     id: 'view',

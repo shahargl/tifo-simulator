@@ -11,6 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:builder": "node --import tsx --test src/builder/*.test.ts src/crowd/layer.test.mjs scripts/view-link.test.ts",
+    "check:builder:browser": "node --test src/builder/paint-ui.test.mjs && node scripts/check-native-builder.mjs",
     "test:wear": "node --import tsx --test src/crowd/supporter-shirts.test.mjs src/crowd/accessories.test.ts src/crowd/visible-cells.test.ts src/crowd/capo-terrace.test.ts src/crowd/drumline.test.ts src/crowd/stair-crowd.test.ts src/geometry/stair-marks.test.ts",
     "check:wear:browser": "node scripts/check-supporter-wear.mjs && node scripts/check-visible-feet.mjs",
     "spec:check": "tsx scripts/check-spec.ts",

@@ -137,6 +137,14 @@ export function seatId(store: SeatStore, i: number): string {
   return `${store.sections[store.section[i]].name}-${store.row[i]}-${store.seat[i]}`;
 }
 
+/** Design-address fallback for colliding ticket labels; coordinates are surveyed centimetres.
+ * Historical replays deliberately keep using seatId() and its original lookup semantics. */
+export function physicalKey(s: SeatStore, i: number): string {
+  const section = s.sections[s.section[i]];
+  return JSON.stringify([section.gate, section.name, s.row[i], s.seat[i],
+    Math.round(100 * s.position[i * 3]), Math.round(100 * s.position[i * 3 + 2])]);
+}
+
 /** Deterministic 32-bit hash → [0,1). Stable seat colours across reloads. */
 export function hash01(str: string, seed: number): number {
   let h = 2166136261 ^ seed;

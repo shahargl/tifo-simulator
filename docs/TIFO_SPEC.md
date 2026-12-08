@@ -120,6 +120,19 @@ Keys are seat ids as `seatId()` prints them (`<block>-<row>-<seat>`), so a map s
 of the seat plan. Seats with no entry show the fallback. A hand-made design (for a tifo that has not
 happened yet) is the same file without `source`.
 
+The native builder exports `original-gate-45/tifo.json`, one `design/seats-*.json` for each
+used material, and `design/cues.json` with the two human-readable distribution signals.
+Unzip the directory into `tifos/` and open **Original Gate 4–5 design** in the replay picker.
+Flags and cards can coexist: the first active map **per material** wins (`from` inclusive,
+`to` exclusive). A sheet holder takes precedence over either hand prop; if two maps name
+the same ticket, a flag takes precedence over a card. The paint tool stores only one role per seat.
+
+For the 22 colliding printed labels in Bloomfield, a `status: "designed"` map may instead
+use a JSON-stringified `[gate, block, row, seat, xCm, zCm]` key (`physicalKey()` in
+`src/geometry/seatplan.ts`). These distinguish surveyed chairs even after reordering;
+if their survey coordinates change, they need remapping. Historical maps retain their
+original label lookup, including its last-match rule. This is not a permanent vendor seat ID.
+
 ### design/&lt;element&gt;.mesh.json
 
 Written by `extract_banner.py`, for drop and front banners alike:

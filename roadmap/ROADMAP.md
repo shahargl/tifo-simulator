@@ -104,6 +104,7 @@ existing files keep working.
 
 | Date | Change | PR |
 |---|---|---|
+| 2026-12-08 | Designed seat maps can address two surveyed chairs with the same ticket label; each material has its own active map. No change to historical labels or manifest fields. [Contract](../docs/TIFO_SPEC.md#designseatsjson) | [Native builder](https://github.com/shahargl/tifo-simulator/pull/4) |
 | 2026-12-08 | `placement.points`, `region.points` (measured ground places, `TifoGroundPoint`); `placement.row`/`count` optional with points | (local) |
 | 2026-12-08 | `render.smoke: "volume"` on a tifo; `rollMps`, `rollS` on smoke | (local) |
 | 2026-12-07 | `fireworks` kind; `stand`, `placement.blocks/forwardM/sizeM`, `region.blocks/ground`, `hug`, `scale` on pyro and smoke | 3faf520 |

@@ -39,3 +39,19 @@ test('the panoramic lens and selected display round-trip independently, includin
     assert.deepEqual(readView(viewURL(origin,state)),state);
   }
 });
+
+test('opening a builder source pauses at the requested frame and retains the actual camera',()=>{
+  const state=parse('/s/bloomfield/build/2026-27-r01-vs-beitar__devil?cam=south&t=40&pose=-72,15,0,66,8,1,39&light=night&ui=0&play=1');
+  assert.equal(state.builder,true);assert.equal(state.cam,'south');assert.equal(state.time,40);
+  assert.equal(state.playing,false);assert.equal(state.clean,false);
+  assert.deepEqual(readView(viewURL(origin,state)),state);
+  assert.equal(parse('/s/bloomfield/build/source').cam,'video');
+});
+
+test('a blank builder route cannot accidentally load an old tifo or restore spectator UI',()=>{
+  const blank=parse('/s/bloomfield/build/?tifo=cup-final');
+  assert.equal(blank.builder,true);assert.equal(blank.tifo,'');assert.equal(blank.cam,'pitch');
+  assert.equal(viewURL(origin,blank).pathname,'/s/bloomfield/build');
+  assert.deepEqual(readView(viewURL(origin,{...blank,cam:'south'})),{...blank,cam:'south'});
+  assert.equal(parse('/s/bloomfield/views/pitch').builder,undefined);
+});
