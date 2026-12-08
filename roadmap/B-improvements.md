@@ -109,12 +109,82 @@ one to do.
   luminous; ours look like cotton (backlog #28). Light each puff by its distance to the
   burning flares, and keep the smoke's own colour: lighting it with white flares must not
   turn pink smoke white.
-- [ ] **B-L2. Better flares:**
-  - an HDR core that blooms
-  - a flicker matched to the footage's frame-to-frame brightness
-  - sparks and dripping slag
-  - a short smoke trail per flare
-  - light on the hands, faces and seats nearby
+- [ ] **B-L2. People holding flares.** Today a flare is a glow 2 m above a seat
+  (`buildPyro` in `effects.ts`). Nobody holds it, the fan in that seat doesn't react, and
+  its light is at most 4 point lights per element, each standing in for a group. In
+  footage, the flare is in a hand: an arm raised high, a white-hot head, smoke pouring from
+  the tip, and the holder lit red from above, or seen as a silhouette against the glowing
+  smoke.
+
+  **The approach:** the flare is a crowd prop, and everything else hangs off the hand.
+  Do these in order:
+
+  1. **B-L2.1 Holders.** Add `flare` to `PROPS` and poses for it to `POSES` in
+     `src/crowd/layer.ts`:
+     - `flareUp`: arm straight up
+     - `flareForward`: arm out toward the pitch
+     - `flareWave`: the flare swung overhead
+
+     The free hand gets its own gesture, such as a fist or pointing.
+
+     `buildTifo().casting()` turns each seat a `pyro` element picked into a standing
+     holder, with the flare in hand from `from` to `to`. This is the same path flag holders
+     take, so a holder adds no draw calls: the stick is one more instanced prop.
+
+     The data stays as it is: `placement` still chooses the seats. An optional
+     `placement.pose` defaults to `flareUp`, and the five tifos keep their timing.
+     Thrown flares (`forwardM`) keep no holder.
+  2. **B-L2.2 One source of truth for the hand.** The arm is posed in the vertex shader,
+     but the glow, light, sparks and smoke are placed on the CPU.
+     - Port the shader's arm pose to TypeScript, as `handAt(fan, t)` (position and
+       direction).
+     - Test it against the GPU: render a marker at the TS position over a close-up of
+       several holders, at several times and motions. They must agree to a few pixels.
+     - The effects then follow the hand every frame. A waved flare drags its glow, light
+       and smoke with it.
+
+     B-H5 (cards and scarves in the hands) uses the same function.
+  3. **B-L2.3 The flare itself**, matched to footage:
+     - an HDR white core far above 1.0, so the bloom blows it out as a camera does
+     - a pink-red flame lobe around it
+     - a flicker at 8–15 Hz from noise seeded per flare
+     - sparks and slag falling from the head, as GPU particles
+     - smoke emitted from the tip into the smoke system, so the plume follows the hand
+     - a halo that grows with the smoke around it, since glare spreads in smoke
+     - the dark stick in the fist, visible close up
+
+     Note that 60 s is a common burn time for stadium flares, but it varies by product.
+     Mark burn times as estimates unless measured from footage.
+  4. **B-L2.4 Light from every flare, at a fixed cost.** Point lights don't scale: three.js
+     compiles a shader variant per light count, and lit materials pay per light. A stand
+     full of flares (the Haifa tifo's third display) needs hundreds.
+
+     Instead, keep a coarse 3D light grid over the stand (a `Data3DTexture`, about 1 m
+     cells). Every frame, each burning flare splats its colour and intensity into the
+     grid with a falloff. Fans, seats, banners and smoke sample it once per vertex or
+     fragment.
+
+     This one structure also does B-L1 (smoke lit from inside) and B-L4 (a flare glowing
+     through a sheet). It's why a fan between the camera and lit smoke turns into a
+     silhouette, as the reference photos show.
+  5. **B-L2.5 Holders up close.** The 80 detailed bodies grip the stick with articulated
+     hands, and their faces and arms are lit from the flare above. Holders often wear
+     balaclavas or scarves over the face, or no shirt; the bare-torso costume already
+     exists. Add a balaclava to the accessories, as a choice per tifo.
+  6. **B-L2.6 Holders off the seats.** Some holders stand on the front fence or the stairs.
+     Add a `placement.on: "fence"` that uses the fence and stair positions
+     (`supporterFences`, `stairCrowd`), not seats.
+
+  **Done when:**
+  - The Haifa tifo's flare display and the tfarku-otam white flares are compared side by
+    side with their footage, from the solved video cameras, and from a seat within 10 m of
+    a holder.
+  - A stand of 200 burning flares costs less than 2 ms per frame over the same stand
+    unlit (B-P1).
+  - The builder (C-2.3) offers holders and poses as plain choices.
+
+  For references, use frames from the tifos' own footage. Third-party photos, such as
+  watermarked agency images, may be looked at, but are never committed.
 - [ ] **B-L3. Smoke that looks like smoke:**
   - flipbook textures, or noise-shaded volumes, so puffs aren't round blobs
   - soft depth fade where smoke meets seats and people
