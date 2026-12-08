@@ -47,11 +47,11 @@ The build writes an HTML page for each listed tifo route under `/s/<stadium>/tif
 
 GitHub Pages serves the same static HTML for every query string on a route. The card therefore shows the tifo's artwork, not a render of the selected camera, pose, light, crowd, playback time or play state. A link with those selections opens the selected view in the app, but its social preview cannot show that exact view on this hosting setup. The Pages site is deployed only from `main`, so a new preview URL cannot be demonstrated on the live domain before merge; the pull request workflow checks the generated HTML and image paths, but cannot provide a publicly crawlable Pages preview link.
 
-To verify a live preview before merging, fork this repository under your GitHub account with the name `tifo-simulator`. If the `preview-str-6` branch is not already in the fork, copy the open PR branch into it from a local checkout:
+To verify a live preview before merging, fork this repository under your GitHub account with the name `tifo-simulator`. From a local checkout, copy the latest open PR head into the fork's `preview-str-6` branch, even if an earlier version of that branch is already there:
 
 ```bash
-git fetch https://github.com/shahargl/tifo-simulator.git refs/heads/feat/str-6-og-previews:refs/heads/preview-str-6
-git push https://github.com/<YOUR_GITHUB_USERNAME>/tifo-simulator.git preview-str-6
+git fetch https://github.com/shahargl/tifo-simulator.git feat/str-6-og-previews
+git push https://github.com/<YOUR_GITHUB_USERNAME>/tifo-simulator.git FETCH_HEAD:preview-str-6
 ```
 
 In the fork's **Actions** tab, enable workflows if GitHub shows an enablement prompt. The **Deploy to GitHub Pages** workflow must then appear from the fork's default `main` branch, which declares `workflow_dispatch`. Confirm **Settings → Pages → Build and deployment → Source** is **GitHub Actions**. Open **Actions → Deploy to GitHub Pages → Run workflow**, select `preview-str-6`, and run it. The build takes the host and base path reported by `actions/configure-pages`, so it works with a fork's project path or an existing account-level Pages domain. It removes the production `CNAME` from the fork artifact and does not change the production deployment. Use the actual Pages URL shown in the fork after deployment.
