@@ -595,14 +595,13 @@
             "radius": 10
           },
           "height": {
-            "north": 30,
-            "east": 30,
-            "south": 30,
-            "west": 30
+            "north": 29.2,
+            "east": 29.2,
+            "south": 29.2,
+            "west": 29.2
           },
           "arch": {
-            "west": 13,
-            "east": 6
+            "west": 7.8
           }
         },
         {
@@ -612,14 +611,28 @@
             "radius": 18
           },
           "height": {
-            "north": 29,
-            "east": 29,
-            "south": 29,
-            "west": 29
+            "north": 32,
+            "east": 32,
+            "south": 32,
+            "west": 32
           },
           "arch": {
-            "west": 13,
-            "east": 6
+            "west": 7
+          }
+        },
+        {
+          "outline": true,
+          "inset": {
+            "north": 12,
+            "east": 12,
+            "south": 12,
+            "west": 30
+          },
+          "height": {
+            "north": 32,
+            "east": 32.5,
+            "south": 32,
+            "west": 39.5
           }
         },
         {
@@ -631,10 +644,10 @@
             "west": 18
           },
           "height": {
-            "north": 25,
-            "east": 25,
-            "south": 25,
-            "west": 30
+            "north": 28.5,
+            "east": 28.5,
+            "south": 28.5,
+            "west": 32
           }
         },
         {
@@ -668,18 +681,20 @@
         }
       ],
       "translucentTo": 1,
-      "edgeDepth": 2.5,
+      "edgeDepth": 3,
       "underside": {
         "behindLastRow": 1.0,
-        "clearance": 3.5
+        "clearance": 5.5
       },
       "trusses": {
-        "spacing": 10,
-        "depth": 2.6
+        "spacing": 16,
+        "depth": 3.2,
+        "rings": 2
       },
       "catwalk": {
         "loop": 1,
-        "lights": 200
+        "lights": 200,
+        "depth": 2.4
       },
       "belly": {
         "soffit": {
@@ -695,12 +710,61 @@
         "count": 31,
         "trunk": 2.5,
         "spread": 9,
-        "diameter": 1.1
+        "diameter": 1.1,
+        "sides": [
+          "north",
+          "east",
+          "south"
+        ]
       },
       "shingles": {
         "width": 2.4,
         "height": 1.0
       },
+      "wallSigns": [
+        {
+          "lines": [
+            {
+              "text": "אצטדיון סמי עופר",
+              "height": 1.05
+            },
+            {
+              "text": "SAMMY OFER STADIUM",
+              "height": 0.85
+            }
+          ],
+          "gap": 0.4,
+          "bearing": 90,
+          "y": 22.6,
+          "color": "#f4f6fa",
+          "panel": {
+            "color": "#1d2f5c",
+            "width": 11,
+            "height": 3
+          }
+        },
+        {
+          "lines": [
+            {
+              "text": "אצטדיון סמי עופר",
+              "height": 1.05
+            },
+            {
+              "text": "SAMMY OFER STADIUM",
+              "height": 0.85
+            }
+          ],
+          "gap": 0.4,
+          "bearing": 270,
+          "y": 25.3,
+          "color": "#f4f6fa",
+          "panel": {
+            "color": "#1d2f5c",
+            "width": 11,
+            "height": 3
+          }
+        }
+      ],
       "signs": [
         {
           "lines": [
@@ -733,9 +797,10 @@
       },
       "colors": {
         "cladding": "#c6a35e",
-        "underside": "#dcdad4",
+        "underside": "#646b72",
         "translucent": "#eef2f1",
-        "trusses": "#e6e4de"
+        "translucentTop": "#9da3a5",
+        "trusses": "#c4c6c6"
       }
     },
     "plinth": {
@@ -1052,6 +1117,12 @@
         "retrieved": "2026-12-08"
       },
       {
+        "id": "maccabi-news-26248",
+        "title": "Maccabi Haifa — news 26248: the bowl at night from the north-west corner (roof edge, lamp band, south-east screen)",
+        "url": "https://www.mhaifafc.com/news/26248",
+        "retrieved": "2026-12-08"
+      },
+      {
         "id": "youtube-still",
         "title": "YouTube video still — bowl and roof lamps at night",
         "url": "https://i.ytimg.com/vi/Nz3VRq1vrmI/maxresdefault.jpg",
@@ -1077,10 +1148,41 @@
       },
       {
         "file": "SammyOferSTD.jpg",
-        "shows": "Inner roof edge rising from the north end to mid-west; tier wall with vomitories between the lower and upper tiers",
+        "shows": "Inner roof edge level along the south end, arching up over the west stand (seen from the north-east corner); tier wall with vomitories between the lower and upper tiers",
         "date": "2014-06-27",
         "license": "CC BY-SA 4.0",
         "url": "https://commons.wikimedia.org/wiki/File:SammyOferSTD.jpg"
+      },
+      {
+        "file": "SammyOfer21.JPG",
+        "shows": "East stand and roof from the west upper tier: level inner edge, translucent band seen from above, lamp girder, underside, the name panel on the east rear wall",
+        "viewpoint": "west upper tier, south of halfway (camera solved from the pitch markings, 2.2 px RMS)",
+        "date": "2015-08-20",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOfer21.JPG"
+      },
+      {
+        "file": "SammyOfer19.JPG",
+        "shows": "West roof from pitch level: wide ribbed translucent band, lamp girder, grid of radial and ring trusses, the name on the west rear wall",
+        "viewpoint": "pitch, north-west",
+        "date": "2015-08-20",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOfer19.JPG"
+      },
+      {
+        "file": "SammyOfer2.JPG",
+        "shows": "West roof underside: radial trusses deepening to the rear wall",
+        "date": "2015-08-20",
+        "license": "CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:SammyOfer2.JPG"
+      },
+      {
+        "file": "WikiAir_IL-13-02_172.JPG",
+        "shows": "Roof from the air during construction: opening, grey translucent band seen from above",
+        "viewpoint": "aerial, from the south-west",
+        "date": "2013-06-14",
+        "license": "CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:WikiAir_IL-13-02_172.JPG"
       },
       {
         "file": "SammyOfer6.JPG",
@@ -1273,14 +1375,28 @@
         "srtm",
         "hewiki"
       ],
-      "note": "Opening ≈121×83 m and translucent band ≈11 m measured off satellite; heights from SRTM ground + pitch 8.5 m below the concourse, roof max ≈53 m (west) / 46 m (east) above sea level, edge profile from photos. Roof covers ≈27,000 m² (hewiki)"
+      "note": "Opening ≈121×83 m and translucent band ≈11 m measured off satellite. Heights above the pitch measured from the solved SammyOfer21.JPG camera: on the north, east and south the inner edge is level at ≈29 m and the band rises to the lamp girder at ≈32 m (girder ≈26.7–29 m), the underside meets the rear wall ≈5.5 m above the last row, and the east crest is ≈32.5 m. That puts the pitch ≈13.5 m above sea level, so the published maxima (≈53 m west, ≈46 m east above sea level) give crests of ≈39.5 m and ≈32.5 m. The west arch (edge ≈37 m mid-west) is read off SammyOferSTD.jpg with its perspective allowed for. Roof covers ≈27,000 m² (hewiki)"
+    },
+    "/envelope/roof/trusses": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Radial trusses ≈16 m apart (their legs on the east rear wall, measured from the solved SammyOfer21.JPG camera), deepest at the wall (SammyOfer2.JPG); two ring trusses between the girder and the wall (SammyOfer19.JPG)"
+    },
+    "/envelope/roof/colors": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "Underside mid-grey and trusses pale grey as they read in the roof's shadow; the band bright from below and grey from above (WikiAir_IL-13-02_172.JPG, Sammy_Ofer_Stadium_air.jpg)"
     },
     "/envelope/roof/catwalk": {
       "status": "verified",
       "sources": [
         "hewiki"
       ],
-      "note": "≈200 floodlights on a catwalk of ≈400 m; placed at the inner edge of the opaque roof (≈465 m round), as in photos"
+      "note": "≈200 floodlights on a catwalk of ≈400 m; placed at the inner edge of the opaque roof (≈465 m round), as in photos. A lattice girder ≈2.4 m deep with the lamps on its top chord, measured from the solved SammyOfer21.JPG camera"
     },
     "/envelope/roof/belly": {
       "status": "estimated",
@@ -1306,6 +1422,14 @@
       ],
       "note": "Diamond lattice of gold aluminium shingles; tile size read off photos"
     },
+    "/envelope/roof/wallSigns": {
+      "status": "measured",
+      "sources": [
+        "photos",
+        "hkn"
+      ],
+      "note": "East panel (11 x 3 m, centre 22.6 m, on the halfway line) measured from the solved SammyOfer21.JPG camera; the west one is seen in SammyOfer19.JPG and the Haifa News night photo and is centred by symmetry, 2.7 m higher with the west stand's last row"
+    },
     "/envelope/roof/signs": {
       "status": "estimated",
       "sources": [
@@ -1327,7 +1451,8 @@
         "radio-haifa",
         "maccabi-stadium",
         "hkn",
-        "youtube-still"
+        "youtube-still",
+        "maccabi-news-26248"
       ],
       "note": "At night the facade is uplit gold, the roof top stays dark and the bowl shows a ring of lamps under the inner edge; colours read off photos"
     },

@@ -261,27 +261,36 @@ export interface RoofSpec {
   edgeDepth: number;
   /** Underside: from the fascia back to a rear wall this far behind the last row, `clearance` above it. */
   underside: { behindLastRow: number; clearance: number };
-  /** Radial trusses under the roof, from the inner edge back to the rear wall. */
-  trusses: { spacing: number; depth: number };
-  /** Floodlights on the catwalk that runs round loops[catwalk.loop]. */
-  catwalk: { loop: number; lights: number };
+  /** Radial trusses under the roof, from the inner edge back to the rear wall, deepest at the wall; `rings` lattice trusses run round between the catwalk and the wall. */
+  trusses: { spacing: number; depth: number; rings?: number };
+  /**
+   * Floodlights on the catwalk that runs round loops[catwalk.loop]. With `depth`, the catwalk is a
+   * lattice girder that deep, its lamps along the top chord; without, a walkway and rail.
+   */
+  catwalk: { loop: number; lights: number; depth?: number };
   /**
    * Below the last loop the shell curls back under itself: a rounded belly `tuck` metres in and
    * down to `soffit`, over a glazed concourse `glazingSetback` further in, standing on the plinth.
    * Without it the facade drops straight from the last loop to the ground.
    */
   belly?: { soffit: Record<StandSide, number>; tuck: number; glazingSetback: number };
-  /** Columns under the belly, evenly spaced round the facade, each a trunk that forks into a V. */
-  columns?: { count: number; trunk: number; spread: number; diameter: number };
+  /**
+   * Columns under the belly, evenly spaced round the facade (or along the `sides` named), each a
+   * trunk that forks into a V.
+   */
+  columns?: { count: number; trunk: number; spread: number; diameter: number; sides?: StandSide[] };
   /** Diamond shingles of the cladding, metres across and up the surface. */
   shingles?: { width: number; height: number };
   /** Lettering on the shell, centred on the ray at `bearing` (degrees from +X toward +Z) at height `y`. */
   signs?: { lines: { text: string; height: number }[]; gap: number; bearing: number; y: number; color: string }[];
+  /** Lettering on a panel on the rear wall above the last row, facing the bowl, on the ray at `bearing`. */
+  wallSigns?: { lines: { text: string; height: number }[]; gap: number; bearing: number; y: number; color: string; panel: { color: string; width: number; height: number } }[];
   /** Glazed slits in the shell, round from one bearing to the other at height `y`. */
   ribbons?: { from: number; to: number; y: number; height: number }[];
   /** Lit at night (and the facade, less, at golden hour): the facade uplight and the underside wash. */
   lighting?: { facade: string; underside?: string };
-  colors: { cladding: string; underside: string; translucent: string; trusses: string };
+  /** `translucent` is the band lit through from below; `translucentTop` how it looks from above (default the same). */
+  colors: { cladding: string; underside: string; translucent: string; translucentTop?: string; trusses: string };
 }
 
 /** A raised deck round the stadium, walled where the plaza lies below it, banked where the ground meets it. */

@@ -297,8 +297,13 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
   };
 
   const profile = base.map(({ rs, top: loft, rBack }, k) => {
+    // rise from the crest, not the inner edge, so the lift thickens the shell over the rear wall
+    // without raising the skyline seen from the stands
+    let crest = T;
+    for (let i = T + 1; i < L && rs[i] < rBack; i++) if (loops[i].h[k] > loops[crest].h[k]) crest = i;
+    const r0 = rs[crest];
     const top = (r: number) =>
-      loft(r) + lift[k] * (r <= rBack ? ease((r - rs[T]) / (rBack - rs[T])) : 1 - ease((r - rBack) / (rs[L - 1] - rBack)));
+      loft(r) + lift[k] * (r <= rBack ? ease((r - r0) / (rBack - r0)) : 1 - ease((r - rBack) / (rs[L - 1] - rBack)));
     const yBack = Math.min(backY[k] + R.underside.clearance, top(rBack) - 1);
     const yFascia = top(rs[T]) - R.edgeDepth;
     const under = (r: number) => {
@@ -387,12 +392,16 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
   };
 
   if (T > 0) {
-    const band = add(canopy, ringGrid(8, (k, j) => {
+    const bandGeometry = ringGrid(8, (k, j) => {
       const p = profile[k];
       const r = lerp(p.rs[0], p.rs[T], j, 8);
       return [r, p.top(r)];
-    }), new THREE.MeshStandardMaterial({ color: R.colors.translucent, roughness: 0.35, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
-    band.castShadow = false;
+    });
+    const sheet = (side: THREE.Side, color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.35, transparent: true, opacity: 0.85, side, depthWrite: false, emissive: color, emissiveIntensity: 0 });
+    const below = sheet(THREE.BackSide, R.colors.translucent);
+    // daylight through the polycarbonate: bright from below even in the roof's own shadow
+    emissives.push({ material: below, day: 0.55, night: 0.12, golden: 0.3 });
+    for (const m of [sheet(THREE.FrontSide, R.colors.translucentTop ?? R.colors.translucent), below]) add(canopy, bandGeometry, m).castShadow = false;
     add(canopy, ringGrid(2, (k, j) => [profile[k].rs[0], profile[k].top(profile[k].rs[0]) - 0.5 * j]), cladding);
   }
   add(canopy, ringGrid(28, (k, j) => {
@@ -400,7 +409,6 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
     const r = lerp(p.rs[T], p.rBack, j, 28);
     return [r, p.top(r)];
   }, (k, j) => facadeShingle(k, lerp(profile[k].rs[T], profile[k].rBack, j, 28)), perimeter), cladding);
-  add(canopy, ringGrid(2, (k, j) => [profile[k].rs[T], profile[k].top(profile[k].rs[T]) - R.edgeDepth * j]), cladding);
   const underside = new THREE.MeshStandardMaterial({ color: R.colors.underside, roughness: 0.8, side: THREE.DoubleSide, emissive: R.lighting?.underside ?? '#000000', emissiveIntensity: 0 });
   if (R.lighting?.underside) {
     // a dark panel under coloured uplights, not a pale one in the bowl's bounce
@@ -412,6 +420,7 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
     const r = lerp(p.rs[T], p.rBack, j, 20);
     return [r, p.under(r)];
   }), underside);
+  add(canopy, ringGrid(2, (k, j) => [profile[k].rs[T], profile[k].top(profile[k].rs[T]) - R.edgeDepth * j]), underside);
   group.add(canopy);
 
   // Outside the rear wall: the shell down to the facade, the wall itself and the glazed ground
@@ -464,8 +473,36 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
     if (R.columns) {
       const Cn = R.columns;
       const legs = new Members();
+      // the stretches of girth along the chosen sides, laid end to end
+      const xs = spec.envelope.outline.map((p) => p[0]);
+      const zs = spec.envelope.outline.map((p) => p[1]);
+      const box = {
+        cx: (Math.max(...xs) + Math.min(...xs)) / 2,
+        cz: (Math.max(...zs) + Math.min(...zs)) / 2,
+        hx: (Math.max(...xs) - Math.min(...xs)) / 2,
+        hz: (Math.max(...zs) - Math.min(...zs)) / 2,
+      };
+      const runs: [number, number][] = [];
+      for (let k = 0; k < N; k++) {
+        const g = at(k, profile[k].rs[L - 1], 0);
+        const w = sideWeights(g.x, g.z, box);
+        const side = SIDES.reduce((a, b) => (w[b] > w[a] ? b : a));
+        if (Cn.sides && !Cn.sides.includes(side)) continue;
+        const u1 = k + 1 < N ? uK[k + 1] : perimeter;
+        const last = runs[runs.length - 1];
+        if (last && last[1] === uK[k]) last[1] = u1;
+        else runs.push([uK[k], u1]);
+      }
+      const span = runs.reduce((s, [a, b]) => s + b - a, 0);
+      const uAlong = (s: number) => {
+        for (const [a, b] of runs) {
+          if (s <= b - a) return a + s;
+          s -= b - a;
+        }
+        return runs[runs.length - 1][1];
+      };
       for (let c = 0; c < Cn.count; c++) {
-        const u = ((c + 0.5) * perimeter) / Cn.count;
+        const u = uAlong(((c + 0.5) * span) / Cn.count);
         const ray = (k: number) => ({ base: glassR[k] + B.glazingSetback * 0.45, arm: profile[k].rs[L - 1] - B.tuck - 0.4, top: soffit[k] - 0.05 });
         const { k, k1, t } = rayOfU(u);
         const q0 = ray(k);
@@ -535,6 +572,26 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
     sign.userData.cameraSolid = false;
     group.add(sign);
   }
+  for (const s of R.wallSigns ?? []) {
+    const k = Math.round((s.bearing / 360) * N) % N;
+    const wall = (i: number) => at((i + N) % N, profile[(i + N) % N].rBack, 0);
+    const tangent = wall(k + 1).sub(wall(k - 1)).normalize();
+    const up = new THREE.Vector3(0, 1, 0);
+    const inward = tangent.clone().cross(up);
+    const basis = new THREE.Matrix4().makeBasis(up.clone().cross(inward), up, inward);
+    const board = new THREE.Group();
+    board.position.copy(at(k, profile[k].rBack, s.y)).addScaledVector(inward, 0.15);
+    board.quaternion.setFromRotationMatrix(basis);
+    board.add(new THREE.Mesh(new THREE.PlaneGeometry(s.panel.width, s.panel.height), new THREE.MeshStandardMaterial({ color: s.panel.color, roughness: 0.6 })));
+    const { tex, width, height } = signTexture(s.lines, s.gap, s.color);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.5, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0 });
+    emissives.push({ material: mat, day: 0, night: 1.2, golden: 0 });
+    const text = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+    text.position.z = 0.03;
+    board.add(text);
+    board.traverse((o) => (o.userData.cameraSolid = false));
+    group.add(board);
+  }
 
   // Radial trusses, one every `spacing` metres along the rear wall.
   let run = 0;
@@ -551,15 +608,32 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
       const r = p.rs[0] + (p.rBack - p.rs[0]) * f;
       const yTop = r < p.rs[T] ? p.top(r) - 0.3 : p.under(r) - 0.15;
       const top = at(k, r, yTop);
-      const bot = at(k, r, yTop - R.trusses.depth * Math.pow(Math.sin(Math.PI * f), 0.6));
+      // cantilevered from the rear wall: deepest there, shallow out to the edge
+      const bot = at(k, r, yTop - R.trusses.depth * (0.15 + 0.85 * Math.pow(f, 0.8)));
       if (prevTop && prevBot) {
         members.add(prevTop, top, 0.16);
         members.add(prevBot, bot, 0.16);
         members.add(j % 2 ? prevTop : prevBot, j % 2 ? bot : top, 0.07);
       }
-      if (j > 0 && j < K - 1) members.add(top, bot, 0.07);
+      if (j > 0) members.add(top, bot, j < K - 1 ? 0.07 : 0.16);
       prevTop = top;
       prevBot = bot;
+    }
+  }
+  // Ring trusses between the catwalk and the rear wall, tying the radial ones into a grid.
+  for (let i = 1; i <= (R.trusses.rings ?? 0); i++) {
+    const f = i / ((R.trusses.rings ?? 0) + 1);
+    const node = (k: number, dy: number) => {
+      const p = profile[(k + N) % N];
+      const r = p.rs[T] + (p.rBack - p.rs[T]) * f;
+      return at(k, r, p.under(r) - 0.15 - dy);
+    };
+    const deep = 1.4;
+    for (let k = 0; k < N; k += 2) {
+      members.add(node(k, 0), node(k + 2, 0), 0.1);
+      members.add(node(k, deep), node(k + 2, deep), 0.1);
+      members.add(node(k, 0), node(k, deep), 0.05);
+      members.add(node(k, (k / 2) % 2 ? 0 : deep), node(k + 2, (k / 2) % 2 ? deep : 0), 0.05);
     }
   }
 
@@ -575,14 +649,26 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
   for (let k = 0; k < N; k++) length += catwalk(k).distanceTo(catwalk((k + 1) % N));
   let next = 0;
   let walked = 0;
+  const girder = R.catwalk.depth;
+  const chordTop = girder ? 0.6 : 0;
   for (let k = 0; k < N; k++) {
     const a = catwalk(k);
     const b = catwalk((k + 1) % N);
-    members.add(a, b, 0.12);
-    members.add(a.clone().setY(a.y + 1.1), b.clone().setY(b.y + 1.1), 0.05);
+    if (girder) {
+      const up = (v: THREE.Vector3, dy: number) => v.clone().setY(v.y + dy);
+      members.add(up(a, chordTop), up(b, chordTop), 0.1);
+      members.add(up(a, chordTop - girder), up(b, chordTop - girder), 0.1);
+      if (k % 2 === 0) {
+        members.add(up(a, chordTop), up(a, chordTop - girder), 0.05);
+        members.add(up(a, chordTop), up(catwalk((k + 2) % N), chordTop - girder), 0.04);
+      }
+    } else {
+      members.add(a, b, 0.12);
+      members.add(a.clone().setY(a.y + 1.1), b.clone().setY(b.y + 1.1), 0.05);
+    }
     const seg = a.distanceTo(b);
     while (next < walked + seg && lights.length < R.catwalk.lights) {
-      const pos = a.clone().lerp(b, (next - walked) / seg).setY(a.y - 0.45);
+      const pos = a.clone().lerp(b, (next - walked) / seg).setY(girder ? a.y + chordTop + 0.35 : a.y - 0.45);
       lights.push({ pos, aim: new THREE.Vector3(pos.x * 0.2, 0, pos.z * 0.2) });
       next += length / R.catwalk.lights;
     }

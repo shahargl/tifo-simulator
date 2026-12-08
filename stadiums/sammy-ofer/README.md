@@ -65,15 +65,21 @@ Seat-map quirks the build handles:
 ## What is estimated, and what would make it exact
 
 These values were read off the photos in `reference/` (Commons, CC-licensed), satellite imagery
-and terrain heights. None of them is measured. In order of visual impact:
+and terrain heights. Only the roof heights inside and the east wall sign were measured, in one
+photo whose camera was solved from the pitch markings. In order of visual impact:
 
 1. **The roof** (`envelope.roof`). The whole building is one gold aluminium-shingle shell that
    comes down to a glazed podium, so it is drawn by its own renderer (`src/render/roof.ts`).
    The opening (≈121 × 83 m) and the ≈11 m translucent inner band were measured off satellite
-   imagery. Heights come from the roof's highest points above sea level (≈53 m west, ≈46 m
-   east), SRTM ground heights and the pitch sitting 8.5 m below the concourse (he.wikipedia).
-   That makes the inner edge ≈43 m above the pitch at mid-west and ≈36 m at mid-east, with ≈30 m
-   over the ends, where photos show it dip. Outside, the shell bulges out and curls under itself
+   imagery. The heights inside were measured in SammyOfer21, a photo from the west upper tier
+   whose camera was solved from the pitch markings (2.2 px RMS). On the north, east and south
+   the inner edge is level at ≈29 m above the pitch. The translucent band rises from it to the
+   lamp girder at ≈32 m (a lattice ≈2.4 m deep), and the grey underside then falls to meet the
+   rear wall ≈5.5 m above the last row. Only the west arches: the edge reaches ≈37 m mid-west,
+   read off SammyOferSTD with its perspective allowed for. The published highest points
+   (≈53 m west, ≈46 m east above sea level) then put the pitch ≈13.5 m above sea level, so the
+   crests are ≈39.5 m and ≈32.5 m. Radial trusses ≈16 m apart deepen toward the rear wall, and
+   two ring trusses tie them into the grid seen in SammyOfer19. Outside, the shell bulges out and curls under itself
    (`roof.belly`) to a soffit ≈15 m above the plaza (≈11.5 m on the west). The glazed concourse
    stands ≈5.5 m back under it, and 31 V-shaped columns (the count is from he.wikipedia) carry
    the shell. The columns are spaced evenly here. The shingles are a diamond lattice of
@@ -86,9 +92,10 @@ and terrain heights. None of them is measured. In order of visual impact:
    bank). The deck outline, the two grand stairs (north-west, 5 flights, and south-west), the
    west shopfronts and the north-west pavilion were traced off satellite imagery and photos. Flight
    counts and lane widths are estimates. *Would fix it:* a site plan with levels.
-3. **Name, windows and night lighting** (`roof.signs`, `roof.ribbons`, `roof.lighting`). The name
+3. **Name, windows and night lighting** (`roof.signs`, `roof.wallSigns`, `roof.ribbons`, `roof.lighting`). The name
    in Hebrew and English sits over the north-west stair as in the photos, and a window strip runs
-   along the west shell. At night the facade is uplit gold, the roof top stays dark, the underside
+   along the west shell. Inside, it is on a navy panel on the east and west rear walls above the
+   last row. The east one was measured in SammyOfer21; the west one is centred by symmetry. At night the facade is uplit gold, the roof top stays dark, the underside
    is washed green and the inner edge shows its ring of lamps. That matches the night aerial
    (107.5 FM), the club's photos and match photos. Letter sizes and light colours are estimates.
 4. **The outline** (`envelope.outline`). It was traced off satellite imagery on a 10 m grid and
