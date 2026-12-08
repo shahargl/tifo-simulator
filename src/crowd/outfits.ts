@@ -228,6 +228,12 @@ export const OUTFITS: Outfit[] = [
       ctx.stroke();
     },
   },
+  // Plain tees in visiting clubs' colours (crowd profiles' `away.clubs`): yellow for Beitar and
+  // Maccabi Tel Aviv, green for Maccabi Haifa, blue for Maccabi Tel Aviv and Kiryat Shmona. With the
+  // authentic supporter shirts after them they fill the 8 × 4 atlas exactly.
+  ...([['yellow-tee', 'yellow', '#f2c318'], ['green-tee', 'green', '#11753f'], ['blue-tee', 'blue', '#1f4c9e']] as const).map(
+    ([id, colour, hex]): Outfit => ({ id, name: `Plain ${colour} T-shirt`, sleeves: 'short', sleeveColor: hex, draw: (ctx, w, h) => base(ctx, w, h, hex) }),
+  ),
 ];
 
 export interface OutfitAtlas {

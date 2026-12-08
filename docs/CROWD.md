@@ -44,7 +44,15 @@ same places. That's why per-seat hand edits can be stored as a short list of ove
 The shipped `hapoel-home` profile is a full house for a Hapoel home match. Gate 4–5 (Ultras Hapoel)
 is all standing and moving, with the organised core in blocks 216 and 316–318 jumping hardest. The
 hospitality and press seats are seated and quieter. The shares are first estimates, to be tuned
-against match footage. The away section is not modelled yet.
+against match footage.
+
+The visitors' end is the profile's `away` rule: a zone applied after all the others (Bloomfield's is
+gates 10 and 11, the south end), with `clubs` giving each opponent's outfits and turnout by the name a
+tifo's `match.away` uses. Opening a tifo fills that end for its opponent: yellow and blue for Maccabi
+Tel Aviv (a full end, as the derby drone shows), yellow and black for Beitar, green for Maccabi Haifa, a
+few hundred in blue for Kiryat Shmona. Without a tifo, or for a club not listed, the zone's own
+neutral outfits apply. Home merchandise (the beanie, the scarves, the bare torsos) is never drawn there.
+Only those seats change: every other seat draws the same person whatever the opponent.
 
 ## Add or change a shirt: the outfit registry
 
@@ -59,7 +67,8 @@ sleeves:
 
 - To use a real kit image, `ctx.drawImage(img, 0, 0, w, h)` inside `draw` (load the image first).
 - Profiles refer to outfits by `id`. A new id is usable as soon as it's in `OUTFITS`.
-- The atlas holds 32 tiles (8 × 4). Variants count as tiles.
+- The atlas holds 32 tiles (8 × 4). Variants count as tiles. All 32 are in use: the last three are the
+  plain yellow, green and blue tees the away ends wear.
 
 For the Hapoel home profile, `npm run bake:wardrobe` packs the prepared wraps from `public/supporter-wear/shirts/manifest.json` into the shared shirt sheet and writes its tile index. The stadium normally loads one ready-made texture, not the individual wraps or reference photographs. If that sheet is unavailable, the individual garments and their solid-colour fallbacks still work. Shirt IDs remain attached to their seats through animation and LOD changes. Profiles weight Gate 4–5, other stands and hospitality differently; these are illustrative weights, not historical attendance data.
 

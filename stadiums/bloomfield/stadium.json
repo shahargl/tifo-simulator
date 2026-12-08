@@ -795,9 +795,32 @@
         ],
         "floor": 4.9,
         "top": 9.6,
-        "glazingSetback": 1.6
+        "glazingSetback": 1.6,
+        "fascia": 1.4
+      },
+      {
+        "id": "west-boxes",
+        "x": [-19.6, 18.6],
+        "z": [-65.5, -73.7],
+        "floor": 14.0,
+        "top": 17.8,
+        "glazingSetback": 4.4,
+        "fascia": 0.6
       }
     ],
+    "galleries": [
+      {
+        "id": "west-media-gallery",
+        "x": [-14.0, 13.0],
+        "z": [-79.6, -84.0],
+        "bottom": 21.2,
+        "top": 25.0,
+        "windows": [1.5, 2.8],
+        "columns": [-11.8, -4.3, 2.7, 10.0],
+        "columnFoot": 19.6
+      }
+    ],
+    "pressDesks": { "blocks": ["MEDIA"], "height": 0.75, "depth": 0.5 },
     "tunnels": [
       {
         "id": "players-tunnel",
@@ -921,16 +944,8 @@
       "lightNorthEnd": true
     },
     "dugouts": [
-      {
-        "centreX": -12.0,
-        "length": 14.0,
-        "z": -37.4
-      },
-      {
-        "centreX": 12.0,
-        "length": 14.0,
-        "z": -37.4
-      }
+      { "centreX": -9.3, "length": 8.6, "z": -39.6, "builtIn": { "depth": 3.6, "height": 2.0 } },
+      { "centreX": 7.3, "length": 10.2, "z": -39.6, "builtIn": { "depth": 3.6, "height": 2.0 } }
     ],
     "goals": {
       "width": 7.32,
@@ -1258,7 +1273,22 @@
         "vivenu",
         "photos"
       ],
-      "note": "The seat map leaves a 9.5 m gap between Gold row 11 (z −48.6, y 4.7) and Premium row 1 (z −58.4, y 9.9) while blocks 303/307 fill it with rows 12–22; photos show a glazed hospitality level there. Façade position and heights estimated."
+      "note": "West centre, read off the January 2022 photos taken square-on from the east touchline (reference/Bloomfield_Stadium_January_2022_-_33/34/43) against the seat map. From the pitch up: the dugouts and tunnel, Gold rows 4–11, a glazed lounge with a walkway rail and a white fascia, Premium rows 1–9, the glazed Premium boxes behind their balcony rows, the press desks (MEDIA, VIP A/B), and a white TV gallery on columns under the canopy. west-hospitality: the seat map leaves a 9.5 m gap between Gold row 11 (z −48.6, y 4.7) and Premium row 1 (z −58.4, y 9.9) while blocks 303/307 fill it with rows 12–22; its roof is the VIP deck (2019 photo of the balcony). west-boxes: from the box balcony rows (y 14.0–14.7, z −66.2…−69.2) back to MEDIA row A (z −74.0, y 17.8). Heights follow the seat rows; the façade lines, fascia depths and the glass are estimated from the photos."
+    },
+    "/structures/galleries": {
+      "status": "estimated",
+      "sources": ["photos"],
+      "note": "The white block over the press rows with a window band (TV and commentary positions), on four round columns: January 2022 photo 34. Width and column positions scaled from the photo against the lounge façade below it (42.5 m). Its roof meets the canopy truss's underside (canopy 27.5–29.5 m less its 2.6 m depth) and its underside clears the last MEDIA row (y 20.2) by 1 m, so it is about 3.8 m tall where the photo suggests nearer 5: the canopy height is itself an estimate (README). Depth unseen (to the canopy's back edge)."
+    },
+    "/structures/pressDesks": {
+      "status": "observed",
+      "sources": ["photos", "vivenu"],
+      "note": "White desks in front of the press rows (January 2022 photo 34); runs and positions from the MEDIA seats. Desk size estimated."
+    },
+    "/structures/dugouts": {
+      "status": "observed",
+      "sources": ["photos", "vivenu"],
+      "note": "Built into the front of the West stand either side of the tunnel, under Gold row 4: the seat map has no rows 1–3 in blocks 204–206, and the January 2022 photos show glazed benches with a dark fascia there, not shells on the touchline. Extents from block 205's ends and the tunnel; depth and roof height estimated."
     },
     "/structures/supporterFences": {
       "status": "estimated",

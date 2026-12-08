@@ -103,4 +103,8 @@ export interface CrowdProfile {
   /** Defaults for every seat, then zones in order. */
   base: Required<Omit<CrowdZone, 'match' | 'note'>>;
   zones: CrowdZone[];
+  /** The visiting supporters' end, applied after the zones. Its outfits are the opponent's
+   * (`clubs`, keyed by the club's name as a tifo's `match.away` gives it), or the zone's own when
+   * the opponent is unknown or not listed. Home merchandise is never drawn there. */
+  away?: CrowdZone & { clubs?: Record<string, { outfits: Record<string, number>; occupancy?: number; note?: string }> };
 }

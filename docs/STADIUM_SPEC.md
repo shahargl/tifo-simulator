@@ -97,7 +97,7 @@ matches the data.
 | `gates` | published gates, their blocks and seat counts | Wikipedia, club |
 | `seating` | seat size, palette (sampled from photos), colour pattern | photos |
 | `envelope` | facade outline (OSM) and the heights of soffit, girdle, crown, colonnade and balcony | OSM, photos, elevations |
-| `structures` | pylons, floodlight arches, canopies, screens, boards, dugouts, goals | photos, drawings |
+| `structures` | pylons, floodlight arches, canopies, screens, boards, dugouts (on the touchline, or `builtIn` to the stand front), goals; optional: glazed `lounges` (with a `fascia`), `galleries` on columns (TV and commentary), `pressDesks` in front of the named blocks' rows | photos, drawings |
 | `fanZones` | supporter groups and their blocks | club sites, fan groups |
 | `references` | every source and photo, with licence and URL | — |
 

@@ -241,7 +241,9 @@ export interface StructuresSpec {
   standBanners?: StandBannerSpec[];
   screens: ScreenSpec[];
   boards: { height: number; offset: number; lightNorthEnd?: boolean };
-  dugouts: { centreX: number; length: number; z: number }[];
+  dugouts: DugoutSpec[];
+  galleries?: GallerySpec[];
+  pressDesks?: PressDeskSpec;
   goals: { width: number; height: number; depth: number };
 }
 
@@ -281,6 +283,41 @@ export interface LoungeSpec {
   top: number;
   /** Distance from the front edge back to the glass. */
   glazingSetback: number;
+  /** Height of the solid band at the top of the façade, over the walkway; the glass is below it. */
+  fascia?: number;
+}
+
+/** A block built over the back of a stand on columns, e.g. TV and commentary positions. */
+export interface GallerySpec {
+  id: string;
+  x: Vec2;
+  z: Vec2; // front face (pitch side) first, then back
+  /** Underside and roof heights. */
+  bottom: number;
+  top: number;
+  /** The window band, in metres above the underside: from, to. */
+  windows: Vec2;
+  /** Positions along X of the columns under the front edge. */
+  columns?: number[];
+  /** Where the columns stand. */
+  columnFoot?: number;
+}
+
+/** Desks in front of every row of the named blocks (a press tribune). */
+export interface PressDeskSpec {
+  blocks: string[];
+  height: number;
+  depth: number;
+}
+
+export interface DugoutSpec {
+  centreX: number;
+  length: number;
+  /** Front edge (pitch side). */
+  z: number;
+  /** Built into the front of the stand under the first rows: depth back into it and roof height.
+   * Without it, an acrylic shell standing on the touchline. */
+  builtIn?: { depth: number; height: number };
 }
 
 export interface TunnelSpec {

@@ -283,8 +283,40 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
   const boards = buildBoards(spec);
   group.add(boards.mesh);
 
-  // dugouts (acrylic shells) on the west touchline
+  // dugouts: built into the front of the stand (a glazed booth with a fascia over it), or acrylic
+  // shells standing on the touchline
+  const booth = {
+    glass: new THREE.MeshPhysicalMaterial({ color: '#dbe6ee', transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false }),
+    shell: new THREE.MeshStandardMaterial({ color: '#d9d8d4', roughness: 0.75 }),
+    inside: new THREE.MeshStandardMaterial({ color: '#25262b', roughness: 0.9 }),
+    fascia: new THREE.MeshStandardMaterial({ color: '#16161b', roughness: 0.6 }),
+    seat: new THREE.MeshStandardMaterial({ color: '#2a2540', roughness: 0.6 }),
+    roof: new THREE.MeshStandardMaterial({ color: '#aeaba5', roughness: 0.85 }),
+  };
   for (const d of S.dugouts) {
+    if (d.builtIn) {
+      const { depth, height } = d.builtIn;
+      const s = Math.sign(d.z); // away from the pitch, into the stand
+      const back = d.z + s * depth;
+      const zc = (d.z + back) / 2;
+      const add = (m: THREE.Material, g: THREE.BufferGeometry, x: number, y: number, z: number) => {
+        const mesh = new THREE.Mesh(g, m);
+        mesh.position.set(x, y, z);
+        mesh.receiveShadow = true;
+        group.add(mesh);
+      };
+      // the dark interior: floor, back wall and ends; the roof slab and its fascia
+      add(booth.inside, new THREE.BoxGeometry(d.length, height, 0.2), d.centreX, height / 2, back - s * 0.1);
+      for (const e of [-1, 1]) add(booth.shell, new THREE.BoxGeometry(0.25, height, depth), d.centreX + e * (d.length / 2 - 0.125), height / 2, zc);
+      add(booth.roof, new THREE.BoxGeometry(d.length, 0.3, depth), d.centreX, height - 0.15, zc);
+      add(booth.fascia, new THREE.BoxGeometry(d.length, 0.45, 0.06), d.centreX, height - 0.25, d.z - s * 0.03);
+      // two rows of bucket seats, the back one raised
+      for (const [k, zz] of [[0, 0.62], [1, 0.3]] as const) {
+        add(booth.seat, new THREE.BoxGeometry(d.length - 0.8, 0.45 + k * 0.3, 0.5), d.centreX, (0.45 + k * 0.3) / 2, back - s * (depth * zz));
+      }
+      add(booth.glass, new THREE.PlaneGeometry(d.length - 0.5, height - 0.5), d.centreX, (height - 0.5) / 2, d.z + s * 0.08);
+      continue;
+    }
     // half-cylinder (θ∈[0,π] is the x≥0 half); rotating about Z lays its axis
     // along X with the open side down.
     const sg = new THREE.CylinderGeometry(1.6, 1.6, d.length, 24, 1, true, 0, Math.PI);

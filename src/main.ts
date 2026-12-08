@@ -28,6 +28,7 @@ import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
 import {stage as loadStage, loaded, failed} from './loading';
 import { createViewDial } from './view-dial';
 import { fxStage } from './render/fx-layer';
+import { createScoreboard } from './render/scoreboard';
 
 const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
@@ -133,10 +134,10 @@ async function main() {
   }
   stage.registerEmissive(st.boards.material, 0.55, 1.6);
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
-  const screenTex = scoreboardTexture(spec);
+  const scoreboard = createScoreboard();
   for (const s of st.screens) {
     const m = s.material as THREE.MeshStandardMaterial;
-    m.emissiveMap = screenTex;
+    m.emissiveMap = scoreboard.texture;
     m.color.set('#000');
     stage.registerEmissive(m, 0.9, 1.4);
   }
@@ -240,20 +241,34 @@ async function main() {
   let stairFans:StairSupporter[]=[];
   let ordinaryFans: Fan[] = [];
   let finalCast: Fan[] = [], percussionSeats:ReadonlySet<number>=new Set();
+  // the visiting club, from the tifo's match: who fills the away end, and what the screens show
+  let awayClub: string | undefined;
+  const fillStands = () => {
+    const profile = crowdId === 'none' ? undefined : profiles.get(crowdId);
+    if (!profile) {baseFans = [];stairFans=[];}
+    else {
+      baseFans = generateCrowd(store, profile, 1, capoAnchors.find(c=>c.id===profile.bareTorso?.platform), awayClub);
+      stairFans=generateStairCrowd(store,profile,stairMarks,1,capoAnchors.find(c=>c.id===profile.stairCrowd?.platform));
+    }
+    ordinaryFans=crowdId===spec.matchdayFlags?.crowd ? castMatchdayFlags(baseFans,matchFlags) : baseFans;
+  };
+  /** The match being shown, or none. Refills the stands when the visitors change; the caller recasts. */
+  function setMatch(m: { home?: string; away?: string } | undefined) {
+    scoreboard.show(m);
+    if (m?.away === awayClub) return;
+    awayClub = m?.away;
+    if (profiles.get(crowdId)?.away) fillStands();
+  }
   async function applyCrowd(id: string) {
     const request=++crowdRequest;
     crowdId = id;
-    if (id === 'none') {baseFans = [];stairFans=[];}
-    else {
+    if (id !== 'none') {
       const entry = spec.crowds?.find((c) => c.id === id);
       if (!entry) throw new Error(`no crowd profile ${id}`);
       if (!profiles.has(id)) profiles.set(id, await load<CrowdProfile>(`${base}/${entry.file}`));
       if(request!==crowdRequest)return;
-      const profile=profiles.get(id)!;
-      baseFans = generateCrowd(store, profile, 1, capoAnchors.find(c=>c.id===profile.bareTorso?.platform));
-      stairFans=generateStairCrowd(store,profile,stairMarks,1,capoAnchors.find(c=>c.id===profile.stairCrowd?.platform));
     }
-    ordinaryFans=id===spec.matchdayFlags?.crowd ? castMatchdayFlags(baseFans,matchFlags) : baseFans;
+    fillStands();
     refreshCrowd();
     setOn('crowds', 'crowd', id);
     queueLink();
@@ -385,6 +400,7 @@ async function main() {
     showBar.hidden = true;
     showTick = undefined;
     setOn('tifos', 'tifo', id);
+    if (!id || id===STREAMERS) setMatch(undefined);
     if (id===STREAMERS && STADIUM==='bloomfield') {
       const loading=streamerLoad=new AbortController();
       refreshCrowd();
@@ -416,6 +432,7 @@ async function main() {
       });
       if(!t)return;
       if(request!==tifoRequest){for(const b of t.banners)b.texture.dispose();return;}
+      setMatch(t.spec.match);
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
       bareCloths=t.spec.absentStandCloths??[];syncCloths();
       tifoView.setNight(lightMode === 'night');
@@ -764,30 +781,6 @@ function renderStats(spec: StadiumSpec, store: SeatStore) {
     ...(['north', 'east', 'south', 'west'] as const).map((s): [string, string] => [spec.stands[s].name.en, (byStand.get(s) ?? 0).toLocaleString()]),
   ];
   el.innerHTML = rows.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
-}
-
-function scoreboardTexture(spec: StadiumSpec): THREE.CanvasTexture {
-  const cv = document.createElement('canvas');
-  cv.width = 1024;
-  cv.height = 576;
-  const c = cv.getContext('2d')!;
-  const g = c.createLinearGradient(0, 0, 1024, 576);
-  g.addColorStop(0, '#24145a');
-  g.addColorStop(1, '#5a3fc0');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 1024, 576);
-  c.fillStyle = '#fff';
-  c.textAlign = 'center';
-  c.font = 'bold 92px -apple-system, Helvetica, Arial';
-  c.fillText(spec.name.he ?? spec.name.en, 512, 250);
-  c.font = '600 54px -apple-system, Helvetica, Arial';
-  c.fillStyle = '#d9d2ff';
-  c.fillText(spec.name.en.toUpperCase(), 512, 340);
-  c.font = '500 40px -apple-system, Helvetica, Arial';
-  c.fillText(`${spec.facts.capacity.toLocaleString()} SEATS`, 512, 420);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
 
 main().catch((e) => {

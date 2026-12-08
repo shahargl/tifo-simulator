@@ -79,9 +79,21 @@ Seat-map quirks the build handles:
   [Goal- and pitch-registered estimates](reference/gate45-rail/matchday-anchors.md) put the long cloth
   across goal centre and the black cloth around Z +24 m. The order is observed; fence depth, tie
   points and hems are approximate. **HAPO HELL** is on a different, higher rail in the 2019 photo.
-- **The West hospitality level** is the glazed lounge between Gold row 11 and Premium row 1. The
-  map leaves a 9.5 m gap there, which blocks 303 and 307 fill with rows 12–22 on either side.
-  Its façade line and heights are estimated.
+- **The West centre (Gate 1)** follows the January 2022 photos taken square-on from the east
+  touchline (`reference/Bloomfield_Stadium_January_2022_-_33/34/43`). From the pitch up:
+  - the **dugouts**, built into the stand front either side of the tunnel, where blocks 204–206 have
+    no rows 1–3. They are glazed benches under a dark fascia, not shells on the touchline;
+  - Gold rows 4–11;
+  - the **glazed lounge** with a walkway rail and a white fascia. The map leaves a 9.5 m gap there,
+    which blocks 303 and 307 fill with rows 12–22 on either side. Its roof is the VIP deck, seen in
+    the 2019 balcony photo;
+  - Premium rows 1–9;
+  - the **glazed Premium boxes**, behind their balcony rows;
+  - the **press desks** in front of every MEDIA row;
+  - a white **TV gallery** with a window band, on four columns under the canopy.
+
+  The levels' heights follow the seat rows. The façade lines, fascias, the dugouts' depth and the
+  gallery's size are estimated from the photos.
 
 ## What is estimated, and what would make it exact
 
@@ -109,7 +121,10 @@ from every angle the photos cover, but none of them is measured. In order of vis
    *Would fix it:* a high-resolution, straight-on photo of each stand while empty. The
    colour of every seat can then be read off and stored per seat. This matters for tifo
    work, because the seat colour is the background of every card display.
-6. **Screens.** Two LED screens, about 12 × 6.75 m. The **north** screen's position is
+6. **Screens.** Two LED screens, about 12 × 6.75 m. They show the match being viewed in the screens'
+   pre-match layout, observed in the Haifa video (t0021): a red field, the score in big white digits
+   with the home side on the right, the crests between them and the clock under the crests. The
+   crests are drawn as rings with the clubs' names, and the sponsor line is left off. The **north** screen's position is
    *measured*: face centre (80.5, 19.4, −44.6), from rays through its corners in a solved video
    frame (tifo 2025-26-r01-baim-litrof, t0182). The south screen is placed by symmetry.
    *Would fix it:* a solved frame that shows the south end; the screen size from the manufacturer or the club.

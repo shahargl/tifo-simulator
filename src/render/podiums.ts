@@ -262,23 +262,14 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
   }
 
   // ── glazed hospitality levels ──
+  // White fascias and glass balustrades, as the January 2022 photos of the West centre show
+  // (stadiums/bloomfield/reference); the roof of a level is a paved deck people stand on.
   const glazing: THREE.MeshStandardMaterial[] = [];
-  for (const lg of S.lounges ?? []) {
-    const [x0, x1] = [Math.min(...lg.x), Math.max(...lg.x)];
-    const zf = lg.z[0];
-    const zb = lg.z[1];
-    const dirZ = Math.sign(zf - zb);
-    const L = Math.abs(zf - zb);
-    const W = x1 - x0;
-    const F = frame(new THREE.Vector3((x0 + x1) / 2, 0, (zf + zb) / 2), [0, dirZ]);
-    const zGlass = L / 2 - lg.glazingSetback;
-    // walkway podium in front of the glass, and the solid body behind it
-    kit.add(mConcrete, new THREE.BoxGeometry(W, lg.floor, lg.glazingSetback), at(F, 0, lg.floor / 2, L / 2 - lg.glazingSetback / 2));
-    kit.add(mConcrete, new THREE.BoxGeometry(W, lg.top - 0.4, L - lg.glazingSetback), at(F, 0, (lg.top - 0.4) / 2, -lg.glazingSetback / 2 - 0.02));
-    // roof slab overhanging the walkway
-    kit.add(mConcrete, new THREE.BoxGeometry(W + 0.2, 0.4, L + 0.2), at(F, 0, lg.top - 0.2, 0.1));
-    // glass façade (window bays with mullions; interior glows at night)
-    const bay = 1.5;
+  const mWhite = new THREE.MeshStandardMaterial({ color: '#e6e5e1', roughness: 0.7 });
+  const mDeck = new THREE.MeshStandardMaterial({ color: '#c8c5be', roughness: 0.9 });
+  const mRailGlass = new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false });
+  /** Window bays with mullions, the interior glowing at night; `bay` metres per pane. */
+  const glass = (width: number, bay: number) => {
     const cv = document.createElement('canvas');
     cv.width = 512;
     cv.height = 256;
@@ -291,33 +282,120 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
     e.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 8; i++) {
       const g = c.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, '#3b4a58');
-      g.addColorStop(1, '#1c242c');
+      g.addColorStop(0, '#5b6a76');
+      g.addColorStop(0.55, '#36424c');
+      g.addColorStop(1, '#262e35');
       c.fillStyle = g;
       c.fillRect(i * 64, 0, 64, 256);
       const k = 0.55 + 0.45 * Math.abs(Math.sin(i * 2.3 + 1));
       e.fillStyle = `rgba(255, 214, 160, ${k})`;
       e.fillRect(i * 64 + 4, 24, 56, 228);
     }
-    c.fillStyle = '#c9ccce';
+    c.fillStyle = '#d4d6d6';
     for (let i = 0; i <= 8; i++) c.fillRect(i * 64 - 2, 0, 4, 256);
-    c.fillRect(0, 0, 512, 10);
-    c.fillRect(0, 246, 512, 10);
+    c.fillRect(0, 0, 512, 8);
+    c.fillRect(0, 248, 512, 8);
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
-    tex.repeat.set(W / (bay * 8), 1);
+    tex.repeat.set(width / (bay * 8), 1);
     const etex = new THREE.CanvasTexture(ev);
     etex.colorSpace = THREE.SRGBColorSpace;
     etex.wrapS = THREE.RepeatWrapping;
-    etex.repeat.set(W / (bay * 8), 1);
+    etex.repeat.set(width / (bay * 8), 1);
     const gm = new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: etex, emissiveIntensity: 0.05, roughness: 0.08, metalness: 0.5 });
     glazing.push(gm);
-    const gh = lg.top - 0.4 - lg.floor;
-    kit.add(gm, new THREE.PlaneGeometry(W, gh), at(F, 0, lg.floor + gh / 2, zGlass + 0.03));
-    // balustrades: walkway front and roof front
-    for (const y of [lg.floor, lg.top]) {
-      kit.add(mMetal, new THREE.BoxGeometry(W, 0.05, 0.05), at(F, 0, y + 1.05, L / 2 - 0.05));
+    return gm;
+  };
+  /** A glass balustrade with a steel top rail along local X, its foot at height y. */
+  const balustrade = (F: THREE.Matrix4, width: number, y: number, z: number) => {
+    kit.add(mRailGlass, new THREE.BoxGeometry(width, 1.0, 0.03), at(F, 0, y + 0.5, z));
+    kit.add(mMetal, new THREE.BoxGeometry(width, 0.05, 0.06), at(F, 0, y + 1.05, z));
+  };
+  for (const lg of S.lounges ?? []) {
+    const [x0, x1] = [Math.min(...lg.x), Math.max(...lg.x)];
+    const zf = lg.z[0];
+    const zb = lg.z[1];
+    const dirZ = Math.sign(zf - zb);
+    const L = Math.abs(zf - zb);
+    const W = x1 - x0;
+    const F = frame(new THREE.Vector3((x0 + x1) / 2, 0, (zf + zb) / 2), [0, dirZ]);
+    const zGlass = L / 2 - lg.glazingSetback;
+    const fascia = lg.fascia ?? 0.4;
+    // walkway podium in front of the glass, and the body behind it
+    kit.add(mConcrete, new THREE.BoxGeometry(W, lg.floor, lg.glazingSetback), at(F, 0, lg.floor / 2, L / 2 - lg.glazingSetback / 2));
+    kit.add(mConcrete, new THREE.BoxGeometry(W, lg.top - 0.4, L - lg.glazingSetback), at(F, 0, (lg.top - 0.4) / 2, -lg.glazingSetback / 2 - 0.02));
+    // the roof: a paved deck overhanging the walkway, with a white fascia over the walkway's edge
+    kit.add(mDeck, new THREE.BoxGeometry(W + 0.2, 0.4, L + 0.2), at(F, 0, lg.top - 0.2, 0.1));
+    kit.add(mWhite, new THREE.BoxGeometry(W + 0.2, fascia, 0.3), at(F, 0, lg.top - fascia / 2, L / 2 + 0.05));
+    // the fascia's soffit back to the glass
+    if (fascia > 0.4) kit.add(mWhite, new THREE.BoxGeometry(W, 0.12, lg.glazingSetback), at(F, 0, lg.top - fascia + 0.06, L / 2 - lg.glazingSetback / 2));
+    const gh = lg.top - fascia - lg.floor;
+    kit.add(glass(W, 1.5), new THREE.PlaneGeometry(W, gh), at(F, 0, lg.floor + gh / 2, zGlass + 0.03));
+    // the glass above it is part of the same façade, up to the deck
+    if (fascia > 0.4) kit.add(mWhite, new THREE.PlaneGeometry(W, fascia - 0.4), at(F, 0, lg.top - 0.4 - (fascia - 0.4) / 2, zGlass + 0.02));
+    // balustrades: walkway front and deck front
+    balustrade(F, W, lg.floor, L / 2 - 0.05);
+    balustrade(F, W + 0.2, lg.top, L / 2 + 0.15);
+  }
+
+  // ── galleries over the back of a stand (TV and commentary) ──
+  for (const gs of S.galleries ?? []) {
+    const [x0, x1] = [Math.min(...gs.x), Math.max(...gs.x)];
+    const zf = gs.z[0];
+    const zb = gs.z[1];
+    const dirZ = Math.sign(zf - zb);
+    const L = Math.abs(zf - zb);
+    const W = x1 - x0;
+    const F = frame(new THREE.Vector3((x0 + x1) / 2, 0, (zf + zb) / 2), [0, dirZ]);
+    const H = gs.top - gs.bottom;
+    const [w0, w1] = gs.windows;
+    const recess = 0.6;
+    // solid below and above the window band, the band recessed under the upper fascia
+    kit.add(mWhite, new THREE.BoxGeometry(W, w0, L), at(F, 0, gs.bottom + w0 / 2, 0));
+    kit.add(mWhite, new THREE.BoxGeometry(W, H - w1, L), at(F, 0, gs.bottom + w1 + (H - w1) / 2, 0));
+    kit.add(mConcrete, new THREE.BoxGeometry(W, w1 - w0, L - recess), at(F, 0, gs.bottom + (w0 + w1) / 2, -recess / 2));
+    kit.add(glass(W, 2.2), new THREE.PlaneGeometry(W, w1 - w0), at(F, 0, gs.bottom + (w0 + w1) / 2, L / 2 - recess + 0.01));
+    // a dark slot along the lower band, as in the photos
+    kit.add(mDark, new THREE.BoxGeometry(W * 0.3, 0.18, 0.02), at(F, -W * 0.08, gs.bottom + w0 * 0.55, L / 2 + 0.01));
+    const foot = gs.columnFoot ?? gs.bottom - 3;
+    for (const cx of gs.columns ?? []) {
+      const col = new THREE.CylinderGeometry(0.22, 0.22, gs.bottom - foot, 14);
+      kit.add(mWhite, col, at(F, cx - (x0 + x1) / 2, foot + (gs.bottom - foot) / 2, L / 2 - 0.4));
+    }
+  }
+
+  // ── press desks: one in front of every row of the press blocks, broken where the row is ──
+  if (S.pressDesks && store) {
+    const { blocks, height, depth } = S.pressDesks;
+    const rows = new Map<string, number[]>();
+    for (let i = 0; i < store.count; i++) {
+      const sec = store.sections[store.section[i]];
+      if (!blocks.includes(sec.name)) continue;
+      const k = `${sec.name}|${store.row[i]}`;
+      if (!rows.has(k)) rows.set(k, []);
+      rows.get(k)!.push(i);
+    }
+    for (const seats of rows.values()) {
+      // along the row by the facing's left-hand direction
+      const f0 = [store.facing[seats[0] * 2], store.facing[seats[0] * 2 + 1]];
+      const along = (i: number) => store.position[i * 3] * f0[1] - store.position[i * 3 + 2] * f0[0];
+      seats.sort((a, b) => along(a) - along(b));
+      const runs: number[][] = [[seats[0]]];
+      for (let k = 1; k < seats.length; k++) {
+        if (along(seats[k]) - along(seats[k - 1]) > 1.2) runs.push([]);
+        runs[runs.length - 1].push(seats[k]);
+      }
+      for (const run of runs) {
+        const a = run[0], b = run[run.length - 1];
+        const pa = new THREE.Vector3(store.position[a * 3], store.position[a * 3 + 1], store.position[a * 3 + 2]);
+        const pb = new THREE.Vector3(store.position[b * 3], store.position[b * 3 + 1], store.position[b * 3 + 2]);
+        const mid = pa.clone().add(pb).multiplyScalar(0.5);
+        const len = pa.distanceTo(pb) + 0.6;
+        // the desk's back edge 0.35 m in front of the seat
+        const F = frame(new THREE.Vector3(mid.x + f0[0] * (0.35 + depth / 2), 0, mid.z + f0[1] * (0.35 + depth / 2)), [f0[0], f0[1]]);
+        kit.add(mWhite, new THREE.BoxGeometry(len, height, depth), at(F, 0, mid.y + height / 2, 0));
+      }
     }
   }
 

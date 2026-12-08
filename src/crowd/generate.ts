@@ -56,8 +56,9 @@ export function zoneMatches(z: CrowdZone, store: SeatStore, i: number): boolean 
 }
 
 /** Share the wardrobe/gesture rules, not a neighbouring fan's appearance or ticket. */
-function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anchor?:TerraceAnchor) {
+function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anchor?:TerraceAnchor, awayClub?:string) {
   const P = profile.people;
+  const away=profile.away, club=awayClub ? away?.clubs?.[awayClub] : undefined;
   const terrace=profile.bareTorso;
   const pick=profilePicker();
   return (i:number, renderId:number, key:string, x:number, zPos:number):Fan=>{
@@ -69,6 +70,12 @@ function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anc
       if (!zoneMatches(zone, store, i)) continue;
       for (const k of ['occupancy', 'stance', 'outfits', 'motion', 'pose', 'energy'] as const)
         if (zone[k] !== undefined) (z as Record<string, unknown>)[k] = zone[k];
+    }
+    const visiting=!!away && zoneMatches(away, store, i);
+    if (visiting) {
+      for (const k of ['occupancy', 'stance', 'outfits', 'motion', 'pose', 'energy'] as const)
+        if (away[k] !== undefined) (z as Record<string, unknown>)[k] = away[k];
+      if (club) { z.outfits = club.outfits; if (club.occupancy !== undefined) z.occupancy = club.occupancy; }
     }
     const present = r() < z.occupancy;
     const dark = r() < (P.skinDark ?? 0);
@@ -97,12 +104,15 @@ function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anc
     };
     // Sample merchandise AFTER all existing persona draws so the same seed
     // still yields the same seats, hats, colours, poses and match choreography.
-    if (profile.id === 'hapoel-home') {
+    if (visiting) {
+      // the guests' end: no home colours on their heads
+      if (fan.hat === 'red') fan.hat = 'black';
+    } else if (profile.id === 'hapoel-home') {
       if (fan.hat === 'red' && r() < .72) fan.beanie = 'uhta';
       if (r() < (store.stand[i] === 'north' ? .21 : .10))
         fan.neckScarf = r() < .6 ? 'graffiti' : 'lyric';
     }
-    if(terrace && anchor?.id===terrace.platform && store.stand[i]===anchor.stand){
+    if(!visiting && terrace && anchor?.id===terrace.platform && store.stand[i]===anchor.stand){
       const p=bareTorsoShare(terrace,anchor,x,zPos);
       // Separate ticket draw: changing merchandise or motion never reassigns this costume,
       // including when a historical display fills a previously empty seat.
@@ -112,8 +122,8 @@ function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anc
   };
 }
 
-export function generateCrowd(store: SeatStore, profile: CrowdProfile, seed = 1, anchor?:TerraceAnchor): Fan[] {
-  const person=personGenerator(store,profile,seed,anchor);
+export function generateCrowd(store: SeatStore, profile: CrowdProfile, seed = 1, anchor?:TerraceAnchor, awayClub?:string): Fan[] {
+  const person=personGenerator(store,profile,seed,anchor,awayClub);
   return Array.from({length:store.count},(_,i)=>person(i,i,seatId(store,i),store.position[i*3],store.position[i*3+2]));
 }
 

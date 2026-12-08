@@ -10,7 +10,7 @@ import {generateCrowd} from './generate.ts';
 const read = p => JSON.parse(readFileSync(new URL(p,import.meta.url)));
 const catalog = read('../../public/supporter-wear/shirts/manifest.json').shirts;
 const names = catalog.map(s => s.id);
-const plain = new Set(['red-tee', 'white-tee', 'black-tee', 'casual-jacket', 'red-hoodie']);
+const plain = new Set(['red-tee', 'white-tee', 'black-tee', 'casual-jacket', 'red-hoodie', 'yellow-tee', 'green-tee', 'blue-tee']);
 
 test('all photographed kits keep their own torso when foreground actors are selected',()=>{
   assert.deepEqual(names.slice(0,3),['uh-against-the-scum-red','uh-ten-years-black','uh-red-army-star']);
@@ -94,7 +94,8 @@ test('deterministic home match assignment follows stand rules rather than redres
   const profile=read(path+'crowds/hapoel-home.json'), fans=generateCrowd(store,profile);
   const ids=new Set(names);
   // Check configured possibilities too: a rare made-up design might not be sampled by seed 1.
-  for(const outfitWeights of [profile.base,...profile.zones].map(z=>z.outfits).filter(Boolean)){
+  const away=profile.away, awayOutfits=[away.outfits,...Object.values(away.clubs).map(c=>c.outfits)];
+  for(const outfitWeights of [profile.base,...profile.zones].map(z=>z.outfits).filter(Boolean).concat(awayOutfits)){
     assert.ok(Object.keys(outfitWeights).every(id=>isSupporterShirt(id) || plain.has(id)));
     assert.ok(Math.abs(Object.values(outfitWeights).reduce((a,b)=>a+b,0)-1)<1e-8);
   }
@@ -104,7 +105,13 @@ test('deterministic home match assignment follows stand rules rather than redres
     return {share:worn.length/section.length,designs:new Set(worn.map(f=>f.outfit))};
   };
   const north=summary(i=>store.stand[i]==='north');
-  const rest=summary(i=>store.stand[i]!=='north');
+  const visiting=i=>away.match.gates.includes(store.sections[store.section[i]].gate);
+  const rest=summary(i=>store.stand[i]!=='north' && !visiting(i));
+  // the visitors' end wears none of the home shirts, whoever the opponent
+  for(const club of [undefined,...Object.keys(away.clubs)]){
+    const guests=generateCrowd(store,profile,1,undefined,club).filter(f=>f.present && visiting(f.seat));
+    assert.ok(guests.length>0 && guests.every(f=>!ids.has(f.outfit) && !f.outfit.startsWith('hapoel') && !f.neckScarf && !f.beanie));
+  }
   assert.deepEqual(north.designs,ids);
   assert.ok(north.share>.75 && north.share<.85);
   assert.ok(rest.share>.5 && rest.share<.65);

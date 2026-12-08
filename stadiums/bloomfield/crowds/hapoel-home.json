@@ -1,7 +1,7 @@
 {
   "id": "hapoel-home",
   "name": { "en": "Hapoel home match", "he": "משחק בית של הפועל" },
-  "description": "A full house for a Hapoel Tel Aviv home league match. Gate 4–5 (Ultras Hapoel) all standing and moving; the rest mostly seated in red. Shares are first estimates, to be tuned against match footage.",
+  "description": "A full house for a Hapoel Tel Aviv home league match. Gate 4–5 (Ultras Hapoel) all standing and moving; the rest mostly seated in red; the visitors in their colours at Gate 10/11. Shares are first estimates, to be tuned against match footage.",
   "stairCrowd": {
     "platform": "ultras-hapoel-capo",
     "centralShare": 0.87,
@@ -81,5 +81,37 @@
       "motion": { "still": 1 },
       "pose": { "rest": 0.7, "phone": 0.3 }
     }
-  ]
+  ],
+  "away": {
+    "note": "Gate 10/11, the south end: the visitors' end at Hapoel home matches (stadium.json gates). Observed at the derby: the tfarku-otam drone (youtube-7xrRFZNhBSo, t0038.01) shows the whole south stand in yellow with blue flags. Standing, singing and the shares below are estimates; the outfits here are for an opponent not listed under clubs.",
+    "match": { "gates": ["10", "11"] },
+    "occupancy": 0.8,
+    "stance": { "stand": 0.85, "sit": 0.15 },
+    "outfits": { "black-tee": 0.4, "white-tee": 0.25, "casual-jacket": 0.25, "blue-tee": 0.1 },
+    "motion": { "jump": 0.25, "bounce": 0.3, "clap": 0.25, "pump": 0.2 },
+    "pose": { "rest": 0.85, "fist": 0.15 },
+    "energy": [0.5, 0.95],
+    "clubs": {
+      "Maccabi Tel Aviv": {
+        "note": "Yellow and blue. Full end observed at the derby (drone t0038.01).",
+        "occupancy": 0.95,
+        "outfits": { "yellow-tee": 0.6, "blue-tee": 0.2, "white-tee": 0.08, "black-tee": 0.07, "casual-jacket": 0.05 }
+      },
+      "Beitar Jerusalem": {
+        "note": "Yellow and black. Turnout estimated.",
+        "occupancy": 0.7,
+        "outfits": { "yellow-tee": 0.5, "black-tee": 0.35, "casual-jacket": 0.1, "white-tee": 0.05 }
+      },
+      "Maccabi Haifa": {
+        "note": "Green and white. Turnout estimated.",
+        "occupancy": 0.6,
+        "outfits": { "green-tee": 0.65, "white-tee": 0.15, "black-tee": 0.12, "casual-jacket": 0.08 }
+      },
+      "Ironi Kiryat Shmona": {
+        "note": "Blue and white; a small travelling support. Turnout estimated.",
+        "occupancy": 0.08,
+        "outfits": { "blue-tee": 0.5, "white-tee": 0.3, "black-tee": 0.1, "casual-jacket": 0.1 }
+      }
+    }
+  }
 }
