@@ -43,6 +43,9 @@ The address bar follows changes without adding a history entry for each click. O
 
 ## How it's organised
 
+- [`roadmap/`](roadmap/ROADMAP.md) — **what gets built next**, in three parallel tracks: more
+  stadiums and tifos, performance and looks, and the tifo builder.
+
 - [`docs/STADIUM_SPEC.md`](docs/STADIUM_SPEC.md) — the per-stadium spec: pitch frame,
   provenance rules, and how to add a stadium.
 - [`.claude/skills/add-a-stadium/`](.claude/skills/add-a-stadium/SKILL.md) — adding a second

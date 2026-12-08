@@ -1,5 +1,8 @@
 # Bloomfield tifo simulator — next work for Claude
 
+> **Superseded by [`roadmap/`](../roadmap/ROADMAP.md)**, the source of truth for what to build next.
+> The roadmap's tracks refer to the items below by number ("backlog #8") for their detail.
+
 Start with **Gate 4–5 zoom**, then **seat identity and flag coverage**. Those were the owner's two complaints in the last session. After that, the best crowd upgrade is to spend detail where the viewer can see it: recognizable people nearby, convincing collective movement across the pitch. Keep the ticket-level simulation and the existing GPU instancing.
 
 ## First: make the current display trustworthy
