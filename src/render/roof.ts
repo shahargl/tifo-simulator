@@ -304,8 +304,9 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
     const r0 = rs[crest];
     const top = (r: number) =>
       loft(r) + lift[k] * (r <= rBack ? ease((r - r0) / (rBack - r0)) : 1 - ease((r - rBack) / (rs[L - 1] - rBack)));
-    const yBack = Math.min(backY[k] + R.underside.clearance, top(rBack) - 1);
     const yFascia = top(rs[T]) - R.edgeDepth;
+    const low = backY[k] + R.underside.clearance;
+    const yBack = Math.min(R.underside.fall === undefined ? low : Math.max(low, yFascia - R.underside.fall), top(rBack) - 1);
     const under = (r: number) => {
       const f = (r - rs[T]) / (rBack - rs[T]);
       return Math.min(yFascia + (yBack - yFascia) * f, top(r) - 0.6);
@@ -400,9 +401,10 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
     const sheet = (side: THREE.Side, color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.35, transparent: true, opacity: 0.85, side, depthWrite: false, emissive: color, emissiveIntensity: 0 });
     const below = sheet(THREE.BackSide, R.colors.translucent);
     // daylight through the polycarbonate: bright from below even in the roof's own shadow
-    emissives.push({ material: below, day: 0.55, night: 0.12, golden: 0.3 });
+    emissives.push({ material: below, day: 0.55, night: 0.45, golden: 0.3 });
     for (const m of [sheet(THREE.FrontSide, R.colors.translucentTop ?? R.colors.translucent), below]) add(canopy, bandGeometry, m).castShadow = false;
-    add(canopy, ringGrid(2, (k, j) => [profile[k].rs[0], profile[k].top(profile[k].rs[0]) - 0.5 * j]), cladding);
+    // the edge beam, seen from the stands
+    add(canopy, ringGrid(2, (k, j) => [profile[k].rs[0], profile[k].top(profile[k].rs[0]) - 0.5 * j]), new THREE.MeshStandardMaterial({ color: R.colors.trusses, roughness: 0.5, side: THREE.DoubleSide }));
   }
   add(canopy, ringGrid(28, (k, j) => {
     const p = profile[k];
@@ -412,8 +414,8 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
   const underside = new THREE.MeshStandardMaterial({ color: R.colors.underside, roughness: 0.8, side: THREE.DoubleSide, emissive: R.lighting?.underside ?? '#000000', emissiveIntensity: 0 });
   if (R.lighting?.underside) {
     // a dark panel under coloured uplights, not a pale one in the bowl's bounce
-    underside.userData.nightEnv = 0.35;
-    emissives.push({ material: underside, day: 0, night: 0.42, golden: 0 });
+    underside.userData.nightEnv = 0.2;
+    emissives.push({ material: underside, day: 0, night: 0.14, golden: 0 });
   }
   add(canopy, ringGrid(20, (k, j) => {
     const p = profile[k];
@@ -435,6 +437,39 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
   const glazing = new THREE.MeshStandardMaterial({ color: spec.envelope.colors.glazing, roughness: 0.25, metalness: 0.4, side: THREE.DoubleSide, emissive: '#ffd6a0', emissiveIntensity: 0 });
   glazing.userData.nightEnv = 0.3;
   emissives.push({ material: glazing, day: 0, night: 0.28, golden: 0.08 });
+  const xs = spec.envelope.outline.map((p) => p[0]);
+  const zs = spec.envelope.outline.map((p) => p[1]);
+  const box = {
+    cx: (Math.max(...xs) + Math.min(...xs)) / 2,
+    cz: (Math.max(...zs) + Math.min(...zs)) / 2,
+    hx: (Math.max(...xs) - Math.min(...xs)) / 2,
+    hz: (Math.max(...zs) - Math.min(...zs)) / 2,
+  };
+  if (R.rearWall) {
+    // A building front on the rear wall above the last row: panels with glazed floors.
+    const W = R.rearWall;
+    const on = profile.map((p, k) => {
+      const g = at(k, p.rBack, 0);
+      const w = sideWeights(g.x, g.z, box);
+      return W.sides.reduce((s, side) => s + w[side], 0) > 0.5;
+    });
+    const strip = (inset: number, y0: (k: number) => number, y1: (k: number) => number) => {
+      const pos: number[] = [];
+      for (let k = 0; k < N; k++) {
+        const k1 = (k + 1) % N;
+        if (!on[k] || !on[k1] || y1(k) <= y0(k) || y1(k1) <= y0(k1)) continue;
+        const v = (i: number, y: number) => at(i, profile[i].rBack - inset, y).toArray();
+        pos.push(...v(k, y0(k)), ...v(k1, y0(k1)), ...v(k1, y1(k1)), ...v(k, y0(k)), ...v(k1, y1(k1)), ...v(k, y1(k)));
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.computeVertexNormals();
+      return g;
+    };
+    const panel = new THREE.MeshStandardMaterial({ color: W.color, roughness: 0.7, side: THREE.DoubleSide });
+    add(group, strip(0.06, (k) => backY[k], (k) => profile[k].yBack), panel);
+    for (const [a, b] of W.glazing) add(group, strip(0.12, (k) => Math.max(backY[k] + 0.5, profile[k].yBack - b), (k) => profile[k].yBack - a), glazing);
+  }
   const deck = spec.envelope.plinth?.height ?? 0;
   /** Inner line of the glazed ground floor, per ray. */
   const glassR = profile.map((p) => p.rs[L - 1]);
@@ -474,14 +509,6 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
       const Cn = R.columns;
       const legs = new Members();
       // the stretches of girth along the chosen sides, laid end to end
-      const xs = spec.envelope.outline.map((p) => p[0]);
-      const zs = spec.envelope.outline.map((p) => p[1]);
-      const box = {
-        cx: (Math.max(...xs) + Math.min(...xs)) / 2,
-        cz: (Math.max(...zs) + Math.min(...zs)) / 2,
-        hx: (Math.max(...xs) - Math.min(...xs)) / 2,
-        hz: (Math.max(...zs) - Math.min(...zs)) / 2,
-      };
       const runs: [number, number][] = [];
       for (let k = 0; k < N; k++) {
         const g = at(k, profile[k].rs[L - 1], 0);
@@ -611,9 +638,9 @@ export function buildRoof(spec: StadiumSpec, store: SeatStore) {
       // cantilevered from the rear wall: deepest there, shallow out to the edge
       const bot = at(k, r, yTop - R.trusses.depth * (0.15 + 0.85 * Math.pow(f, 0.8)));
       if (prevTop && prevBot) {
-        members.add(prevTop, top, 0.16);
-        members.add(prevBot, bot, 0.16);
-        members.add(j % 2 ? prevTop : prevBot, j % 2 ? bot : top, 0.07);
+        members.add(prevTop, top, 0.22);
+        members.add(prevBot, bot, 0.22);
+        members.add(j % 2 ? prevTop : prevBot, j % 2 ? bot : top, 0.1);
       }
       if (j > 0) members.add(top, bot, j < K - 1 ? 0.07 : 0.16);
       prevTop = top;

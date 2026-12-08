@@ -259,8 +259,13 @@ export interface RoofSpec {
   translucentTo: number;
   /** Thickness where the solid roof starts (behind the translucent band), the fascia seen from the pitch. */
   edgeDepth: number;
-  /** Underside: from the fascia back to a rear wall this far behind the last row, `clearance` above it. */
-  underside: { behindLastRow: number; clearance: number };
+  /**
+   * Underside: from the fascia back to a rear wall this far behind the last row, `clearance` above
+   * it. With `fall`, it drops no more than that from the fascia, and the rear wall is taller instead.
+   */
+  underside: { behindLastRow: number; clearance: number; fall?: number };
+  /** A building front on the rear wall of these sides: `color` panels with glazed floors, metres below the underside. */
+  rearWall?: { sides: StandSide[]; color: string; glazing: [number, number][] };
   /** Radial trusses under the roof, from the inner edge back to the rear wall, deepest at the wall; `rings` lattice trusses run round between the catwalk and the wall. */
   trusses: { spacing: number; depth: number; rings?: number };
   /**

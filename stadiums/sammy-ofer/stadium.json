@@ -684,7 +684,18 @@
       "edgeDepth": 3,
       "underside": {
         "behindLastRow": 1.0,
-        "clearance": 5.5
+        "clearance": 5.5,
+        "fall": 3
+      },
+      "rearWall": {
+        "sides": [
+          "west"
+        ],
+        "color": "#c4c7c3",
+        "glazing": [
+          [0.6, 3.4],
+          [7.2, 9.6]
+        ]
       },
       "trusses": {
         "spacing": 16,
@@ -747,20 +758,20 @@
           "lines": [
             {
               "text": "אצטדיון סמי עופר",
-              "height": 1.05
+              "height": 1.5
             },
             {
               "text": "SAMMY OFER STADIUM",
-              "height": 0.85
+              "height": 1.1
             }
           ],
           "gap": 0.4,
           "bearing": 270,
-          "y": 25.3,
-          "color": "#f4f6fa",
+          "y": 28.2,
+          "color": "#3b4149",
           "panel": {
-            "color": "#1d2f5c",
-            "width": 11,
+            "color": "#c4c7c3",
+            "width": 16,
             "height": 3
           }
         }
@@ -793,14 +804,14 @@
       ],
       "lighting": {
         "facade": "#ffb347",
-        "underside": "#1ed760"
+        "underside": "#c9d2d0"
       },
       "colors": {
         "cladding": "#c6a35e",
         "underside": "#646b72",
         "translucent": "#eef2f1",
         "translucentTop": "#9da3a5",
-        "trusses": "#c4c6c6"
+        "trusses": "#dcdedc"
       }
     },
     "plinth": {
@@ -1377,6 +1388,21 @@
       ],
       "note": "Opening ≈121×83 m and translucent band ≈11 m measured off satellite. Heights above the pitch measured from the solved SammyOfer21.JPG camera: on the north, east and south the inner edge is level at ≈29 m and the band rises to the lamp girder at ≈32 m (girder ≈26.7–29 m), the underside meets the rear wall ≈5.5 m above the last row, and the east crest is ≈32.5 m. That puts the pitch ≈13.5 m above sea level, so the published maxima (≈53 m west, ≈46 m east above sea level) give crests of ≈39.5 m and ≈32.5 m. The west arch (edge ≈37 m mid-west) is read off SammyOferSTD.jpg with its perspective allowed for. Roof covers ≈27,000 m² (hewiki)"
     },
+    "/envelope/roof/underside": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "A nearly level ceiling: it falls ≈3 m from the girder to the rear wall (≈26 m on the east, measured from the solved SammyOfer21.JPG camera), and the rear wall is taller where the stand is lower (night match photos of the west stand)"
+    },
+    "/envelope/roof/rearWall": {
+      "status": "estimated",
+      "sources": [
+        "photos",
+        "maccabi-news-26248"
+      ],
+      "note": "The west building front above the upper tier, ≈11 m tall: a glazed floor under the roof, a light panel band carrying the name, and the glazed box floor below, read off match photos"
+    },
     "/envelope/roof/trusses": {
       "status": "estimated",
       "sources": [
@@ -1428,7 +1454,7 @@
         "photos",
         "hkn"
       ],
-      "note": "East panel (11 x 3 m, centre 22.6 m, on the halfway line) measured from the solved SammyOfer21.JPG camera; the west one is seen in SammyOfer19.JPG and the Haifa News night photo and is centred by symmetry, 2.7 m higher with the west stand's last row"
+      "note": "East panel (11 x 3 m, centre 22.6 m, on the halfway line) measured from the solved SammyOfer21.JPG camera; the west one is seen in SammyOfer19.JPG and the Haifa News night photo and is centred by symmetry, on the panel band between the glazed floors of the west building front, 2.7 m higher with the west stand's last row"
     },
     "/envelope/roof/signs": {
       "status": "estimated",
@@ -1454,7 +1480,7 @@
         "youtube-still",
         "maccabi-news-26248"
       ],
-      "note": "At night the facade is uplit gold, the roof top stays dark and the bowl shows a ring of lamps under the inner edge; colours read off photos"
+      "note": "At night the facade is uplit gold, the roof top stays dark and the bowl shows a ring of lamps under the inner edge. Inside, the band glows white and the underside stays grey with the trusses picked out. Some match photos (Haifa News, the YouTube still) show a green wash on the underside, but most don't, so it isn't modelled; colours read off photos"
     },
     "/envelope/plinth": {
       "status": "estimated",
