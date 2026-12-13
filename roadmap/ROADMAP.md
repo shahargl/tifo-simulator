@@ -104,6 +104,9 @@ existing files keep working.
 
 | Date | Change | PR |
 |---|---|---|
+| 2026-12-13 | tifo `analysis.flatSheets[]` and `analysis.handFlags[]` (tools/tifo/flat_sheet.py, hand_flags.py): a sheet from one frontal still or a redrawn cloth, and an estimated flag map. First tifo built from stills only: 2026-27-maccabi-stitched-into-memory | (local) |
+| 2026-12-13 | tifo `render.flagPattern` (checkered hand flags in the crowd shader, uniform `uCheck`, off by default so other tifos are unchanged; `shirts`/`shirtShare` dress a block in its flag's colour; `blockStands` make a stand a checkerboard of solid blocks) | (local) |
+| 2026-12-13 | `crowd` on a tifo (a stadium.json `crowds` id: opening the tifo switches an automatically chosen crowd to it, and the next tifo without one, or none, goes back to `crowds[0]`; a hand-picked or `?crowd=` crowd is never replaced). New crowd profile `maccabi-home` (a Maccabi Tel Aviv home match, estimated shares), listed after `hapoel-home` in stadium.json `crowds`. The stadium screens take a theme per home club: blue for `match.home` Maccabi Tel Aviv (an estimate from one small aerial photo), red as before otherwise | (local) |
 | 2026-12-08 | stadium.json `structures`: `lounges[].fascia`, `galleries`, `pressDesks`, `dugouts[].builtIn`. Crowd profiles: `away` (a last zone with per-club `clubs` outfits and turnout, chosen by the tifo's `match.away`) | (local) |
 | 2026-12-08 | `ropes` on an element (measured rigging, drawn as lines) | (local) |
 | 2026-12-08 | `manuela` kind (`slogan`, `with`, `covers`); `TifoBannerMesh.kind` `manuela`; `TifoView.covered()`; seats3d.json `obstacles` gain `kind: "stair"` (with `stand`, a sloping `top`) | (local) |

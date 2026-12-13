@@ -30,7 +30,10 @@ def solve(pts, size, f):
     obj = np.array([p["xyz"] for p in pts], float)
     img = np.array([p["px"] for p in pts], float)
     planar = np.linalg.matrix_rank(obj - obj.mean(0), tol=1e-6) < 3
-    ok, rvec, tvec = cv2.solvePnP(obj, img, K, None, flags=cv2.SOLVEPNP_IPPE if planar else cv2.SOLVEPNP_SQPNP)
+    try:
+        ok, rvec, tvec = cv2.solvePnP(obj, img, K, None, flags=cv2.SOLVEPNP_IPPE if planar else cv2.SOLVEPNP_SQPNP)
+    except cv2.error:  # SQPnP asserts on some focal guesses of a near-planar set; the search moves on
+        return None
     if not ok:
         return None
     rvec, tvec = cv2.solvePnPRefineLM(obj, img, K, None, rvec, tvec)

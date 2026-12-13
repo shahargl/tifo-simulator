@@ -39,3 +39,14 @@ test('the panoramic lens and selected display round-trip independently, includin
     assert.deepEqual(readView(viewURL(origin,state)),state);
   }
 });
+
+test('a club view carries its tenant, and a link without one stays as it was', () => {
+  const state:ViewLink={stadium:'bloomfield',cam:'aerial',tifo:'',light:'day',mode:'real',playing:false,clean:false};
+  assert.equal(viewURL(origin,state).search,'');                    // the default tenant adds nothing
+  assert.equal('tenant' in parse('/s/bloomfield/views/aerial'),false);
+  const maccabi={...state,tenant:'maccabi'};
+  assert.equal(viewURL(origin,maccabi).search,'?tenant=maccabi');
+  assert.equal(readView(viewURL(origin,maccabi)).tenant,'maccabi');
+  assert.equal(readView(viewURL(origin,{...maccabi,tifo:'x'})).tenant,'maccabi');
+  assert.equal(parse('/s/bloomfield/views/aerial?tenant=..%2Fx').tenant,undefined);
+});

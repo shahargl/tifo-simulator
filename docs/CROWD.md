@@ -46,6 +46,19 @@ is all standing and moving, with the organised core in blocks 216 and 316–318 
 hospitality and press seats are seated and quieter. The shares are first estimates, to be tuned
 against match footage.
 
+The `maccabi-home` profile is a Maccabi Tel Aviv home match at Bloomfield: the whole bowl in yellow and
+blue (plain tees only, no Hapoel merchandise, no capo-platform costume or stair crowd, no visiting end),
+Gate 10–11 (the south stand, Maccabi Fanatics) all standing, singing and moving, the rest of the bowl
+mostly seated. The shares are estimates to be tuned. It does not model the block checkerboard of yellow
+and blue seen on the long stands (the photos don't say which block is which colour) or the checkered
+hand flags at the south end (a profile cannot assign props; a tifo does). It is listed after
+`hapoel-home`, which stays the default.
+
+A tifo can name its crowd with `crowd` in `tifo.json` (see `TIFO_SPEC.md`): opening it switches to that
+profile, and the next tifo without a `crowd`, or closing the tifo, goes back to the tenant's own crowd (`tenants[].crowd`). This only
+replaces a crowd the app chose itself. One picked with the Crowd buttons, or given as `?crowd=` in the
+link, always stays.
+
 The visitors' end is the profile's `away` rule: a zone applied after all the others (Bloomfield's is
 gates 10 and 11, the south end), with `clubs` giving each opponent's outfits and turnout by the name a
 tifo's `match.away` uses. Opening a tifo fills that end for its opponent: yellow and blue for Maccabi
@@ -53,6 +66,8 @@ Tel Aviv (a full end, as the derby drone shows), yellow and black for Beitar, gr
 few hundred in blue for Kiryat Shmona. Without a tifo, or for a club not listed, the zone's own
 neutral outfits apply. Home merchandise (the beanie, the scarves, the bare torsos) is never drawn there.
 Only those seats change: every other seat draws the same person whatever the opponent.
+
+`maccabi-home` has its own `away` rule: the visitors of a Maccabi home match sit on part of Gate 5 at the north end: block 316, the front rows under it (216, 217) and seats 190–194 of 317 (`317#1-194`: a `blocks` entry may carry `@lo-hi` to take only a block's rows lo to hi and `#lo-hi` its seat numbers; the visitors' edge is a column running up the stand, not a row). The rest of 317 (seats 195 up, under a black and white tarpaulin) and 318 are an empty security gap before Gate 7 (a zone with occupancy 0), and Maccabi's own fans fill Gate 4 (315 and west). This is solved, not eyeballed: the end's camera was solved from the pitch lines of a broadcast frame (`tifos/2026-27-maccabi-stitched-into-memory/analysis/stills/poses/t0004.00.json`) and every seat projected into it. Hapoel Jerusalem fills the section in red and black. A tifo for that match lists the same blocks in `render.keepBlocks` so the display's flags and standing do not overwrite them.
 
 ## Add or change a shirt: the outfit registry
 

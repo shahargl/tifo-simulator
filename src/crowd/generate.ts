@@ -42,11 +42,35 @@ function gauss(r1: number, r2: number): number {
   return Math.sqrt(-2 * Math.log(Math.max(r1, 1e-9))) * Math.cos(2 * Math.PI * r2);
 }
 
+/**
+ * Is seat `i` in one of these blocks? An entry is a block name, optionally narrowed: `@lo-hi` keeps
+ * that block's numeric rows lo to hi, `#lo-hi` its seat numbers lo to hi, both together in that order
+ * ("317@7-33#1-194": rows 7 to 33, seats 1 to 194). A section seen only part-way, like the visitors'
+ * end at a Maccabi home match, is named this way: its edge runs up the stand along a seat column.
+ */
+export function inBlocks(blocks: readonly string[], store: SeatStore, i: number): boolean {
+  const name = store.sections[store.section[i]].name;
+  for (const b of blocks) {
+    const m = /^([^@#]+)(?:@(\d+)-(\d+))?(?:#(\d+)-(\d+))?$/.exec(b);
+    if (!m || m[1] !== name) continue;
+    if (m[2] !== undefined) {
+      const r = Number.parseInt(store.row[i], 10);
+      if (!Number.isFinite(r) || r < +m[2] || r > +m[3]) continue;
+    }
+    if (m[4] !== undefined) {
+      const n = Number.parseInt(store.seat[i], 10);
+      if (!Number.isFinite(n) || n < +m[4] || n > +m[5]) continue;
+    }
+    return true;
+  }
+  return false;
+}
+
 export function zoneMatches(z: CrowdZone, store: SeatStore, i: number): boolean {
   const m = z.match;
   const sec = store.sections[store.section[i]];
   if (m.stands && !m.stands.includes(store.stand[i])) return false;
-  if (m.blocks && !m.blocks.includes(sec.name)) return false;
+  if (m.blocks && !inBlocks(m.blocks, store, i)) return false;
   if (m.gates && !m.gates.includes(sec.gate ?? '')) return false;
   if (m.rows) {
     const r = Number.parseInt(store.row[i], 10);

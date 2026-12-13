@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ArchSpec, StadiumSpec } from '../spec/types';
 import type { SeatStore } from '../geometry/seatplan';
+import { buildSponsorScreens } from './sponsor-screen';
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -236,6 +237,8 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
     g.rotation.y = Math.atan2(sc.facing[0], sc.facing[1]);
     group.add(g);
   }
+
+  if (S.sponsorScreens?.length) group.add(buildSponsorScreens(S.sponsorScreens));
 
   // goals
   const goals = spec.structures.goals;

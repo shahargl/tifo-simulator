@@ -23,12 +23,13 @@ import type { CrowdProfile, Fan, StairSupporter } from './crowd/types';
 import {matchPanel} from './match-day/panel';
 import type {PhotoCamera} from './match-day/camera';
 import {createForeground} from './crowd/foreground';
-import {readView, STREAMERS, type Orbit} from './view-link';
+import {readView, viewURL as plainViewURL, STREAMERS, type Orbit} from './view-link';
 import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
 import {stage as loadStage, loaded, failed} from './loading';
 import { createViewDial } from './view-dial';
 import { fxStage } from './render/fx-layer';
 import { createScoreboard } from './render/scoreboard';
+import { defaultTenant, forTenant, pickTenant } from './tenant';
 
 const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
@@ -66,11 +67,25 @@ async function load<T>(path: string): Promise<T> {
 async function main() {
   const base = `/stadiums/${STADIUM}`;
   const wardrobeReady=loadWardrobe();
-  const [spec, plan, osm] = await Promise.all([
+  // every display of every stadium, read once: the tenant a tifo link opens in comes from it, and so does the menu
+  const tifoIndex = load<TifoIndexEntry[]>('/tifos/index.json');
+  const [fullSpec, plan, osm, allTifos] = await Promise.all([
     load<StadiumSpec>(`${base}/stadium.json`),
     load<SeatPlanFile>(`${base}/derived/seatplan.json`),
     load<{ contextBuildings: { footprint: [number, number][]; height: number | null }[] }>(`${base}/derived/osm-frame.json`),
+    tifoIndex.catch(() => [] as TifoIndexEntry[]), // the local reconstructed display is still available
   ]);
+  // The club whose view this is (src/tenant.ts): only its tifos, crowd, cloths and archive are in it.
+  const tenant = pickTenant(fullSpec, initial.tenant, allTifos.find(t => t.id === initial.tifo && t.stadium === STADIUM)?.tenant);
+  const defaultId = defaultTenant(fullSpec)?.id;
+  const spec = forTenant(fullSpec, tenant);
+  const isDefaultTenant = !tenant || tenant.id === defaultId;
+  if (tenant && !tenant.archive) {
+    // Hapoel's supporter-wear archive: the asset library and the front-row camera that shows it
+    document.getElementById('open-assets')?.setAttribute('hidden', '');
+    CAMERAS.splice(CAMERAS.findIndex(c => c.id === 'supporters'), 1);
+  }
+  if (tenant) document.title = `Tifo Simulator — Bloomfield · ${tenant.name.en}`;
   loadStage(12, 28, 'Building the stands…');
   const store = buildSeatStore(spec, plan);
   const flagPrints=loadMatchdayFlags(spec.matchdayFlags?.designs??[],store);
@@ -95,7 +110,7 @@ async function main() {
   scene.add(podiums.group);
   const capo = spec.structures.capoPlatforms?.[0];
   const capoAnchors=(spec.structures.capoPlatforms??[]).map(p=>terraceAnchor(p,vomitories));
-  if(spec.structures.supporterFences?.some(f=>f.id==='gate45-front-fence')){
+  if(spec.structures.standBanners?.length && spec.structures.supporterFences?.some(f=>f.id==='gate45-front-fence')){
     // Fit to the photographed hanging edges and the elevated capo pair. Allow
     // some breathing room at the sides on a narrower desktop/phone viewport.
     const fov=THREE.MathUtils.radToDeg(2*Math.atan(.292/Math.min(1.66,camera.aspect)));
@@ -196,7 +211,7 @@ async function main() {
     const showRuns = !!show && (show.playing() || show.time() >= show.show.end);
     const showAt = show && !showRuns && show.time() !== show.show.rest ? Math.round(show.time() * 10) / 10 : undefined;
     return viewURL(location.origin, {
-      stadium: STADIUM, cam: activeCam, tifo: currentTifo, light: lightMode, mode: seatMode, crowd: crowdId,
+      stadium: STADIUM, tenant: isDefaultTenant ? undefined : tenant!.id, cam: activeCam, tifo: currentTifo, light: lightMode, mode: seatMode, crowd: crowdId,
       pose: custom ? p : undefined,
       time: photo?.active ? photo.time : show ? showAt : snapshot ? lastShowTime : undefined,
       playing: !!photo?.playing || showRuns, clean, railStudy:railStudy.checked,
@@ -228,6 +243,9 @@ async function main() {
   // flag artwork opens from the inspector of a fan carrying it, not from the panel
   const flagNames=new Map(matchFlags.map(f=>[f.asset,f.name]));
   let crowdId = 'none';
+  // true once a person chose the crowd (the Crowd buttons, or ?crowd= in the link): a tifo's `crowd`
+  // never replaces it. A crowd a tifo switched to, or the default, is not pinned and is followed on.
+  let crowdPinned = false;
   let crowdRequest=0,tifoRequest=0,showSeeked=false,autoPlay:TifoPlayer|undefined;
   // the roles the crowd was last cast with: a show of several displays moves on to other flags
   let castKey='';
@@ -256,14 +274,15 @@ async function main() {
   };
   /** The match being shown, or none. Refills the stands when the visitors change; the caller recasts. */
   function setMatch(m: { home?: string; away?: string } | undefined) {
-    scoreboard.show(m);
+    scoreboard.show(m ?? (isDefaultTenant ? undefined : { home: tenant!.club })); // a club's screen shows its own colours
     if (m?.away === awayClub) return;
     awayClub = m?.away;
     if (profiles.get(crowdId)?.away) fillStands();
   }
-  async function applyCrowd(id: string) {
+  async function applyCrowd(id: string, pin = true) {
     const request=++crowdRequest;
     crowdId = id;
+    crowdPinned = pin;
     if (id !== 'none') {
       const entry = spec.crowds?.find((c) => c.id === id);
       if (!entry) throw new Error(`no crowd profile ${id}`);
@@ -274,6 +293,13 @@ async function main() {
     refreshCrowd();
     setOn('crowds', 'crowd', id);
     queueLink();
+  }
+  /** The crowd a tifo asks for (its `crowd`, if the stadium lists it), else the stadium's default. */
+  const crowdFor = (want?: string) => spec.crowds?.find(c => c.id === want)?.id ?? spec.crowds?.find(c => c.id === tenant?.crowd)?.id ?? spec.crowds?.[0]?.id;
+  /** A tifo opens, closes or fails: switch to its crowd, or back to the default, unless a person chose one. */
+  async function followTifoCrowd(want?: string) {
+    const id = crowdFor(want);
+    if (!crowdPinned && id && id !== crowdId) await applyCrowd(id, false);
   }
   /** The crowd as shown: the profile's fans, with the active tifo's roles applied on top. */
   function refreshCrowd() {
@@ -346,6 +372,19 @@ async function main() {
 
   // ── tifos: tifos/index.json lists every tifo directory (the vite plugin writes it) ──
   const tifoBox = document.getElementById('tifos')!;
+  // the clubs of this stadium: each opens its own view, with its own tifos and crowd
+  const tenantNav = document.getElementById('tenants')!;
+  if ((fullSpec.tenants?.length ?? 0) > 1) {
+    for (const t of fullSpec.tenants!) {
+      const a = document.createElement('a');
+      a.textContent = t.name.en;
+      a.href = plainViewURL(location.origin, { stadium: STADIUM, tenant: t.id === defaultId ? undefined : t.id, cam: 'aerial', tifo: '',
+        light: 'day', mode: 'real', playing: false, clean: false }).href;
+      if (t.id === tenant?.id) a.setAttribute('aria-current', 'page');
+      tenantNav.appendChild(a);
+    }
+    tenantNav.hidden = false;
+  }
   const tifoInfo = document.getElementById('tifo-info')!;
   const showBar = document.createElement('div');
   showBar.id = 'show-bar';
@@ -387,6 +426,7 @@ async function main() {
     streamerLoad?.abort();streamerLoad=undefined;
     currentTifo=id;
     bareCloths=[];clothKey='';
+    crowd.setFlagPattern(null);
     podiums.banners.setAbsent();
     if(activeCam==='video'){activeCam='north';presetOrbit=undefined;setOn('cams','cam',activeCam);}
     if (tifoView) {
@@ -402,7 +442,11 @@ async function main() {
     showBar.hidden = true;
     showTick = undefined;
     setOn('tifos', 'tifo', id);
-    if (!id || id===STREAMERS) setMatch(undefined);
+    if (!id || id===STREAMERS) {
+      setMatch(undefined);
+      await followTifoCrowd();
+      if(request!==tifoRequest)return;
+    }
     if (id===STREAMERS && STADIUM==='bloomfield') {
       const loading=streamerLoad=new AbortController();
       refreshCrowd();
@@ -423,11 +467,12 @@ async function main() {
       }
     } else if (id) {
       refreshCrowd();
-      const t = await loadTifo(id).catch(error=>{
+      const t = await loadTifo(id).catch(async error=>{
         if(request===tifoRequest){
           currentTifo='';setOn('tifos','tifo','');
           tifoInfo.textContent='Could not load this tifo. Select it to retry.';
           console.warn('Loading tifo:',error);
+          await followTifoCrowd();
           refreshCrowd();queueLink();
         }
         return null;
@@ -435,13 +480,16 @@ async function main() {
       if(!t)return;
       if(request!==tifoRequest){for(const b of t.banners)b.texture.dispose();return;}
       setMatch(t.spec.match);
+      const fp=t.spec.render?.flagPattern,hex=(id:string)=>t.spec.palette.find(c=>c.id===id)?.color;
+      crowd.setFlagPattern(fp&&hex(fp.colors[0])&&hex(fp.colors[1])?{a:hex(fp.colors[0])!,b:hex(fp.colors[1])!,cols:fp.cols,rows:fp.rows}:null);
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
       bareCloths=t.spec.absentStandCloths??[];syncCloths();
       tifoView.setNight(lightMode === 'night');
       scene.add(tifoView.group);
       for (const [mesh, mat] of tifoView.aoStandIns) stage.setAOStandIn(mesh, mat);
-      // a tifo needs its people
-      if (fillEmpty && crowdId === 'none' && spec.crowds?.length) await applyCrowd(spec.crowds[0].id);
+      // a tifo needs its people, and may name them (spec.crowd); a crowd picked by hand stays
+      const want = crowdFor(t.spec.crowd);
+      if (want && want !== crowdId && (crowdId === 'none' ? fillEmpty : !crowdPinned)) await applyCrowd(want, false);
       if(request!==tifoRequest)return;
       // the video camera: the part's own (show.chapters[].pose) for the part the show is at
       const partCams = t.chapterPoses.map((p) => (p?.solution ? poseCam(p.solution) : null));
@@ -517,10 +565,10 @@ async function main() {
     refreshCrowd();
     queueLink();
   }
-  const tifoList = load<TifoIndexEntry[]>('/tifos/index.json').then(list => list.filter(x => x.stadium === STADIUM));
+  const tifoList = tifoIndex.then(list => list.filter(x => x.stadium === STADIUM && (!tenant || (x.tenant ?? defaultId) === tenant.id)));
   // Gate 4–5 streamers is out of the menu while it's reworked; its link still opens it.
   const SHOW_STREAMERS=false;
-  if(STADIUM==='bloomfield' && SHOW_STREAMERS){
+  if(STADIUM==='bloomfield' && isDefaultTenant && SHOW_STREAMERS){
     const b=document.createElement('button');b.dataset.tifo=STREAMERS;b.textContent='Gate 4–5 streamers';
     b.onclick=()=>applyTifo(STREAMERS);tifoBox.appendChild(b);
   }
@@ -661,9 +709,10 @@ async function main() {
   const initialCamera=CAMERAS.find(p => p.id===initialCam && p.id!=='photo') ?? CAMERAS[0];
   flyTo(initialCamera.id==='photo'?CAMERAS[0]:initialCamera,true);
   const requestedCrowd=initial.crowd;
-  await applyCrowd(requestedCrowd==='none'||spec.crowds?.some(c=>c.id===requestedCrowd) ? requestedCrowd! : spec.crowds?.[0]?.id ?? 'none');
+  const urlCrowd = requestedCrowd==='none'||spec.crowds?.some(c=>c.id===requestedCrowd) ? requestedCrowd : undefined;
+  await applyCrowd(urlCrowd ?? crowdFor() ?? 'none', !!urlCrowd);
   loadStage(76, 88, initial.tifo ? 'Raising the tifo…' : 'Opening the gates…');
-  if ((initial.tifo===STREAMERS && STADIUM==='bloomfield') ||
+  if ((initial.tifo===STREAMERS && STADIUM==='bloomfield' && isDefaultTenant) ||
       (initial.tifo && (await tifoList.catch(()=>[])).some(t=>t.id===initial.tifo))) {
     await applyTifo(initial.tifo,requestedCrowd!=='none');
     if (initial.cam==='video' && videoCam) flyTo(videoCam, true);

@@ -4,6 +4,8 @@ export type Orbit = [number, number, number, number, number, number, number]; //
 export const STREAMERS='gate-4-5-streamers';
 export type ViewLink = {
   stadium: string; cam: string; tifo: string; light: 'day' | 'golden' | 'night';
+  /** the club's view (stadium.json `tenants`); absent = the stadium's default tenant or, for a tifo link, the tifo's own */
+  tenant?: string;
   mode: string; crowd?: string; pose?: Orbit; time?: number; playing: boolean; clean: boolean; railStudy?: boolean;
 };
 
@@ -33,6 +35,7 @@ export function readView(url: URL): ViewLink {
     stadium, cam, tifo: display==='none' ? '' : slug(display) ?? '',
     light: light === 'golden' || light === 'night' ? light : 'day',
     mode: mode && ['gate', 'tier', 'fans'].includes(mode) ? mode : 'real',
+    ...(slug(q.get('tenant')) ? {tenant: slug(q.get('tenant'))} : {}),
     crowd: slug(q.get('crowd')), pose: readOrbit(q.get('pose')),
     time: sec?.trim() && validTime(n) ? n : undefined,
     playing: q.get('play') === '1', clean: q.get('ui') === '0',
@@ -45,6 +48,7 @@ export function viewURL(origin: string, v: ViewLink): URL {
   const q = url.searchParams;
   if (v.tifo && v.cam !== (v.tifo===STREAMERS?'photo':'video')) q.set('cam', v.cam);
   if (!v.tifo && v.cam === 'photo') q.set('tifo','none');
+  if (v.tenant) q.set('tenant', v.tenant);
   if (v.light !== 'day') q.set('light', v.light);
   if (v.mode !== 'real') q.set('mode', v.mode);
   if (v.crowd) q.set('crowd', v.crowd);

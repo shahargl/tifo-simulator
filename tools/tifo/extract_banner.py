@@ -235,7 +235,8 @@ def sheet_profile(fr, seats, stand, s_range, held, hang, obstacles, step=0.05):
         if os_.max() < s_range[0] or os_.min() > s_range[1]:
             continue
         inside = (bins >= od.min() - 0.3) & (bins <= od.max() + 0.3)
-        need[inside] = np.maximum(need[inside], ob["top"] + 0.35)
+        top = max(ob["top"]) if isinstance(ob["top"], (list, tuple)) else ob["top"]  # a stair: [high end, low end]
+        need[inside] = np.maximum(need[inside], top + 0.35)
     prof = need.copy()
     for _ in range(12):  # smooth upper envelope: never below what it must clear
         prof = np.maximum(smooth1d(prof, 1.2 / cell), need)

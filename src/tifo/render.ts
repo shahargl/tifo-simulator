@@ -8,6 +8,7 @@ import { seatId, type SeatStore } from '../geometry/seatplan';
 import { splitTifoId, type TifoBannerMesh, type TifoPose, type TifoSeatDesign, type TifoShow, type TifoSpec } from './types';
 import { buildEffects, SHOW_ALL } from './effects';
 import type { Fan } from '../crowd/types';
+import { inBlocks } from '../crowd/generate';
 import { makeCloth, sheetAxes, type Cloth } from './cloth';
 import type { Vomitory } from '../geometry/vomitories';
 
@@ -49,7 +50,7 @@ export async function loadTifo(id: string): Promise<LoadedTifo> {
   const phase = phaseId ? full.phases?.find((p) => p.id === phaseId) : full.phases?.[0];
   if (phaseId && !phase) throw new Error(`no phase ${phaseId} in tifo ${dirId}`);
   const spec: TifoSpec = phase
-    ? { ...full, title: phase.title, elements: full.elements.filter((e) => phase.elements.includes(e.id)) }
+    ? { ...full, title: phase.title, stands: phase.stands ?? full.stands, elements: full.elements.filter((e) => phase.elements.includes(e.id)) }
     : full;
   const poseFile = (phase && full.analysis?.phasePoses?.[phase.id]) ?? full.analysis?.poses?.[0];
   const mapped = spec.elements.filter((e) => e.seatMap);
@@ -137,7 +138,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
 
   // ── casting: which fan does what during the display ──
   // Flags: one seat map per flag display; a show of several holds up each in its own window.
-  type Role = { kind: 'flag'; color: string } | { kind: 'hold' };
+  type Role = { kind: 'flag'; color: string; id: string } | { kind: 'hold' };
   const flagRoles: { window: ShowWindow; roles: Map<number, Role> }[] = [];
   if (tifo.seatMaps.length) {
     const ids = new Map<string, number>();
@@ -146,7 +147,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       const roles = new Map<number, Role>();
       for (const [sid, p] of Object.entries(m.seats.seats)) {
         const i = ids.get(sid);
-        if (i !== undefined && p !== fallback.id && m.seats.palette[p]) roles.set(i, { kind: 'flag', color: m.seats.palette[p] });
+        if (i !== undefined && p !== fallback.id && m.seats.palette[p]) roles.set(i, { kind: 'flag', color: m.seats.palette[p], id: p });
       }
       flagRoles.push({ window: m.window, roles });
     }
@@ -173,14 +174,43 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   }
   // the flag display up at the show's time (without a show: the first)
   const activeFlags = () => (show ? flagRoles.findIndex((m) => within(m.window, showT)) : flagRoles.length ? 0 : -1);
+  // blocks that keep their own crowd through the display (render.keepBlocks: the visiting fans)
+  const keepList = tifo.spec.render?.keepBlocks ?? [];
   function casting(fans: Fan[]): Fan[] {
     const flags = flagRoles[activeFlags()]?.roles;
     return fans.map((f) => {
       if (!stands.has(store.stand[f.seat])) return f;
+      if (keepList.length && inBlocks(keepList, store, f.seat)) return f;
       // a tifo end is full and on its feet
       const g: Fan = { ...f, present: true, stance: 'stand' };
       const r = holders.get(f.seat) ?? flags?.get(f.seat);
-      if (r?.kind === 'flag') return { ...g, prop: 'flag', propColor: r.color, pose: 'flag', motion: 'wave', energy: 0.55 + (f.energy % 0.45) };
+      const fp = tifo.spec.render?.flagPattern;
+      // Block stands (render.flagPattern.blockStands): each seat-plan block is one colour, worn by
+      // nearly everyone in it, so the stand reads as a checkerboard of squares; few hold a flag.
+      // blockColors names the colour of a block where it was read; elsewhere the seat map's own.
+      if (fp?.blockStands?.includes(store.stand[f.seat]) && r?.kind !== 'hold') {
+        let cid = fp.blockColors?.[store.sections[store.section[f.seat]].name] ?? (r?.kind === 'flag' ? r.id : undefined);
+        // a tier split into row bands: the listed rows wear the other colour (the east upper tier is two rows of squares)
+        if (cid && fp.blockInvert?.length && inBlocks(fp.blockInvert, store, f.seat)) cid = cid === fp.colors[0] ? fp.colors[1] : cid === fp.colors[1] ? fp.colors[0] : cid;
+        const col = cid ? tifo.spec.palette.find((q) => q.id === cid)?.color : undefined;
+        const shirt = cid ? fp.shirts?.[cid] : undefined;
+        if (cid && col && shirt) {
+          const share = fp.blockShirtShare ?? 92;
+          if ((f.seat * 2654435761 >>> 0) % 100 < share) g.outfit = shirt;
+          const hold = store.t[f.seat] > (fp.upperT ?? 2) ? fp.blockHoldShareUpper ?? fp.blockHoldShare ?? 15 : fp.blockHoldShare ?? 25;
+          if ((f.seat * 40503 + 17 >>> 0) % 997 / 997 * 100 >= hold) return { ...g, prop: 'none', pose: 'armsUp', motion: 'hold' };
+          return { ...g, prop: 'flag', propColor: col, pose: 'flag', motion: 'wave', energy: 0.55 + (f.energy % 0.45) };
+        }
+      }
+      if (r?.kind === 'flag') {
+        // a block that holds one colour mostly wears it too (render.flagPattern.shirts), so the blocks read from afar
+        const shirts = fp?.shirts, shirt = shirts?.[r.id];
+        if (shirt && (f.seat * 2654435761 >>> 0) % 100 < (fp?.shirtShare ?? 80)) g.outfit = shirt;
+        const hold = fp?.upperT !== undefined && store.t[f.seat] > fp.upperT ? fp.holdShareUpper ?? fp.holdShare : fp?.holdShare;
+        // not every fan has a flag: some clap or just stand with arms up
+        if (hold !== undefined && (f.seat * 40503 + 17 >>> 0) % 997 / 997 * 100 >= hold) return { ...g, prop: 'none', pose: 'armsUp', motion: 'hold' };
+        return { ...g, prop: 'flag', propColor: r.color, pose: 'flag', motion: 'wave', energy: 0.55 + (f.energy % 0.45) };
+      }
       if (r?.kind === 'hold') return { ...g, prop: 'none', pose: 'armsUp', motion: 'hold' };
       return g;
     });
@@ -315,6 +345,68 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       aoStandIns.push([m, cloth.ao]);
       group.add(m);
     }
+  }
+
+  // ── seat covers: a tarpaulin laid over empty seats, in strips along seat columns ──
+  // Each strip follows the rake: per row, the seat tops from the strip's first seat number to its
+  // last (an aisle is bridged), joined row to row. A few centimetres of wrinkle, deterministic.
+  for (const el of tifo.spec.elements) {
+    if (el.kind !== 'seatCover' || !el.cover) continue;
+    const lift = el.cover.liftM ?? 0.5;
+    el.cover.strips.forEach((strip, k) => {
+      const [lo, hi] = strip.seats;
+      const rows = new Map<number, [number, number][]>(); // row → [seat number, seat index]
+      for (let i = 0; i < store.count; i++) {
+        if (!inBlocks(el.cover!.blocks, store, i)) continue;
+        const r = Number.parseInt(store.row[i], 10);
+        const n = Number.parseInt(store.seat[i], 10);
+        if (!Number.isFinite(r) || !Number.isFinite(n) || n < lo || n > hi) continue;
+        if (!rows.has(r)) rows.set(r, []);
+        rows.get(r)!.push([n, i]);
+      }
+      const rowKeys = [...rows.keys()].sort((a, b) => a - b).filter((r) => rows.get(r)!.length >= 2);
+      if (rowKeys.length < 2) return;
+      const NS = Math.max(2, Math.round((hi - lo + 1) * 1.5)); // columns across the strip
+      const at = (r: number, s: number): THREE.Vector3 => {
+        const row = rows.get(r)!.sort((a, b) => a[0] - b[0]);
+        let a = row[0], b = row[row.length - 1];
+        for (let j = 0; j + 1 < row.length; j++) if (row[j][0] <= s && row[j + 1][0] >= s) { a = row[j]; b = row[j + 1]; break; }
+        const t = b[0] === a[0] ? 0 : THREE.MathUtils.clamp((s - a[0]) / (b[0] - a[0]), 0, 1);
+        const P = store.position;
+        return new THREE.Vector3(
+          P[a[1] * 3] + (P[b[1] * 3] - P[a[1] * 3]) * t,
+          P[a[1] * 3 + 1] + (P[b[1] * 3 + 1] - P[a[1] * 3 + 1]) * t,
+          P[a[1] * 3 + 2] + (P[b[1] * 3 + 2] - P[a[1] * 3 + 2]) * t,
+        );
+      };
+      const pos: number[] = [];
+      const idx: number[] = [];
+      rowKeys.forEach((r, jr) => {
+        for (let c = 0; c <= NS; c++) {
+          const s = lo - 0.5 + ((hi - lo + 1) * c) / NS;
+          const p = at(r, s);
+          const wrinkle = 0.045 * Math.sin(s * 1.9 + r * 0.8 + k * 2) * Math.cos(r * 0.37 - s * 0.6);
+          pos.push(p.x, p.y + lift + wrinkle, p.z);
+        }
+        if (jr > 0) {
+          const a = (jr - 1) * (NS + 1);
+          const b = jr * (NS + 1);
+          for (let c = 0; c < NS; c++) idx.push(a + c, b + c, b + c + 1, a + c, b + c + 1, a + c + 1);
+        }
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(
+        g,
+        new THREE.MeshStandardMaterial({ color: strip.color, roughness: strip.roughness ?? 0.6, metalness: 0.05, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+      );
+      m.name = `tifo-${el.id}-${k}`;
+      m.receiveShadow = true;
+      m.frustumCulled = false;
+      group.add(m);
+    });
   }
 
   // ── streamers, flares, smoke ──

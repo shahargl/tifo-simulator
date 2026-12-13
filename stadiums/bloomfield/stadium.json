@@ -842,6 +842,7 @@
     "capoPlatforms": [
       {
         "id": "ultras-hapoel-capo",
+        "tenant": "hapoel",
         "stand": "north",
         "between": ["44", "45"],
         "frontOffset": 0.8,
@@ -860,6 +861,7 @@
     "standBanners": [
       {
         "id": "north-bulgarian-flag",
+        "tenant": "hapoel",
         "asset": "national-bulgaria",
         "mount": { "wall": { "toward": [85,-35.5], "belowLip": 1.95, "width": 1.5 } },
         "placement": "observed",
@@ -867,6 +869,7 @@
       },
       {
         "id": "capo-twin-crest",
+        "tenant": "hapoel",
         "asset": "uh-twin-crest-home-rail",
         "mount": { "stage": "ultras-hapoel-capo", "width": 1.77, "offset": 0.53 },
         "placement": "observed",
@@ -874,6 +877,7 @@
       },
       {
         "id": "capo-crossed-arms",
+        "tenant": "hapoel",
         "asset": "uh-itanu-capo",
         "mount": { "stage": "ultras-hapoel-capo", "width": 1.03, "offset": -0.91 },
         "placement": "observed",
@@ -881,6 +885,7 @@
       },
       {
         "id": "north-long-wordmark",
+        "tenant": "hapoel",
         "asset": "uh-long-devil-wordmark",
         "mount": { "fence": "gate45-front-fence", "span": [14.0,26.1], "drop": 1.22 },
         "placement": "observed",
@@ -888,6 +893,7 @@
       },
       {
         "id": "north-100-anti",
+        "tenant": "hapoel",
         "asset": "one-hundred-percent-anti-maccabi",
         "mount": { "fence": "gate45-front-fence", "span": [27.0,31.9], "drop": 1.18 },
         "placement": "observed",
@@ -895,6 +901,7 @@
       },
       {
         "id": "north-ussishkin",
+        "tenant": "hapoel",
         "asset": "ussishkin-hebrew-rail",
         "mount": { "fence": "gate45-front-fence", "span": [32.0,37.15], "drop": 1.15 },
         "placement": "observed",
@@ -902,6 +909,7 @@
       },
       {
         "id": "north-yaldei-hasatan",
+        "tenant": "hapoel",
         "asset": "yaldei-hasatan-rail",
         "mount": { "fence": "gate45-front-fence", "span": [39.0,47.9], "drop": 1.22 },
         "placement": "observed",
@@ -936,6 +944,17 @@
         ],
         "width": 12.0,
         "height": 6.75
+      }
+    ],
+    "sponsorScreens": [
+      {
+        "id": "east-led-screen",
+        "at": [-0.8, 3.9, 48.0],
+        "facing": [0, -1],
+        "width": 7.2,
+        "height": 3.4,
+        "header": { "height": 1.2, "lines": ["BLOOMFIELD STADIUM", "אצטדיון בלומפילד"] },
+        "backM": 2.0
       }
     ],
     "boards": {
@@ -1326,6 +1345,13 @@
       ],
       "note": "How the stands are called by fans: by their gates (user)"
     },
+    "/structures/sponsorScreens": {
+      "status": "estimated",
+      "sources": [
+        "photos"
+      ],
+      "note": "The advertiser LED screen at the centre of the east stand's lower tier, in front of the opening in block 325 (rows 7-15 hold only the two ends): a fan photo shows a grey header with BLOOMFIELD STADIUM and the Hebrew name over a red face (fries and golden arches), steward-height at its foot. Position and size (face about 7.2 x 3.4 m, header 1.2 m, frame 2.0-7.0 m high: it fills the opening, 8.4 m wide, and its top stays under the sightline of the seats behind it, which see over it to the pitch) and the picture (drawn here, not copied) are estimated; what it shows at other times is not known. It is mounted on a concrete backing (backM, 2 m) set into the terrace so it sits on the wall, as in the photos, not in front of it."
+    },
     "/structures/screens": {
       "status": "derived",
       "sources": [
@@ -1334,7 +1360,24 @@
       "note": "North screen face centre (80.5, 19.4, −44.6) measured from the solved camera (RMS 1.1 px), assuming the face lies near x = 80.5; outer frame height 7.5 m matches 6.75 m + frame. South screen placed by point symmetry — not yet measured."
     }
   },
+  "tenants": [
+    {
+      "id": "hapoel",
+      "name": { "en": "Hapoel Tel Aviv", "he": "הפועל תל אביב" },
+      "club": "Hapoel Tel Aviv",
+      "default": true,
+      "crowd": "hapoel-home",
+      "archive": true
+    },
+    {
+      "id": "maccabi",
+      "name": { "en": "Maccabi Tel Aviv", "he": "מכבי תל אביב" },
+      "club": "Maccabi Tel Aviv",
+      "crowd": "maccabi-home"
+    }
+  ],
   "matchdayFlags": {
+    "tenant": "hapoel",
     "crowd": "hapoel-home",
     "designs": [
       {"asset":"gate-five-plain-red","width":1.55,"height":1.20,"pole":1.85,"seats":["314-15-115","315-26-137"]},
@@ -1349,7 +1392,13 @@
   "crowds": [
     {
       "id": "hapoel-home",
+      "tenant": "hapoel",
       "file": "crowds/hapoel-home.json"
+    },
+    {
+      "id": "maccabi-home",
+      "tenant": "maccabi",
+      "file": "crowds/maccabi-home.json"
     }
   ]
 }

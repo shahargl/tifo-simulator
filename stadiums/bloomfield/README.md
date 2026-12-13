@@ -130,7 +130,14 @@ from every angle the photos cover, but none of them is measured. In order of vis
    photo of a home match at the line-up. The **north** screen's position is
    *measured*: face centre (80.5, 19.4, −44.6), from rays through its corners in a solved video
    frame (tifo 2025-26-r01-baim-litrof, t0182). The south screen is placed by symmetry.
-   *Would fix it:* a solved frame that shows the south end; the screen size from the manufacturer or the club.
+   At a **Maccabi Tel Aviv home match** (`match.home` Maccabi Tel Aviv) the screens use a blue theme
+   instead: a dark blue field (about #0f3fa8, with a darker panel edge), white digits and badges, the same
+   layout as above. **The blue theme is an estimate from one small, low-resolution aerial photo** of the
+   south screen at a Maccabi home game (the owner's): its hues, the darker edge and the two round crests
+   are read from it, but the finer detail (a ring round each 0, a dash between the scores, small text
+   above them) is too small to read and is not reproduced, and the red screen's white strokes are left
+   out. Every other home club, and no match, keeps the red screen.
+   *Would fix it:* a solved frame that shows the south end; the screen size from the manufacturer or the club; a sharper photo of the screen at a Maccabi home game.
 7. **Fan zones** (`fanZones`). Ultras Hapoel at Gate 5 (blocks 216, 316–318). Maccabi Fanatics
    at Gate 11 (236, 336–339). Family zone in 419–422.
    *Would fix it:* confirmation from someone who stands there, or from the clubs' season-ticket maps.

@@ -1,0 +1,1121 @@
+{
+ "specVersion": "0.2",
+ "id": "2026-27-maccabi-stitched-into-memory",
+ "title": {
+  "he": "STITCHED INTO MEMORY",
+  "en": "Stitched into memory"
+ },
+ "titleNote": "The display's own slogan, in English, on the long banner along the front of the stand: STITCHED INTO MEMORY (the 120th-anniversary display).",
+ "stadium": "bloomfield",
+ "tenant": "maccabi",
+ "stands": [
+  "north",
+  "east",
+  "south",
+  "west"
+ ],
+ "by": "Maccabi Tel Aviv's ultras (Gate 11)",
+ "match": {
+  "competition": "Ligat Ha'Al 2026/27",
+  "home": "Maccabi Tel Aviv",
+  "away": "Hapoel Jerusalem",
+  "score": "0-0",
+  "date": "2026-12-12",
+  "dateNote": "Maccabi Tel Aviv's 120th-anniversary match, Bloomfield, Saturday 12 December 2026, 19:00 (round 14), against Hapoel Jerusalem; it finished 0-0 before 26,031. Sources: Walla Sport and ONE match reports. The scoreboard here shows the pre-kickoff 0-0.",
+  "kickoffLight": "night"
+ },
+ "palette": [
+  {
+   "id": "yellow",
+   "color": "#fbdc2e",
+   "observed": "#e6c01c",
+   "note": "Maccabi yellow: the sheet's blanket and the boy's shirt, the hand flags",
+   "match": {
+    "hue": [
+     75,
+     105
+    ],
+    "minChroma": 35
+   }
+  },
+  {
+   "id": "blue",
+   "color": "#3d7ae0",
+   "observed": "#2a5cb0",
+   "note": "Maccabi blue: the blanket's blue squares, the hand flags",
+   "match": {
+    "hue": [
+     -105,
+     -75
+    ],
+    "minChroma": 25
+   }
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "note": "no flag: bare crowd, gaps"
+  }
+ ],
+ "phases": [
+  {
+   "id": "sewing",
+   "title": {
+    "he": "סבתא, נכד וסבא תופרים דגל",
+    "en": "Grandmother, grandson and grandfather sew the flag"
+   },
+   "when": "During play, in the second half (about 54') the grandparents sheet is up over the south stand behind the goal in the broadcast; the pennant display and the film strip were up at kickoff, before the whole bowl's flag wave.",
+   "elements": [
+    "sewing",
+    "tarp-317"
+   ],
+   "stands": [
+    "south"
+   ]
+  },
+  {
+   "id": "pennant",
+   "title": {
+    "he": "STITCHED INTO MEMORY",
+    "en": "Stitched into memory — the 120 pennant"
+   },
+   "when": "At kickoff and in the minutes before it: the teams walk out under the pennant, the cards and the manuela (broadcast frames and photographs); the fans' hand flags are up all around the bowl.",
+   "elements": [
+    "flags-pennant",
+    "pennant",
+    "manuela",
+    "portraits",
+    "banner-1906",
+    "tarp-317"
+   ],
+   "stands": [
+    "north",
+    "east",
+    "south",
+    "west"
+   ]
+  }
+ ],
+ "elements": [
+  {
+   "id": "sewing",
+   "kind": "dropBanner",
+   "description": "A hand-drawn scene over the whole middle of the stand: a grey-haired woman at a sewing machine, a boy in a yellow Maccabi shirt, and a grey-haired man in a dark-blue shirt, all three stitching one blue-and-yellow checkered flag that lies across the bottom of the sheet. Curtains, a window onto the city, a pot plant, framed photographs and a blue-and-white vase behind them.",
+   "anchor": {
+    "note": "Centred on the south goal, covering the middle of the end from the front rows to the rear wall."
+   },
+   "artwork": "design/sewing.png",
+   "mesh": "design/sewing.mesh.json",
+   "colors": [
+    "yellow",
+    "blue",
+    "dark"
+   ],
+   "status": "measured",
+   "provisional": true,
+   "sizeNote": "Outline traced on the owner's aerial still (526 x 395, so about 8 px per metre) and rectified onto the extractor's default sheet: carried over the rake from the front rows and hoisted up the rear wall. Only one calibrated view, so the depth profile is assumed, not triangulated."
+  },
+  {
+   "id": "flags-pennant",
+   "kind": "handFlags",
+   "description": "The whole bowl in yellow and blue. Gate 10-11 (the south end, Maccabi's ultras) waves checkered hand flags (squares of a few sizes, some striped, split or plain) at all speeds and angles. The other stands are a checkerboard of solid blocks: each seat-plan block one colour of shirt, few flags, the upper tiers following the lower, as in the fan photographs (a pitch-level photo of the east stand, Gates 7-8: yellow and blue squares, not a mix).",
+   "colors": [
+    "yellow",
+    "blue"
+   ],
+   "seatMap": "design/seats-pennant.json",
+   "status": "estimated",
+   "note": "The checkerboard is read from the look of the aerial stills (blocks about a seat-plan block wide, alternating along and between tiers), but WHICH block is yellow and which blue is not read: the parity rule in tools/tifo/hand_flags.py (pattern \"blocks\") is an estimate. VIP, boxes and media hold no flag. Seats behind the pennant sheet are covered. The north end's away section (a red patch in the top aerial still) is not modelled. The visiting fans (Hapoel Jerusalem, red and black) sit in block 316, the front rows under it (216, 217) and seats 190-194 of 317 (the red crowd's edge is a seat column, not a row); the rest of 317 and 318 are an empty security gap before Gate 7; Maccabi's own fans fill Gate 4 (315 and west). Solved: the north end's camera was solved from a broadcast frame (analysis/stills/poses/t0004.00.json, rms 3.5 px) and every seat projected into it. render.keepBlocks keeps those blocks out of the display. The black and white tarpaulin over 317's empty seats 195-211 is the tarp-317 element; the seats beyond it are bare. The flags' squares are small: about 5-7 across and 4-5 along each flag, as in the broadcast frames.",
+   "size": {
+    "widthM": 0.75,
+    "heightM": 0.5,
+    "stickM": 0.9
+   }
+  },
+  {
+   "id": "pennant",
+   "kind": "dropBanner",
+   "description": "Twelve hand-painted photo cards in two stacks (three rows of two on each side), taped and creased like old prints, with Hebrew captions and year ranges (1906–1915, 1916–1925, 1926–1935, 1936–1945, 1986–1995, 1996–2005 … read where legible), hung either side of a huge blue pennant with a gold braided border and fringe: the Maccabi Tel Aviv star-of-David crest with laurel, five stars above and 120 below (1906–2026).",
+   "anchor": {
+    "note": "Centred on the south goal, hung just in front of the first row, above the manuela."
+   },
+   "artwork": "design/pennant.png",
+   "mesh": "design/pennant.mesh.json",
+   "colors": [
+    "yellow",
+    "blue",
+    "dark"
+   ],
+   "status": "estimated",
+   "provisional": true,
+   "sizeNote": "Artwork rectified from a sharp broadcast still of the display at kickoff (analysis/stills/frames/t0003.00.jpg, 1280 x 720), read as an orthographic view with tools/tifo/flat_sheet.py: 37.9 px/m across and 32.6 px/m upright (the still is looked down on; the sheet keeps the 28.8 x 17.4 m of the first version, from the manuela's lettering against the goal, so the scale is ESTIMATED, not measured). The sheet is plumb, 0.5 m in front of the first row, lowest edge 4.6 m, centred on the goal. None of depth, height or lateral centre is triangulated: no solved camera sees it. Cut-out outlines are GrabCut from hand-traced polygons with the dark sky removed. Rope net: see ropes (estimated).",
+   "ropes": [
+    [
+     -60.89,
+     20.25,
+     -15.09,
+     -62.74,
+     27.69,
+     -15.54
+    ],
+    [
+     -60.89,
+     13.02,
+     -14.6,
+     -61.52,
+     31.36,
+     -14.94
+    ],
+    [
+     -60.89,
+     21.94,
+     -11.99,
+     -61.76,
+     31.36,
+     -11.44
+    ],
+    [
+     -60.89,
+     17.91,
+     -10.55,
+     -61.5,
+     30.39,
+     -10.02
+    ],
+    [
+     -60.89,
+     19.28,
+     -8.78,
+     -63.57,
+     31.83,
+     -9.02
+    ],
+    [
+     -60.89,
+     16.29,
+     -7.86,
+     -61.33,
+     27.83,
+     -8.38
+    ],
+    [
+     -60.89,
+     15.74,
+     -6.84,
+     -60.9,
+     30.02,
+     -6.62
+    ],
+    [
+     -60.89,
+     16.07,
+     -1.07,
+     -63.35,
+     28.55,
+     -1.09
+    ],
+    [
+     -60.89,
+     15.87,
+     -0.96,
+     -63.0,
+     29.41,
+     -1.49
+    ],
+    [
+     -60.89,
+     21.87,
+     1.36,
+     -63.14,
+     27.11,
+     1.77
+    ],
+    [
+     -60.89,
+     13.16,
+     2.29,
+     -61.99,
+     30.94,
+     2.39
+    ],
+    [
+     -60.89,
+     13.08,
+     3.81,
+     -61.43,
+     27.23,
+     4.36
+    ],
+    [
+     -60.89,
+     14.79,
+     4.62,
+     -63.68,
+     30.78,
+     5.15
+    ],
+    [
+     -60.89,
+     16.13,
+     7.44,
+     -62.46,
+     28.77,
+     7.77
+    ],
+    [
+     -60.89,
+     13.98,
+     7.5,
+     -63.28,
+     30.74,
+     7.93
+    ],
+    [
+     -60.89,
+     13.33,
+     8.24,
+     -61.16,
+     31.73,
+     8.05
+    ],
+    [
+     -60.89,
+     18.56,
+     9.15,
+     -61.91,
+     31.59,
+     9.66
+    ],
+    [
+     -60.89,
+     17.96,
+     12.43,
+     -61.84,
+     28.56,
+     12.04
+    ],
+    [
+     -60.89,
+     13.71,
+     12.91,
+     -62.96,
+     27.74,
+     13.5
+    ],
+    [
+     -60.89,
+     14.47,
+     13.09,
+     -63.85,
+     27.24,
+     13.13
+    ],
+    [
+     -60.89,
+     16.69,
+     13.72,
+     -62.67,
+     28.19,
+     14.11
+    ],
+    [
+     -60.89,
+     17.15,
+     13.74,
+     -61.06,
+     29.11,
+     14.24
+    ],
+    [
+     -60.89,
+     20.5,
+     9.0,
+     -70.89,
+     31.0,
+     14.0
+    ],
+    [
+     -60.89,
+     20.5,
+     11.0,
+     -70.89,
+     31.0,
+     20.0
+    ],
+    [
+     -60.89,
+     20.5,
+     -12.0,
+     -70.89,
+     31.0,
+     -18.0
+    ]
+   ],
+   "ropesNote": "Thin ropes drop from the dark sky into the cards' taped corners at irregular intervals (the stills and the broadcast frames show some twenty), a few leaning out over the stand. Their number, spacing and runs are ESTIMATED from those views, not measured: no solved camera sees them."
+  },
+  {
+   "id": "manuela",
+   "kind": "manuela",
+   "text": "STITCHED INTO MEMORY",
+   "slogan": "STITCHED INTO MEMORY",
+   "with": "pennant",
+   "description": "The long banner along the front of the stand under the pennant and the photo cards: a dark band with heavy white outlined letters STITCHED INTO MEMORY, a yellow-and-blue checkered post at each end and between the words.",
+   "span": {
+    "note": "The whole front of the stand, centred on the goal."
+   },
+   "artwork": "design/manuela.png",
+   "mesh": "design/manuela.mesh.json",
+   "colors": [
+    "yellow",
+    "blue",
+    "dark"
+   ],
+   "status": "estimated",
+   "provisional": true,
+   "note": "Redrawn, not extracted (scripts/draw-manuela.mjs): every photo cuts the cloth at \"MEMO\" and most cut its start, so the last two letters (RY) and the end posts are inferred from the slogan the first letters spell, and the typeface (Rockwell Extra Bold) only resembles the banner's. Layout (dark band, white letters with dark outline, checkered posts at the start, between the words and at the end) follows the photos. Length (60.8 m) comes from the drawing, not from a measurement of the stand. Hung 0.8 m in front of the first row, 1.3 m up, 3.3 m tall (the letters are about 2.3 m, sized against the goal in the preview frame)."
+  },
+  {
+   "id": "portraits",
+   "kind": "dropBanner",
+   "description": "A film strip of black-and-white portraits of club figures hung between the two tiers of the long stand opposite the pennant (the east stand, Gate 7-8): a dark band with a row of white sprocket holes along its top and bottom edges and large grey portraits (players in yellow and blue shirts, in profile or facing the camera) side by side between thin dark dividers. 20 panels run along the stand, from the north end to near the south end, curving with the bowl (the ends come closer to the pitch than the middle).",
+   "anchor": {
+    "note": "Along the gap between the east stand's lower and upper tiers, centred on the halfway line."
+   },
+   "artwork": "design/portraits.png",
+   "mesh": "design/portraits.mesh.json",
+   "colors": [
+    "dark"
+   ],
+   "status": "estimated",
+   "provisional": true,
+   "sizeNote": "Artwork assembled by tools/tifo/film_strip.py from ten panels cropped out of two close broadcast shots (frames at 20 s and 41 s of the Sport5 highlights): the portraits are the real ones, white-balanced to remove the night-light cast. Only ten distinct portraits could be read of the 20; the other ten slots repeat them in a fixed order that is NOT the banner's. Extent and size are read from a wide fan photograph of the whole east stand (20 portraits from about x +57 to x -67, panels about 6 x 5 m, 124 x 6.3 m with the sprocket rows; two anchors put the photo's columns on the pitch: the screen's centre and the ends of the tier). Earlier versions were far too small (117 x 4.2 m, 26 panels) and then hung as one flat plane, which the bowl's ends hid: the sheet now follows the curve of row 25 of the lower tier, 1.5 m in front of it (depth 48 m at the ends, 59.5 m in the middle), y 10.6-16.9, overlapping the first rows of the upper tier (its seats start at 14.8), which the sheet hides. No solved camera sees the strip."
+  },
+  {
+   "id": "banner-1906",
+   "kind": "dropBanner",
+   "description": "A tall vertical yellow banner, MACCABI above 1906, standing at the side of the south end beside the display, on the east side of the cards.",
+   "anchor": {
+    "note": "East side of the south end, about 8 m beyond the pennant's edge."
+   },
+   "artwork": "design/banner-1906.png",
+   "mesh": "design/banner-1906.mesh.json",
+   "colors": [
+    "yellow",
+    "blue"
+   ],
+   "status": "estimated",
+   "provisional": true,
+   "sizeNote": "Redrawn (scripts/draw-maccabi-details.mjs) from photos 41 and 45; its lettering is read as MACCABI 1906 only roughly. Size (1.4 x 3.6 m), height and the lateral position (s +23 m) are estimated."
+  },
+  {
+   "id": "tarp-317",
+   "kind": "seatCover",
+   "status": "observed",
+   "description": "The black and white tarpaulin over the empty seats of block 317 beside the Hapoel Jerusalem fans: a black strip along the red crowd's edge, a white (silver) strip beyond it, the seats bare after that.",
+   "cover": {
+    "blocks": [
+     "317"
+    ],
+    "liftM": 0.5,
+    "strips": [
+     {
+      "seats": [
+       195,
+       200
+      ],
+      "color": "#111216",
+      "roughness": 0.7
+     },
+     {
+      "seats": [
+       201,
+       211
+      ],
+      "color": "#cfd4da",
+      "roughness": 0.45
+     }
+    ]
+   },
+   "note": "Seen in the 81:50 broadcast frame, which was solved (poses/t0004.00.json): every seat of 317 projected into it puts the black strip on seats 195-200 and the white one on 201-211 (rows 7 to 33), running up the stand with the seat columns. Edges from that projection, ±1 seat; the tarpaulin's real size, lift and wrinkles are estimated. Only seen in the video, it is not in the photos."
+  }
+ ],
+ "notOurs": [
+  {
+   "what": "The south scoreboard in the aerial still",
+   "note": "The blue LED board at the left of the sheet shows the match (0 - 0, two crests); it is the stadium's, not part of the display."
+  },
+  {
+   "what": "The orange-lit alcove at the front of the opposite long stand, near the halfway line, with a Bloomfield sign above it",
+   "note": "Seen in the wide photos. Not in the stadium model (the players' tunnel is modelled on the west side): to check against the model."
+  },
+  {
+   "what": "Hapoel's own cloths on the north stand (the Bulgarian flag, the capo-rail crests, the wordmark and 100% cloths)",
+   "note": "They belong to Hapoel's home matches and are absent here (absentStandCloths)."
+  }
+ ],
+ "timeline": [
+  {
+   "phase": "pennant",
+   "event": "Before kickoff: a wave of yellow-and-blue checkered, striped and plain hand flags in every stand; the film strip of black-and-white player portraits hangs between the tiers of the long stand opposite the pennant; the teams walk out below the pennant, the twelve cards and the STITCHED INTO MEMORY manuela (broadcast and press photographs)."
+  },
+  {
+   "phase": "sewing",
+   "event": "About 54 minutes into the match: the grandparents sheet is up over the middle of the south stand behind the goal (broadcast frames). The aerial still of it, with the scoreboard at 0 - 0, is the one the camera is solved from."
+  },
+  {
+   "phase": "pennant",
+   "event": "Flares and smoke grenades at 72', the match stopped for smoke (match report); not modelled."
+  }
+ ],
+ "sources": {
+  "videos": [
+   {
+    "id": "sport5-maccabi-hapoel-jerusalem-highlights",
+    "url": "https://www.sport5.co.il/articles.aspx?FolderID=64&docID=572078",
+    "title": "לבשה חג: צפו בתפוארה המרהיבה של מכבי תל אביב",
+    "channel": "Sport5 (Winner League broadcast highlights)",
+    "uploaded": "2026-12-12",
+    "file": "(not kept: third-party broadcast video, reference only)",
+    "format": "1280x720, first 300 s",
+    "tifoFrom": 9,
+    "tifoTo": 45,
+    "camera": "Broadcast cameras: a high corner view, close and zoomed shots of the film strip (t 17-22 s, 41 s), the pennant (25-36 s) and the sewing sheet in play (about 54 min). Not solved: no pitch markings in the zoomed shots.",
+    "shots": "Used for: the sharp pennant artwork (frame at 25 s), the ten portraits of the film strip (frames at 20 s and 41 s), the look of the crowd and its hand flags (frames at 8-10 s)."
+   }
+  ],
+  "photos": [
+   {
+    "file": "(not kept: third-party photos, see analysis note)",
+    "from": "A drone high over the north end, looking south",
+    "credit": "Supplied by the project owner, 2026-12-13 (photographer not given)",
+    "shows": "The whole south stand with the grandparents sheet up (526×395). Camera solved from the south goal and six-yard box: analysis/stills/poses/t0001.00.json."
+   },
+   {
+    "file": "(same)",
+    "from": "Low, at the pitch edge near the south-east corner",
+    "credit": "Supplied by the project owner",
+    "shows": "The grandparents sheet from the side (1065×663)."
+   },
+   {
+    "file": "(same)",
+    "from": "Near square-on to the south stand",
+    "credit": "Supplied by the project owner",
+    "shows": "The pennant, cards and manuela (1080×712): the artwork of the pennant element (analysis/stills/frames/t0002.00.jpg)."
+   },
+   {
+    "file": "(same)",
+    "from": "Across the pitch, upper level, and a closer shot",
+    "credit": "Supplied by the project owner",
+    "shows": "The display from the side with the whole bowl yellow and blue; a strip of player portraits across the opposite stand."
+   },
+   {
+    "file": "(same)",
+    "from": "A phone at pitch level near the south-west of the pitch",
+    "credit": "Supplied by the project owner",
+    "shows": "The pennant and cards BEFORE the manuela is up, with the rope net above them."
+   },
+   {
+    "file": "(same)",
+    "from": "Two further aerial stills and a close crop",
+    "credit": "Supplied by the project owner",
+    "shows": "The bowl from above (no display); the lower-right cards."
+   },
+   {
+    "file": "(same)",
+    "from": "The preview image (960×1707) of a video link the owner gave",
+    "credit": "Supplied by the project owner",
+    "shows": "The manuela from the side with blue and yellow smoke over the stand and checkered flags in front."
+   },
+   {
+    "file": "(not kept: press photographs)",
+    "from": "Sport5 gallery, credited Alon Shiber, and ONE / Walla ceremony photographs credited Udi Tzitiat",
+    "credit": "Photographers as credited; seen on the article pages, nothing copied beyond reading them",
+    "shows": "The teams walking out under the pennant and the manuela; the strip of portraits across the far stand; the pennant cards close up with their Hebrew decade captions."
+   }
+  ]
+ },
+ "analysis": {
+  "poses": [
+   "analysis/stills/poses/t0001.00.json"
+  ],
+  "banners": [
+   {
+    "element": "sewing",
+    "pose": "analysis/stills/poses/t0001.00.json",
+    "outline": [
+     [
+      [
+       66,
+       156
+      ],
+      [
+       110,
+       155
+      ],
+      [
+       170,
+       154
+      ],
+      [
+       230,
+       157
+      ],
+      [
+       300,
+       160
+      ],
+      [
+       350,
+       161
+      ],
+      [
+       400,
+       158
+      ],
+      [
+       414,
+       161
+      ],
+      [
+       414,
+       200
+      ],
+      [
+       410,
+       260
+      ],
+      [
+       408,
+       306
+      ],
+      [
+       395,
+       308
+      ],
+      [
+       340,
+       304
+      ],
+      [
+       300,
+       303
+      ],
+      [
+       260,
+       301
+      ],
+      [
+       210,
+       300
+      ],
+      [
+       160,
+       304
+      ],
+      [
+       110,
+       308
+      ],
+      [
+       70,
+       309
+      ],
+      [
+       65,
+       300
+      ],
+      [
+       64,
+       240
+      ],
+      [
+       64,
+       176
+      ]
+     ]
+    ],
+    "outlineBandPx": 4,
+    "inpaint": [
+     [
+      [
+       38,
+       140
+      ],
+      [
+       106,
+       138
+      ],
+      [
+       107,
+       175
+      ],
+      [
+       40,
+       177
+      ]
+     ]
+    ],
+    "texFrames": []
+   }
+  ],
+  "flatSheets": [
+   {
+    "element": "pennant",
+    "image": "analysis/stills/frames/t0003.00.jpg",
+    "groups": [
+     [
+      [
+       85,
+       95
+      ],
+      [
+       275,
+       90
+      ],
+      [
+       282,
+       258
+      ],
+      [
+       100,
+       248
+      ]
+     ],
+     [
+      [
+       283,
+       110
+      ],
+      [
+       480,
+       112
+      ],
+      [
+       470,
+       272
+      ],
+      [
+       295,
+       276
+      ]
+     ],
+     [
+      [
+       105,
+       290
+      ],
+      [
+       290,
+       283
+      ],
+      [
+       292,
+       445
+      ],
+      [
+       108,
+       440
+      ]
+     ],
+     [
+      [
+       290,
+       285
+      ],
+      [
+       455,
+       290
+      ],
+      [
+       450,
+       462
+      ],
+      [
+       292,
+       462
+      ]
+     ],
+     [
+      [
+       100,
+       470
+      ],
+      [
+       292,
+       468
+      ],
+      [
+       298,
+       628
+      ],
+      [
+       105,
+       628
+      ]
+     ],
+     [
+      [
+       300,
+       468
+      ],
+      [
+       500,
+       470
+      ],
+      [
+       505,
+       628
+      ],
+      [
+       302,
+       628
+      ]
+     ],
+     [
+      [
+       735,
+       95
+      ],
+      [
+       948,
+       80
+      ],
+      [
+       950,
+       262
+      ],
+      [
+       738,
+       250
+      ]
+     ],
+     [
+      [
+       955,
+       108
+      ],
+      [
+       1170,
+       115
+      ],
+      [
+       1170,
+       285
+      ],
+      [
+       960,
+       282
+      ]
+     ],
+     [
+      [
+       790,
+       282
+      ],
+      [
+       968,
+       290
+      ],
+      [
+       972,
+       448
+      ],
+      [
+       800,
+       445
+      ]
+     ],
+     [
+      [
+       970,
+       292
+      ],
+      [
+       1170,
+       300
+      ],
+      [
+       1175,
+       458
+      ],
+      [
+       975,
+       458
+      ]
+     ],
+     [
+      [
+       775,
+       478
+      ],
+      [
+       972,
+       478
+      ],
+      [
+       975,
+       628
+      ],
+      [
+       780,
+       628
+      ]
+     ],
+     [
+      [
+       975,
+       450
+      ],
+      [
+       1180,
+       462
+      ],
+      [
+       1178,
+       628
+      ],
+      [
+       982,
+       628
+      ]
+     ],
+     [
+      [
+       440,
+       230
+      ],
+      [
+       560,
+       130
+      ],
+      [
+       610,
+       95
+      ],
+      [
+       690,
+       150
+      ],
+      [
+       790,
+       215
+      ],
+      [
+       805,
+       480
+      ],
+      [
+       740,
+       580
+      ],
+      [
+       620,
+       628
+      ],
+      [
+       520,
+       610
+      ],
+      [
+       470,
+       570
+      ],
+      [
+       445,
+       420
+      ]
+     ]
+    ],
+    "skyBelow": 40,
+    "bandPx": 6,
+    "pxPerM": 37.9,
+    "stand": "south",
+    "centreS": 0.0,
+    "bottomY": 4.6,
+    "inFrontM": 0.5,
+    "texelM": 0.03,
+    "pxPerMY": 32.6
+   },
+   {
+    "element": "manuela",
+    "artwork": "analysis/redraw/manuela.png",
+    "widthM": 60.83,
+    "heightM": 3.3,
+    "stand": "south",
+    "centreS": 0.0,
+    "bottomY": 1.3,
+    "inFrontM": 0.8,
+    "kind": "manuela",
+    "heldTopM": 0.3,
+    "texelM": 0.025,
+    "meshStepM": 0.5
+   },
+   {
+    "element": "portraits",
+    "artwork": "analysis/redraw/portraits.png",
+    "widthM": 124.0,
+    "heightM": 6.25,
+    "stand": "east",
+    "centreS": -5.3,
+    "bottomY": 10.6,
+    "kind": "manuela",
+    "texelM": 0.02,
+    "meshStepM": 0.5,
+    "depthFromRow": {
+     "row": 25,
+     "inFrontM": 1.5
+    }
+   },
+   {
+    "element": "banner-1906",
+    "artwork": "analysis/redraw/banner1906.png",
+    "widthM": 1.4,
+    "heightM": 3.6,
+    "stand": "south",
+    "centreS": 23.0,
+    "inFrontM": 0.5,
+    "bottomY": 4.8,
+    "kind": "dropBanner",
+    "texelM": 0.02,
+    "meshStepM": 0.5
+   }
+  ],
+  "handFlags": [
+   {
+    "element": "flags-pennant",
+    "seatMap": "design/seats-pennant.json",
+    "stands": [
+     "north",
+     "east",
+     "south",
+     "west"
+    ],
+    "pattern": "blocks",
+    "colors": [
+     "yellow",
+     "blue"
+    ],
+    "height": 1.4,
+    "coveredBy": [
+     "pennant"
+    ]
+   }
+  ],
+  "phasePoses": {
+   "sewing": "analysis/stills/poses/t0001.00.json"
+  },
+  "openIssues": [
+   "Which end is which in the wide photos: the south stand is certain from the aerial still (camera solved at the north end), and the wide photos show it at the right of the frame from the west upper tier, but the orange alcove in the far stand is not where the model has a tunnel.",
+   "The pennant sheet's scale (24.5 px per metre), depth, height and centre are reasoned, not triangulated: no solved camera sees it. A second wide camera with landmarks (or the video) would fix them.",
+   "The rope net above the cards (clearly visible in the pitch-level photo) is not modelled: no rope has been measured.",
+   "The sewing sheet's depth profile is the extractor's default draped sheet from one view; its artwork is about 8 px per metre."
+  ],
+  "framesNote": "frames/ holds the owner's stills named t<n>.00.jpg so the video tools read them as frames; the number is the still, not a time (t0001 the aerial, t0002 the near-square-on pennant photo). They are git-ignored (third-party photos); re-supply them to re-run the tools."
+ },
+ "wanted": [
+  "A second wide still or video of the pennant display with pitch markings in view (a corner flag, a penalty box), from the east or west stand, to triangulate its depth and size.",
+  "The last letters of the manuela (RY?) and its start: no photo shows the whole cloth.",
+  "The film strip's other portraits (only ten of its 26 or so panels could be read) and a pitch-marked view of it, and of the pennant, to triangulate them."
+ ],
+ "crowd": "maccabi-home",
+ "summary": "Maccabi Tel Aviv's whole stadium is in yellow and blue; their ultras fill the south end, Gate 10–11. Two displays, from nine stills the owner supplied. A hand-drawn scene covers the middle of the stand: a grandmother at a sewing machine, her grandson in a yellow shirt and his grandfather, all three stitching one blue-and-yellow checkered flag. The other is the club's 120th anniversary: twelve taped, creased photo cards of old teams hang either side of a gold-fringed pennant with the Maccabi crest and 120, over a long dark manuela that reads STITCHED INTO MEMORY, while hand flags in yellow and blue (checkered, striped, plain) wave in every stand, and a film strip of black-and-white portraits hangs between the tiers opposite. The cards and the film strip were up at kickoff; the sewing sheet shows during the second half. Rebuilt from stills and a broadcast highlights video, so geometry is partly estimated; see each element.",
+ "absentStandCloths": [
+  "north-bulgarian-flag",
+  "capo-twin-crest",
+  "capo-crossed-arms",
+  "north-long-wordmark",
+  "north-100-anti",
+  "north-ussishkin",
+  "north-yaldei-hasatan"
+ ],
+ "render": {
+  "flagPattern": {
+   "colors": [
+    "yellow",
+    "blue"
+   ],
+   "cols": 6,
+   "rows": 4,
+   "shirts": {
+    "yellow": "yellow-tee",
+    "blue": "blue-tee"
+   },
+   "shirtShare": 60,
+   "holdShare": 85,
+   "upperT": 0.5,
+   "holdShareUpper": 35,
+   "blockStands": [
+    "east",
+    "west",
+    "north"
+   ],
+   "blockColors": {
+    "319": "blue",
+    "219": "blue",
+    "320": "blue",
+    "220": "blue",
+    "321": "yellow",
+    "221": "yellow",
+    "322": "yellow",
+    "222": "yellow",
+    "323": "blue",
+    "223": "blue",
+    "324": "blue",
+    "224": "blue",
+    "325": "yellow",
+    "225": "yellow",
+    "326": "blue",
+    "226": "blue",
+    "327": "yellow",
+    "227": "yellow",
+    "328": "yellow",
+    "228": "yellow",
+    "329": "blue",
+    "229": "blue",
+    "330": "yellow",
+    "230": "yellow",
+    "331": "yellow",
+    "231": "yellow",
+    "419": "blue",
+    "420": "blue",
+    "421": "yellow",
+    "422": "yellow",
+    "423": "blue",
+    "424": "blue",
+    "425": "yellow",
+    "426": "blue",
+    "427": "blue",
+    "428": "yellow",
+    "429": "yellow",
+    "430": "blue",
+    "431": "blue"
+   },
+   "blockShirtShare": 92,
+   "blockHoldShare": 8,
+   "blockHoldShareUpper": 3,
+   "blockColorsNote": "East stand (Gates 7-8), read from a wide pitch-level fan photo (the whole straight in one frame): the lower tier is eight runs of about 17 m, blue, yellow, blue, yellow (the one with the lit screen), blue, yellow, blue, yellow from the north end, which fall on seat-plan block edges once the photo's columns are put on the pitch by two anchors (the screen's centre at x -0.9 and the two ends of the tier): 319-320 blue, 321-322 yellow, 323-324 blue, 325 yellow, 326 blue, 327-328 yellow, 329 blue, 330-331 yellow. The upper tier's top rows are read the same way, farther away so at a smaller scale: 419-420 blue, 421-422 yellow, 423-424 blue, 425 yellow, 426-427 blue, 428-429 yellow, 430-431 blue; its bottom band (rows 27-40, `blockInvert`) wears the opposite colour block for block, as the photo shows. The front strip (2xx) follows the lower tier. The photo has no camera solve: edges are +-1 block where a run cuts through a block (321, 330). West and north blocks take the seat map's estimated parity colour (not read).",
+   "blockInvert": [
+    "419@27-40",
+    "420@27-40",
+    "421@27-40",
+    "422@27-40",
+    "423@27-40",
+    "424@27-40",
+    "425@27-40",
+    "426@27-40",
+    "427@27-40",
+    "428@27-40",
+    "429@27-40",
+    "430@27-40",
+    "431@27-40"
+   ]
+  },
+  "keepBlocks": [
+   "316",
+   "216",
+   "217",
+   "317",
+   "318"
+  ]
+ }
+}

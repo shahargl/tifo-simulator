@@ -29,6 +29,19 @@ function check(id: string): boolean {
   const dir = path.join(root, 'stadiums', id);
   const spec = JSON.parse(fs.readFileSync(path.join(dir, 'stadium.json'), 'utf8')) as StadiumSpec;
   const errors: string[] = [];
+  {
+    // tenants (src/tenant.ts): one default, a crowd each, and every tag names a tenant that exists
+    const ts = spec.tenants ?? [], tid = new Set(ts.map((t) => t.id));
+    if (ts.length && ts.filter((t) => t.default).length !== 1) errors.push('tenants: exactly one must be `default`');
+    for (const t of ts) if (!spec.crowds?.some((c) => c.id === t.crowd && c.tenant === t.id)) errors.push(`tenant ${t.id}: crowd "${t.crowd}" missing or tagged for another tenant`);
+    const tagged: [string, string | undefined][] = [
+      ...(spec.crowds ?? []).map((c): [string, string | undefined] => [`crowd ${c.id}`, c.tenant]),
+      ...(spec.structures.standBanners ?? []).map((b): [string, string | undefined] => [`cloth ${b.id}`, b.tenant]),
+      ...(spec.structures.capoPlatforms ?? []).map((p): [string, string | undefined] => [`capo platform ${p.id}`, p.tenant]),
+      ['matchdayFlags', spec.matchdayFlags?.tenant],
+    ];
+    for (const [what, tag] of tagged) if (tag && !tid.has(tag)) errors.push(`${what}: unknown tenant "${tag}"`);
+  }
   const warns: string[] = [];
   const out: string[] = [];
   const say = (s = '') => out.push(s);

@@ -62,9 +62,12 @@ export interface StadiumSpec {
   envelope: EnvelopeSpec;
   structures: StructuresSpec;
   /** Crowd profiles for this stadium (crowd/types.ts CrowdProfile), relative to the stadium directory. */
-  crowds?: { id: string; file: string }[];
+  crowds?: { id: string; file: string; /** only this tenant's view lists it (src/tenant.ts) */ tenant?: string }[];
   /** Ordinary home-end hand flags when this crowd is present without a choreographed display. */
-  matchdayFlags?: { crowd: string; designs: MatchdayFlagSpec[] };
+  matchdayFlags?: { crowd: string; designs: MatchdayFlagSpec[]; tenant?: string };
+  /** The clubs that play here. Each has its own view of the stadium: its tifos, crowd profiles and club cloths
+   * (src/tenant.ts). Without this list the stadium has a single, unnamed tenant and nothing is filtered. */
+  tenants?: TenantSpec[];
   fanZones: FanZoneSpec[];
   references: {
     sources: SourceRef[];
@@ -240,6 +243,8 @@ export interface StructuresSpec {
   /** Club cloth fixed to the stadium, independent of crowd or display selection. */
   standBanners?: StandBannerSpec[];
   screens: ScreenSpec[];
+  /** Advertiser LED screens standing in front of a stand (render/sponsor-screen.ts). */
+  sponsorScreens?: SponsorScreenSpec[];
   boards: { height: number; offset: number; lightNorthEnd?: boolean };
   dugouts: DugoutSpec[];
   galleries?: GallerySpec[];
@@ -340,8 +345,26 @@ export interface StageSpec {
   note?: string;
 }
 
+/** One club's own view of a stadium. Items tagged `tenant: <id>` (crowds, club cloths, the capo platform, matchday
+ * flags, tifos) appear only there; untagged items are shared. */
+export interface TenantSpec {
+  id: string;
+  /** Shown beside the other tenants' names in the panel */
+  name: { en: string; he?: string };
+  /** The club's name as the scoreboard and tifo `match.home` spell it */
+  club: string;
+  /** The view a link without `?tenant=` opens (exactly one) */
+  default?: boolean;
+  /** Crowd profile (stadium.json `crowds` id) used when nothing else is chosen */
+  crowd: string;
+  /** Shows the stadium-wide Hapoel supporter-wear archive (asset library, front-row camera). Default false. */
+  archive?: boolean;
+}
+
 export interface StandBannerSpec {
   id: string;
+  /** only this tenant's view mounts it */
+  tenant?: string;
   asset: string;
   /** Width on an existing stage front, centred between its side rails, or two
    * fixed top tie points (left/right as viewed from the pitch) in pitch frame. */
@@ -359,6 +382,8 @@ export interface StandBannerSpec {
 
 export interface CapoPlatformSpec {
   id: string;
+  /** only this tenant's view builds it */
+  tenant?: string;
   between: [string, string];
   stand: StandSide;
   /** Distance from the line of portal mouths towards the pitch (metres). */
@@ -375,6 +400,18 @@ export interface ScreenSpec {
   facing: Vec2; // direction the face points, in plan
   width: number;
   height: number;
+}
+
+export interface SponsorScreenSpec {
+  id: string;
+  at: Vec3; // centre of the lit face
+  facing: Vec2; // direction the face points, in plan
+  width: number;
+  height: number;
+  /** A panel above the face with the stadium's name: one line of text per entry. */
+  header?: { height: number; lines: string[] };
+  /** A concrete block this deep behind the frame, so the screen sits on the wall instead of floating in front of it. */
+  backM?: number;
 }
 
 export interface FanZoneSpec {

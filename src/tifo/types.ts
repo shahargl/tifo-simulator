@@ -21,6 +21,8 @@ export type TifoElementKind =
    * flag mosaic): hung on the front edge, held up by the front rows. One element per piece when the
    * picture splits it; `slogan` is the whole line, `with` the picture's element id. */
   | 'manuela'
+  /** a tarpaulin lying over empty seats (render.ts): strips of colour along seat columns of a block */
+  | 'seatCover'
   /** long plastic strips passed down the stand over the fans' heads (effects.ts) */
   | 'streamers'
   /** hand flares: a burning core, its light and flicker (effects.ts) */
@@ -68,6 +70,10 @@ export interface TifoElement {
   /** The rigging that holds it, measured from footage: [x0,y0,z0, x1,y1,z1] per rope, pitch frame
    * (a cable, the lines hanging from it, its guys). Drawn as thin lines while the element is up. */
   ropes?: number[][];
+  /** seatCover: the block(s) it lies in (seat-plan names; `name@lo-hi` rows, `name#lo-hi` seats) and the
+   * strips that make it up, each a run of seat numbers `seats` in one colour. It follows the rake over
+   * the seat backs, `liftM` above the tread (default 0.5). */
+  cover?: { blocks: string[]; liftM?: number; strips: { seats: [number, number]; color: string; roughness?: number }[] };
   /** manuela: the whole slogan its pieces read together (`text` is this piece's part). */
   slogan?: string;
   /** manuela: the element it goes with, the picture it is the caption of. */
@@ -169,6 +175,8 @@ export interface TifoPhase {
   when?: string;
   /** Left out of the menus (still opens from a direct link): a display that isn't ready to show. */
   hidden?: boolean;
+  /** The stands this display covers, when it differs from the tifo's `stands` (a display in one end, another across the whole bowl). */
+  stands?: StandSide[];
   elements: string[];
 }
 
@@ -177,17 +185,32 @@ export interface TifoSpec {
   id: string;
   title: Localized;
   stadium: string;
+  /** The club whose view of the stadium lists this tifo (stadium.json `tenants` id). Absent = the default tenant,
+   * so every tifo written before tenants stays where it was. Applies to every phase. */
+  tenant?: string;
   stands: StandSide[];
   /** Stand cloth IDs whose usual mounting is visibly bare in this match's footage. */
   absentStandCloths?: string[];
   by?: string;
+  /** Crowd profile (stadium.json `crowds` id) this display is shown with, e.g. a Maccabi home match's
+   * `maccabi-home`. Opening the tifo switches to it unless the crowd was chosen by hand or by `?crowd=`;
+   * a tifo with none (or no tifo) goes back to the stadium's default crowd. Applies to every phase. */
+  crowd?: string;
   match?: { competition?: string; home?: string; away?: string; score?: string; date?: string | null; kickoffLight?: string };
   summary?: string;
   palette: TifoPaletteEntry[];
   elements: TifoElement[];
   /** How the app draws parts of this display. `smoke: "volume"` draws all its smoke as one lit
    * volume (src/tifo/smoke-volume.ts) instead of billboard puffs; default "puffs". */
-  render?: { smoke?: 'puffs' | 'volume' };
+  render?: {
+    smoke?: 'puffs' | 'volume';
+    /** Hand flags are drawn as a checkerboard: two palette ids, squares across and along the cloth. The seat map's colour says which colour takes the corner square. `shirts` maps a palette id to a wardrobe outfit: that block's fans mostly (`shirtShare` %, default 80) wear it, so blocks of one colour read from afar. `holdShare` (%, default all) is how many fans hold a flag; above `upperT` (normalised height within the stand, 0..1) it is `holdShareUpper`: the upper tiers wave far fewer. */
+    /** Blocks (seat-map section names) that keep the crowd's own fans through the display instead of joining it: the visiting end. */
+    keepBlocks?: string[];
+    flagPattern?: { colors: [string, string]; cols: number; rows: number; shirts?: Record<string, string>; shirtShare?: number; holdShare?: number; upperT?: number; holdShareUpper?: number;
+      /** Stands whose blocks are solid squares of one colour: `blockColors` (block name → palette id) where read, else the seat map's; `blockShirtShare` % of a block wear it (default 92), `blockHoldShare` % hold a flag (25; `blockHoldShareUpper` above `upperT`, 15). */
+      blockStands?: StandSide[]; blockColors?: Record<string, string>; /** seats (inBlocks entries: `name@lo-hi` rows) that wear the other of `colors` than their block: a tier of two row bands. */ blockInvert?: string[]; blockShirtShare?: number; blockHoldShare?: number; blockHoldShareUpper?: number };
+  };
   phases?: TifoPhase[];
   show?: TifoShow;
   /** Left out of the menus (still opens from a direct link), with all its phases. */
@@ -244,6 +267,8 @@ export interface TifoPose {
 export interface TifoIndexEntry {
   id: string;
   stadium: string;
+  /** the club whose view lists it (TifoSpec.tenant); absent = the stadium's default tenant */
+  tenant?: string;
   title: Localized;
   /** not listed in the menus (TifoPhase.hidden, TifoSpec.hidden) */
   hidden?: boolean;

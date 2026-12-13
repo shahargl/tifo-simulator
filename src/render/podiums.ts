@@ -107,7 +107,11 @@ export function buildPodiums(spec: StadiumSpec, voms: Vomitory[], store?: SeatSt
     const plate = () => {
       if (!/^\d/.test(v.entrance) || labelled.get(v.entrance) !== v) return null;
       if (!plates.has(v.entrance))
-        plates.set(v.entrance, new THREE.MeshStandardMaterial({ map: labelTexture(v.entrance, 256, 128, '#1a1a1a', '#f4f4f0', 'bold 92px Helvetica, Arial'), roughness: 0.5 }));
+        // Lit white numerals on a dark panel, as the broadcast shows them (45, 48 over the north end's exits)
+        {
+          const map = labelTexture(v.entrance, 256, 128, '#f4f8ff', '#141c26', 'bold 104px Helvetica, Arial');
+          plates.set(v.entrance, new THREE.MeshStandardMaterial({ map, roughness: 0.5, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.9 }));
+        }
       return plates.get(v.entrance)!;
     };
     // tread height along the vomitory: front row → back row (local z from +L/2 to −L/2)

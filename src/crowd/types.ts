@@ -57,6 +57,7 @@ export interface StairSupporter { mark:StairMark; fan:Fan }
 export interface CrowdZone {
   match: {
     stands?: StandSide[];
+    /** Block names; `name@lo-hi` limits an entry to that block's numeric rows lo to hi, `name#lo-hi` to its seat numbers (e.g. "317#1-194"; both: "317@7-33#1-194"). */
     blocks?: string[];
     gates?: string[];
     /** Inclusive numeric row range. */

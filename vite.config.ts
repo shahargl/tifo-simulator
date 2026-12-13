@@ -44,9 +44,9 @@ function tifoIndex(root: string) {
       // a directory with several displays (phases) lists each as "<dir>__<phase>" (src/tifo/types.ts)
       if (t.phases?.length)
         return t.phases.map((p: { id: string; title: unknown; hidden?: boolean }) => ({
-          id: `${id}__${p.id}`, dir: id, stadium: t.stadium, title: p.title, ...((t.hidden || p.hidden) && { hidden: true }),
+          id: `${id}__${p.id}`, dir: id, stadium: t.stadium, ...(t.tenant && { tenant: t.tenant }), title: p.title, ...((t.hidden || p.hidden) && { hidden: true }),
         }));
-      return [{ id, dir: id, stadium: t.stadium, title: t.title, ...(t.hidden && { hidden: true }) }];
+      return [{ id, dir: id, stadium: t.stadium, ...(t.tenant && { tenant: t.tenant }), title: t.title, ...(t.hidden && { hidden: true }) }];
     });
 }
 

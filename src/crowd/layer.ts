@@ -55,6 +55,7 @@ attribute float aArmT;
 attribute float aFan;
 uniform sampler2D uFanData;
 uniform float uTime;
+uniform vec3 uCheck;
 varying float vPart;
 varying float vArmT;
 varying vec2 vUvC;
@@ -209,7 +210,7 @@ const VERT_POSE = /* glsl */ `
     nrm=normalize(normal+vec3(MATCHDAY_SLOPE,0.,0.)*(billow+6.6*k*(.24*cos(wave)+.152*cos(1.9*wave-.6*uv.y)))/MATCHDAY_WIDTH);
     #else
     float k = aArmT / ${FLAG_W.toFixed(3)};
-    float a = 0.13 * (0.4 + en);
+    float a = 0.13 * (0.4 + en) * (uCheck.x > .5 ? 0.7 + 1.9 * fract(sin(ph * 12.9898 + aFan * 78.233) * 43758.5453) : 1.);
     float ph2 = t * 7.5 + ph + aArmT * 6.0 + position.y * 2.2;
     float w = sin(ph2) * a * k + sin(t * 11.0 + ph * 1.7 + aArmT * 11.0) * 0.025 * k;
     float dw = cos(ph2) * a * (6.0 * k + 1.0 / ${FLAG_W.toFixed(3)}) + cos(t * 11.0 + ph * 1.7 + aArmT * 11.0) * 0.025 * 11.0 * k;
@@ -325,6 +326,9 @@ uniform sampler2D uAtlas;
 uniform sampler2D uWearMap;
 uniform float uWearReady;
 uniform float uFlagGlow;
+uniform vec3 uCheck;
+uniform vec3 uCheckA;
+uniform vec3 uCheckB;
 uniform vec4 uSleeves[32];
 varying float vPart;
 varying float vArmT;
@@ -388,6 +392,23 @@ const FRAG_COLOR = /* glsl */ `
     if(!gl_FrontFacing)col=mix(col,vec3(.55),.12); // mirrored ink showing through thin cloth
   }
   #endif
+  else if (part == 8 && uCheck.x > .5) {
+    // a hand flag of a tifo's render.flagPattern (uCheck = on, squares across, squares along). Real
+    // flags in a crowd are not one flag: checkered in a few sizes, striped, plain, split on the
+    // diagonal, each faded a little differently. A per-fan hash (hair, trousers, colour) picks the
+    // variant; the fan's own colour (the seat map) says which colour takes the corner square.
+    float fh = fract(sin(dot(vHair * 7. + vPants * 3. + vProp, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float fh2 = fract(fh * 57.31), fh3 = fract(fh2 * 7.3);
+    float phase = distance(vProp, uCheckA) <= distance(vProp, uCheckB) ? 0. : 1.;
+    vec3 A = phase < .5 ? uCheckA : uCheckB, B = phase < .5 ? uCheckB : uCheckA;
+    if (fh < .56) {
+      vec2 cell = floor(vec2(vUvC.x * (uCheck.y - 1. + floor(fh2 * 3.)), vUvC.y * (uCheck.z + floor(fh3 * 2.))));
+      col = mod(cell.x + cell.y, 2.) < .5 ? A : B;
+    } else if (fh < .70) col = mod(floor(vUvC.y * 5.), 2.) < .5 ? A : B;
+    else if (fh < .86) col = vProp;
+    else col = (vUvC.x + (fh2 < .5 ? vUvC.y : 1. - vUvC.y)) > 1. ? A : B;
+    col *= .74 + .3 * fh3 + .1 * sin(vUvC.x * 17. + fh * 40.);
+  }
   else if (part == 8 || part == 9) col = vProp;
   else if (part == 10) col = mod(floor(vArmT * 9.0), 2.0) < 0.5 ? vProp : vec3(0.85);
   else if (part == 11) {
@@ -477,6 +498,8 @@ export interface CrowdLayer {
   update(time: number, camera: THREE.Camera | THREE.Vector3, singleLensPixelHeight?: number): void;
   /** Floodlit night: flags glow with the light passing through them. */
   setNight(night: boolean): void;
+  /** Hand flags drawn as a checkerboard of two colours (a tifo's render.flagPattern); null: plain flags. */
+  setFlagPattern(pattern: { a: string; b: string; cols: number; rows: number } | null): void;
   dispose(): void;
 }
 
@@ -505,6 +528,9 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     uWearReady: {value:0},
     uSleeves: { value: Array.from({ length: 32 }, (_, i) => new THREE.Vector4().fromArray(atlas.sleeves, i * 4)) },
     uFlagGlow: { value: FLAG_GLOW.day },
+    uCheck: { value: new THREE.Vector3() },
+    uCheckA: { value: new THREE.Color() },
+    uCheckB: { value: new THREE.Color() },
   };
   function materials(detail = false, flag?:MatchdayFlag) {
     const source = {
@@ -857,6 +883,13 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     },
     setNight(night) {
       uniforms.uFlagGlow.value = night ? FLAG_GLOW.night : FLAG_GLOW.day;
+    },
+    setFlagPattern(pattern) {
+      if (pattern) {
+        uniforms.uCheck.value.set(1, pattern.cols, pattern.rows);
+        uniforms.uCheckA.value.setStyle(pattern.a, THREE.SRGBColorSpace);
+        uniforms.uCheckB.value.setStyle(pattern.b, THREE.SRGBColorSpace);
+      } else uniforms.uCheck.value.set(0, 1, 1);
     },
     dispose() {
       disposed=true;

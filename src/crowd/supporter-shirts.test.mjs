@@ -5,7 +5,7 @@ import {createCanvas, loadImage} from '@napi-rs/canvas';
 import {isSupporterShirt, loadSupporterShirts} from './supporter-shirts.ts';
 import {buildSeatStore} from '../geometry/seatplan.ts';
 import {buildFanGeometry, PART} from './body.ts';
-import {generateCrowd} from './generate.ts';
+import {generateCrowd,inBlocks} from './generate.ts';
 
 const read = p => JSON.parse(readFileSync(new URL(p,import.meta.url)));
 const catalog = read('../../public/supporter-wear/shirts/manifest.json').shirts;
@@ -117,6 +117,39 @@ test('deterministic home match assignment follows stand rules rather than redres
   assert.ok(rest.share>.5 && rest.share<.65);
   assert.equal(summary(i=>store.sections[store.section[i]].name==='MEDIA').share,0);
   assert.deepEqual(generateCrowd(store,profile).map(f=>f.outfit),fans.map(f=>f.outfit));
+});
+
+test('the Maccabi home crowd is yellow and blue with a standing south end and a visiting north end',()=>{
+  const path='../../stadiums/bloomfield/';
+  const spec=read(path+'stadium.json');
+  assert.deepEqual(spec.crowds.map(c=>c.id).slice(0,2),['hapoel-home','maccabi-home'],'hapoel-home stays the default');
+  const store=buildSeatStore(spec,read(path+'derived/seatplan.json'));
+  const profile=read(path+'crowds/maccabi-home.json'), fans=generateCrowd(store,profile);
+  const zones=[profile.base,...profile.zones], allowed=new Set(['yellow-tee','blue-tee','white-tee','black-tee','casual-jacket']);
+  for(const w of zones.map(z=>z.outfits).filter(Boolean)){
+    assert.ok(Object.keys(w).every(id=>allowed.has(id)),'plain tees only: no printed or Hapoel shirt');
+    assert.ok(Math.abs(Object.values(w).reduce((a,b)=>a+b,0)-1)<1e-8);
+  }
+  assert.ok(!profile.stairCrowd && !profile.bareTorso,'no Hapoel capo-platform rules');
+  assert.deepEqual(profile.away.match.blocks,['316','216','217','317#1-194'],'the visitors sit on part of Gate 5');
+  assert.ok(!('red' in profile.people.hatColors));
+  const seen=fans.filter(f=>f.present);
+  assert.ok(seen.length>20000);
+  assert.ok(seen.every(f=>allowed.has(f.outfit) && f.outfit!=='bare-torso' && !f.beanie && !f.neckScarf && f.hat!=='red' && f.prop==='none'));
+  const colour=id=>seen.filter(f=>f.outfit===id).length/seen.length;
+  assert.ok(colour('yellow-tee')>.3 && colour('blue-tee')>.25,'the bowl is yellow and blue');
+  const south=seen.filter(f=>store.stand[f.seat]==='south'), rest=seen.filter(f=>store.stand[f.seat]!=='south');
+  assert.ok(south.length>3000 && south.every(f=>f.stance==='stand'),'Gate 10–11 is all standing');
+  assert.ok(south.filter(f=>f.motion!=='still').length/south.length>.95,'and moving');
+  assert.ok(rest.filter(f=>f.stance==='sit').length/rest.length>.7,'the rest of the bowl is mostly seated');
+  assert.deepEqual(generateCrowd(store,profile).map(f=>f.outfit),fans.map(f=>f.outfit));
+  // Hapoel Jerusalem fill only those blocks, in red and black; nobody else changes
+  const visit=generateCrowd(store,profile,1,undefined,'Hapoel Jerusalem'), inAway=i=>inBlocks(profile.away.match.blocks,store,i);
+  const seenAway=visit.filter(f=>f.present && inAway(f.seat));
+  assert.ok(seenAway.length>500 && seenAway.filter(f=>f.outfit==='red-tee').length/seenAway.length>.4,'the visitors wear red');
+  const gapList=['318','317#195-999'], gapSeats=visit.filter(f=>inBlocks(gapList,store,f.seat));
+  assert.ok(gapSeats.length>300 && gapSeats.every(f=>!f.present),'the security gap is empty');
+  assert.ok(visit.every((f,i)=>inAway(f.seat) || inBlocks(gapList,store,f.seat) || (f.outfit===fans[i].outfit && f.present===fans[i].present)),'every other seat is unchanged');
 });
 
 test('rear-seam triangles do not pull the front print across the back at near or far LOD',()=>{

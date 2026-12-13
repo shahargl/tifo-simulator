@@ -275,7 +275,7 @@ export function buildPropGeometry(kind: PropGeometryKind, print?:{width:number;h
   // rectangular cloth coordinates, top up when the supporter raises the pole.
   const flat=cloth.toNonIndexed(), faceUV=flat.getAttribute('uv');
   const clothT = tag(flat, BONE.rFore, PART.flag, VAR.flag);
-  if(print)clothT.setAttribute('uv',faceUV);
+  clothT.setAttribute('uv',faceUV); // cloth coordinates: the print, or a tifo's checkered flag
   {
     const pos = clothT.getAttribute('position');
     const t = clothT.getAttribute('aArmT') as THREE.BufferAttribute;
