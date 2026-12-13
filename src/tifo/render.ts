@@ -36,7 +36,7 @@ export interface LoadedTifo {
 const within = (w: ShowWindow, t: number) => (w.from === undefined || t >= w.from) && (w.to === undefined || t < w.to);
 
 async function json<T>(url: string): Promise<T | null> {
-  const r = await fetch(url);
+  const r = await fetch(url, { cache: 'no-cache' }); // revalidated, so a cached copy never meets a newer build
   if (!r.ok) return null;
   return r.json() as Promise<T>;
 }

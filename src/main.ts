@@ -58,8 +58,10 @@ const CAMERAS: CameraPreset[] = [
   { id: 'top', label: 'Plan', pos: [0, 330, 0.01], target: [0, 0, 0], fov: 40 },
 ];
 
+// Data files are revalidated on every load (a 304 when unchanged). GitHub Pages lets browsers keep them for
+// 10 minutes, long enough for a stale stadium.json to meet the new build and drop the tenant filter.
 async function load<T>(path: string): Promise<T> {
-  const r = await fetch(path);
+  const r = await fetch(path, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${r.status} loading ${path}`);
   return r.json() as Promise<T>;
 }
