@@ -506,6 +506,7 @@ async function main() {
   const timer = new THREE.Timer();
   timer.connect(document);
   const drawFrame = framePolicy(camera, stage.quality === 'performance');
+  const seatPixels = stage.quality === 'performance' ? 9 : stage.quality === 'auto' ? 4 : 0;
   const invalidate = () => { sceneRevision++; };
   window.addEventListener('resize', invalidate);
   document.addEventListener('visibilitychange', invalidate);
@@ -544,6 +545,7 @@ async function main() {
     const active = frames < 3 || !!fly || !!photo?.active || !!match.tifoView?.player?.playing();
     const animated = match.crowdId !== 'none' || !!match.currentTifo;
     if (!drawFrame(now, sceneRevision + match.revision, animated, active)) return;
+    if (seatPixels) seats.updateDetail(camera, canvas.height, photo?.active ? 0 : seatPixels);
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     match.update(lastShowTime, !!photo?.active, canvas);
     if(photo?.active)photo.draw(sceneRevision + match.revision);

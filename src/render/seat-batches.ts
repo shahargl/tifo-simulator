@@ -9,13 +9,15 @@ export interface SeatLayer {
   setColor(i: number, c: THREE.Color): void;
   commit(): void;
   setHidden(hide: (i: number) => boolean): void;
+  updateDetail(camera: THREE.PerspectiveCamera, height: number, threshold: number): void;
 }
 
 // A few hundred seats per full cell; Three culls each independently for
 // the main camera, shadow passes and the overhead camera-bounds survey.
 const CELL = 18;
 
-export function buildSeatBatches(store: SeatStore, geometry: THREE.BufferGeometry, material: THREE.Material): SeatLayer {
+export function buildSeatBatches(store: SeatStore, geometry: THREE.BufferGeometry, material: THREE.Material,
+  distant?: {geometry: THREE.BufferGeometry; width: number}): SeatLayer {
   // Keep one canonical transform and colour per ticket on the picking mesh.
   // Only the draw meshes are packed, so a click never needs remapping.
   const pick = new THREE.InstancedMesh(geometry, material, store.count);
@@ -81,9 +83,25 @@ export function buildSeatBatches(store: SeatStore, geometry: THREE.BufferGeometr
     batch.draw.computeBoundingSphere();
   }
 
+  const previousEye = new THREE.Vector3(Infinity, 0, 0);
+  let lastScale = -1;
   return {
     mesh,
     pick,
+    updateDetail(camera, height, threshold) {
+      if (!distant) return;
+      const scale = threshold > 0 ? height * camera.projectionMatrix.elements[5] * .5 * distant.width / threshold : Infinity;
+      if (scale === lastScale && previousEye.equals(camera.position)) return;
+      previousEye.copy(camera.position);
+      lastScale = scale;
+      for (const {draw} of batches) {
+        // The nearest possible chair in this cell must be small. Hysteresis
+        // prevents flicker around the threshold while orbiting or zooming.
+        const nearest = draw.boundingSphere!.distanceToPoint(camera.position);
+        const cutoff = draw.geometry === geometry ? scale * 1.15 : scale;
+        draw.geometry = nearest > cutoff ? distant.geometry : geometry;
+      }
+    },
     setColor(i, c) {
       pick.setColorAt(i, c);
       if (!hidden[i]) byTicket[i].colorsChanged = true;

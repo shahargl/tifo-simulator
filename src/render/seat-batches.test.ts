@@ -33,6 +33,21 @@ test('the full bowl is present for the camera survey, but a stand view culls dis
   t.diagnostic(`${mesh.children.length} batches; ${inView} of ${total} chairs submitted for the stand view.`);
 });
 
+test('tiny distant chairs simplify, but zoom restores detail and picking always uses the full chair', () => {
+  const seats = buildSeats(spec, store);
+  const camera = new T.PerspectiveCamera(45, 16 / 9, 0.1, 1000);
+  camera.position.set(-175, 125, 195);
+  const draws = seats.mesh.children as T.InstancedMesh[];
+  const full = seats.pick.geometry;
+  seats.updateDetail(camera, 720, 4);
+  assert(draws.some(d => d.geometry.index!.count < full.index!.count));
+  assert.equal(seats.pick.geometry, full);
+  camera.zoom = 10;
+  camera.updateProjectionMatrix();
+  seats.updateDetail(camera, 720, 4);
+  assert(draws.every(d => d.geometry === full));
+});
+
 test('hidden tickets stay pickable and retain their own colours across compaction and restoration', () => {
   // Interleave two cells in ticket order so a local draw slot is not a ticket ID.
   const xs = [1, -60, 2, -61, 3];

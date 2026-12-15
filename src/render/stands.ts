@@ -456,7 +456,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
 // ─── seats ─────────────────────────────────────────────────────────────────
 
 /** Tip-up stadium seat (folded, as on a non-match day). Local +Z faces the pitch. */
-function seatGeometry(spec: StadiumSpec): THREE.BufferGeometry {
+function seatGeometry(spec: StadiumSpec, distant = false): THREE.BufferGeometry {
   const { width: w, backHeight: bh } = spec.seating.seatSize;
   const parts: THREE.BufferGeometry[] = [];
   const colorize = (g: THREE.BufferGeometry, c: number) => {
@@ -465,7 +465,7 @@ function seatGeometry(spec: StadiumSpec): THREE.BufferGeometry {
     return g;
   };
   // backrest: slightly curved via 3 segments, tilted back
-  const back = new THREE.BoxGeometry(w, bh, 0.045, 3, 2, 1);
+  const back = new THREE.BoxGeometry(w, bh, 0.045, distant ? 1 : 3, distant ? 1 : 2, 1);
   const bp = back.getAttribute('position');
   for (let i = 0; i < bp.count; i++) {
     const x = bp.getX(i);
@@ -480,9 +480,11 @@ function seatGeometry(spec: StadiumSpec): THREE.BufferGeometry {
   pan.translate(0, 0.46, -0.22);
   parts.push(colorize(pan, 0.92));
   // pedestal / bracket (dark)
-  const leg = new THREE.BoxGeometry(0.06, 0.42, 0.08);
-  leg.translate(0, 0.21, -0.27);
-  parts.push(colorize(leg, 0.12));
+  if (!distant) {
+    const leg = new THREE.BoxGeometry(0.06, 0.42, 0.08);
+    leg.translate(0, 0.21, -0.27);
+    parts.push(colorize(leg, 0.12));
+  }
   const g = mergeGeometries(parts)!;
   g.computeVertexNormals();
   return g;
@@ -491,5 +493,5 @@ function seatGeometry(spec: StadiumSpec): THREE.BufferGeometry {
 export function buildSeats(spec: StadiumSpec, store: SeatStore): SeatLayer {
   const geo = seatGeometry(spec);
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0 });
-  return buildSeatBatches(store, geo, mat);
+  return buildSeatBatches(store, geo, mat, {geometry: seatGeometry(spec, true), width: spec.seating.seatSize.width});
 }
