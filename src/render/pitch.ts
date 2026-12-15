@@ -1,5 +1,22 @@
 import * as THREE from 'three';
 import type { StadiumSpec } from '../spec/types';
+import grain from './pitch-grass.json';
+
+/** Expand the indexed tile from scripts/bake-pitch.mjs, never the whole pitch.
+ * Synchronous patterns keep the first frame complete and need no second GPU upload. */
+function grassPatterns(c: CanvasRenderingContext2D) {
+  const indices = atob(grain.indices);
+  function pattern(palette: number[][]) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = grain.size;
+    const ctx = tile.getContext('2d')!;
+    const image = ctx.createImageData(grain.size, grain.size);
+    for (let i = 0; i < indices.length; ++i) image.data.set(palette[indices.charCodeAt(i)], i * 4);
+    ctx.putImageData(image, 0, 0);
+    return c.createPattern(tile, 'repeat')!;
+  }
+  return { base: pattern(grain.base), light: pattern(grain.light), dark: pattern(grain.dark) };
+}
 
 /** Grass with mowing stripes and Law-1 markings, drawn to scale on a canvas. */
 export function buildPitch(spec: StadiumSpec, renderer: THREE.WebGLRenderer): THREE.Group {
@@ -17,23 +34,13 @@ export function buildPitch(spec: StadiumSpec, renderer: THREE.WebGLRenderer): TH
   const n = pitch.mowing.stripes;
   const stripeW = pitch.length / n;
   const x0 = (G.length - pitch.length) / 2;
-  c.fillStyle = '#3d6f31';
+  const { base, light, dark } = grassPatterns(c);
+  c.fillStyle = base;
   c.fillRect(0, 0, W, H);
   for (let i = -2; i < n + 2; i++) {
-    c.fillStyle = i % 2 === 0 ? '#43773a' : '#3a6c31';
+    c.fillStyle = i % 2 === 0 ? light : dark;
     c.fillRect((x0 + i * stripeW) * ppm, 0, stripeW * ppm + 1, H);
   }
-  // fine grain
-  const img = c.getImageData(0, 0, W, H);
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const k = (rnd() - 0.5) * 16;
-    img.data[i] += k * 0.6;
-    img.data[i + 1] += k;
-    img.data[i + 2] += k * 0.4;
-  }
-  c.putImageData(img, 0, 0);
 
   // markings
   const lw = pitch.lineWidth * ppm;

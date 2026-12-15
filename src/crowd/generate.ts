@@ -5,19 +5,10 @@
  */
 import { hash01, seatId, type SeatStore } from '../geometry/seatplan';
 import type { StairMark } from '../geometry/stair-marks';
+import { mulberry32 } from '../random';
 import type { CrowdProfile, CrowdZone, Fan, StairSupporter, Weighted } from './types';
 import { bareTorsoShare, type TerraceAnchor } from './capo-terrace';
 
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 function hashStr(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -87,7 +78,7 @@ function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anc
   const pick=profilePicker();
   return (i:number, renderId:number, key:string, x:number, zPos:number):Fan=>{
     const ticketSeed=hashStr(key) ^ Math.imul(seed, 2654435761);
-    const r = rng(ticketSeed);
+    const r = mulberry32(ticketSeed);
     // effective rules for this seat: base, then every matching zone in order
     const z = { ...profile.base };
     for (const zone of profile.zones) {
@@ -140,7 +131,7 @@ function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anc
       const p=bareTorsoShare(terrace,anchor,x,zPos);
       // Separate ticket draw: changing merchandise or motion never reassigns this costume,
       // including when a historical display fills a previously empty seat.
-      if(p>0 && rng(ticketSeed ^ 0x74191bcd)()<p)fan.outfit='bare-torso';
+      if(p>0 && mulberry32(ticketSeed ^ 0x74191bcd)()<p)fan.outfit='bare-torso';
     }
     return fan;
   };

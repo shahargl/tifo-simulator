@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { seatId, type SeatStore } from '../geometry/seatplan';
 import type { Vomitory } from '../geometry/vomitories';
+import { mulberry32 } from '../random';
 import type { StandSide } from '../spec/types';
 import type { TifoElement, TifoFlashTrack, TifoSpec, TifoWhere } from './types';
 import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer';
@@ -92,16 +93,6 @@ function world(f: StandFrame, d: number, y: number, s: number, out: number[] | F
   out[k + f.axis] = f.sign * d;
   out[k + f.lat] = s;
   out[k + 1] = y;
-}
-
-function mulberry32(a: number) {
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Lateral range between two entrances (their vomitory mouths), or null if none is given or either
