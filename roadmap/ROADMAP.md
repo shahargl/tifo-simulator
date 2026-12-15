@@ -6,8 +6,8 @@ notes, such as `docs/CLAUDE_BACKLOG.md`, this page wins.
 
 ## Where we are
 
-There is one stadium, Bloomfield in Tel Aviv. Every one of its 29,820 seats comes from the
-official seat map. Five real tifos have been rebuilt from video, and each one plays: drop
+There are two stadiums: Bloomfield in Tel Aviv (29,820 seats) and Teddy in Jerusalem
+(31,441 seats), both based on official ticket maps. Historical displays include drop
 banners, hand flags, cards, streamers, flares, smoke and fireworks. The crowd is a person in
 every seat, wearing real shirts. The site is live at tifo.shahar.blog.
 
@@ -104,6 +104,7 @@ existing files keep working.
 
 | Date | Change | PR |
 |---|---|---|
+| 2026-12-15 | Optional stadium `nightLighting` holds estimated hemisphere, haze and stand wash calibration. Missing values retain the Bloomfield defaults. Teddy's previous renderer constants are now in its spec. | engine/cleanup-20261215 |
 | 2026-12-13 | tifo `analysis.flatSheets[]` and `analysis.handFlags[]` (tools/tifo/flat_sheet.py, hand_flags.py): a sheet from one frontal still or a redrawn cloth, and an estimated flag map. First tifo built from stills only: 2026-27-maccabi-stitched-into-memory | (local) |
 | 2026-12-13 | tifo `render.flagPattern` (checkered hand flags in the crowd shader, uniform `uCheck`, off by default so other tifos are unchanged; `shirts`/`shirtShare` dress a block in its flag's colour; `blockStands` make a stand a checkerboard of solid blocks) | (local) |
 | 2026-12-13 | `crowd` on a tifo (a stadium.json `crowds` id: opening the tifo switches an automatically chosen crowd to it, and the next tifo without one, or none, goes back to `crowds[0]`; a hand-picked or `?crowd=` crowd is never replaced). New crowd profile `maccabi-home` (a Maccabi Tel Aviv home match, estimated shares), listed after `hapoel-home` in stadium.json `crowds`. The stadium screens take a theme per home club: blue for `match.home` Maccabi Tel Aviv (an estimate from one small aerial photo), red as before otherwise | (local) |

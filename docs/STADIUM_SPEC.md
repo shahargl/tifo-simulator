@@ -101,6 +101,14 @@ matches the data.
 | `fanZones` | supporter groups and their blocks | club sites, fan groups |
 | `references` | every source and photo, with licence and URL | — |
 
+## Night lighting
+
+`nightLighting` is optional, estimated visual calibration, not surveyed photometry. `hemisphere`
+sets the ambient intensity; `haze` supplies a six-digit hex `color` and exponential fog `density`.
+`wash` overrides existing lights by the stand they illuminate (`north`, `south`, `east`, `west`).
+Each override has `angleDeg` (half-angle, 0–90 degrees, excluding 0), `penumbra` (0–1) and
+`intensity`. See Teddy's southwest corner for an example. Omit the section for standard lighting.
+
 ## Adding a stadium
 
 The full walkthrough, written for a coding agent (Claude Code picks it up as a skill), is

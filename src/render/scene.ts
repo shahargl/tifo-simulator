@@ -153,13 +153,14 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     scene.add(s, s.target);
     wash.push(s);
   }
-  // Teddy's southwest rake extends far past the end of the central wash.
-  // Re-aim the existing south light; no additional per-pixel light loop.
-  if (spec.id === 'teddy') {
-    wash[1].angle = Math.PI / 3.35;
-    wash[1].penumbra = .55;
-    wash[1].intensity = 6700;
-  }
+  const nightLighting = spec.nightLighting;
+  (['north', 'south', 'east', 'west'] as const).forEach((side, i) => {
+    const calibration = nightLighting?.wash?.[side];
+    if (!calibration) return;
+    wash[i].angle = THREE.MathUtils.degToRad(calibration.angleDeg);
+    wash[i].penumbra = calibration.penumbra;
+    wash[i].intensity = calibration.intensity;
+  });
 
   // post-processing
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: settings.msaa });
@@ -285,15 +286,15 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       bloom.threshold = 2.5;
     } else {
       sun.visible = false;
-      hemi.intensity = spec.id === 'teddy' ? 1.05 : .22;
+      hemi.intensity = nightLighting?.hemisphere ?? .22;
       hemi.color.set('#f4f1ec');
       scene.background = nightSky;
       envRT?.dispose();
       envRT = null;
       scene.environment = nightEnvironment().texture;
       scene.environmentIntensity = 2.0;
-      scene.fog = spec.id === 'teddy'
-        ? new THREE.FogExp2('#68636a', .007)
+      scene.fog = nightLighting?.haze
+        ? new THREE.FogExp2(nightLighting.haze.color, nightLighting.haze.density)
         : new THREE.Fog('#05060b', 500, 2200);
       renderer.toneMappingExposure = 0.85;
       // Tight and high: only what is really bright blooms (flares, the floodlight heads themselves).

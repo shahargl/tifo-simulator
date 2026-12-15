@@ -29,6 +29,16 @@ function check(id: string): boolean {
   const dir = path.join(root, 'stadiums', id);
   const spec = JSON.parse(fs.readFileSync(path.join(dir, 'stadium.json'), 'utf8')) as StadiumSpec;
   const errors: string[] = [];
+  const lighting = spec.nightLighting;
+  if (lighting) {
+    if (lighting.hemisphere !== undefined && !(lighting.hemisphere >= 0)) errors.push('nightLighting: invalid hemisphere');
+    if (lighting.haze && (!(lighting.haze.density >= 0) || !/^#[0-9a-f]{6}$/i.test(lighting.haze.color)))
+      errors.push('nightLighting: invalid haze');
+    for (const [side, light] of Object.entries(lighting.wash ?? {})) {
+      if (!Object.hasOwn(spec.stands, side) || !(light.angleDeg > 0 && light.angleDeg <= 90) ||
+        !(light.penumbra >= 0 && light.penumbra <= 1) || !(light.intensity >= 0)) errors.push(`nightLighting: invalid ${side} wash`);
+    }
+  }
   {
     // tenants (src/tenant.ts): one default, a crowd each, and every tag names a tenant that exists
     const ts = spec.tenants ?? [], tid = new Set(ts.map((t) => t.id));

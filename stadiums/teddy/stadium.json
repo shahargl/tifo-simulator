@@ -3,6 +3,11 @@
   "status":{"describes":"Malha, Jerusalem — four covered stands, December 2026 Beitar ticket-map revision","asOf":"2026-12-15"},
   "location":{"lat":31.7511418,"lon":35.1908372,"address":{"en":"1 Derech Agudat Sport Beitar","he":"דרך אגודת ספורט בית״ר 1"},"city":"Jerusalem","country":"IL","timezone":"Asia/Jerusalem"},
   "frame":{"plusX":"north goal end","plusZ":"east touchline","plusXBearingDeg":12.09},
+  "nightLighting":{
+    "hemisphere":1.05,
+    "haze":{"color":"#68636a","density":0.007},
+    "wash":{"south":{"angleDeg":53.73134328358209,"penumbra":0.55,"intensity":6700}}
+  },
   "views":[
     {"id":"aerial","label":"Aerial · Teddy Stadium","pos":[-160,122,175],"target":[0,8,0]},
     {"id":"tv","label":"TV · West Stand","pos":[0,18,-62],"target":[0,0,8],"fov":43,"nav":"interior"},

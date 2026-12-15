@@ -26,6 +26,12 @@ export interface StadiumSpec {
   name: Localized;
   /** What the spec describes and when that was last true. */
   status: { describes: string; asOf: string };
+  /** Artistic night calibration. Unspecified lights use the standard bowl wash. */
+  nightLighting?: {
+    hemisphere?: number;
+    haze?: { color: string; density: number };
+    wash?: Partial<Record<StandSide, { angleDeg: number; penumbra: number; intensity: number }>>;
+  };
   views?: { id: string; label: string; pos: [number,number,number]; target: [number,number,number]; fov?: number; nav?: 'interior'|'free' }[];
   location: {
     lat: number;
