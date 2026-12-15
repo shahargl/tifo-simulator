@@ -12,8 +12,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p labs/fan-engine/tsconfig.json",
-    "test": "node --import tsx --test \"src/**/*.test.ts\" \"scripts/*.test.ts\" \"scripts/*.test.mjs\" \"src/crowd/*.test.mjs\" \"src/render/*.test.mjs\" \"labs/fan-engine/*.test.ts\" src/asset-library/inventory.test.mjs",
-    "check": "npm run typecheck && npm test && npm run spec:check && tsx stadiums/teddy/verify.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\" \"scripts/*.test.ts\" \"scripts/*.test.mjs\" \"src/**/*.test.mjs\" \"labs/fan-engine/*.test.ts\"",
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "check": "npm run typecheck && npm run lint && npm test && npm run spec:check && tsx stadiums/teddy/verify.ts",
     "build:pages": "vite build",
     "check:browser": "node scripts/check-browser.mjs",
     "bench:baseline": "node scripts/bench-engine.mjs baseline",
@@ -29,6 +31,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@napi-rs/canvas": "^1.2.1",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",

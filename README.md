@@ -21,6 +21,15 @@ npm install
 npm run dev          # http://127.0.0.1:5173
 ```
 
+**Graphics** (on phones: **Display**) offers Auto, Performance, High and Ultra. Auto keeps
+the full crowd while reducing work on shadows, distant chairs and ambient shading. Performance
+also limits resolution and paces stationary crowd animation at about 30 fps; playback and camera
+movement remain uncapped. Ultra keeps the original lighting and sampling budgets. Changing the
+setting reloads the current view. `?quality=performance` overrides the saved setting for a link.
+
+[Run the engine checks and compare production renders](docs/ENGINE_CHECKS.md) before changing
+the renderer, crowd, cameras or replays.
+
 Things to try in the app:
 - Choose **Tifo → None** with the **Hapoel home match** crowd for the [ordinary Gate 5 flags](http://127.0.0.1:5173/s/bloomfield/views/gate45-base?crowd=hapoel-home). Select a flag under None to inspect its artwork and source photograph. Historical tifos use their own props; the fixed fence banners stay in every display.
 - Open [Gate 5 · Drummers](http://127.0.0.1:5173/s/bloomfield/views/drumline?crowd=hapoel-home) to see the percussionists at crowd level toward entrance 44, and the mix of bare torsos and shirts around the capo platform. Both are part of the home crowd, not just this camera.
