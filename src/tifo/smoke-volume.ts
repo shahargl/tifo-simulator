@@ -30,7 +30,8 @@ export interface PuffSet {
   /** per puff: size (m, the billboard's width), opacity 0–1, flare glow, rotation */
   D: Float32Array;
   color: THREE.Color;
-  refresh(t: number, show: number): void;
+  /** Returns true when P/D were recomputed for this (t, show). */
+  refresh(t: number, show: number): boolean;
 }
 
 /** A light inside the volume: a flare, a firework's flash. `radius`: how far it carries (m). */
@@ -164,19 +165,20 @@ const MARCH_FS = /* glsl */ `
     float zs = fxLinear(texture2D(uSceneDepth, gl_FragCoord.xy / uTargetSize).r);
     tf = min(tf, zs / max(dot(rd, fwd), 1e-3));
     if (tf <= tn) discard;
-    const int N = 112;
-    float dt = max((tf - tn) / float(N), 0.9);
+    const int N = 96;
+    float dt = max((tf - tn) / float(N), 1.0);
     float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 L = vec3(0.0);
     float T = 1.0;
     vec3 drift = uWind * uTime;
+    float t = tn + j * dt;
     for (int i = 0; i < N; i++) {
-      float t = tn + (float(i) + j) * dt;
       if (t > tf) break;
       vec3 p = ro + rd * t;
       vec3 u = (p - uMin) / uSize;
       vec4 d = texture(uDensity, u.xzy);
-      if (d.a < 2e-4) continue;
+      if (d.a < 2e-4) { t += dt * 2.0; continue; }
+      t += dt;
       // billows: tiling noise drifting with the wind erodes the smooth splatted field. Coverage c
       // (0–1) is eroded by (1 − n)·uEdge and renormalised, so dense cores stay whole and the thin
       // edges break up into lumps and wisps.
@@ -331,10 +333,18 @@ export function createSmokeVolume(sets: PuffSet[], lights: (t: number, show: num
 
   let night = true;
   let fixedLit = false; // the fixed lights' grid is rendered once per light setting
+  let densityBuilt = false;
+  let prevLoSlice = 0;
+  let prevHiSlice = dd - 1;
+  let prevFlareT = NaN;
+  let prevFlareShow = NaN;
+  let prevFlareNight = true;
+  let prevFlareLights = -1; // -1 forces an initial clear/draw
+  const prevClear = new THREE.Color();
   const minS = DENSITY_CELL * 0.55; // a puff narrower than a cell would flicker as it crosses cells
 
-  function renderSlices(rt: THREE.WebGL3DRenderTarget, depth: number, cell: number, scene: THREE.Scene, slice: { value: number }) {
-    for (let k = 0; k < depth; k++) {
+  function renderSlices(rt: THREE.WebGL3DRenderTarget, lo: number, hi: number, cell: number, scene: THREE.Scene, slice: { value: number }) {
+    for (let k = lo; k <= hi; k++) {
       slice.value = bounds!.min.y + (k + 0.5) * cell;
       renderer!.setRenderTarget(rt, k);
       renderer!.clear(true, false, false);
@@ -342,50 +352,104 @@ export function createSmokeVolume(sets: PuffSet[], lights: (t: number, show: num
     }
   }
 
-  function update(t: number, show: number) {
-    // puffs → instance data
-    const P = aPuff.array as Float32Array, C = aCol.array as Float32Array;
-    let o = 0;
-    for (const set of sets) {
-      set.refresh(t, show);
-      for (let k = 0; k < set.n; k++, o++) {
-        const width = set.D[4 * k], alpha = Math.min(0.97, set.D[4 * k + 1]);
-        // the billboard's visible disc ≈ a Gaussian of sd 0.26 × its width; its opacity through the
-        // centre, 1 − exp(−τ), sets the peak extinction: τ = σ0 · sd · √(2π)
-        let s = 0.26 * width;
-        let sig = alpha > 0 ? -Math.log(1 - alpha) / (s * 2.5066) : 0;
-        if (s < minS) { sig *= (s / minS) ** 3; s = minS; }
-        P[4 * o] = set.P[3 * k]; P[4 * o + 1] = set.P[3 * k + 1]; P[4 * o + 2] = set.P[3 * k + 2]; P[4 * o + 3] = s;
-        C[4 * o] = set.color.r; C[4 * o + 1] = set.color.g; C[4 * o + 2] = set.color.b; C[4 * o + 3] = sig;
-      }
+  function clearSlices(rt: THREE.WebGL3DRenderTarget, lo: number, hi: number) {
+    for (let k = lo; k <= hi; k++) {
+      renderer!.setRenderTarget(rt, k);
+      renderer!.clear(true, false, false);
     }
-    aPuff.needsUpdate = aCol.needsUpdate = true;
+  }
 
-    // lights
-    const ls = lights(t, show).filter((l) => l.intensity > 0.001).sort((a, b) => b.intensity - a.intensity).slice(0, MAX_LIGHTS);
-    ls.forEach((l, i) => {
-      lightUniforms.uLight.value[i].set(l.pos.x, l.pos.y, l.pos.z, l.radius);
-      lightUniforms.uLightColor.value[i].set(l.color.r * l.intensity, l.color.g * l.intensity, l.color.b * l.intensity);
-    });
-    lightUniforms.uLights.value = ls.length;
+  function update(t: number, show: number) {
     marchUniforms.uTime.value = t;
+
+    let densityDirty = !densityBuilt;
+    for (const set of sets) {
+      if (set.refresh(t, show)) densityDirty = true;
+    }
+
+    let loSlice = dd;
+    let hiSlice = -1;
+    if (densityDirty) {
+      // puffs → instance data, and track the active vertical slice span
+      const P = aPuff.array as Float32Array, C = aCol.array as Float32Array;
+      let o = 0;
+      const minY = bounds!.min.y;
+      for (const set of sets) {
+        for (let k = 0; k < set.n; k++, o++) {
+          const width = set.D[4 * k], alpha = Math.min(0.97, set.D[4 * k + 1]);
+          // the billboard's visible disc ≈ a Gaussian of sd 0.26 × its width; its opacity through the
+          // centre, 1 − exp(−τ), sets the peak extinction: τ = σ0 · sd · √(2π)
+          let s = 0.26 * width;
+          let sig = alpha > 0 ? -Math.log(1 - alpha) / (s * 2.5066) : 0;
+          if (s < minS) { sig *= (s / minS) ** 3; s = minS; }
+          const py = set.P[3 * k + 1];
+          P[4 * o] = set.P[3 * k]; P[4 * o + 1] = py; P[4 * o + 2] = set.P[3 * k + 2]; P[4 * o + 3] = s;
+          C[4 * o] = set.color.r; C[4 * o + 1] = set.color.g; C[4 * o + 2] = set.color.b; C[4 * o + 3] = sig;
+          if (sig > 0) {
+            const ext = 2.6 * s;
+            const lo = Math.max(0, Math.floor((py - ext - minY) / DENSITY_CELL));
+            const hi = Math.min(dd - 1, Math.floor((py + ext - minY) / DENSITY_CELL));
+            if (lo < loSlice) loSlice = lo;
+            if (hi > hiSlice) hiSlice = hi;
+          }
+        }
+      }
+      aPuff.needsUpdate = aCol.needsUpdate = true;
+    }
+
+    const flareKeyChanged = prevFlareLights < 0 || t !== prevFlareT || show !== prevFlareShow || night !== prevFlareNight;
+    let flareDirty = false;
+    if (flareKeyChanged) {
+      const ls = lights(t, show).filter((l) => l.intensity > 0.001).sort((a, b) => b.intensity - a.intensity).slice(0, MAX_LIGHTS);
+      ls.forEach((l, i) => {
+        lightUniforms.uLight.value[i].set(l.pos.x, l.pos.y, l.pos.z, l.radius);
+        lightUniforms.uLightColor.value[i].set(l.color.r * l.intensity, l.color.g * l.intensity, l.color.b * l.intensity);
+      });
+      lightUniforms.uLights.value = ls.length;
+      // If both previous and current frames have zero flare lights, the cleared flareRT is still valid.
+      flareDirty = ls.length > 0 || prevFlareLights !== 0;
+      prevFlareLights = ls.length;
+      prevFlareT = t;
+      prevFlareShow = show;
+      prevFlareNight = night;
+    }
+
+    if (!densityDirty && fixedLit && !flareDirty) return;
 
     const prevTarget = renderer!.getRenderTarget();
     const prevAuto = renderer!.autoClear;
-    const prevClear = renderer!.getClearColor(new THREE.Color());
+    renderer!.getClearColor(prevClear);
     const prevAlpha = renderer!.getClearAlpha();
     const prevShadow = renderer!.shadowMap.autoUpdate;
     renderer!.autoClear = false;
     renderer!.shadowMap.autoUpdate = false;
     renderer!.setClearColor(0x000000, 0);
-    renderSlices(densityRT, dd, DENSITY_CELL, splatScene, splatUniforms.uSliceY);
+    if (densityDirty) {
+      if (!densityBuilt) {
+        if (loSlice > 0) clearSlices(densityRT, 0, Math.min(dd - 1, loSlice - 1));
+        if (hiSlice < dd - 1) clearSlices(densityRT, Math.max(0, hiSlice + 1), dd - 1);
+      } else {
+        if (prevLoSlice < loSlice) clearSlices(densityRT, prevLoSlice, Math.min(prevHiSlice, loSlice - 1));
+        if (prevHiSlice > hiSlice) clearSlices(densityRT, Math.max(prevLoSlice, hiSlice + 1), prevHiSlice);
+      }
+      if (loSlice <= hiSlice) renderSlices(densityRT, loSlice, hiSlice, DENSITY_CELL, splatScene, splatUniforms.uSliceY);
+      prevLoSlice = loSlice;
+      prevHiSlice = hiSlice;
+      densityBuilt = true;
+    }
     if (!fixedLit) {
       lightUniforms.uFlares.value = 0;
-      renderSlices(lightRT, ld, LIGHT_CELL, lightScene, lightUniforms.uSliceY);
+      renderSlices(lightRT, 0, ld - 1, LIGHT_CELL, lightScene, lightUniforms.uSliceY);
       fixedLit = true;
     }
-    lightUniforms.uFlares.value = 1;
-    renderSlices(flareRT, ld, LIGHT_CELL, lightScene, lightUniforms.uSliceY);
+    if (flareDirty) {
+      if (prevFlareLights === 0) {
+        clearSlices(flareRT, 0, ld - 1);
+      } else {
+        lightUniforms.uFlares.value = 1;
+        renderSlices(flareRT, 0, ld - 1, LIGHT_CELL, lightScene, lightUniforms.uSliceY);
+      }
+    }
     renderer!.setRenderTarget(prevTarget);
     renderer!.setClearColor(prevClear, prevAlpha);
     renderer!.autoClear = prevAuto;

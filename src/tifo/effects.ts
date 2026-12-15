@@ -21,6 +21,8 @@ import { mulberry32 } from '../random';
 import type { StandSide } from '../spec/types';
 import type { TifoElement, TifoFlashTrack, TifoSpec, TifoWhere } from './types';
 import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer';
+import type { Quality } from '../render/quality';
+import { createTifoLightPool, tifoLightBudget, type LogicalPointLight } from './light-pool';
 import { createSmokeVolume, type PuffSet, type VolumeLight } from './smoke-volume';
 import { handheldGeometry, handheldHistory, HANDHELD_DECL, HANDHELD_POSITION, HANDHELD_FS } from './handheld-visual';
 
@@ -576,19 +578,21 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   mesh.frustumCulled = false;
   mesh.renderOrder = 3;
   mesh.layers.set(FX_LAYER);
-  // A few lights stand in for the whole row (each added light costs every lit material a shader
-  // variant): one per group of about five flares, at the group's centre.
-  const lights: THREE.PointLight[] = [];
+  // Logical proxy lights (pooled across the whole tifo in buildEffects so forward
+  // shaders stay small): one per group of about five flares, at the group's centre.
+  const lights: (LogicalPointLight & { ignite: number[]; out: number[] })[] = [];
   const nl = strobe ? 0 : Math.min(4, Math.max(1, Math.round(flares.length / 5))); // flashes cast no light of their own
   for (let k = 0; k < nl; k++) {
     const grp = flares.slice(Math.floor((k / nl) * flares.length), Math.floor(((k + 1) / nl) * flares.length));
     const c = grp.reduce((a, q) => a.add(q.pos), new THREE.Vector3()).divideScalar(grp.length);
-    const light = new THREE.PointLight(color, 0, 32, 2);
-    light.position.copy(c).add(new THREE.Vector3(0, 0.4, 0));
-    light.userData.n = grp.length;
-    light.userData.ignite = grp.map((q) => q.ignite);
-    light.userData.out = grp.map((q) => q.out);
-    lights.push(light);
+    lights.push({
+      position: c.add(new THREE.Vector3(0, 0.4, 0)),
+      color: color.clone(),
+      intensity: 0,
+      distance: 32,
+      ignite: grp.map((q) => q.ignite),
+      out: grp.map((q) => q.out),
+    });
   }
   const glare = (pl.sizeM ?? 1.3) / 1.3;
   const lightK = pl.light ?? 1; // `placement.light`: how much of its light the flare puts on the crowd and smoke around it
@@ -646,8 +650,8 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
       }
       lights.forEach((l, k) => {
         const fl = 0.8 + 0.2 * Math.sin(t * 19 + k * 2.3) * Math.sin(t * 11.3 + k);
-        const outs = l.userData.out as number[];
-        const lit = (l.userData.ignite as number[]).reduce(
+        const outs = l.out;
+        const lit = l.ignite.reduce(
           (a, g, j) => a + THREE.MathUtils.clamp((show - g) / inS, 0, 1) * THREE.MathUtils.clamp((outs[j] - show) / outS, 0, 1), 0);
         // A single proxy is not sixteen co-located lights. For long handheld
         // runs bound its direct spill, or four false floodlights appear on the
@@ -845,10 +849,11 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   const puffs: PuffSet = {
     n, P, D, color: smoke,
     refresh(t: number, show: number) {
-      if (t === simulated && show === simulatedShow) return;
+      if (t === simulated && show === simulatedShow) return false;
       simulate(t, show);
       simulated = t;
       simulatedShow = show;
+      return true;
     },
   };
   return {
@@ -1023,7 +1028,12 @@ function buildFireworks(store: SeatStore, spec: TifoSpec, el: TifoElement, stand
   mesh.frustumCulled = false;
   mesh.renderOrder = 5;
   mesh.layers.set(FX_LAYER);
-  const light = new THREE.PointLight(0xffffff, 0, 90, 2);
+  const light: LogicalPointLight = {
+    position: new THREE.Vector3(),
+    color: new THREE.Color(0xffffff),
+    intensity: 0,
+    distance: 90,
+  };
   let night = true;
   const first = Math.min(...fw.shells.map((q) => q.t)) - 2;
   const last = Math.max(...fw.shells.map((q) => q.t)) + 3;
@@ -1054,11 +1064,12 @@ function buildFireworks(store: SeatStore, spec: TifoSpec, el: TifoElement, stand
   };
 }
 
-export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[], tracks?: ReadonlyMap<string, TifoFlashTrack>): TifoEffects {
+export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[], tracks?: ReadonlyMap<string, TifoFlashTrack>, quality: Quality = 'auto'): TifoEffects {
   const group = new THREE.Group();
   group.name = 'tifo-effects';
   const standOf = (el: TifoElement) => el.stand ?? spec.stands[0];
   const parts: { update(t: number, show?: number): void; setNight?(n: boolean): void }[] = [];
+  const logicalLights: LogicalPointLight[] = [];
   const textures: THREE.Texture[] = [];
   const pyro = new Map<string, NonNullable<ReturnType<typeof buildPyro>>>();
   for (const el of spec.elements) {
@@ -1071,18 +1082,22 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[],
     } else if (el.kind === 'pyro') {
       const p = buildPyro(store, spec, el, voms, standOf(el), tracks?.get(el.id));
       if (p) {
-        group.add(p.mesh, ...p.lights);
+        group.add(p.mesh);
+        logicalLights.push(...p.lights);
         parts.push(p);
         pyro.set(el.id, p);
       }
     } else if (el.kind === 'fireworks') {
       const fw = buildFireworks(store, spec, el, standOf(el));
       if (fw) {
-        group.add(fw.mesh, fw.light);
+        group.add(fw.mesh);
+        logicalLights.push(fw.light);
         parts.push(fw);
       }
     }
   }
+  const lightPool = createTifoLightPool(logicalLights, tifoLightBudget(quality));
+  if (lightPool.lights.length) group.add(...lightPool.lights);
   // smoke as a lit volume (render.smoke "volume", src/tifo/smoke-volume.ts), or as billboard puffs
   const volumeMode = spec.render?.smoke === 'volume';
   const puffSets: PuffSet[] = [];
@@ -1120,7 +1135,10 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[],
   fxLayer.users += fxCount;
   return {
     group,
-    update: (t, show = SHOW_ALL) => parts.forEach((p) => p.update(t, show)),
+    update: (t, show = SHOW_ALL) => {
+      parts.forEach((p) => p.update(t, show));
+      lightPool.sync();
+    },
     setNight: (n) => parts.forEach((p) => p.setNight?.(n)),
     dispose: () => {
       fxLayer.users -= fxCount;

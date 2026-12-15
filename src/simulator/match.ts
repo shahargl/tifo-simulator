@@ -23,7 +23,7 @@ interface MatchOptions {
   tenant?: TenantSpec;
   venue: Venue;
   signage?: ReturnType<NonNullable<Venue['signage']>>;
-  stage: Pick<ReturnType<typeof createStage>, 'scene' | 'camera' | 'setAOStandIn' | 'setExposureScale'>;
+  stage: Pick<ReturnType<typeof createStage>, 'scene' | 'camera' | 'setAOStandIn' | 'setExposureScale'> & { quality?: ReturnType<typeof createStage>['quality'] };
   seats: Pick<ReturnType<typeof buildSeats>, 'setHidden'>;
   store: SeatStore;
   vomitories: Vomitory[];
@@ -195,7 +195,7 @@ export function createMatch(options: MatchOptions) {
         const fp = t.render?.flagPattern;
         const colors = fp?.colors.map(key => t.palette.find(c => c.id === key)?.color);
         if (fp && colors?.[0] && colors[1]) crowd.setFlagPattern({ a: colors[0], b: colors[1], cols: fp.cols, rows: fp.rows });
-        const display = buildTifo(store, loaded, vomitories, spec.structures.stages ?? []);
+        const display = buildTifo(store, loaded, vomitories, spec.structures.stages ?? [], stage.quality);
         mount(display);
         stage.setExposureScale(t.render?.exposure ?? 1, t.render?.night?.exposure);
         bareCloths = t.absentStandCloths ?? [];

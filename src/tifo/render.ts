@@ -14,6 +14,7 @@ import { inBlocks } from '../crowd/generate';
 import { dressCast } from './supporter-dress';
 import { makeCloth, sheetAxes, type Cloth } from './cloth';
 import type { Vomitory } from '../geometry/vomitories';
+import type { Quality } from '../render/quality';
 
 /** When an element is there during a show (its from / to); either end may be open. */
 export interface ShowWindow {
@@ -143,7 +144,7 @@ export interface StageRef {
   near: [number, number];
 }
 
-export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomitory[] = [], stages: StageRef[] = []): TifoView {
+export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomitory[] = [], stages: StageRef[] = [], quality: Quality = 'auto'): TifoView {
   const group = new THREE.Group();
   group.name = `tifo:${tifo.spec.id}`;
   const fallback = tifo.spec.palette.find((p) => !p.match) ?? tifo.spec.palette[0];
@@ -437,7 +438,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   if(tifo.spec.elements.some(e=>e.placement?.handheld))
     for (const map of flagRoles) for (const seat of map.design.roles.keys()) occupied.add(seat);
   const cast = castLightBearers(store,tifo.spec,tifo.flashTracks,occupied);
-  const effects = buildEffects(store, cast.spec, vomitories, cast.tracks);
+  const effects = buildEffects(store, cast.spec, vomitories, cast.tracks, quality);
   const bearers = bindLightBearers(store,cast.parts,effects.group);
   group.add(effects.group,bearers.group);
 
