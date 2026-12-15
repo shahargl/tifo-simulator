@@ -41,7 +41,8 @@ const groups: Group[] = [
       // the video camera isn't a #cams preset; the address says when it's the active camera
       const onVideo = !anyOn && readView(new URL(location.href)).cam === 'video';
       return [...(video ? [{ el: video, label: 'Video camera', on: onVideo }] : []), ...cams.map(plain),
-        ...(library ? [{el:library,label:'Asset library',on:false}] : [])];
+        ...(library&&!library.hidden ? [{el:library,label:'Asset library',on:false}] : []),
+        ...$$('#stadiums button:not(.on)').map(el=>({el,label:`Switch to ${el.textContent}`,on:false}))];
     },
   },
   { id: 'light', label: 'Light', empty: '', picks: () => $$('#light button').map(plain) },

@@ -3,6 +3,8 @@ import type { StadiumSpec } from './spec/types';
 import { buildSeatStore, seatId, seatPaletteId, type SeatPlanFile, type SeatStore } from './geometry/seatplan';
 import { buildPitch } from './render/pitch';
 import { buildSeats, buildTerraces } from './render/stands';
+import { buildTeddyTerrace } from './render/teddy-terrace';
+import { teddyMatch, visitingStairs } from './render/teddy-match';
 import { buildShell } from './render/shell';
 import { buildStructures } from './render/structures';
 import { buildPodiums } from './render/podiums';
@@ -30,6 +32,7 @@ import { createViewDial } from './view-dial';
 import { fxStage } from './render/fx-layer';
 import { createScoreboard } from './render/scoreboard';
 import { defaultTenant, forTenant, pickTenant } from './tenant';
+import {withBase} from './base-path';
 
 const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
@@ -45,7 +48,7 @@ interface CameraPreset {
   nav?: NavMode;
 }
 
-const CAMERAS: CameraPreset[] = [
+const bloomfieldCameras: CameraPreset[] = [
   { id: 'aerial', label: 'Aerial', pos: [-175, 125, 195], target: [0, 6, 0] },
   { id: 'tv', label: 'TV camera (2–13)', pos: [0, 21, -74], target: [0, 0, 8], fov: 38, nav: 'interior' },
   { id: 'north', label: 'From 4–5', pos: [76, 13, 2], target: [-30, 6, 0], fov: 55, nav: 'interior' },
@@ -81,13 +84,24 @@ async function main() {
   const tenant = pickTenant(fullSpec, initial.tenant, allTifos.find(t => t.id === initial.tifo && t.stadium === STADIUM)?.tenant);
   const defaultId = defaultTenant(fullSpec)?.id;
   const spec = forTenant(fullSpec, tenant);
+  const CAMERAS:CameraPreset[]=[...(spec.views??bloomfieldCameras)];
+  document.title=`Tifo Simulator — ${spec.name.en}${tenant?' · '+tenant.name.en:''}`;
+  for(const el of document.querySelectorAll('.loading-title,#panel header .title'))el.textContent=spec.name.en;
+  document.querySelector('#panel .subtitle')!.textContent=`${spec.name.he} · ${spec.location.city}`;
+  const venues=import.meta.glob<{en:string}>('/stadiums/*/stadium.json',{eager:true,import:'name'});
+  const venueBox=document.getElementById('stadiums')!;
+  for(const [path,name] of Object.entries(venues)){
+    const id=path.split('/')[2],btn=document.createElement('button');
+    btn.type='button';btn.textContent=name.en;btn.dataset.stadium=id;btn.classList.toggle('on',id===STADIUM);
+    btn.onclick=()=>{if(id!==STADIUM)location.assign(withBase(`/s/${id}/views/aerial`));};
+    venueBox.append(btn);
+  }
   const isDefaultTenant = !tenant || tenant.id === defaultId;
   if (tenant && !tenant.archive) {
     // Hapoel's supporter-wear archive: the asset library and the front-row camera that shows it
     document.getElementById('open-assets')?.setAttribute('hidden', '');
-    CAMERAS.splice(CAMERAS.findIndex(c => c.id === 'supporters'), 1);
+    const i=CAMERAS.findIndex(c => c.id === 'supporters');if(i>=0)CAMERAS.splice(i,1);
   }
-  if (tenant) document.title = `Tifo Simulator — Bloomfield · ${tenant.name.en}`;
   loadStage(12, 28, 'Building the stands…');
   const store = buildSeatStore(spec, plan);
   const flagPrints=loadMatchdayFlags(spec.matchdayFlags?.designs??[],store);
@@ -103,11 +117,13 @@ async function main() {
   const pitch = buildPitch(spec, renderer);
   const vomitories = detectVomitories(spec, store);
   const stairMarks:StairMark[]=[];
-  const terraces = buildTerraces(store, { fences: spec.structures.supporterFences, vomitories,
-    stairMarks:STADIUM==='bloomfield'?stairMarks:undefined });
+  const terraces = (STADIUM==='teddy'?buildTeddyTerrace:buildTerraces)(store, { fences: spec.structures.supporterFences, vomitories,
+    stairMarks:STADIUM==='bloomfield'||STADIUM==='teddy'?stairMarks:undefined });
   const seats = buildSeats(spec, store);
   const shell = buildShell(spec, store);
   scene.add(surroundings, pitch, terraces, seats.mesh, shell);
+  const teddy=STADIUM==='teddy'?teddyMatch():undefined;
+  if(teddy)scene.add(teddy.group);
   const podiums = buildPodiums(spec, vomitories, store, shell.crown);
   scene.add(podiums.group);
   const capo = spec.structures.capoPlatforms?.[0];
@@ -151,7 +167,7 @@ async function main() {
   }
   stage.registerEmissive(st.boards.material, 0.55, 1.6);
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
-  const scoreboard = createScoreboard();
+  const scoreboard = createScoreboard(STADIUM==='bloomfield'?undefined:spec.name.en);
   for (const s of st.screens) {
     const m = s.material as THREE.MeshStandardMaterial;
     m.emissiveMap = scoreboard.texture;
@@ -259,6 +275,7 @@ async function main() {
   };
   // a show in parts: keeps the part buttons on the part being shown
   let showTick:(()=>void)|undefined;
+  let updateReplayExposure:(()=>void)|undefined;
   let baseFans: Fan[] = [];
   let stairFans:StairSupporter[]=[];
   let ordinaryFans: Fan[] = [];
@@ -305,18 +322,21 @@ async function main() {
   }
   /** The crowd as shown: the profile's fans, with the active tifo's roles applied on top. */
   function refreshCrowd() {
+    if(teddy)teddy.cloths.visible=crowdId==='hapoel-away';
     // Choreographed fans use the native instanced GLB bodies with their exact
     // prop/hand animation. Unassigned home fans can also get up-close actor rigs.
     foreground.suspend(!!tifoView);
     castKey=tifoView?.castKey?.()??'';
     const roster=tifoView ? tifoView.casting(baseFans) : currentTifo ? baseFans : ordinaryFans;
     finalCast=roster;
-    const percussion=drums?.setRoster(roster,crowdId==='hapoel-home');
+    const percussion=drums?.setRoster(roster,crowdId==='hapoel-home',tifoView?.reservedSeats?.());
     percussionSeats=percussion?.claimed??new Set();
     // Historical casting is keyed to actual tickets. Keep stair spectators in the same scene
     // but out of its flag/sheet assignments and the photographer's reserved foreground.
-    const stairs=tifoView && currentTifo===STREAMERS
-      ?stairFans.filter(({mark})=>roster[mark.nearSeat]?.present):stairFans;
+    const stairs = teddy && crowdId === 'hapoel-away'
+      ? visitingStairs(stairMarks, roster, store.count)
+      : tifoView && currentTifo === STREAMERS
+        ? stairFans.filter(({mark}) => roster[mark.nearSeat]?.present) : stairFans;
     foreground.setRoster(percussion?.roster??roster,percussionSeats,stairs);
     // A standing fan's folded seat shows between their legs as stray coloured blocks: leave it out.
     const standing=new Uint8Array(store.count);
@@ -419,7 +439,16 @@ async function main() {
   }
   const poseCam = (sol: NonNullable<TifoPose['solution']>): CameraPreset => {
     const pos = sol.position as [number, number, number];
-    const tgt = pos.map((v, k) => v + sol.forward[k] * 100) as [number, number, number];
+    // The orbit pivot sits where the view ray first meets a seat. A fixed 100 m ahead can fall
+    // outside the bowl for a low pitch-side pose, and the camera bounds then throw the camera out.
+    const aim = new THREE.Raycaster(new THREE.Vector3(...pos), new THREE.Vector3(...(sol.forward as [number, number, number])).normalize());
+    // A lens directly above the west bays can hit a nearby chair before
+    // reaching the away end, or point into an aisle between visiting seats.
+    if (teddy) aim.near = 5;
+    const hit = aim.intersectObject(seats.pick, false)[0] ??
+      (teddy ? aim.intersectObject(terraces, true)[0] : undefined);
+    const reach = hit && hit.distance > 5 ? hit.distance : 100;
+    const tgt = pos.map((v, k) => v + sol.forward[k] * reach) as [number, number, number];
     return { id: 'video', label: 'Video camera', pos, target: tgt, fov: sol.vfovDeg };
   };
   async function applyTifo(id: string, fillEmpty = true) {
@@ -437,12 +466,14 @@ async function main() {
       tifoView.dispose();
       tifoView = null;
     }
+    stage.setExposureScale(1);
     videoCam = null;
     dissolve.hidden = true;
     tifoInfo.innerHTML = '';
     showBar.replaceChildren();
     showBar.hidden = true;
     showTick = undefined;
+    updateReplayExposure = undefined;
     setOn('tifos', 'tifo', id);
     if (!id || id===STREAMERS) {
       setMatch(undefined);
@@ -485,6 +516,7 @@ async function main() {
       const fp=t.spec.render?.flagPattern,hex=(id:string)=>t.spec.palette.find(c=>c.id===id)?.color;
       crowd.setFlagPattern(fp&&hex(fp.colors[0])&&hex(fp.colors[1])?{a:hex(fp.colors[0])!,b:hex(fp.colors[1])!,cols:fp.cols,rows:fp.rows}:null);
       tifoView = buildTifo(store, t, vomitories, spec.structures.stages ?? []);
+      stage.setExposureScale(t.spec.render?.exposure ?? 1, t.spec.render?.night?.exposure);
       bareCloths=t.spec.absentStandCloths??[];syncCloths();
       tifoView.setNight(lightMode === 'night');
       scene.add(tifoView.group);
@@ -519,6 +551,24 @@ async function main() {
       document.getElementById('tifo-cam')?.addEventListener('click', () => videoCam && flyTo(videoCam));
       const player = tifoView.player;
       if (player) {
+        const cues=t.spec.render?.night?.exposureCues;
+        if(cues?.length){
+          const base=t.spec.render?.exposure??1;
+          updateReplayExposure=()=>{
+            const time=player.time();
+            let scale=cues[0][1];
+            for(let i=1;i<cues.length;i++){
+              const [end,value]=cues[i];
+              if(time<end){
+                const [start,previous]=cues[i-1];
+                scale=THREE.MathUtils.lerp(previous,value,THREE.MathUtils.smoothstep(time,start,end));
+                break;
+              }
+              scale=value;
+            }
+            stage.setExposureScale(base,scale);
+          };
+        }
         // a link's time (t=) is the show clock: the display as it stood then, paused; play=1 runs
         // the show once the stadium is up
         if (!showSeeked) {
@@ -794,6 +844,7 @@ async function main() {
     }
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     tifoView?.update(lastShowTime);
+    updateReplayExposure?.();
     showTick?.();
     tickDissolve();
     // the show moved on to another display's flags: cast the crowd again
@@ -803,7 +854,7 @@ async function main() {
     drums?.update(lastShowTime,camera,!!photo?.active);
     foreground.update(lastShowTime,camera,canvas.clientHeight);
     // The panorama renders several directions from this eye, not just camera.frustum.
-    crowd.update(lastShowTime,camera,photo?.active?0:canvas.height);
+    crowd.update(tifoView?.crowdTime?.()??lastShowTime,camera,photo?.active?0:canvas.height,tifoView?.player?.time());
     if(photo?.active)photo.draw(sceneRevision+crowd.revision+(drums?.revision??0));
     else composer.render();
     if (++frames === 3) {

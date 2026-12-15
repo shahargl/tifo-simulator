@@ -22,8 +22,10 @@ tifo.json → analysis.flatSheets[]:
       "bottomY": 4.6, "inFrontM": 0.5,  # height of the lowest edge; depth in front of the first row
       "texelM": 0.03,
       "depthFromRow": {"row": 25, "inFrontM": 1.5} }   # optional: follow a row's curve instead of one plane
+For a pitch-side rail cloth, use "depthFromFence": {"id": "<supporterFence id>", "inFrontM": 0.4}
+instead of depthFromRow. The rail's posts set its plan path; bottomY and heightM still set the hems.
 A sheet that is drawn rather than photographed (a redrawn manuela): "artwork" (an RGBA png, left to
-right as the pitch sees it), "widthM" and "heightM" in place of image/groups/skyBelow/pxPerM, and
+right as the viewer reads it from the pitch, whichever stand it hangs in), "widthM" and "heightM" in place of image/groups/skyBelow/pxPerM, and
 "kind": "manuela" with "heldTopM" (the top edge this far down is held by the fans behind it).
 """
 import json
@@ -70,6 +72,11 @@ def build(tifo_dir, tifo, seats, cfg):
         if rgba_in.shape[2] == 3:
             rgba_in = np.dstack([rgba_in, np.full(rgba_in.shape[:2], 255, np.uint8)])
         width, height, ppm = cfg["widthM"], cfg["heightM"], None
+        # the sheet's texture runs from the +s edge to the -s edge, and the viewer facing the stand from the pitch
+        # has +s on the left for the south and east stands, on the right for the north and west: the artwork is
+        # drawn as the viewer reads it, so flip it for the stands where +s is on the right
+        if cfg["stand"] in ("north", "west"):
+            rgba_in = rgba_in[:, ::-1].copy()
     else:
         img = cv2.imread(os.path.join(tifo_dir, cfg["image"]))
         m = cutout_mask(img, cfg)
@@ -117,7 +124,22 @@ def build(tifo_dir, tifo, seats, cfg):
     # hung that far in front of the given row's seats along its length (a strip between two tiers of a
     # bowl whose ends come closer to the pitch than its middle)
     dfr = cfg.get("depthFromRow")
-    if dfr:
+    fence = cfg.get("depthFromFence")
+    if fence:
+        if dfr:
+            raise ValueError(f"{element}: choose either a fence or a row for the depth")
+        root = os.path.join(os.path.dirname(__file__), "..", "..")
+        with open(os.path.join(root, "stadiums", tifo["stadium"], "stadium.json")) as f:
+            fences = json.load(f)["structures"]["supporterFences"]
+        posts = np.array(next(f["top"] for f in fences if f["id"] == fence["id"]), float)
+        if posts[-1, lat] < posts[0, lat]:
+            posts = posts[::-1]
+        if not np.all(np.diff(posts[:, lat]) > 0) or s0 < posts[0, lat] or s1 > posts[-1, lat]:
+            raise ValueError(f"{element}: sheet must lie on a monotone run of the named fence")
+
+        def depth(S):
+            return np.interp(S, posts[:, lat], sign * posts[:, axis]) - fence["inFrontM"]
+    elif dfr:
         ids = seats["ids"]
         pick = [i for i, sid in enumerate(ids) if seats["stand"][i] == cfg["stand"] and sid.split("-")[1] == str(dfr["row"])]
         sa = P[pick][:, lat]
@@ -152,9 +174,9 @@ def build(tifo_dir, tifo, seats, cfg):
     save(tifo_dir, element, cfg.get("kind", "dropBanner"), rgba, pos, uvs, sts, sup, tri,
          {"size": size, "ropes": [], "source": {"flatSheet": {k: v for k, v in cfg.items() if k != "groups"}},
           "texelM": texM})
-    print(f"{element}: {W}x{H} texels, sheet {width:.1f} x {height:.1f} m at depth {d0:.2f} (first row {front:.2f}), "
-          f"s {s0:.1f}..{s1:.1f}, y {t0:.1f}..{t1:.1f}; {len(pos)} vertices"
-          + (f"; depth follows row {dfr['row']}: {depth(s0):.1f} / {depth(s_mid):.1f} / {depth(s1):.1f} at the ends and middle" if dfr else ""))
+    print(f"{element}: {W}x{H} texels, sheet {width:.1f} x {height:.1f} m; "
+          f"s {s0:.1f}..{s1:.1f}, y {t0:.1f}..{t1:.1f}; {len(pos)} vertices; "
+          f"depth {depth(s0):.2f} / {depth(s_mid):.2f} / {depth(s1):.2f} at the ends and middle")
 
 
 def main():

@@ -26,6 +26,7 @@ export interface StadiumSpec {
   name: Localized;
   /** What the spec describes and when that was last true. */
   status: { describes: string; asOf: string };
+  views?: { id: string; label: string; pos: [number,number,number]; target: [number,number,number]; fov?: number; nav?: 'interior'|'free' }[];
   location: {
     lat: number;
     lon: number;
@@ -223,7 +224,7 @@ export interface EnvelopeSpec {
   colonnade: { spacing: number; diameter: number; inset: number };
   balcony: { height: number; depth: number };
   groundFloorInset: number;
-  colors: { skin: string; soffit: string; columns: string; glazing: string };
+  colors: { skin: string; soffit: string; columns: string; glazing: string; /** Inner wall behind the last rows; default the white wave of Bloomfield. */ interior?: string };
 }
 
 export interface StructuresSpec {
@@ -245,7 +246,7 @@ export interface StructuresSpec {
   screens: ScreenSpec[];
   /** Advertiser LED screens standing in front of a stand (render/sponsor-screen.ts). */
   sponsorScreens?: SponsorScreenSpec[];
-  boards: { height: number; offset: number; lightNorthEnd?: boolean };
+  boards: { height: number; offset: number; lightNorthEnd?: boolean; words?: string[] };
   dugouts: DugoutSpec[];
   galleries?: GallerySpec[];
   pressDesks?: PressDeskSpec;
@@ -276,6 +277,8 @@ export interface CanopySpec {
   z: Vec2; // extent along Z (front edge first)
   height: Vec2; // height at front, back
   depth: number;
+  /** Roof sheet colour; default white. */
+  color?: string;
 }
 
 export interface LoungeSpec {

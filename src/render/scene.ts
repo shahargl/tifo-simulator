@@ -156,6 +156,13 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     scene.add(s, s.target);
     wash.push(s);
   }
+  // Teddy's southwest rake extends far past the end of the central wash.
+  // Re-aim the existing south light; no additional per-pixel light loop.
+  if (spec.id === 'teddy') {
+    wash[1].angle = Math.PI / 3.35;
+    wash[1].penumbra = .55;
+    wash[1].intensity = 6700;
+  }
 
   // post-processing
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -231,6 +238,16 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   let floodlights: Floodlights | null = null;
   let emissives: THREE.MeshStandardMaterial[] = [];
 
+  // a display that was filmed under a short exposure (the flares blown out against a dark stand) asks for its own
+  // scale on the light mode's exposure; 1 = the scene as it is
+  let baseExposure = renderer.toneMappingExposure;
+  let exposureScale = 1, nightExposureScale = 1, nightMode = false;
+  function setExposureScale(scale: number, atNight = scale) {
+    exposureScale = scale;
+    nightExposureScale = atNight;
+    renderer.toneMappingExposure = baseExposure * (nightMode ? atNight : scale);
+  }
+
   function setLight(mode: LightMode) {
     const night = mode === 'night';
     sky.visible = !night;
@@ -269,14 +286,16 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       bloom.threshold = 2.5;
     } else {
       sun.visible = false;
-      hemi.intensity = 0.22;
+      hemi.intensity = spec.id === 'teddy' ? 1.05 : .22;
       hemi.color.set('#f4f1ec');
       scene.background = nightSky;
       envRT?.dispose();
       envRT = null;
       scene.environment = nightEnvironment().texture;
       scene.environmentIntensity = 2.0;
-      scene.fog = new THREE.Fog('#05060b', 500, 2200);
+      scene.fog = spec.id === 'teddy'
+        ? new THREE.FogExp2('#68636a', .007)
+        : new THREE.Fog('#05060b', 500, 2200);
       renderer.toneMappingExposure = 0.85;
       // Tight and high: only what is really bright blooms (flares, the floodlight heads themselves).
       // A wide bloom over the heads laid a milky veil across the upper stands.
@@ -285,6 +304,9 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
       bloom.radius = 0.15;
       bloom.threshold = 5.0;
     }
+    baseExposure = renderer.toneMappingExposure;
+    nightMode = night;
+    renderer.toneMappingExposure = baseExposure * (night ? nightExposureScale : exposureScale);
     if (floodlights) (floodlights.heads.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 5 : 0;
     spots.forEach((s) => (s.visible = night));
     wash.forEach((s) => (s.visible = night));
@@ -680,7 +702,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     },
   };
 
-  return { renderer, scene, camera, controls, composer, setLight, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds, dial };
+  return { renderer, scene, camera, controls, composer, setLight, setExposureScale, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds, dial };
 }
 
 /** Plaza, bowl floor and the surrounding city blocks from OSM footprints. */

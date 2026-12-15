@@ -1,0 +1,26 @@
+{
+ "frame": "t0000.00.jpg",
+ "size": [
+  1276,
+  718
+ ],
+ "note": "FITTED to a screenshot of this view marked by hand (not solved from the video, which is another stadium): a camera found from 17 pairs read off that screenshot (the corners of the five banners, the north goal, the penalty and six-yard boxes; mean error 4.6 px at 1888 px wide) so that the banners, goal, pitch lines and the stand's outline land where they do in it. vfovDeg is for a 16:9 window; the screenshot is a 1888 x 602 band cut from the middle of one.",
+ "solution": {
+  "position": [
+   -57.81,
+   10.99,
+   -15.88
+  ],
+  "forward": [
+   0.99692,
+   -0.00953,
+   0.07789
+  ],
+  "up": [
+   0.0095,
+   0.99995,
+   0.00074
+  ],
+  "vfovDeg": 26.58
+ }
+}

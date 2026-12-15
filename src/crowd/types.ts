@@ -11,7 +11,7 @@ export type Stance = 'stand' | 'sit';
 /** Arm positions; crowd/layer.ts (vertex shader, poseArm) holds the joint angles for each. */
 export type Pose = 'rest' | 'armsUp' | 'flag' | 'card' | 'scarf' | 'clap' | 'fist' | 'phone';
 /** How the fan moves over time. */
-export type Motion = 'still' | 'sway' | 'jump' | 'bounce' | 'clap' | 'wave' | 'pump' | 'hold' | 'poleWave';
+export type Motion = 'still' | 'sway' | 'jump' | 'bounce' | 'clap' | 'wave' | 'pump' | 'hold' | 'poleWave' | 'terraceWave' | 'doublePole';
 export type PropKind = 'none' | 'flag' | 'card' | 'scarf';
 
 export interface Fan {
@@ -28,6 +28,12 @@ export interface Fan {
   beard: boolean;
   /** Hat colour id, or null for no hat. */
   hat: string | null;
+  bucketHat?: boolean;
+  glossyShirt?: boolean;
+  /** Vary footing, heading and tempo within the ticket's standing space. */
+  looseStance?: boolean;
+  /** One active two-panel tifo print sheet; panel 0 is its left half. */
+  flagPrint?: { sheet: string; panel: 0 | 1; raise?: [number, number] };
   /** Optional Hapoel merchandise, independent of choreographed hand props. */
   beanie?: 'uhta';
   neckScarf?: 'graffiti' | 'lyric';
@@ -46,6 +52,8 @@ export interface Fan {
   flagAsset?: string;
   /** Colour of the flag / card / scarf, as a CSS colour. */
   propColor: string;
+  /** A choreographed hand flag authored in sRGB; older shows keep the historical GPU colour encoding. */
+  srgbFlag?: boolean;
 }
 
 export type Weighted<T extends string> = Partial<Record<T, number>>;

@@ -1,0 +1,78 @@
+{
+  "source": "Opening crop, registered to frame 0 of xt6nPXB1yB9K_DzD.mp4. Only measurements; no source media.",
+  "cropSize": [1024, 415],
+  "cropToFrame0": {"scale": [0.832, 0.834], "offset": [82, 80]},
+  "registration": "Crop pixels (x right, y down) to the 1276 x 718 frame. SIFT/RANSAC gave 2014/2050 inliers within 2 px; these rounded scale and translation terms suffice at cloth scale.",
+  "reading": "Read across tiers of visible cloth, not the underlying seating grid. Each x is one estimated large flag, using the recurring crests/folds and the pitch between them in the better-separated pockets. Red folds merge, and a moving cloth can have several tips. The depth bands group nearby holders; they are neither surveyed rows nor individual IDs. Omit smoke above the rear line, the two middle tunnel mouths/signs and the five front sheets.",
+  "screenFit": {
+    "note": "Interpolate between the back row and banner cornice landmarks. In the fixed review camera's 1024-wide units, align the span at the rear to the modeled stand and the front to the existing five cloths. Do not stretch foreground flags to the full width of every Bloomfield row: that would straighten the descending white sweep. Row 32 is below the back edge; row 16 projects at the banner tops.",
+    "back": {"y": 94, "row": 32, "x": [18, 990], "viewX": [42, 982]},
+    "cornice": {"y": 271, "row": 16, "x": [451, 880], "viewX": [378, 754]}
+  },
+  "bands": [
+    {"y": 94, "pockets": [
+      ["red", 39, 61, 83, 106, 128, 148],
+      ["white", 168, 186, 208, 229, 248, 271, 296, 322],
+      ["red", 422],
+      ["red", 498, 517],
+      ["white", 635, 652, 684, 711, 734, 759, 781],
+      ["red", 810, 828, 844, 868, 890, 913, 936, 955, 976]
+    ]},
+    {"y": 120, "pockets": [
+      ["red", 76, 97, 118, 139, 158, 177, 195],
+      ["white", 216, 239, 258, 284, 306, 328, 350, 373, 393],
+      ["red", 417, 438],
+      ["red", 514, 538, 559, 584, 608],
+      ["white", 640, 662, 683, 710, 730, 748, 769, 791],
+      ["red", 816, 840, 862, 887, 907, 929, 952, 970]
+    ]},
+    {"y": 149, "pockets": [
+      ["red", 111, 132, 152, 178, 202, 228],
+      ["white", 254, 273, 294, 321, 344, 370, 392, 416],
+      ["red", 449, 469, 493, 524, 546],
+      ["red", 582, 605, 626],
+      ["white", 650, 677, 713, 738, 757, 780],
+      ["red", 803, 829, 852, 874, 906, 932, 951]
+    ]},
+    {"y": 178, "pockets": [
+      ["red", 156, 179, 202, 225, 247, 265],
+      ["white", 389, 407, 430, 452],
+      ["red", 475, 497, 528, 550, 574, 598, 621],
+      ["red", 766, 790, 813, 837, 860],
+      ["red", 892, 915, 936]
+    ]},
+    {"y": 205, "pockets": [
+      ["red", 207, 230, 250, 276, 295],
+      ["white", 410, 429, 450, 468],
+      ["red", 488, 509, 537, 560, 584, 612],
+      ["red", 773, 799, 827, 851, 879, 904, 926]
+    ]},
+    {"y": 237, "pockets": [
+      ["red", 271, 291, 317, 337],
+      ["white", 355, 375, 399, 422, 447, 467, 490],
+      ["red", 515, 538, 562, 580, 600],
+      ["white", 626, 651, 672, 696, 717, 742, 766],
+      ["red", 789, 815, 840, 864, 887, 911]
+    ]},
+    {"y": 263, "pockets": [
+      ["red", 296, 320, 344, 361],
+      ["white", 380, 403, 426, 447, 474, 495],
+      ["red", 522, 546, 570, 594],
+      ["white", 622, 647, 670, 693, 720, 746, 768],
+      ["red", 792, 816, 842, 865, 886]
+    ]},
+    {"y": 289, "pockets": [
+      ["red", 331, 353, 375, 394],
+      ["white", 412, 430, 449],
+      ["red", 870, 888]
+    ]},
+    {"y": 316, "pockets": [
+      ["red", 368, 389, 411],
+      ["white", 431, 447],
+      ["red", 880]
+    ]},
+    {"y": 341, "pockets": [
+      ["red", 403, 425, 443]
+    ]}
+  ]
+}

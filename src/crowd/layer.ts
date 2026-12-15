@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { VisibleCells } from './visible-cells';
 import type { SeatStore } from '../geometry/seatplan';
-import { buildFanGeometry, buildHorizonFan, buildPropGeometry, FLAG_W, JOINT } from './body';
+import { buildBucketHat, buildDoublePoleFlag, buildFanGeometry, buildHorizonFan, buildPropGeometry, FLAG_W, FLAG_POLE_DIR, TERRACE_FLAG, JOINT } from './body';
 import { buildNeckScarfGeometry, loadAccessoryWear, NECK_SCARF_PART } from './accessories';
 import { buildOutfitAtlas, type OutfitAtlas } from './outfits';
 import { HAIR_COLORS, HAT_COLORS, PANTS_COLORS, SKIN_TONES } from './palette';
@@ -14,21 +14,26 @@ import type {MatchdayFlag} from './matchday-flags';
 import type { DetailedBody, DetailFamily, acquireDetailedBodies } from './detailed-body';
 
 const POSES: Pose[] = ['rest', 'armsUp', 'flag', 'card', 'scarf', 'clap', 'fist', 'phone'];
-const MOTIONS: Motion[] = ['still', 'sway', 'jump', 'bounce', 'clap', 'wave', 'pump', 'hold','poleWave'];
+const MOTIONS: Motion[] = ['still', 'sway', 'jump', 'bounce', 'clap', 'wave', 'pump', 'hold','poleWave','terraceWave','doublePole'];
 const PROPS: PropKind[] = ['none', 'flag', 'card', 'scarf'];
 const TEXELS = 4;
 const TEX_W = 4096;
 
 const css = new THREE.Color();
 const paletteCache=new Map<string,number>(),skinStops=SKIN_TONES.map(hex=>new THREE.Color(hex));
+const flagInkCache = new Map<string, number>();
 const byte=(v:number)=>Math.round(THREE.MathUtils.clamp(v,0,1)*255);
 const packed=(c:THREE.Color)=>byte(c.r)*65536+byte(c.g)*256+byte(c.b);
 /** Preserve the existing linear-channel quantization, without reparsing an
  * identical hair / trouser / flag colour for thousands of seats. */
-function pack(color: string): number {
-  const found=paletteCache.get(color);if(found!==undefined)return found;
+function pack(color: string, srgb = false): number {
+  const cache = srgb ? flagInkCache : paletteCache;
+  const found=cache.get(color);if(found!==undefined)return found;
   css.setStyle(color, THREE.SRGBColorSpace);
-  const value=packed(css);if(paletteCache.size<1024)paletteCache.set(color,value);
+  // Props use the native (non-detail) batch at every LOD. It decodes packed sRGB in the shader;
+  // feeding it already-linear ink would decode the flag twice, crushing burgundy almost to black.
+  const value = srgb ? css.getHex(THREE.SRGBColorSpace) : packed(css);
+  if(cache.size<1024)cache.set(color,value);
   return value;
 }
 function skinColor(t:number) {
@@ -55,6 +60,8 @@ attribute float aArmT;
 attribute float aFan;
 uniform sampler2D uFanData;
 uniform float uTime;
+uniform float uPrintTime;
+uniform vec2 uPrintRaise;
 uniform vec3 uCheck;
 varying float vPart;
 varying float vArmT;
@@ -69,6 +76,7 @@ varying vec3 vProp;
 varying float vBeard;
 varying float vShoe;
 varying float vWear;
+varying float vDye;
 
 vec4 fanTexel(float k) {
   // Fractional quarter marks promoted bodies and their props; identity is the integer slot.
@@ -145,7 +153,9 @@ const VERT_POSE = /* glsl */ `
   float en = f2.w;
   float sit = f3.z;
   int prop = int(f1.w + 0.5);
-  float hairStyle = f1.x;
+  float hairStyle = mod(f1.x,4.);
+  bool bucket = mod(f1.x,8.) >= 4.;
+  bool loose = f1.x >= 8.;
   bool hasHat = f1.y >= 0.0;
 
   // optional pieces: collapse what this fan does not have
@@ -153,8 +163,8 @@ const VERT_POSE = /* glsl */ `
   bool show = vr == 0
     || (vr == 1 && hairStyle > 0.5 && !hasHat)
     || (vr == 2 && hairStyle > 1.5)
-    || (vr == 3 && hasHat)
-    || (vr == 4 && f1.z >= 4.)
+    || (vr == 3 && hasHat && !bucket)
+    || (vr == 4 && mod(f1.z,16.) >= 4.)
     || (vr == 10 && prop == 1) || (vr == 11 && prop == 2) || (vr == 12 && prop == 3);
 
   vec3 L = poseArm(pose, true);
@@ -176,32 +186,142 @@ const VERT_POSE = /* glsl */ `
   // Keep the original distant silhouettes. The promoted body's two hands and
   // sheet use precisely these same angles, phase and hold/sway motion.
   if (fitted && (pose == 3 || pose == 4)) { L.y = -L.y; R.y = -R.y; }
-  float t = uTime;
+  // Slightly different tempos, even for two neighbours doing the same gesture.
+  float t = loose ? uTime*(.78+.44*fract(f2.z*41.37)) : uTime;
+  // Neighbours chant together without locking the flags' slower sway or
+  // the head turns to the beat. Seat space keeps the phase stable on zoom.
+  float chant = 0.;
+  if(loose){
+    vec3 seat=instanceMatrix[3].xyz;
+    float delay=.65*sin(dot(seat,vec3(.28,.41,-.23))) + 1.6*(f2.z-.5);
+    chant=sin(uTime*11.+delay+.34*sin(t*1.4+ph));
+  }
   float lift = 0.0;
   float swayZ = 0.0;
   if (motion == 1) swayZ = sin(t * 1.3 + ph) * 0.06 * en;
-  if (motion == 2) { float j = max(0.0, sin(t * 11.0 + ph)); lift = j * 0.2 * en; L.x -= j * 0.25 * en; R.x -= j * 0.25 * en; }
-  if (motion == 3) { lift = (sin(t * 12.4 + ph) * 0.5 + 0.5) * 0.06 * en; swayZ = sin(t * 6.2 + ph) * 0.02; }
-  if (motion == 4) { float c = sin(t * 13.0 + ph) * 0.24 * en; L.y += c; R.y += c; }
+  if (motion == 2) { float j = max(0.0, loose ? chant : sin(t * 11.0 + ph)); lift = j * 0.2 * en; L.x -= j * 0.25 * en; R.x -= j * 0.25 * en; }
+  if (motion == 3) { lift = ((loose ? chant : sin(t * 12.4 + ph)) * 0.5 + 0.5) * 0.06 * en; swayZ = sin(t * 6.2 + ph) * 0.02; }
+  if (motion == 4) { float c = (loose ? chant : sin(t * 13.0 + ph)) * 0.24 * en; L.y += c; R.y += c; }
   if (motion == 5) { R.y += sin(t * 6.0 + ph) * 0.6 * en; R.x += cos(t * 6.0 + ph) * 0.12 * en; }
-  if (motion == 6) { R.x += sin(t * 9.5 + ph) * 0.4 * en; lift = max(0.0, sin(t * 9.5 + ph)) * 0.05 * en; }
+  if (motion == 6) {
+    float pump=loose ? chant : sin(t * 9.5 + ph);
+    if(loose && watching) R=poseArm(6,false);
+    R.x += pump * 0.4 * en; lift = max(0.0, pump) * 0.05 * en;
+  }
   if (motion == 7) { float h = sin(t * 2.6 + ph) * 0.14 * en; L.x += h; R.x += h; lift = h * 0.1; }
   if (motion == 8) {
     float swing=t*(1.85+f2.z*.65)+ph;
     R.x-=.33+.12*cos(swing); R.y+=.49*sin(swing)*en;
     L.x-=.8; L.z+=.45; swayZ=.035*sin(swing);
   }
+  bool twoStick=motion==${MOTIONS.indexOf('doublePole')} && prop==1;
+  float raised=1.;
+  if(twoStick){
+    // Groups lift together with a little local delay. Use the unscaled
+    // replay clock for cues, the wearer's own tempo for subsequent swaying.
+    vec3 seat=instanceMatrix[3].xyz;
+    float groupDelay=.5+.25*sin(.48*seat.z+.63*seat.y)+.25*cos(.81*seat.y);
+    float start=.67*(.6*groupDelay+.4*fract(f2.z*37.7));
+    if(uPrintRaise.y>uPrintRaise.x){
+      float progress=(uPrintTime-uPrintRaise.x)/(uPrintRaise.y-uPrintRaise.x);
+      raised=smoothstep(start,start+.33,progress);
+    }
+    float beat=t*2.15+ph, lean=.12*sin(beat)*en;
+    float pitch=mix(-.32,-2.57+.18*(manner-.5)+.16*en*cos(beat),raised);
+    float roll=mix(.10,-.49-.11*manner,raised);
+    L=vec3(pitch+lean*raised,roll,.32);
+    R=vec3(pitch-lean*raised,roll,.32);
+    swayZ=.041*sin(beat-.35)*en;
+    // The whole rig bounces, including both wrists, sticks and the print.
+    lift=max(0.,chant)*.085*en;
+  }
+  float beat=0., waveSide=1.;
+  if (motion == ${MOTIONS.indexOf('terraceWave')} && prop == 1) {
+    // Sample the occupied seat, not the instance slot or camera. Nearby hands lead/lag
+    // together over several rows; individual errors stay small even after hours of waving.
+    vec3 seat=instanceMatrix[3].xyz;
+    float pocket=sin(dot(seat,vec3(.11,.29,.26)))+.55*sin(dot(seat,vec3(.27,-.32,-.13)));
+    // Some small groups start on the opposite stroke. Their cloth trails the other
+    // way without rotating an entire terrace edge-on at the turn of each swing.
+    waveSide=pocket+.32*(f2.z-.5)<-.72 ? -1. : 1.;
+    beat=t*2.35 + .064*(seat.x+seat.z) + 1.15*pocket + .48*(f2.z-.5);
+    R=vec3(-2.78+.13*cos(beat), waveSide*(.23+.49*sin(beat)*(.70+.30*en))+.10*pocket, .24);
+    L.x-=.39+.08*cos(beat); L.z+=.49;
+    swayZ=.028*sin(beat-.35);
+  }
   if (motion == 0) swayZ = sin(t * 0.6 + ph) * 0.012;
 
   vec3 p = position;
   vec3 nrm = objectNormal;
+  if(bucket && int(aPart+.5)==6 && vr==0){
+    vec3 forehead=vec3(0.,1.67,.005);
+    mat3 tilt=rotZ((f2.z-.5)*.24)*rotX((fract(f2.z*8.77)-.5)*.18);
+    // A soft brim, wider on some hats and slightly bent at the edges.
+    float brim=smoothstep(.107,.15,length(p.xz-forehead.xz));
+    p.xz*=1.+brim*.21*(manner-.5);
+    p.y+=brim*.012*sin(p.x*27.+p.z*15.+ph);
+    p=forehead+tilt*(p-forehead);nrm=tilt*nrm;
+    // The detailed heads sit 6–8 cm farther forward than the procedural
+    // sphere. Allow for their longer cranium and the per-person head scale.
+    if(fitted){
+      p.z=(p.z-.005)*1.17+.073;
+      p.y+=.009;
+    }
+  }
 
-  // waving cloth and sagging scarf, in the rest frame before the bones move them
-  if (int(aPart + 0.5) == 8) {
+  if(twoStick && (int(aPart+.5)==7 || int(aPart+.5)==8)){
+    // Both sticks follow their actual animated palms, including in the AO
+    // pass. This geometry has the body bone, so neither arm is applied twice.
+    vec3 lh=vec3(${JOINT.wrist[0]},${(JOINT.wrist[1]-.06).toFixed(3)},${(JOINT.wrist[2]+.005).toFixed(3)});
+    vec3 rh=lh*vec3(-1.,1.,1.), dummy=vec3(0.);
+    moveBone(3,L,R,sit,t,ph,lh,dummy); moveBone(5,L,R,sit,t,ph,rh,dummy);
+    bool stick=int(aPart+.5)==7;
+    float u=stick ? step(0.,aArmT) : uv.x;
+    float height=(1.36+.22*manner)*smoothstep(.0,.88,raised);
+    float v=stick ? position.y : .09+.90*uv.y;
+    float beat=t*2.15+ph;
+    vec3 up=normalize(vec3(.11*en*sin(beat),1.,.095*cos(beat*.8)+.04));
+    vec3 axis=up+vec3((u-.5)*.085,0.,0.);
+    p=mix(rh,lh,u)+axis*(v*height);
+    if(raised<=.001)show=false;
+    if(stick){
+      p.xz+=position.xz;
+    }else{
+      float bow=4.*u*(1.-u);
+      float wave=7.*u+3.*v-3.6*t+ph;
+      float sag=.045+.063*manner+.026*cos(beat);
+      vec3 fold=vec3(0.,-sag,.069*sin(wave));
+      p+=height*bow*fold;
+      vec3 du=lh-rh+height*(vec3(.085*v,0.,.483*bow*cos(wave))+(4.-8.*u)*fold);
+      vec3 dv=axis+vec3(0.,0.,.207*bow*cos(wave));
+      nrm=normalize(cross(du,dv));
+    }
+  } else if (int(aPart + 0.5) == 8) {
     // a flag flies out from the pole (aArmT = distance from it) in travelling waves, ripples along
     // the pole a little, and its free end droops when the waving slackens. The normal follows the
     // wave's slope, so the cloth shades like cloth and not like a card.
-    #ifdef MATCHDAY_PRINT
+    #ifdef TERRACE_CLOTH
+    // Coordinates in metres, relative to the hoist. The shaft continues through the right
+    // palm. Only the fly turns into the wind: at k=0 the cloth never leaves the moving pole.
+    float k=1.-uv.x, v=uv.y, width=${TERRACE_FLAG.width.toFixed(2)}, height=${TERRACE_FLAG.height.toFixed(2)};
+    vec3 pole=${v3(FLAG_POLE_DIR.toArray())}, fly=normalize(cross(normal,pole));
+    float yaw=.24+.31*cos(beat-.7)+.86*(f2.z-.5);
+    vec3 across=waveSide*cos(yaw)*fly+sin(yaw)*normal, depth=cos(yaw)*normal-waveSide*sin(yaw)*fly;
+    float a=6.9*k+1.35*v-1.6*beat+.25*ph, b=11.2*k-1.6*v-2.2*beat+ph;
+    float billow=.27*sin(a)+.082*sin(b);
+    float curl=.18+.17*f2.z, tuck=.19+.18*v+.09*cos(beat)+.12*f2.z;
+    float sag=.43+.32*v+.22*cos(beat-.4)+.19*f2.z;
+    // The slack top hem bows between its high pole tip and the flying corner.
+    float hem=.30+.18*sin(beat+.35*ph), arch=sin(3.14159*k);
+    p+=across*(width*k*(1.-tuck*k))-fly*(width*k)
+       +depth*(k*billow+curl*k*k)-pole*(k*(sag+.37*k)+v*hem*arch);
+    // Tangents to that same panel, for both direct light and the AO normal pass.
+    vec3 dk=across*(width*(1.-2.*tuck*k))+depth*(billow+2.*curl*k
+       +k*(.27*6.9*cos(a)+.082*11.2*cos(b)))-pole*(sag+.74*k+v*hem*3.14159*cos(3.14159*k));
+    vec3 dv=-across*(width*.18*k*k)+depth*(k*(.27*1.35*cos(a)-.082*1.6*cos(b)))
+       +pole*(height-.32*k-hem*arch);
+    nrm=normalize(cross(dv,dk));
+    #elif defined(MATCHDAY_PRINT)
     // aArmT measures distance from the actual hoist, on either documented edge.
     float k=aArmT/MATCHDAY_WIDTH, phase=t*(2.5+.7*f2.z)+ph, wave=6.6*k- phase+1.25*uv.y;
     float billow=.24*sin(wave)+.08*sin(1.9*wave-.6*uv.y);
@@ -238,13 +358,14 @@ const VERT_POSE = /* glsl */ `
     // The exported finger joints are baked into the Hand. Close just the
     // distal fingers when gripping a pole or making a fist; the metacarpals
     // at the shared prop anchor and the opposite hand stay in their bind pose.
-    bool grip = p.x < 0. && (pose == 2 || pose == 6 || pose == 7);
+    bool grip = twoStick || (p.x < 0. && (pose == 2 || pose == 6 || pose == 7));
     if (grip && int(aPart+.5)==0 && aArmT>1.8 && p.y<.829) {
       float lengthM=.829-p.y, radius=.026, angle=min(2.35,lengthM/radius);
       float end=lengthM-radius*angle;
-      p.x+=radius*(1.-cos(angle))+end*sin(angle);
+      float curl=p.x<0. ? 1. : -1.;
+      p.x+=curl*(radius*(1.-cos(angle))+end*sin(angle));
       p.y=.829-radius*sin(angle)-end*cos(angle);
-      nrm=rotZ(angle)*nrm;
+      nrm=rotZ(curl*angle)*nrm;
     }
     vec3 skinned = vec3(0.0), skinnedN = vec3(0.0);
     for (int j=0; j<4; j++) {
@@ -299,6 +420,13 @@ const VERT_POSE = /* glsl */ `
   float hs = f3.x;
   float bw = f3.y;
   p = vec3(p.x * bw, p.y, p.z * mix(1.0, bw, 0.6)) * hs;
+  if(loose && sit==0.){
+    // Keep both feet on the tread and apply the same offset to hat and pole.
+    mat3 heading=rotY(.57*(fract(f2.z*17.91)-.5));
+    p=heading*p;
+    p.xz+=vec2(.18,.24)*(fract(f2.z*vec2(23.17,39.73))-.5);
+    B=heading*B;
+  }
   if (!show) p = vec3(0.0);
   #ifdef CROWD_DETAIL
     objectNormal = normalize((B*nrm)/vec3(bw,1.,mix(1.,bw,.6)));
@@ -319,11 +447,14 @@ const VERT_POSE = /* glsl */ `
   vBeard = mod(f1.z,2.);
   vWear = floor(f1.z/2.);
   vShoe = fract(aFan * 0.618) > 0.6 ? 0.85 : 0.08;
+  vDye = fract(f2.z*43.27);
 `;
 
 const FRAG_HEAD = /* glsl */ `
 uniform sampler2D uAtlas;
 uniform sampler2D uWearMap;
+uniform sampler2D uDisplayPrint;
+uniform float uPrintReady;
 uniform float uWearReady;
 uniform float uFlagGlow;
 uniform vec3 uCheck;
@@ -343,6 +474,7 @@ varying vec3 vProp;
 varying float vBeard;
 varying float vShoe;
 varying float vWear;
+varying float vDye;
 vec3 torsoPrint(float tile, vec2 uv) {
   vec2 grid=vec2(8.,4.), cell=vec2(mod(tile,8.),3.-floor(tile/8.));
   // Both ends meet in the middle of the back emblem. Skip just half a
@@ -360,8 +492,17 @@ vec3 hatAlbedo() {
 }
 vec3 scarfAlbedo() {
   if (uWearReady<.5) return mod(floor(vUvC.x*11.),2.)<.5 ? vec3(.54,.012,.025) : vec3(.85);
-  float band=floor(vWear/2.)>1.5 ? 0. : .25;
+  float band=floor(mod(vWear,8.)/2.)>1.5 ? 0. : .25;
   return texture2D(uWearMap,vec2(clamp(vUvC.x,.001,.999),band+.004+.242*vUvC.y)).rgb;
+}
+bool shinyFabric(int part) {
+  if(mod(floor(vWear/8.),2.)<.5 || vTile<0.) return false;
+  #ifdef DETAIL_FABRIC
+    bool sleeve=part==0 && vArmT>=0.;
+  #else
+    bool sleeve=part==2;
+  #endif
+  return (part==1 && vRest.y>.99) || part==12 || (sleeve && vArmT<uSleeves[int(vTile+.5)].w);
 }
 `;
 
@@ -392,6 +533,16 @@ const FRAG_COLOR = /* glsl */ `
     if(!gl_FrontFacing)col=mix(col,vec3(.55),.12); // mirrored ink showing through thin cloth
   }
   #endif
+  else if (part == 8 && vWear >= 16. && uPrintReady>.5) {
+    float panel=floor(vWear/16.)-1.;
+    // Both prints have a narrow pale hem and red space around the artwork.
+    vec2 edge=min(vUvC,1.-vUvC);
+    float d=min(edge.x,edge.y), aa=max(.002,fwidth(d)*.55);
+    vec2 uv=clamp((vUvC-.11)/.78,.005,.995);
+    vec3 print=texture2D(uDisplayPrint,vec2(.5*(panel+uv.x),uv.y)).rgb;
+    col=mix(vProp,print,smoothstep(.10,.115,d));
+    col=mix(col,vec3(.92,.74,.64),1.-smoothstep(.018-aa,.018+aa,d));
+  }
   else if (part == 8 && uCheck.x > .5) {
     // a hand flag of a tifo's render.flagPattern (uCheck = on, squares across, squares along). Real
     // flags in a crowd are not one flag: checkered in a few sizes, striped, plain, split on the
@@ -495,7 +646,7 @@ export interface CrowdLayer {
   /** Unticketed standing extras, drawn through the SAME LOD batches and detail budget. */
   stairFans():readonly StairSupporter[];
   /** Pass the camera for frustum-aware detailed seats. A position alone uses proximity only. */
-  update(time: number, camera: THREE.Camera | THREE.Vector3, singleLensPixelHeight?: number): void;
+  update(time: number, camera: THREE.Camera | THREE.Vector3, singleLensPixelHeight?: number, printTime?: number): void;
   /** Floodlit night: flags glow with the light passing through them. */
   setNight(night: boolean): void;
   /** Hand flags drawn as a checkerboard of two colours (a tifo's render.flagPattern); null: plain flags. */
@@ -523,16 +674,20 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   const uniforms = {
     uFanData: { value: tex },
     uTime: { value: 0 },
+    uPrintTime: { value: 0 },
+    uPrintRaise: { value: new THREE.Vector2() },
     uAtlas: { value: atlas.texture },
     uWearMap: {value:null as THREE.Texture|null},
     uWearReady: {value:0},
+    uDisplayPrint: {value:null as THREE.Texture|null},
+    uPrintReady: {value:0},
     uSleeves: { value: Array.from({ length: 32 }, (_, i) => new THREE.Vector4().fromArray(atlas.sleeves, i * 4)) },
     uFlagGlow: { value: FLAG_GLOW.day },
     uCheck: { value: new THREE.Vector3() },
     uCheckA: { value: new THREE.Color() },
     uCheckB: { value: new THREE.Color() },
   };
-  function materials(detail = false, flag?:MatchdayFlag) {
+  function materials(detail = false, flag?:MatchdayFlag, terrace = false) {
     const source = {
       uFaceMap:{value:null as THREE.Texture|null}, uHairMap:{value:null as THREE.Texture|null},
       uEyeMap:{value:null as THREE.Texture|null}, uShirtMap:{value:null as THREE.Texture|null},
@@ -542,7 +697,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
     const aoMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
     for (const material of [mat,aoMat]) {
-      material.customProgramCacheKey = () => `native-crowd-v6-${detail}-${flag?.width??0}-${flag?.hoist??''}-${material.type}`;
+      material.customProgramCacheKey = () => `native-crowd-v7-${detail}-${flag?.width??0}-${flag?.hoist??''}-${terrace}-${material.type}`;
       material.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, uniforms, detail?source:{});
         if(flag) {
@@ -550,14 +705,23 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
           sh.vertexShader=`#define MATCHDAY_PRINT\n#define MATCHDAY_WIDTH ${flag.width.toFixed(4)}\n#define MATCHDAY_SLOPE ${flag.hoist==='left'?'-1.0':'1.0'}\n`+sh.vertexShader;
           if(material===mat)sh.fragmentShader='#define MATCHDAY_PRINT\nuniform sampler2D uFlagPrint;\n'+sh.fragmentShader;
         }
-        sh.vertexShader = (detail?'#define CROWD_DETAIL\n':'') + sh.vertexShader
+        sh.vertexShader = (terrace?'#define TERRACE_CLOTH\n':detail?'#define CROWD_DETAIL\n':'') + sh.vertexShader
           .replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
           .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${VERT_POSE}`)
           .replace('#include <begin_vertex>', 'vec3 transformed = p;');
         if (material===mat) {
+          if(detail)sh.fragmentShader='#define DETAIL_FABRIC\n'+sh.fragmentShader;
           sh.fragmentShader=sh.fragmentShader
             .replace('#include <common>', `#include <common>\n${FRAG_HEAD}\n${detail?DETAIL_HEAD:''}`)
-            .replace('#include <color_fragment>', `#include <color_fragment>\n${detail?DETAIL_COLOR:FRAG_COLOR}`);
+            .replace('#include <color_fragment>', `#include <color_fragment>\n${detail?DETAIL_COLOR:FRAG_COLOR}`)
+            .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+              if(shinyFabric(part)) {
+                float fold=sin(vRest.x*68.+sin(vRest.y*22.)*2.+vRest.y*36.+6.28*vDye);
+                // Satin, not wet plastic: a lower roughness turned every floodlight into a white
+                // glint on each shoulder, which read as camera sparkle at distance.
+                roughnessFactor=.58+.08*fold;
+                diffuseColor.rgb*=1.14+.62*vDye+.12*fold;
+              }`);
           if (!detail) sh.fragmentShader=sh.fragmentShader
             .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (int(vPart + 0.5) == 8) roughnessFactor = 0.5;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (int(vPart + 0.5) == 8) totalEmissiveRadiance += diffuseColor.rgb * uFlagGlow;');
@@ -604,16 +768,51 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     card: part('cards', buildPropGeometry('card'), capacity),
     scarf: part('scarves', buildPropGeometry('scarf'), capacity),
   };
+  const terraceMaterials=materials(false,undefined,true);
+  const terraceFlags=part('terrace-flags',buildPropGeometry('terraceFlag'),capacity,terraceMaterials);
+  // Only this active batch casts animated shadows. Its colour, AO and spotlight/sun depth
+  // passes use the identical native wrist transform and cloth surface; no rest-pose shadows.
+  const terraceDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});
+  terraceDepth.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,uniforms);
+    sh.vertexShader='#define TERRACE_CLOTH\n'+sh.vertexShader
+      .replace('#include <common>',`#include <common>\n${VERT_HEAD}`)
+      .replace('#include <begin_vertex>',`vec3 objectNormal=normal;\n${VERT_POSE}\nvec3 transformed=p;`);
+  };
+  terraceFlags.mesh.customDepthMaterial=terraceDepth;
+  terraceFlags.mesh.castShadow=true;
+  terraceFlags.mesh.visible=false;
   const prints=new Map(flags.map(f=>{
     const pair=materials(false,f), batch=part(`matchday-flag:${f.asset}`,buildPropGeometry('flag',f),f.holders.size,pair);
     batch.mesh.userData.asset=f.asset;
     return [f.asset,{...batch,...pair,flag:f}];
   }));
-  const printFor=(f:Fan)=>{
-    const p=f.prop==='flag' && f.flagAsset ? prints.get(f.flagAsset) : undefined;
-    return p?.flag.holders.has(f.seat) ? p : undefined;
+  const doublePoles=part('double-poles',buildDoublePoleFlag(),capacity);
+  const propBatches=[...Object.values(props),doublePoles,terraceFlags,...prints.values()];
+  const propBatch=(f:Fan)=>{
+    if(f.prop==='none') return null;
+    if(f.prop==='flag'){
+      if(f.motion==='doublePole') return doublePoles;
+      if(f.motion==='terraceWave') return terraceFlags;
+      const design=f.flagAsset ? prints.get(f.flagAsset) : undefined;
+      if(design?.flag.holders.has(f.seat)) return design;
+    }
+    return props[f.prop];
   };
   const wornScarves = part('neck-scarves',buildNeckScarfGeometry(),capacity);
+  const buckets = part('bucket-hats',buildBucketHat(),capacity);
+  let printSheet='', printTexture:THREE.Texture|undefined;
+  function setPrintSheet(url:string) {
+    if(url===printSheet)return;
+    printSheet=url;printTexture?.dispose();printTexture=undefined;
+    uniforms.uPrintReady.value=0;uniforms.uDisplayPrint.value=null;
+    if(!url)return;
+    printTexture=new THREE.TextureLoader().load(url,texture=>{
+      if(disposed || printSheet!==url)return;
+      uniforms.uDisplayPrint.value=texture;uniforms.uPrintReady.value=1;revision++;
+    });
+    printTexture.colorSpace=THREE.SRGBColorSpace;
+  }
 
   let current: Fan[] = [], revision=0;
   let tickets:Fan[]=[], stairFans:readonly StairSupporter[]=[];
@@ -636,6 +835,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   let selected = new Map<number, number>(); // data slot → model
   const propIndex = new Int32Array(capacity);
   const wearIndex = new Int32Array(capacity);
+  const bucketIndex = new Int32Array(capacity);
   const sources: Partial<Record<DetailFamily,ReturnType<typeof acquireDetailedBodies>>> = {};
   const state: Record<DetailFamily,'idle'|'loading'|'ready'|'failed'> = {clothed:'idle',summer:'idle'};
   let disposed=false, dirty=true;
@@ -654,10 +854,12 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     data[o + 1] = skinColor(f.skin);
     data[o + 2] = pack(HAIR_COLORS[f.hairColor] ?? f.hairColor);
     data[o + 3] = pack(PANTS_COLORS[f.pants] ?? f.pants);
-    data[o + 4] = f.hair === 'bald' ? 0 : f.hair === 'short' ? 1 : 2;
+    data[o + 4] = (f.hair === 'bald' ? 0 : f.hair === 'short' ? 1 : 2)
+      + (f.bucketHat ? 4 : 0) + (f.looseStance ? 8 : 0);
     data[o + 5] = f.hat ? pack(HAT_COLORS[f.hat] ?? f.hat) : -1;
     data[o + 6] = Number(f.beard) + (f.hat==='red' && f.beanie==='uhta' ? 2 : 0)
-      + (f.neckScarf==='graffiti' ? 4 : f.neckScarf==='lyric' ? 8 : 0);
+      + (f.neckScarf==='graffiti' ? 4 : f.neckScarf==='lyric' ? 8 : 0)
+      + (f.glossyShirt ? 16 : 0) + (f.flagPrint ? (1+f.flagPrint.panel)*32 : 0);
     data[o + 7] = Math.max(0, PROPS.indexOf(f.prop));
     data[o + 8] = Math.max(0, POSES.indexOf(f.pose));
     data[o + 9] = Math.max(0, MOTIONS.indexOf(f.motion));
@@ -666,7 +868,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     data[o + 12] = f.height / 1.75;
     data[o + 13] = f.build;
     data[o + 14] = onStair ? -1 : f.stance === 'sit' ? 1 : 0;
-    data[o + 15] = pack(f.propColor);
+    data[o + 15] = pack(f.propColor, f.prop === 'flag' && f.srgbFlag);
   }
 
   function fill(target: { mesh: THREE.InstancedMesh; aFan: THREE.InstancedBufferAttribute }, list: number[], marked=false) {
@@ -688,30 +890,44 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   }
 
   function assignProps() {
-    const lists: Record<string, number[]> = { flag: [], card: [], scarf: [] };
-    const printed=new Map([...prints.keys()].map(id=>[id,[] as number[]]));
+    const lists=new Map(propBatches.map(batch=>[batch,[] as number[]]));
     const worn:number[]=[];
+    const bucketSlots:number[]=[];
+    let sheet='';
+    uniforms.uPrintRaise.value.set(0,0);
     slots.forEach((fi, slot) => {
-      const p = current[fi].prop;
+      if(current[fi].bucketHat){bucketIndex[slot]=bucketSlots.length;bucketSlots.push(slot);}
+      const print=current[fi].flagPrint;
+      if(print && !sheet){
+        sheet=print.sheet;
+        if(print.raise)uniforms.uPrintRaise.value.fromArray(print.raise);
+      }
+      const batch=propBatch(current[fi]);
       if(current[fi].neckScarf) {wearIndex[slot]=worn.length;worn.push(slot);}
-      if (p !== 'none') {
-        const design=printFor(current[fi]), list=design ? printed.get(design.flag.asset)! : lists[p];
+      if (batch) {
+        const list=lists.get(batch)!;
         propIndex[slot]=list.length;list.push(slot);
       }
     });
-    for (const k of ['flag', 'card', 'scarf'] as const) fill(props[k], lists[k],true);
-    for (const [id,batch] of prints)fill(batch,printed.get(id)!,true);
+    for (const [batch,list] of lists) fill(batch,list,true);
+    terraceFlags.mesh.visible=terraceFlags.mesh.count>0;
     fill(wornScarves,worn,true);
+    fill(buckets,bucketSlots,true);
+    setPrintSheet(sheet);
   }
 
   function markProp(slot:number,on:boolean) {
+    if(current[slots[slot]].bucketHat) {
+      const attr=buckets.aFan,i=bucketIndex[slot];
+      attr.setX(i,slot+(on?.25:0));attr.addUpdateRange(i,1);attr.needsUpdate=true;
+    }
     if(current[slots[slot]].neckScarf) {
       const attr=wornScarves.aFan,i=wearIndex[slot];
       attr.setX(i,slot+(on?.25:0));attr.addUpdateRange(i,1);attr.needsUpdate=true;
     }
-    const p=current[slots[slot]].prop;
-    if(p==='none') return;
-    const attr=(printFor(current[slots[slot]])??props[p]).aFan, i=propIndex[slot];
+    const batch=propBatch(current[slots[slot]]);
+    if(!batch) return;
+    const attr=batch.aFan, i=propIndex[slot];
     attr.setX(i,slot+(on?.25:0)); attr.addUpdateRange(i,1); attr.needsUpdate=true;
   }
   function install(models:DetailedBody[],family:DetailFamily) {
@@ -853,14 +1069,16 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       const s = slotOf.get(k);
       if (s === undefined || fan.present !== prev.present || fan.seat !== prev.seat) return setFans(tickets,stairFans);
       write(s, fan);
-      if (fan.prop !== prev.prop || fan.flagAsset!==prev.flagAsset || fan.neckScarf !== prev.neckScarf) assignProps();
+      if (propBatch(fan)!==propBatch(prev) || fan.neckScarf !== prev.neckScarf ||
+        fan.bucketHat!==prev.bucketHat || fan.flagPrint?.sheet!==prev.flagPrint?.sheet) assignProps();
       if(fan.height!==prev.height || fan.hair!==prev.hair || fan.outfit!==prev.outfit || fan.stance!==prev.stance) dirty=true;
     },
     commit: () => {tex.needsUpdate = true;revision++;},
     fans: () => tickets,
     stairFans:()=>stairFans,
-    update(time, cam, singleLensPixelHeight=0) {
+    update(time, cam, singleLensPixelHeight=0, printTime=time) {
       uniforms.uTime.value = time;
+      uniforms.uPrintTime.value = printTime;
       const camera=cam instanceof THREE.Camera ? cam : undefined;
       if(camera) {camera.getWorldPosition(eye);camera.getWorldQuaternion(rotation);}
       else eye.copy(cam as THREE.Vector3);
@@ -894,7 +1112,9 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     dispose() {
       disposed=true;
       group.traverse(o=>{if(o instanceof THREE.InstancedMesh){o.geometry.dispose();o.dispose();}});
-      for(const pair of [native,...detail,...prints.values()]) {pair.mat.dispose();pair.aoMat.dispose();}
+      terraceDepth.dispose();
+      printTexture?.dispose();
+      for(const pair of [native,terraceMaterials,...detail,...prints.values()]) {pair.mat.dispose();pair.aoMat.dispose();}
       for(const f of flags) f.texture.dispose();
       for(const source of Object.values(sources))source.release();
       releaseWear();

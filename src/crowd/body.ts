@@ -220,6 +220,15 @@ export function buildHorizonFan():THREE.BufferGeometry {
   return finish(parts);
 }
 
+/** Separate head-bound batch: the downturned brim remains a real silhouette
+ * even in the horizon LOD, without extra vertices on non-participating fans. */
+export function buildBucketHat(): THREE.BufferGeometry {
+  const rings = [[.155,1.644],[.154,1.649],[.115,1.680],[.108,1.683],[.094,1.759],[.087,1.765],[0,1.766]];
+  const shell = new THREE.LatheGeometry(rings.map(([r,y])=>new THREE.Vector2(r,y)),14);
+  shell.scale(.97,1,1.05).translate(0,0,.005);
+  return finish([tag(shell,BONE.head,PART.hat)]);
+}
+
 /** Merge, weld shared vertices (one vertex-shader run each), and size for posed extents. */
 function finish(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const g = mergeVertices(mergeGeometries(parts)!, 1e-5); // smooth normals come from the primitives
@@ -229,11 +238,34 @@ function finish(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return g;
 }
 
-export type PropGeometryKind = 'flag' | 'card' | 'scarf';
+/** A two-stick print in grip coordinates. Pole y is the distance along the
+ * support from the palm; cloth UVs run from the right hand to the left hand.
+ * The shader places the complete assembly after both arms have been posed. */
+export function buildDoublePoleFlag(): THREE.BufferGeometry {
+  const cloth = new THREE.PlaneGeometry(1,1,12,8).toNonIndexed();
+  const uv = cloth.getAttribute('uv');
+  const parts = [tag(cloth,BONE.body,PART.flag,VAR.flag).setAttribute('uv',uv)];
+  for (const side of [-1,1]) {
+    const pole = new THREE.CylinderGeometry(.009,.012,1.1,6).translate(0,.45,0);
+    parts.push(tag(pole,BONE.body,PART.pole,VAR.flag,()=>side));
+  }
+  return finish(parts);
+}
+
+export type PropGeometryKind = 'flag' | 'terraceFlag' | 'card' | 'scarf';
 
 /** Hand flag cloth, m (across from the stick × along it). */
 export const FLAG_W = 0.75;
 export const FLAG_H = 0.5;
+export const FLAG_POLE = 0.9;
+/** Larger single-supporter cloth, sized against the five front sheets, not a screen-facing sprite.
+ * The fly droops and gathers in the shader, so its projected width is less than the cut width. */
+export const TERRACE_FLAG = { width: 2.0, height: 1.65, pole: 2.20 } as const;
+// In bind pose the pole continues the right forearm through the hand. The folded panel uses
+// this same axis: even its edge vertices must stay on the shaft when the arm swings.
+export const FLAG_POLE_DIR = new THREE.Vector3(
+  JOINT.elbow[0] - JOINT.wrist[0], JOINT.wrist[1] - JOINT.elbow[1], JOINT.wrist[2] - JOINT.elbow[2]
+).normalize();
 
 /** Held items, drawn as separate instanced meshes for only the fans who hold them. */
 export function buildPropGeometry(kind: PropGeometryKind, print?:{width:number;height:number;pole:number;hoist?:'left'|'right'}): THREE.BufferGeometry {
@@ -248,20 +280,21 @@ export function buildPropGeometry(kind: PropGeometryKind, print?:{width:number;h
     return finish([tag(scarf,BONE.body,PART.scarf,VAR.scarf,p=>p.x/1.25+.5)]);
   }
   const parts: THREE.BufferGeometry[] = [];
-  const [ex, ey] = JOINT.elbow;
   const [wx, wy, wz] = JOINT.wrist;
   // flag: a hand flag on a short stick held at its end in the right hand, along the forearm (down in
   // the rest pose, up when raised). FLAG_W × FLAG_H and the stick length are measured from the 2025
   // tifo footage (about 0.75 × 0.5 m against the figure's known width).
   const handPt = new THREE.Vector3(-wx, wy - 0.06, wz + 0.005);
-  const foreDir = new THREE.Vector3(-wx, wy, wz).sub(new THREE.Vector3(-ex, ey, 0)).normalize();
-  const poleLen = print?.pole ?? 0.9;
-  const w=print?.width??FLAG_W,h=print?.height??FLAG_H;
+  const foreDir = FLAG_POLE_DIR;
+  const terrace = kind === 'terraceFlag';
+  const size = terrace ? TERRACE_FLAG : print;
+  const poleLen = size?.pole ?? FLAG_POLE;
+  const w=size?.width??FLAG_W,h=size?.height??FLAG_H;
   const poleA = handPt.clone().addScaledVector(foreDir, -0.06);
   const poleB = handPt.clone().addScaledVector(foreDir, poleLen);
   parts.push(tag(limb(poleA.toArray() as unknown as V3, poleB.toArray() as unknown as V3, 0.011, 0.009, 5, false), BONE.rFore, PART.pole, VAR.flag));
   // cloth: FLAG_W out from the pole (toward the person's right, -x) by FLAG_H along it, at the pole's top
-  const cloth = new THREE.PlaneGeometry(w,h,print?24:8,print?10:3);
+  const cloth = new THREE.PlaneGeometry(w,h,terrace?12:print?24:8,terrace?6:print?10:3);
   // Place the documented pole edge against the shaft without mirroring the print.
   cloth.translate(print?.hoist==='left'?w/2:-w/2,0,0);
   // orient: the plane's +y runs along the pole; it flies out toward the person's right (-x)

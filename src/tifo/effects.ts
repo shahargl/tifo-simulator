@@ -15,12 +15,13 @@
  * shaders with a soft fade (render/fx-layer.ts). The streamers are real geometry and take AO.
  */
 import * as THREE from 'three';
-import type { SeatStore } from '../geometry/seatplan';
+import { seatId, type SeatStore } from '../geometry/seatplan';
 import type { Vomitory } from '../geometry/vomitories';
 import type { StandSide } from '../spec/types';
-import type { TifoElement, TifoSpec, TifoWhere } from './types';
+import type { TifoElement, TifoFlashTrack, TifoSpec, TifoWhere } from './types';
 import { FX_DEPTH_GLSL, FX_LAYER, fxLayer, fxUniforms } from '../render/fx-layer';
 import { createSmokeVolume, type PuffSet, type VolumeLight } from './smoke-volume';
+import { handheldGeometry, handheldHistory, HANDHELD_DECL, HANDHELD_POSITION, HANDHELD_FS } from './handheld-visual';
 
 export interface TifoEffects {
   group: THREE.Group;
@@ -267,7 +268,7 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
   return { mesh, update };
 }
 
-const FLARE_VS = /* glsl */ `
+const flareVertex = (handheld: boolean) => /* glsl */ `
   uniform float uTime;
   uniform float uSize;
   uniform float uShow;
@@ -276,33 +277,60 @@ const FLARE_VS = /* glsl */ `
   uniform float uFlareUp;
   uniform float uInS;
   uniform float uOutS;
+  uniform vec2 uStrobe;     // x: 1 = strobing flashes, y: the share of each period it is lit
   attribute float aIgnite;
   attribute float aOut;
+  attribute float aPeriod;  // strobe period (s)
+  #ifdef VIDEO_FLASH_TRACK
+  attribute float aFlashSample;
+  uniform bool uTracked;
+  #endif
   varying vec2 vUv;
   varying float vFlick;
+  ${handheld ? HANDHELD_DECL : ''}
   void main() {
     // not lit yet: no quad. Lighting up: it flares, a little bigger than it will burn (uFlareUp; not
     // one the footage dissolves to already burning). Leaving with a dissolve: it fades
     float lit = clamp((uShow - aIgnite) / uInS, 0.0, 1.0);
     float out_ = clamp((aOut - uShow) / uOutS, 0.0, 1.0);
     float fl = 0.78 + 0.22 * sin(uTime * 23.0 + aSeed * 17.0) * sin(uTime * 13.7 + aSeed * 5.0);
+    // Optical flashes have a fast attack, short tail and silence between them.
+    // Vary the onset within each cycle instead of a row of regularly blinking lamps.
+    if (uStrobe.x > 0.5) {
+      float beat = uTime / aPeriod + aSeed * 0.137;
+      float jitter = fract(sin(floor(beat) * 37.7 + aSeed * 11.93) * 4375.3);
+      float age = (fract(beat) - jitter * (1.0 - uStrobe.y)) / max(uStrobe.y, 0.001);
+      fl = step(0.0, age) * (1.0 - smoothstep(0.45, 1.0, age)) * (0.94 + 0.3 * jitter);
+    }
+    #ifdef VIDEO_FLASH_TRACK
+    // Inside the measured excerpt the samples are the cue, including empty frames.
+    // The ordinary element window still wins over the measured track.
+    if (uTracked) { fl = aFlashSample; lit = 1.0; }
+    #endif
     vFlick = fl * lit * out_;
+    ${handheld ? HANDHELD_POSITION : `
     vec4 mv = modelViewMatrix * vec4(aOffset, 1.0);
-    mv.xy += position.xy * uSize * (0.85 + 0.3 * fl) * lit * out_ * (1.0 + uFlareUp * (1.0 - lit) * step(0.001, lit));
-    gl_Position = projectionMatrix * mv;
+    mv.xy += position.xy * uSize * (uStrobe.x > 0.5 ? 0.7 + 0.3 * fl : 0.85 + 0.3 * fl) * lit * out_ * (1.0 + uFlareUp * (1.0 - lit) * step(0.001, lit));
+    gl_Position = projectionMatrix * mv;`}
     vUv = uv;
   }`;
 const FLARE_FS = /* glsl */ `
   ${FX_DEPTH_GLSL}
   uniform vec3 uColor;
   uniform float uGain;
+  uniform float uBloom;     // 0: a flare as on a phone (a pin-point and a faint halo); 1: blown out, a camera-flash burst
+  uniform vec2 uStrobe;
   varying vec2 vUv;
   varying float vFlick;
   void main() {
     float r = length(vUv - 0.5) * 2.0;
-    float core = exp(-r * r * 90.0);
-    float halo = exp(-r * r * 7.0) * 0.32;
-    vec3 c = mix(uColor, vec3(1.0, 0.95, 0.82), core) * (core * 3.5 + halo) * vFlick * uGain;
+    float core = exp(-r * r * mix(90.0, 20.0, uBloom));
+    float halo = exp(-r * r * mix(7.0, 5.0, uBloom)) * mix(0.32, 0.55, uBloom);
+    vec3 c = mix(uColor, vec3(1.0, 0.95, 0.82), core) * (core * mix(3.5, 11.0, uBloom) + halo) * vFlick * uGain;
+    if (uStrobe.x > 0.5) {
+      // A tiny saturated white centre with a weaker blue-white skirt; no orange flame.
+      c = (vec3(1.0) * core * 24.0 + uColor * halo * 0.65) * vFlick * uGain;
+    }
     float soft = fxSoft(0.4);
     c *= soft;
     float a = clamp(core + halo, 0.0, 1.0) * soft;
@@ -459,14 +487,23 @@ interface Flare {
   burning: boolean;
 }
 
-function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide) {
+function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomitory[], stand: StandSide, track?: TifoFlashTrack) {
   const pl = el.placement;
   if (!pl) return null;
   const f = frameOf(stand);
   const range = spanRange(pl, voms, stand, f);
   const pts = pl.points ?? [];
   const row = pl.row ?? 1;
-  const seats = pts.length ? [] : seatsWhere(store, stand, f, [row, row], range, pl.blocks).sort(
+  // explicit seats (`placement.seats`, seat ids "block-row-seat"): one flare on each, in the given order, e.g.
+  // the seats down an aisle. An id that isn't in the seat plan is skipped.
+  let named: number[] = [];
+  if (pl.seats?.length) {
+    const at = new Map<string, number>();
+    for (let i = 0; i < store.count; i++) if (store.stand[i] === stand) at.set(seatId(store, i), i);
+    named = pl.seats.map((id) => at.get(id)).filter((i): i is number => i !== undefined);
+    if (named.length < pl.seats.length) console.warn(`tifo: pyro ${el.id}: ${pl.seats.length - named.length} of ${pl.seats.length} seats are not in the ${stand} stand`);
+  }
+  const seats = pts.length ? [] : named.length ? named : seatsWhere(store, stand, f, [row, row], range, pl.blocks).sort(
     (a, b) => store.position[3 * a + f.lat] - store.position[3 * b + f.lat],
   );
   if (!seats.length && !pts.length) return null;
@@ -487,35 +524,61 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   const rnd = mulberry32(71 + el.id.length * 13);
   // measured places on the ground (thrown onto the pitch): lit when each was first seen
   for (const q of pts) {
-    flares.push({ pos: new THREE.Vector3(q.x, held, q.z), ignite: q.from ?? ign0, out, burning: !!el.alreadyLit });
+    flares.push({ pos: new THREE.Vector3(q.x, q.y ?? held, q.z), ignite: q.from ?? ign0, out, burning: !!el.alreadyLit });
   }
-  const count = seats.length ? (pl.count ?? 1) : 0;
+  const count = seats.length ? (named.length ? named.length : (pl.count ?? 1)) : 0;
+  // `spreadS`: along explicit seats the flares light one after another over this many seconds (a line
+  // of flares catching from one end), instead of at random within about two
+  const spread = named.length ? pl.spreadS : undefined;
   for (let k = 0; k < count; k++) {
-    const i = seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / count) * seats.length))];
+    const i = named.length ? named[k] : seats[Math.min(seats.length - 1, Math.floor(((k + 0.5) / count) * seats.length))];
     const fx = store.facing[2 * i];
     const fz = store.facing[2 * i + 1];
     // held up at arm's length, a little in front of the holder; or thrown out onto the pitch
     const out_ = pl.forwardM ?? 0.3;
+    const ignite = cutIn ? el.from! : dissolveIn ? el.from! - IGNITE_S / 2 : el.alreadyLit ? -SHOW_ALL
+      : spread !== undefined ? ign0 + spread * (count > 1 ? k / (count - 1) : 0) + 0.25 * rnd() : ign0 + 2 * rnd();
     flares.push({
       pos: new THREE.Vector3(store.position[3 * i] + fx * out_, pl.forwardM ? held : store.position[3 * i + 1] + held, store.position[3 * i + 2] + fz * out_),
-      ignite: cutIn ? el.from! : dissolveIn ? el.from! - IGNITE_S / 2 : el.alreadyLit ? -SHOW_ALL : ign0 + 2 * rnd(),
-      out,
+      ignite, out: pl.burnS !== undefined && ignite >= 0 ? Math.min(out,ignite+pl.burnS) : out,
       burning: !!el.alreadyLit,
     });
   }
   const color = new THREE.Color(spec.palette.find((p) => p.id === el.colors?.[0])?.color ?? '#ff3b1c');
-  const g = quadGeometry(flares.length);
+  const handheld = pl.handheld === true;
+  const g = handheld ? handheldGeometry(flares.length) : quadGeometry(flares.length);
   g.setAttribute('aOffset', new THREE.InstancedBufferAttribute(new Float32Array(flares.flatMap((q) => q.pos.toArray())), 3));
   g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((_, k) => (k * 0.618) % 1 * 10)), 1));
   g.setAttribute('aIgnite', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.ignite)), 1));
   g.setAttribute('aOut', new THREE.InstancedBufferAttribute(new Float32Array(flares.map((q) => q.out)), 1));
+  // `placement.strobe`: flashes, not flares: each lit for `duty` of a period of its own (periodS range)
+  const strobe = pl.strobe;
+  const sample = track && strobe && named.length && !pts.length
+    ? new THREE.InstancedBufferAttribute(new Float32Array(flares.length), 1).setUsage(THREE.DynamicDrawUsage) : null;
+  const instanceBySeat = new Map(sample ? seats.map((seat, k) => [seatId(store, seat), k] as const) : []);
+  const instanceById = sample ? track!.seats.map(id => instanceBySeat.get(id) ?? -1) : [];
+  if (sample) g.setAttribute('aFlashSample', sample);
+  const history = handheld && sample && track
+    ? handheldHistory(track, instanceById, flares.length, el.from ?? 0, el.to ?? NEVER_OUT) : null;
+  if (history) g.setAttribute('aWispBirth', history.attr);
+  let lastFrame = -1;
+  const prnd = mulberry32(5 + el.id.length * 31);
+  g.setAttribute('aPeriod', new THREE.InstancedBufferAttribute(new Float32Array(flares.map(() => strobe ? strobe.periodS[0] + (strobe.periodS[1] - strobe.periodS[0]) * prnd() : 1)), 1));
   const uniforms = {
+    ...(history && { uTrackEnd: { value: history.end } }),
+    uTracked: { value: false },
+    uStrobe: { value: new THREE.Vector2(strobe ? 1 : 0, strobe?.duty ?? 0.25) },
+    uBloom: { value: pl.bloom ?? (strobe && !handheld ? 1 : 0) },
     ...fxUniforms, uTime: { value: 0 }, uShow: { value: SHOW_ALL }, uSize: { value: pl.sizeM ?? 1.3 }, uColor: { value: color }, uGain: { value: 1 },
     uFlareUp: { value: el.alreadyLit ? 0 : 0.4 }, uInS: { value: inS }, uOutS: { value: outS },
   };
   const mat = new THREE.ShaderMaterial({
-    uniforms, vertexShader: FLARE_VS, fragmentShader: FLARE_FS,
-    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    defines: sample ? { VIDEO_FLASH_TRACK: 1 } : {},
+    uniforms, vertexShader: flareVertex(handheld), fragmentShader: handheld ? HANDHELD_FS : FLARE_FS,
+    transparent: true, depthWrite: false, depthTest: false,
+    ...(handheld ? {
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    } : { blending: THREE.AdditiveBlending }),
   });
   const mesh = new THREE.Mesh(g, mat);
   mesh.name = `tifo-${el.id}`;
@@ -525,7 +588,7 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
   // A few lights stand in for the whole row (each added light costs every lit material a shader
   // variant): one per group of about five flares, at the group's centre.
   const lights: THREE.PointLight[] = [];
-  const nl = Math.min(4, Math.max(1, Math.round(flares.length / 5)));
+  const nl = strobe ? 0 : Math.min(4, Math.max(1, Math.round(flares.length / 5))); // flashes cast no light of their own
   for (let k = 0; k < nl; k++) {
     const grp = flares.slice(Math.floor((k / nl) * flares.length), Math.floor(((k + 1) / nl) * flares.length));
     const c = grp.reduce((a, q) => a.add(q.pos), new THREE.Vector3()).divideScalar(grp.length);
@@ -537,14 +600,32 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     lights.push(light);
   }
   const glare = (pl.sizeM ?? 1.3) / 1.3;
+  const lightK = pl.light ?? 1; // `placement.light`: how much of its light the flare puts on the crowd and smoke around it
   let night = true;
   /** Each flare as a light inside volumetric smoke: the same flare-up, flicker and fade as its glow. */
-  const volumeLights = (t: number, show: number): VolumeLight[] =>
-    flares.map((q, k) => {
+  const volumeLights = (t: number, show: number): VolumeLight[] => {
+    if (strobe) return [];
+    const contributions = flares.map((q, k) => {
       const lit = THREE.MathUtils.clamp((show - q.ignite) / inS, 0, 1) * THREE.MathUtils.clamp((q.out - show) / outS, 0, 1);
       const fl = 0.78 + 0.22 * Math.sin(t * 23 + k * 1.7) * Math.sin(t * 13.7 + k * 0.5);
-      return { pos: q.pos, color, intensity: (night ? 1.1 : 0.25) * glare * lit * fl, radius: 3.5 * Math.sqrt(glare) };
+      return { pos: q.pos, color, intensity: (night ? 1.1 : 0.25) * glare * lightK * lit * fl, radius: 3.5 * Math.sqrt(glare) };
     });
+    if (!handheld || !pts.length) return contributions;
+    // The smoke grid is 5 m wide per cell and has a finite light budget. Its old
+    // "brightest 64" selection cut holes out of a long crown as the tips flickered.
+    // Combine neighbouring hands within one cell for the grid ONLY: hand tips,
+    // their cues, and the smoke they emit are still drawn individually.
+    const grid: VolumeLight[] = [];
+    for (let i=0; i<contributions.length; i++) {
+      const a=contributions[i], b=contributions[i+1];
+      if (b && a.pos.distanceToSquared(b.pos)<=25) {
+        const intensity=a.intensity+b.intensity;
+        grid.push({...a,intensity,pos:a.pos.clone().lerp(b.pos,intensity>0?b.intensity/intensity:0.5)});
+        i++;
+      } else grid.push(a);
+    }
+    return grid;
+  };
   return {
     mesh,
     lights,
@@ -552,14 +633,36 @@ function buildPyro(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vomi
     color,
     volumeLights,
     update(t: number, show = SHOW_ALL) {
-      uniforms.uTime.value = t;
+      // Pausing, reopening a deep link or stepping the show must hold the same
+      // flashes. Ambient continuous flame flicker retains its original wall clock.
+      uniforms.uTime.value = strobe && spec.show ? show : t;
       uniforms.uShow.value = show;
+      if (sample && track) {
+        const frame = Math.floor(show * track.fps + 1e-6);
+        history?.at(frame);
+        uniforms.uTracked.value = frame >= 0 && frame < track.frames.length;
+        if (uniforms.uTracked.value && frame !== lastFrame) {
+          sample.array.fill(0);
+          if (show >= (el.from ?? 0) && show < (el.to ?? NEVER_OUT)) {
+            for (const id of track.frames[frame]) {
+              const k = instanceById[id];
+              if (k >= 0) sample.setX(k, 1);
+            }
+          }
+          sample.needsUpdate = true;
+        }
+        lastFrame = frame;
+      }
       lights.forEach((l, k) => {
         const fl = 0.8 + 0.2 * Math.sin(t * 19 + k * 2.3) * Math.sin(t * 11.3 + k);
         const outs = l.userData.out as number[];
         const lit = (l.userData.ignite as number[]).reduce(
           (a, g, j) => a + THREE.MathUtils.clamp((show - g) / inS, 0, 1) * THREE.MathUtils.clamp((outs[j] - show) / outS, 0, 1), 0);
-        l.intensity = (night ? 45 : 12) * glare * lit * fl;
+        // A single proxy is not sixteen co-located lights. For long handheld
+        // runs bound its direct spill, or four false floodlights appear on the
+        // rear wall. The volume and optical emission still use every source.
+        const direct = handheld && pts.length ? Math.min(1, 3 / outs.length) * lit : lit;
+        l.intensity = (night ? 45 : 12) * glare * lightK * direct * fl;
       });
     },
     setNight(n: boolean) {
@@ -600,9 +703,13 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
   // a plume widens as it climbs: one sent higher than the usual ~11 m spreads in proportion
   const scale = el.scale ?? 1;
   const widen = Math.max(1, (el.riseM ?? 11) / 11) * scale;
-  const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number; face?: [number, number] }[] = flares.map((q) => ({
+  const src: { p: THREE.Vector3; seed: number; h: number; strength: number; ignite: number; out?: number; face?: [number, number] }[] = flares.map((q) => ({
     p: q.pos.clone(), seed: rnd(), h: riseOf(8 + 5 * rnd()), strength: 0.32, ignite: q.burning ? -SHOW_ALL : Math.max(q.ignite, ign),
+    out: q.out,
   }));
+  // Volumetric smoke samples its own light grid; the per-puff glow channel is
+  // only consumed by billboard smoke. Avoid O(puffs × hands) on a long outline.
+  const billboardLights = spec.render?.smoke === 'volume' ? [] : flares;
   // measured pots on the ground, each from when it was first seen (after the flares, so the random
   // stream of the seat pots below is the same as without them). A smoke bomb pours out far more
   // than one stream of puffs: three per pot, so its column is as thick as in the derby footage.
@@ -709,11 +816,13 @@ function buildSmoke(store: SeatStore, spec: TifoSpec, el: TifoElement, voms: Vom
         const z = s.p.z + Math.sin(heading[k]) * r + wind.z * age + rollZ[k] * out;
         P[3 * k] = x; P[3 * k + 1] = y; P[3 * k + 2] = z;
         let glow = 0;
-        for (const q of flares) glow += Math.exp(-((q.pos.x - x) ** 2 + (q.pos.y - y) ** 2 + (q.pos.z - z) ** 2) * glowK);
+        for (const q of billboardLights) glow += Math.exp(-((q.pos.x - x) ** 2 + (q.pos.y - y) ** 2 + (q.pos.z - z) ** 2) * glowK);
         const fadeIn = THREE.MathUtils.smoothstep(age, 0, 0.7);
         const fadeOut = 1 - THREE.MathUtils.smoothstep(age, LIFE * 0.55, LIFE);
         D[4 * k] = (1.9 + 1.2 * Math.sqrt(age)) * scale; // size grows as it spreads
-        D[4 * k + 1] = age > burning ? 0 : (Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut * here) / (1 + 0.05 * age);
+        // Test the birth time: existing smoke keeps drifting after the hand goes dark,
+        // but the extinguished flare cannot keep producing new packets.
+        D[4 * k + 1] = age > burning || show - age >= (s.out ?? Infinity) ? 0 : (Math.min(1, density * 0.95 * s.strength) * fadeIn * fadeOut * here) / (1 + 0.05 * age);
         D[4 * k + 2] = Math.min(1.5, glow);
         D[4 * k + 3] = rot0[k] + spin[k] * age;
       }
@@ -954,7 +1063,7 @@ function buildFireworks(store: SeatStore, spec: TifoSpec, el: TifoElement, stand
   };
 }
 
-export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[]): TifoEffects {
+export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[], tracks?: ReadonlyMap<string, TifoFlashTrack>): TifoEffects {
   const group = new THREE.Group();
   group.name = 'tifo-effects';
   const standOf = (el: TifoElement) => el.stand ?? spec.stands[0];
@@ -969,7 +1078,7 @@ export function buildEffects(store: SeatStore, spec: TifoSpec, voms: Vomitory[])
         parts.push(s);
       }
     } else if (el.kind === 'pyro') {
-      const p = buildPyro(store, spec, el, voms, standOf(el));
+      const p = buildPyro(store, spec, el, voms, standOf(el), tracks?.get(el.id));
       if (p) {
         group.add(p.mesh, ...p.lights);
         parts.push(p);

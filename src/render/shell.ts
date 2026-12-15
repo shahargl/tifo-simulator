@@ -177,7 +177,7 @@ export function buildShell(spec: StadiumSpec, store: SeatStore) {
   const inner = new THREE.BufferGeometry();
   inner.setAttribute('position', new THREE.Float32BufferAttribute(ipos, 3));
   inner.computeVertexNormals();
-  const innerMesh = new THREE.Mesh(inner, new THREE.MeshStandardMaterial({ color: '#efeeea', roughness: 0.7, side: THREE.DoubleSide }));
+  const innerMesh = new THREE.Mesh(inner, new THREE.MeshStandardMaterial({ color: env.colors.interior ?? '#efeeea', roughness: 0.7, side: THREE.DoubleSide }));
   innerMesh.receiveShadow = true;
   innerMesh.castShadow = true;
   group.add(innerMesh);

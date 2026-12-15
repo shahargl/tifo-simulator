@@ -1,0 +1,993 @@
+{
+  "source": "analysis/video-xt6nPXB1yB9K_DzD/flag-trace.json: native holders fitted to opening-frame pockets, with an estimated whole-end continuation by tools/tifo/gate5_flags.py. Not real supporter IDs.",
+  "method": "tools/tifo/gate5_flags.py",
+  "layout": "ticket-rows",
+  "note": "Each block-row maps to [first ticket number, consecutive labels]. Dark also covers missing or ambiguous tickets. Not a source image.",
+  "legend": {
+    "r": "estimated red holder",
+    "w": "estimated white holder",
+    "d": "unassigned"
+  },
+  "labels": {
+    "214-1": [
+      103,
+      "ddddddddddddddddddddddd"
+    ],
+    "214-2": [
+      103,
+      "dddddddddddddddddddddddd"
+    ],
+    "214-3": [
+      103,
+      "dwddwdwdrdrdrddrddrddrdr"
+    ],
+    "214-4": [
+      102,
+      "wddwddwddrdrdrdrdrdddrdr"
+    ],
+    "214-5": [
+      105,
+      "dwdddwdddrdrdrddrdr"
+    ],
+    "215-1": [
+      132,
+      "dddddddddddddddddddddddd"
+    ],
+    "215-2": [
+      132,
+      "ddddddddddddddddddddddddd"
+    ],
+    "215-3": [
+      132,
+      "wdwddwdwdddwdddwdddwdwdd"
+    ],
+    "215-4": [
+      132,
+      "wdwdwdddwdwdddwddwddwdwd"
+    ],
+    "215-5": [
+      135,
+      "wdwdddwdwdwddwdwdwd"
+    ],
+    "216-1": [
+      163,
+      "ddddddddddddddddddddddddd"
+    ],
+    "216-2": [
+      163,
+      "dddddddddddddddddddddddddd"
+    ],
+    "216-3": [
+      163,
+      "drddrdddddrddrdddrddrdddrd"
+    ],
+    "216-4": [
+      163,
+      "drddrdddddddrddrdddrdddr"
+    ],
+    "216-5": [
+      166,
+      "ddrdddddrdddrddrddrd"
+    ],
+    "216-6": [
+      166,
+      "wddddddrdddddrdddrdddrddd"
+    ],
+    "216-7": [
+      166,
+      "dwdddddrddddrddddrdddrddd"
+    ],
+    "216-8": [
+      166,
+      "wdddddddrdddrddddrdddddrd"
+    ],
+    "216-9": [
+      166,
+      "dwddddddrdddddrdddrdddrdd"
+    ],
+    "217-1": [
+      195,
+      "dddrdddrdddrdddr"
+    ],
+    "311-13": [
+      7,
+      "wddd"
+    ],
+    "311-14": [
+      7,
+      "ddwdd"
+    ],
+    "311-15": [
+      7,
+      "wdddd"
+    ],
+    "311-16": [
+      7,
+      "ddwd"
+    ],
+    "311-17": [
+      7,
+      "dwdd"
+    ],
+    "311-18": [
+      7,
+      "dddw"
+    ],
+    "311-20": [
+      6,
+      "w"
+    ],
+    "311-21": [
+      6,
+      "dwddd"
+    ],
+    "311-22": [
+      6,
+      "dddwd"
+    ],
+    "311-23": [
+      6,
+      "dwdddw"
+    ],
+    "311-24": [
+      6,
+      "dddrdd"
+    ],
+    "311-25": [
+      5,
+      "ddrddd"
+    ],
+    "311-26": [
+      5,
+      "drdddrd"
+    ],
+    "311-27": [
+      5,
+      "ddrdddr"
+    ],
+    "311-28": [
+      5,
+      "rddddrd"
+    ],
+    "311-29": [
+      4,
+      "ddddrdd"
+    ],
+    "311-30": [
+      4,
+      "drddddrd"
+    ],
+    "311-31": [
+      4,
+      "rddddddr"
+    ],
+    "311-32": [
+      4,
+      "ddrdddrd"
+    ],
+    "311-33": [
+      3,
+      "drddrddd"
+    ],
+    "311-34": [
+      3,
+      "dddrdddrd"
+    ],
+    "311-35": [
+      3,
+      "rdddddddr"
+    ],
+    "311-36": [
+      3,
+      "dddrdddddd"
+    ],
+    "311-37": [
+      2,
+      "ddrddddddr"
+    ],
+    "311-38": [
+      1,
+      "drdddrdddr"
+    ],
+    "311-39": [
+      2,
+      "drdddrdddd"
+    ],
+    "311-40": [
+      2,
+      "ddddrdddrdd"
+    ],
+    "311-41": [
+      1,
+      "dddwddddddr"
+    ],
+    "311-42": [
+      1,
+      "wddddwdddrd"
+    ],
+    "312-10": [
+      24,
+      "dwddwdddwd"
+    ],
+    "312-11": [
+      24,
+      "ddwddddwddr"
+    ],
+    "312-12": [
+      24,
+      "wddddwddwd"
+    ],
+    "312-13": [
+      20,
+      "dddwdddwddwddddrdd"
+    ],
+    "312-14": [
+      20,
+      "wdddwddddwdddwddrd"
+    ],
+    "312-15": [
+      20,
+      "dddwdddwddwdddwdddrd"
+    ],
+    "312-16": [
+      20,
+      "wddddwddwdddwdddwdddd"
+    ],
+    "312-17": [
+      20,
+      "ddwdddwddddwdddwdddwdd"
+    ],
+    "312-18": [
+      20,
+      "wdddwddddwdddwddrdddr"
+    ],
+    "312-19": [
+      24,
+      "ddwddddwdddwddrd"
+    ],
+    "312-20": [
+      24,
+      "wdddwdddwdddwddddrd"
+    ],
+    "312-21": [
+      20,
+      "ddwddddwdddwddwdddwddddrddr"
+    ],
+    "312-22": [
+      20,
+      "wdddwddddwddwdddwddddrddrddr"
+    ],
+    "312-23": [
+      20,
+      "ddwdddwdddwdddrddddrdddrddrdd"
+    ],
+    "312-24": [
+      20,
+      "drddrddddrdddrddrddddrddddrdd"
+    ],
+    "312-25": [
+      20,
+      "ddrddddrdddrddrddddrdddrdddrdd"
+    ],
+    "312-26": [
+      20,
+      "rddddrddrddddrddrdddrddddrddrdd"
+    ],
+    "312-27": [
+      20,
+      "ddrdddrdddddrddddrdddrdddddrdddr"
+    ],
+    "312-28": [
+      20,
+      "rdddrddddrddrddddrddrddddrddrdddr"
+    ],
+    "312-29": [
+      20,
+      "dddrdddrddrddddrdddrddrdddrdddrdddd"
+    ],
+    "312-30": [
+      20,
+      "drdddrddddrddddrddddrdddddrddddrdddr"
+    ],
+    "312-31": [
+      20,
+      "dddrdddrdddrddrddddrddrddddrdddrddd"
+    ],
+    "312-32": [
+      20,
+      "drdddrddddddrddddrddddrdddddrddddrddw"
+    ],
+    "312-33": [
+      20,
+      "dddrddddddddddrdddrddddrddrdddrdddrdddd"
+    ],
+    "312-34": [
+      20,
+      "drdddddddddddrddrddddrdddrddrdddrddd"
+    ],
+    "312-35": [
+      20,
+      "dddr"
+    ],
+    "312-36": [
+      20,
+      "rddd"
+    ],
+    "312-37": [
+      20,
+      "ddr"
+    ],
+    "312-38": [
+      20,
+      "rd"
+    ],
+    "312-39": [
+      20,
+      "d"
+    ],
+    "312-7": [
+      25,
+      "ddwdddw"
+    ],
+    "312-8": [
+      25,
+      "ddddwddw"
+    ],
+    "312-9": [
+      25,
+      "ddwdddwdd"
+    ],
+    "313-10": [
+      64,
+      "ddddrddrddddrdddrdd"
+    ],
+    "313-11": [
+      64,
+      "drdddrddddrdddrddrd"
+    ],
+    "313-12": [
+      64,
+      "dddrdddddrddrdddrdw"
+    ],
+    "313-13": [
+      61,
+      "drdddddrddddddrdddddwd"
+    ],
+    "313-14": [
+      61,
+      "ddddrdddrdddrdddrdddrddwdd"
+    ],
+    "313-15": [
+      61,
+      "drdddddrddddddrdddddrddddw"
+    ],
+    "313-16": [
+      61,
+      "dddddrddddrddddddrdddddwdd"
+    ],
+    "313-17": [
+      61,
+      "rdddrddddrdddrddrdddwdddwd"
+    ],
+    "313-18": [
+      61,
+      "dddddrdddddrdddddwdddddwd"
+    ],
+    "313-19": [
+      64,
+      "ddrdddddrdddrdddwdddw"
+    ],
+    "313-20": [
+      63,
+      "rddrddddrdddddrdddddw"
+    ],
+    "313-21": [
+      60,
+      "drddddddrdddddddddddddddddddd"
+    ],
+    "313-22": [
+      60,
+      "drdddddrdddrddddddddddddddddd"
+    ],
+    "313-23": [
+      60,
+      "ddrdddddrddddddddddddddddddddd"
+    ],
+    "313-24": [
+      60,
+      "rddrdddrdddddddddddddddddddd"
+    ],
+    "313-25": [
+      60,
+      "ddrdddddrddddddddddddddddddddd"
+    ],
+    "313-26": [
+      60,
+      "ddddwddddddwddddddwddddwdddddd"
+    ],
+    "313-27": [
+      60,
+      "ddrdddddwdddwddddwddwddwddddw"
+    ],
+    "313-28": [
+      60,
+      "dddrdddddddwddddddwdddddwddddw"
+    ],
+    "313-29": [
+      60,
+      "dwddddwddddddddwdddddwddddwddd"
+    ],
+    "313-30": [
+      60,
+      "rddwddddwdddwdddddwddddwdddddw"
+    ],
+    "313-31": [
+      60,
+      "dwddddwdddwddwddddwddwdddwddd"
+    ],
+    "313-32": [
+      60,
+      "ddwddddwddddwdddddwdddddwddddw"
+    ],
+    "313-33": [
+      60,
+      "ddwddwddddwdddwddwdddwddddwddd"
+    ],
+    "313-7": [
+      64,
+      "drdddrdddrdddwdddd"
+    ],
+    "313-8": [
+      64,
+      "rdddrdddrddrdddrdd"
+    ],
+    "313-9": [
+      64,
+      "ddrddrdddrddddrddrd"
+    ],
+    "314-10": [
+      105,
+      "ddwddwddddrdddrddrdd"
+    ],
+    "314-11": [
+      105,
+      "dddwdddwdddrdddrdddd"
+    ],
+    "314-12": [
+      105,
+      "dwdddwddddwddrddddrd"
+    ],
+    "314-13": [
+      105,
+      "wddwddddwddrdddrddddr"
+    ],
+    "314-14": [
+      102,
+      "wdddwdddwdddwdddrddddrdd"
+    ],
+    "314-15": [
+      102,
+      "dddwddddddddddrddddrdddr"
+    ],
+    "314-16": [
+      102,
+      "dwddwdddwddddrddrdddrddd"
+    ],
+    "314-17": [
+      101,
+      "ddwddddwdddwddddrddddrddr"
+    ],
+    "314-18": [
+      101,
+      "dwdddwdddwdddwdddrddddrdd"
+    ],
+    "314-19": [
+      104,
+      "ddwddddwddwdddddrdd"
+    ],
+    "314-20": [
+      104,
+      "dddwddddwddddddrddd"
+    ],
+    "314-21": [
+      100,
+      "dddwdddddwddddddrdddddrdddd"
+    ],
+    "314-22": [
+      100,
+      "ddwdddwdddwdddwdddrdddrddrd"
+    ],
+    "314-23": [
+      100,
+      "dddwdddddwddddddwdddddrdddd"
+    ],
+    "314-24": [
+      100,
+      "wdddwddddwddddwddddrdddrddd"
+    ],
+    "314-25": [
+      100,
+      "dddwdddddwdddddwddddddrddddd"
+    ],
+    "314-26": [
+      100,
+      "wdddddwdddddwddddddrdddddrdd"
+    ],
+    "314-27": [
+      100,
+      "wddddwddddwddddddrddddrddddr"
+    ],
+    "314-28": [
+      100,
+      "dwdddddwddddwdddddrddddddrdd"
+    ],
+    "314-29": [
+      100,
+      "dddwddddddwddddrdddddddddddd"
+    ],
+    "314-30": [
+      100,
+      "wdddwddddwddddrddddrdddrddddd"
+    ],
+    "314-31": [
+      100,
+      "dwddwdddwdddwddddrdddrddddddd"
+    ],
+    "314-32": [
+      100,
+      "dddddddddddddddddddrdddrddddd"
+    ],
+    "314-33": [
+      100,
+      "dddddddddddddddddrddrdddrdddd"
+    ],
+    "314-7": [
+      106,
+      "dddwddwdddrddddrddd"
+    ],
+    "314-8": [
+      106,
+      "wddddwdddrddrdddrdd"
+    ],
+    "314-9": [
+      106,
+      "ddwddddwdddrdddrddd"
+    ],
+    "315-10": [
+      135,
+      "ddwddddwddwddddwddw"
+    ],
+    "315-11": [
+      135,
+      "dwddwdddwddddwdddwdd"
+    ],
+    "315-12": [
+      135,
+      "dddwddwddddwddwdddw"
+    ],
+    "315-13": [
+      132,
+      "rdddwdddwddwdddwddddwdddwd"
+    ],
+    "315-14": [
+      132,
+      "drddddwdddwddwdddwddddwddd"
+    ],
+    "315-15": [
+      132,
+      "rdddwdddwdddwddwddddwddwdd"
+    ],
+    "315-16": [
+      131,
+      "ddrdddwddddwddwddddwdddwddd"
+    ],
+    "315-17": [
+      131,
+      "ddrdddddwddddwddddwddddwddw"
+    ],
+    "315-18": [
+      131,
+      "ddrdddrddddwdddwddwdddwddd"
+    ],
+    "315-19": [
+      134,
+      "drdddrddddwdddwddwd"
+    ],
+    "315-20": [
+      133,
+      "dddrdddddrdddddwddddw"
+    ],
+    "315-21": [
+      130,
+      "dddrdddddrddddrddddddddddddd"
+    ],
+    "315-22": [
+      130,
+      "rddrddddrddrdddrdddddddddddd"
+    ],
+    "315-23": [
+      130,
+      "dddrdddddrddddrddddddrdddddd"
+    ],
+    "315-24": [
+      130,
+      "rddddrddddrdddddrddddrdddddd"
+    ],
+    "315-25": [
+      130,
+      "ddrdddddrdddddrdddddrddddddd"
+    ],
+    "315-26": [
+      130,
+      "ddddddrddddrddddddrddddrdddd"
+    ],
+    "315-27": [
+      130,
+      "dddrddddrdddddrddrddddrddddrd"
+    ],
+    "315-28": [
+      130,
+      "rdddddrdddddrdddddrdddddrddddd"
+    ],
+    "315-29": [
+      130,
+      "dddrdddddrddddrddddddrdddddrdd"
+    ],
+    "315-30": [
+      130,
+      "dddddrdddddrddddrdddrddrdddddr"
+    ],
+    "315-31": [
+      130,
+      "drdddrddddrdddddddddddrddrddd"
+    ],
+    "315-32": [
+      130,
+      "dddrdddddrddddddddddddddddddd"
+    ],
+    "315-33": [
+      130,
+      "drdddrdddrddddddddddddddddddd"
+    ],
+    "315-7": [
+      135,
+      "dwddwdddwddddwdddwd"
+    ],
+    "315-8": [
+      135,
+      "ddwdddwddddwdddwddw"
+    ],
+    "315-9": [
+      135,
+      "wddddwddwdddwddddwd"
+    ],
+    "316-10": [
+      165,
+      "ddddrddrddddrdddrdd"
+    ],
+    "316-11": [
+      165,
+      "ddrdddrddrdddrdddrd"
+    ],
+    "316-12": [
+      165,
+      "wdddrdddrddrdddrddrd"
+    ],
+    "316-13": [
+      162,
+      "dwdddwdddrdddrdddrdddrd"
+    ],
+    "316-14": [
+      162,
+      "dddwddwdddrdddrdddrddddrdd"
+    ],
+    "316-15": [
+      162,
+      "wdddwdddrdddrddddrdddrdddr"
+    ],
+    "316-16": [
+      162,
+      "dddwdddwddrddddrdddrdddrddd"
+    ],
+    "316-17": [
+      161,
+      "ddwddddwddddrddddrdddddrddr"
+    ],
+    "316-18": [
+      161,
+      "wddddddwdddrdddrddddrdddrd"
+    ],
+    "316-19": [
+      164,
+      "ddwdddddwddddrddrddrd"
+    ],
+    "316-20": [
+      164,
+      "dwddddwdddddwddddddrdd"
+    ],
+    "316-21": [
+      160,
+      "dddddddddddddddddddrddddddrddd"
+    ],
+    "316-22": [
+      160,
+      "dddddddddddddddddrddrdddddrddr"
+    ],
+    "316-23": [
+      160,
+      "ddddddddddddddddddddrddddrdddd"
+    ],
+    "316-24": [
+      160,
+      "dddddddddddddddddddddddrdddddr"
+    ],
+    "316-25": [
+      160,
+      "dddddddddddddddddddddddddrddd"
+    ],
+    "316-26": [
+      160,
+      "dddddwdddddwdddddwddddwddddddw"
+    ],
+    "316-27": [
+      160,
+      "wdddddwddddddddwdddddwddddwddw"
+    ],
+    "316-28": [
+      160,
+      "dddddwddddwddddddwdddddwdddddw"
+    ],
+    "316-29": [
+      160,
+      "ddwdddddwddddwddddddwdddddwddd"
+    ],
+    "316-30": [
+      160,
+      "ddwddwddwddddwdddddwdddddwdddw"
+    ],
+    "316-31": [
+      160,
+      "dddwdddwddwddddwddwdddwdddwddd"
+    ],
+    "316-32": [
+      160,
+      "dwddwddddwddwddddwdddwdddwdddw"
+    ],
+    "316-33": [
+      160,
+      "ddwddddwddwdddwddddwddwdddwdd"
+    ],
+    "316-7": [
+      166,
+      "rddddrddrdddddddrdd"
+    ],
+    "316-8": [
+      166,
+      "ddrdddrddddrdddrddd"
+    ],
+    "316-9": [
+      166,
+      "drddrddddrddrdddrddd"
+    ],
+    "317-10": [
+      195,
+      "drddrddddrddwdddwd"
+    ],
+    "317-11": [
+      195,
+      "dddrddrdddwdddwddd"
+    ],
+    "317-12": [
+      194,
+      "ddrdddrddrdddwdddw"
+    ],
+    "317-13": [
+      194,
+      "ddrdddddrdddddwdddddd"
+    ],
+    "317-14": [
+      191,
+      "ddrdddddrddddddrddddwddd"
+    ],
+    "317-15": [
+      191,
+      "ddddddrdddddrddddwdddddd"
+    ],
+    "317-16": [
+      191,
+      "dddddddddrdddddrdddddwdd"
+    ],
+    "317-17": [
+      191,
+      "rddddddddddrdddddrdddddwdd"
+    ],
+    "317-18": [
+      191,
+      "dddrddddrdddddrdddddrddd"
+    ],
+    "317-19": [
+      194,
+      "rddrddrddrddddrdddd"
+    ],
+    "317-20": [
+      192,
+      "drdddddrdddddrdddddrd"
+    ],
+    "317-21": [
+      190,
+      "rdddddrddddddrddddrdddddrddd"
+    ],
+    "317-22": [
+      190,
+      "ddrdddddrddddrddddrddrddddr"
+    ],
+    "317-23": [
+      190,
+      "drddddrddddddrddddrddddddddd"
+    ],
+    "317-24": [
+      190,
+      "rdddrddddrddddddrddddrddddrd"
+    ],
+    "317-25": [
+      190,
+      "drddddrdddddrddddddrdddrdddd"
+    ],
+    "317-26": [
+      190,
+      "dddrddddddrddddrdddddrddddrd"
+    ],
+    "317-27": [
+      190,
+      "ddrddddrdddddrdddrdddddddrdd"
+    ],
+    "317-28": [
+      190,
+      "dddrdddddrddddddrddddrdddrddd"
+    ],
+    "317-29": [
+      190,
+      "wddddddrddddrddddddrddddrddrd"
+    ],
+    "317-30": [
+      190,
+      "wdddwdddddrdddddrddddrdddddrd"
+    ],
+    "317-31": [
+      190,
+      "wdddwddwddddrdddrddrddddrddd"
+    ],
+    "317-32": [
+      190,
+      "wdddddwdddrddrdddrddrdddddrd"
+    ],
+    "317-33": [
+      190,
+      "wdddwddwddddrdddrddrdddrddddr"
+    ],
+    "317-7": [
+      195,
+      "ddrddddrdddwdddw"
+    ],
+    "317-8": [
+      195,
+      "drddrddddwdddwddd"
+    ],
+    "317-9": [
+      195,
+      "dddrddrddddwdddwd"
+    ],
+    "318-10": [
+      225,
+      "dwdddwdddd"
+    ],
+    "318-11": [
+      225,
+      "dddwdddwdd"
+    ],
+    "318-12": [
+      225,
+      "dwddddwddw"
+    ],
+    "318-13": [
+      222,
+      "dddwddwddddwd"
+    ],
+    "318-14": [
+      222,
+      "dwdddwdddwddwddd"
+    ],
+    "318-15": [
+      222,
+      "dddwddwddddwddd"
+    ],
+    "318-16": [
+      222,
+      "wddddwdddwddwddd"
+    ],
+    "318-17": [
+      222,
+      "ddwddddwddwdddwd"
+    ],
+    "318-18": [
+      222,
+      "rdddwdddwdddwddd"
+    ],
+    "318-19": [
+      224,
+      "drddwdddwdddwdd"
+    ],
+    "318-20": [
+      223,
+      "rddrdddwddddwddd"
+    ],
+    "318-21": [
+      220,
+      "rddddrdddrddwddddwddd"
+    ],
+    "318-22": [
+      220,
+      "dddrdddrddrdddwdddwddd"
+    ],
+    "318-23": [
+      220,
+      "rddddrddrdddrddddwddwd"
+    ],
+    "318-24": [
+      220,
+      "dddrdddrddrdddrdddrdddrddd"
+    ],
+    "318-25": [
+      220,
+      "rdddrddddrddrddddrdddr"
+    ],
+    "318-26": [
+      220,
+      "ddrdddrdddrdddrdddrddd"
+    ],
+    "318-27": [
+      220,
+      "ddrddddddrddrddddrddr"
+    ],
+    "318-28": [
+      220,
+      "dddrddrdddrddddrdddr"
+    ],
+    "318-29": [
+      220,
+      "drddrdddrddddrddrddd"
+    ],
+    "318-30": [
+      220,
+      "ddrddddrddrdddrdddr"
+    ],
+    "318-31": [
+      220,
+      "drddrdddrdddrdddrd"
+    ],
+    "318-32": [
+      220,
+      "rddrddddrdddrdddrd"
+    ],
+    "318-33": [
+      220,
+      "rddddrdddrddrddd"
+    ],
+    "318-34": [
+      228,
+      "dddrdddr"
+    ],
+    "318-7": [
+      226,
+      "dddwddd"
+    ],
+    "318-8": [
+      226,
+      "dwdddwdd"
+    ],
+    "318-9": [
+      225,
+      "dddwdddwd"
+    ]
+  }
+}

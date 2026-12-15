@@ -29,15 +29,22 @@ export function readView(url: URL): ViewLink {
   const cam=slug(view ? route![3] : q.get('cam')) ?? (tifo ? route![3]===STREAMERS?'photo':'video' : 'aerial');
   // Old photo links meant the reconstructed display as well as the lens. New
   // empty-panorama links mark that choice explicitly; a tifo path always wins.
-  const display= tifo ? route![3] : cam==='photo' && stadium==='bloomfield' && !q.has('tifo')
+  let display= tifo ? route![3] : cam==='photo' && stadium==='bloomfield' && !q.has('tifo')
     ? STREAMERS : !view || cam==='photo' ? q.get('tifo') : null;
+  // Preserve links shared before the two Teddy snapshots became one replay.
+  let time = sec?.trim() && validTime(n) ? n : undefined;
+  const teddy = '2026-27-teddy-hapoel-away';
+  if (stadium==='teddy' && (display===`${teddy}__hats` || display===`${teddy}__flags`)) {
+    if (display.endsWith('__flags')) time ??= 4.4;
+    display = teddy;
+  }
   return {
     stadium, cam, tifo: display==='none' ? '' : slug(display) ?? '',
     light: light === 'golden' || light === 'night' ? light : 'day',
     mode: mode && ['gate', 'tier', 'fans'].includes(mode) ? mode : 'real',
     ...(slug(q.get('tenant')) ? {tenant: slug(q.get('tenant'))} : {}),
     crowd: slug(q.get('crowd')), pose: readOrbit(q.get('pose')),
-    time: sec?.trim() && validTime(n) ? n : undefined,
+    time,
     playing: q.get('play') === '1', clean: q.get('ui') === '0',
     ...(q.get('railStudy') === '1' ? {railStudy:true} : {}),
   };

@@ -140,7 +140,7 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
     quad(lift(v[0], -t), lift(v[1], -t), v[1], v[0]);
     shape.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
     shape.computeVertexNormals();
-    const roof = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: '#f4f4f2', roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide }));
+    const roof = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: c.color ?? '#f4f4f2', roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide }));
     roof.castShadow = roof.receiveShadow = true;
     roof.userData.cameraOverhang = true; // the camera may pass under it (render/camera-bounds.ts)
     group.add(roof);
@@ -180,6 +180,20 @@ export function buildStructures(spec: StadiumSpec, store: SeatStore) {
     frameMesh.userData.cameraOverhang = true;
     group.add(frameMesh);
     // canopy-edge floodlights
+    if (spec.id === 'teddy') {
+      // Only the innermost of the three end-roof strips faces the pitch.
+      const end = c.side === 'south' || c.side === 'north';
+      if (end && !c.id.endsWith('-front')) continue;
+      const edge = c.side === 'south' ? x1 : x0;
+      for (let i = 0; i < 18; i++) {
+        const u = (i + .5) / 18;
+        const x = end ? edge : x0 + (x1-x0)*u;
+        const z = end ? zf + (zb-zf)*u : zf;
+        const pos = new THREE.Vector3(x, hf - t - .4, z);
+        lights.push({pos, aim: new THREE.Vector3(x * .3, 0, z * .3)});
+      }
+      continue;
+    }
     for (let i = 0; i < 18; i++) {
       const x = x0 + 1 + ((x1 - x0 - 2) * i) / 17;
       const pos = new THREE.Vector3(x, hf - t - 0.4, zf + 0.6);
@@ -356,7 +370,7 @@ function buildBoards(spec: StadiumSpec) {
   c.fillStyle = '#ffffff';
   c.font = 'bold 38px -apple-system, Helvetica, Arial';
   c.textBaseline = 'middle';
-  const words = ['BLOOMFIELD', 'TEL AVIV–YAFO', 'אצטדיון בלומפילד', 'SPORT PALACES'];
+  const words = spec.structures.boards.words?.length ? spec.structures.boards.words : ['BLOOMFIELD', 'TEL AVIV–YAFO', 'אצטדיון בלומפילד', 'SPORT PALACES'];
   let x = 20;
   for (let i = 0; x < 2048; i++) {
     const wd = words[i % words.length];

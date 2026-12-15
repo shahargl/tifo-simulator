@@ -159,7 +159,7 @@ function paint(c: CanvasRenderingContext2D, m: ScreenMatch | null) {
   fit(c, 'BLOOMFIELD  ·  TEL AVIV–YAFO', 0.5 * W, 0.875 * H, 0.66 * W, 0.065 * H, `800 ${FONT}`);
 }
 
-export function createScoreboard() {
+export function createScoreboard(venue?:string) {
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
@@ -171,7 +171,12 @@ export function createScoreboard() {
     const k = `${m?.home ?? ''}|${m?.away ?? ''}`;
     if (k === key) return;
     key = k;
-    paint(c, m ?? null);
+    if(venue){
+      // Generic venue slate when no broadcast screen design or match clock was sourced.
+      c.fillStyle='#18202a';c.fillRect(0,0,W,H);c.fillStyle='#fff';
+      fit(c,venue.toUpperCase(),W*.5,H*(m?.away ? .32 : .5),W*.84,H*.15,`800 ${FONT}`);
+      if(m?.away)fit(c,`${m.home}  ·  ${m.away}`,W*.5,H*.65,W*.87,H*.09,`700 ${FONT}`);
+    }else paint(c, m ?? null);
     texture.needsUpdate = true;
   };
   show(null);
