@@ -1,8 +1,7 @@
 // BASE may also point to a local production preview. Optional argument saves the None view.
 import assert from 'node:assert/strict';
-import puppeteer from 'puppeteer-core';
-const browser=await puppeteer.launch({executablePath:process.env.CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=metal']});
+import {launchBrowser} from './browser.mjs';
+const browser=await launchBrowser();
 try{
   const page=await browser.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -26,7 +25,9 @@ try{
   assert(ordinary.none);assert.deepEqual(ordinary.flags,ordinary.expected);assert.equal(ordinary.plain,0);
   assert(ordinary.holders.length>0&&ordinary.banners.every(([,visible])=>visible));
   for(const [asset] of ordinary.flags){
-    await page.click(`[data-flag-asset="${asset}"]`);
+    await page.click('#open-assets');
+    await page.waitForSelector(`#asset-list button[data-asset="${asset}"]`);
+    await page.click(`#asset-list button[data-asset="${asset}"]`);
     await page.waitForSelector(`#asset-stage canvas[data-asset="${asset}"]`,{visible:true});
     assert.equal(new URL(page.url()).searchParams.get('asset'),asset);
     await page.keyboard.press('Escape');
@@ -47,15 +48,28 @@ try{
   if(process.env.POSE)view.searchParams.set('pose',process.env.POSE);
   await page.goto(view.href);await ready();
   assert.deepEqual((await state()).holders,ordinary.holders);
+  const historical=await browser.newPage();
+  try {
+    await historical.goto(`${base}/s/bloomfield/tifos/2026-27-gate5-acab-rebuild`);
+    await historical.waitForFunction(()=>window.__ready,{timeout:90000});
+    const loadedPrints=()=>historical.evaluate(()=>window.stadium.spec.matchdayFlags.designs.map(({asset})=>
+      performance.getEntriesByType('resource').some(r=>r.name.includes(`/asset-library/${asset}/`)&&!r.name.endsWith('mount.json'))));
+    assert((await loadedPrints()).every(v=>!v),'historical display downloaded ordinary flags');
+    await historical.evaluate(()=>window.stadium.applyTifo(''));
+    assert((await loadedPrints()).every(Boolean),'returning to None must load the deferred designs');
+    assert.deepEqual(await historical.evaluate(()=>window.stadium.crowd.fans().filter(f=>f.flagAsset).map(f=>[f.seat,f.flagAsset])),ordinary.holders);
+  } finally {await historical.close();}
   if(process.argv[2]){
     await page.waitForFunction(()=>Number(getComputedStyle(document.getElementById('loading')).opacity)===0);
     await page.screenshot({path:process.argv[2]});
   }
   await page.setViewport({width:850,height:390,isMobile:true,hasTouch:true});
   await page.goto(`${base}/s/bloomfield/views/gate45-base`);await ready();
-  await page.click('#dock button');
-  const openFlag=await page.waitForFunction(()=>[...document.querySelectorAll('#dock-sheet button')].find(b=>b.textContent.startsWith('Inspect:')));
+  await page.click('#dock button:nth-child(2)');
+  const openFlag=await page.waitForFunction(()=>[...document.querySelectorAll('#dock-sheet button')].find(b=>b.textContent.startsWith('Asset library')));
   await openFlag.asElement().click();
+  await page.waitForSelector(`#asset-list button[data-asset="${ordinary.flags[0][0]}"]`);
+  await page.$eval(`#asset-list button[data-asset="${ordinary.flags[0][0]}"]`,b=>b.click());
   await page.waitForSelector(`#asset-stage canvas[data-asset="${ordinary.flags[0][0]}"]`,{visible:true});
   assert.deepEqual(errors,[]);
   console.log(`Passed: ${ordinary.holders.length} occupied flag seats, ${ordinary.flags.length} real designs; None, both tifo types, empty crowd, asset links and reload.`);

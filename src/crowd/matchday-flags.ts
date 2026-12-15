@@ -1,5 +1,5 @@
 import type {Texture} from 'three';
-import {loadClothPrint} from '../asset-library/cloth-print';
+import {loadClothPrint,prepareClothPrint} from '../asset-library/cloth-print';
 import {seatId,type SeatStore} from '../geometry/seatplan';
 import type {MatchdayFlagSpec} from '../spec/types';
 import type {Fan} from './types';
@@ -28,15 +28,46 @@ export function flagHolders(specs:MatchdayFlagSpec[],store:SeatStore) {
   return holders;
 }
 
-export async function loadMatchdayFlags(specs:MatchdayFlagSpec[],store:SeatStore):Promise<MatchdayFlag[]> {
+type Print = Pick<MatchdayFlag, 'texture' | 'name' | 'hoist'>;
+
+export async function loadMatchdayFlags(specs:MatchdayFlagSpec[],store:SeatStore,
+  load:(asset:string)=>Promise<Print> = loadClothPrint):Promise<MatchdayFlag[]> {
   let holders:Set<number>[];
   try {holders=flagHolders(specs,store);}
   catch(e){console.warn('Invalid matchday flag assignments:',e);return [];}
   const flags=await Promise.all(specs.map(async(s,i)=>{
-    try {const {texture,name,hoist}=await loadClothPrint(s.asset);return {...s,name,hoist,holders:holders[i],texture};}
+    try {const {texture,name,hoist}=await load(s.asset);return {...s,name,hoist,holders:holders[i],texture};}
     catch(e){console.warn(`Matchday flag ${s.asset} omitted:`,e);return null;}
   }));
   return flags.filter(f=>f!==null);
+}
+
+// The crowd builds its geometry and AO batches once. It needs the hoist edge now,
+// but a historical display never uses the ordinary hand-flag artwork.
+export async function prepareMatchdayFlags(specs:MatchdayFlagSpec[],store:SeatStore,defer:boolean) {
+  const pending=new Map<string,()=>Promise<Print>>();
+  async function mountOnly(asset:string) {
+    const {print,hydrate}=await prepareClothPrint(asset);
+    pending.set(asset,hydrate);
+    return print;
+  }
+  const flags=await loadMatchdayFlags(specs,store,defer?mountOnly:loadClothPrint);
+  let loading:Promise<void>|undefined;
+  async function hydrate(flag:MatchdayFlag) {
+    try {
+      await pending.get(flag.asset)!();
+      pending.delete(flag.asset);
+    } catch(error) {
+      flag.holders.clear();
+      console.warn(`Matchday flag ${flag.asset} omitted:`,error);
+    }
+  }
+  return {
+    flags,
+    ensurePrints() {
+      if(defer) return loading??=Promise.all(flags.map(hydrate)).then(()=>{});
+    },
+  };
 }
 
 /** Leave the original cast untouched: historical displays must never inherit these props. */
