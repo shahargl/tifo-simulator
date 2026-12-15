@@ -11,16 +11,20 @@ function stadiumData(): Plugin {
   return {
     name: 'stadium-data',
     apply: 'build',
-    closeBundle() {
+    writeBundle({ dir }) {
+      if (!dir) throw new Error('Missing stadium output directory');
       const src = path.resolve(import.meta.dirname, 'stadiums');
-      const out = path.resolve(import.meta.dirname, 'dist/stadiums');
+      const out = path.join(dir, 'stadiums');
       for (const id of fs.readdirSync(src)) {
         const spec = path.join(src, id, 'stadium.json');
         if (!fs.existsSync(spec)) continue;
         fs.mkdirSync(path.join(out, id, 'derived'), { recursive: true });
         fs.copyFileSync(spec, path.join(out, id, 'stadium.json'));
         const derived = path.join(src, id, 'derived');
-        for (const f of fs.existsSync(derived) ? fs.readdirSync(derived) : []) fs.copyFileSync(path.join(derived, f), path.join(out, id, 'derived', f));
+        for (const f of fs.existsSync(derived) ? fs.readdirSync(derived) : []) {
+          if (f === 'seats3d.json') continue; // offline camera solving, not the runtime seat plan
+          fs.copyFileSync(path.join(derived, f), path.join(out, id, 'derived', f));
+        }
         const crowds = path.join(src, id, 'crowds');
         if (fs.existsSync(crowds)) fs.cpSync(crowds, path.join(out, id, 'crowds'), { recursive: true });
       }
@@ -59,8 +63,9 @@ function tifoData(): Plugin {
         res.end(JSON.stringify(tifoIndex(import.meta.dirname)));
       });
     },
-    closeBundle() {
-      const out = path.resolve(import.meta.dirname, 'dist/tifos');
+    writeBundle({ dir }) {
+      if (!dir) throw new Error('Missing tifo output directory');
+      const out = path.join(dir, 'tifos');
       const list = tifoIndex(import.meta.dirname);
       fs.mkdirSync(out, { recursive: true });
       fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(list));
@@ -85,9 +90,9 @@ function spaFallback(): Plugin {
   return {
     name: 'spa-fallback',
     apply: 'build',
-    closeBundle() {
-      const out = path.resolve(import.meta.dirname, 'dist');
-      if (fs.existsSync(path.join(out, 'index.html'))) fs.copyFileSync(path.join(out, 'index.html'), path.join(out, '404.html'));
+    writeBundle({ dir }) {
+      if (!dir) throw new Error('Missing Pages output directory');
+      fs.copyFileSync(path.join(dir, 'index.html'), path.join(dir, '404.html'));
     },
   };
 }

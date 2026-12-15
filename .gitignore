@@ -16,7 +16,9 @@ tifos/*/analysis/*/sheets/
 tifos/*/analysis/*/seatcolors/*-samples.npz
 asset-sources/.lock
 asset-sources/.import-*/
-tools/asset-library/__pycache__/
+__pycache__/
+*.py[cod]
+.engine-check/
 # Not published: third-party research images ("research originals, not cleared textures";
 # asset-sources/web/README.md) and the raw ticketing-site capture. The app needs neither at
 # runtime; index.json keeps every source URL and credit, so they can be re-fetched.

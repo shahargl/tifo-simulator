@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './browser.mjs';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
 const dir=process.argv[2]??'/tmp/gate5-smoke';
 const base=process.env.BASE??'http://127.0.0.1:4173', id='2026-27-gate5-acab-rebuild';
@@ -10,8 +10,7 @@ const times=[5,12,17.9,18.1,24,36,65,86];
 const doc=await(await fetch(`${base}/tifos/${id}/tifo.json`)).json();
 const flags=doc.elements.find(e=>e.kind==='handFlags');
 const map=await(await fetch(`${base}/tifos/${id}/${flags.seatMap}`)).json();
-const browser=await puppeteer.launch({executablePath:process.env.CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args:['--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='darwin'?['--use-angle=metal']:[])]});
+const browser=await launchBrowser();
 await mkdir(dir,{recursive:true});
 try {
   const W=1024,H=576,c=createCanvas(W,H),ctx=c.getContext('2d'),samples=new Map();

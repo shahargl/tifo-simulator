@@ -1,16 +1,13 @@
 // Start Vite first. BASE, CHROME and OUT (optional screenshot directory) are configurable.
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from '../../../scripts/browser.mjs';
 import {tsImport} from 'tsx/esm/api';
 const {corner,nose,stairs,tunnel}=await tsImport('../../../src/geometry/teddy-corner.ts',import.meta.url);
 const landmarks=[corner(nose(8),(tunnel[0]+tunnel[1])/2,4.8),corner(nose(20),stairs[1],11),
   [-84.16,16.77,-25.14],corner(nose(43)+.8,.36,20.88)];
 const id='2026-27-teddy-hapoel-away';
-const browser=await puppeteer.launch({
-  executablePath:process.env.CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=metal']
-});
+const browser=await launchBrowser();
 try {
   const page=await browser.newPage(),errors=[];
   await page.setViewport({width:1152,height:648});

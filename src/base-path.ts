@@ -6,7 +6,7 @@
  * in the page. withBase()/withoutBase() are for routing (view-link.ts). With base '/' (dev, a root
  * deploy) it does nothing.
  */
-export const BASE = import.meta.env.BASE_URL;
+export const BASE = import.meta.env?.BASE_URL ?? '/';
 
 /** Same-origin URL whose path isn't under the base yet → under it. Anything else unchanged. */
 function rebase(u: string): string {

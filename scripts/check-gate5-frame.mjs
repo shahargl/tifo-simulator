@@ -7,7 +7,7 @@ import {resolve,join} from 'node:path';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
-import puppeteer from 'puppeteer-core';
+import {launchBrowser} from './browser.mjs';
 import {frameReadability} from './gate5-readability.mjs';
 
 const dir=resolve(process.argv[2]||'/tmp/gate5-review'), id='2026-27-gate5-acab-rebuild';
@@ -15,8 +15,7 @@ const W=Number(process.env.W||1280),H=Number(process.env.H||720),fps=30,start=Nu
 const src=new URL(`/s/bloomfield/tifos/${id}`,process.env.BASE||'http://127.0.0.1:5173');
 src.search=new URLSearchParams({cam:'video',light:'night',ui:'0',t:String(start),...(process.env.POSE?{pose:process.env.POSE}:{})});
 const edges=['flares-top','flares-left','flares-right'];
-const browser=await puppeteer.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args:['--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='darwin'?['--use-angle=metal']:[])]});
+const browser=await launchBrowser();
 const errors=[];
 const frames=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
 function ffmpeg(args) {
