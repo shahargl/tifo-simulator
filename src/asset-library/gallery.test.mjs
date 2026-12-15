@@ -18,7 +18,8 @@ test('native gallery over a nested view', {skip: !existsSync(chrome)}, async () 
   const html = (await readFile('index.html', 'utf8'))
     .replace('<script type="module" src="/src/main.ts"></script>', '<script src="/test.js"></script>')
     .replace('<aside id="panel" hidden>', '<aside id="panel">')
-    .replace('<div id="loading">', '<div id="loading" class="done">');
+    // The fixture replaces main.ts, so the real loading controller never runs.
+    .replace('id="loading"', 'id="loading" class="done"');
   const styles = await readFile('src/style.css', 'utf8');
   const id = 'uh-against-the-scum-red';
   const shirt = {id, name: 'Archive shirt', kind: 'shirt', side: 'home', baseColor: '#aa0000',
