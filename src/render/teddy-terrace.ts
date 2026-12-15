@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SeatStore } from '../geometry/seatplan';
 import { buildTerraces, type TerraceOptions } from './stands';
+import { TubeRun } from './tube-run';
 import type { StairMark } from '../geometry/stair-marks';
 import {corner as pt, course, facing, height, nose, radius, southEdge, southSeats, stairs, tunnel, turn} from '../geometry/teddy-corner';
 
@@ -34,7 +34,7 @@ export function buildTeddyTerrace(store: SeatStore, options: TerraceOptions = {}
 function visitingDeck(store:SeatStore, rows:Map<number,number[]>, marks?:StairMark[]) {
   const group=new T.Group();
   group.name='teddy-visiting-deck';
-  const pos:number[]=[], rgb:number[]=[], tubes:T.BufferGeometry[]=[];
+  const pos:number[]=[], rgb:number[]=[], tubes=new TubeRun(7);
   const slab=0xafa99d, wall=0xb7b09f, cap=0x97968c, inside=0x605e57;
   const color=new T.Color();
   function quad(a:Point,b:Point,c:Point,d:Point,tint:number) {
@@ -43,10 +43,7 @@ function visitingDeck(store:SeatStore, rows:Map<number,number[]>, marks?:StairMa
     for(let i=0;i<6;i++)rgb.push(color.r,color.g,color.b);
   }
   function tube(a:Point,b:Point,r=.027) {
-    const start=new T.Vector3(...a),end=new T.Vector3(...b),dir=end.clone().sub(start);
-    const g=new T.CylinderGeometry(r,r,dir.length(),7);
-    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()));
-    tubes.push(g.translate(...start.lerp(end,.5).toArray()));
+    tubes.add(new T.Vector3(...a),new T.Vector3(...b),r);
   }
   // Shared angular knots keep adjacent courses together at the turns.
   function sweep(l:number,r:number,draw:(a:number,b:number)=>void) {
@@ -241,7 +238,7 @@ function visitingDeck(store:SeatStore, rows:Map<number,number[]>, marks?:StairMa
   geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   geometry.computeVertexNormals();
   const concrete=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));
-  const steel=new T.Mesh(mergeGeometries(tubes)!,new T.MeshStandardMaterial({color:0x9fa5a3,metalness:.48,roughness:.52}));
+  const steel=new T.Mesh(tubes.merged(),new T.MeshStandardMaterial({color:0x9fa5a3,metalness:.48,roughness:.52}));
   steel.userData.cameraSolid=false;
   steel.castShadow=concrete.castShadow=concrete.receiveShadow=true;
   group.add(concrete,steel,grid);

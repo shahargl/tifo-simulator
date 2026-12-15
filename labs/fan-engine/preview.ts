@@ -92,7 +92,7 @@ async function main() {
     const shell=buildShell(spec,s);
     group.add(seats.mesh,buildTerraces(s),s===photoStore?clearRearWalkway(shell):shell,
       buildPodiums(spec,detectVomitories(spec,s),undefined,shell.crown).group);
-    if (s===photoStore) group.add(mouldedSeats(seats.mesh,s));
+    if (s===photoStore) group.add(mouldedSeats(seats,s));
     group.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false;});
     return group;
   }

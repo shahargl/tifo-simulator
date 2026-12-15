@@ -3,6 +3,7 @@ import {loadClothPrint} from '../asset-library/cloth-print';
 import type { StandBannerSpec, StructuresSpec } from '../spec/types';
 import { fenceRun, type FenceRun } from '../geometry/supporter-fence';
 import {wallTies} from '../geometry/wall-ties';
+import { TubeRun } from './tube-run';
 
 type Ends = [T.Vector3, T.Vector3];
 export interface StageRail { center: T.Vector3; right: T.Vector3; width: number }
@@ -53,26 +54,19 @@ export function printedCloth(geometry:T.BufferGeometry, texture:T.Texture) {
 /** Steel continues through the gap between the red and black panels. One draw
  * for the whole run, not a row of freestanding billboard frames per texture. */
 function fenceMesh(run:FenceRun) {
-  const matrices:T.Matrix4[]=[], up=new T.Vector3(0,1,0);
-  const tube=(a:T.Vector3,b:T.Vector3,r:number)=>{
-    const dir=b.clone().sub(a), h=dir.length();
-    matrices.push(new T.Matrix4().compose(a.clone().lerp(b,.5),
-      new T.Quaternion().setFromUnitVectors(up,dir.normalize()),new T.Vector3(r,h,r)));
-  };
+  const tubes=new TubeRun(6);
   const low=(p:T.Vector3,y:number)=>new T.Vector3(p.x,y,p.z);
   for(let i=1;i<run.pts.length;i++){
     const a=run.pts[i-1], b=run.pts[i], bays=Math.max(1,Math.round(a.distanceTo(b)/1.6));
-    tube(a,b,.031);
-    tube(low(a,.28),low(b,.28),.018);
+    tubes.add(a,b,.031);
+    tubes.add(low(a,.28),low(b,.28),.018);
     for(let k=0;k<bays*8;k++){
       const p=a.clone().lerp(b,k/(bays*8)), post=k%8===0;
-      tube(low(p,post ? 0 : .28),p,post ? .024 : .012);
+      tubes.add(low(p,post ? 0 : .28),p,post ? .024 : .012);
     }
   }
-  const end=run.pts[run.pts.length-1];tube(low(end,0),end,.024);
-  const mesh=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,6),
-    new T.MeshStandardMaterial({color:'#919996',roughness:.72,metalness:.4}),matrices.length);
-  matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
+  const end=run.pts[run.pts.length-1];tubes.add(low(end,0),end,.024);
+  const mesh=tubes.instanced(new T.MeshStandardMaterial({color:'#919996',roughness:.72,metalness:.4}));
   mesh.userData.cameraSolid=false;
   return mesh;
 }
@@ -111,19 +105,17 @@ export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<strin
         // A pitch-side segment with a top tube and uprights behind the ties.
         const [l,r]=ties, along=r.clone().sub(l), n=new T.Vector3(-along.z,0,along.x).normalize();
         const steel=new T.MeshStandardMaterial({color:'#adb3b5',roughness:.65,metalness:.45});
-        function tube(a:T.Vector3,b:T.Vector3) {
-          const dir=b.clone().sub(a);
-          const tube=new T.Mesh(new T.CylinderGeometry(.025,.025,dir.length(),8),steel);
-          tube.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
-          tube.position.copy(a).lerp(b,.5).addScaledVector(n,-.045);
-          tube.userData.cameraSolid=false;face.add(tube);
-        }
-        tube(l,r);
+        const tubes=new TubeRun(8);
+        tubes.add(l,r,.025);
         const count=Math.ceil(along.length()/1.6);
         for(let i=0;i<=count;i++) {
           const at=l.clone().lerp(r,i/count);
-          tube(at,new T.Vector3(at.x,0,at.z));
+          tubes.add(at,new T.Vector3(at.x,0,at.z),.025);
         }
+        const rail=tubes.instanced(steel);
+        rail.position.addScaledVector(n,-.045);
+        rail.userData.cameraSolid=false;
+        face.add(rail);
       }
       (f.placement==='estimated'?study:group).add(face);
       faces.set(f.id,face);

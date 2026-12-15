@@ -1,10 +1,11 @@
 import * as T from 'three';
 import type {SeatStore} from '../../src/geometry/seatplan';
+import type {SeatLayer} from '../../src/render/seat-batches';
 import {referenceCamera} from './reference-camera';
 
 /** Reuse the host's seat identity/transform but give the first few rows a
  * dished, rounded, tip-up seat. The distant seats retain the cheap box mesh. */
-export function mouldedSeats(base:T.InstancedMesh,store:SeatStore) {
+export function mouldedSeats(base:SeatLayer,store:SeatStore) {
   const [ex,,ez]=referenceCamera.position,ids:number[]=[];
   for(let i=0;i<store.count;i++)
     if(Math.hypot(store.position[3*i]-ex,store.position[3*i+2]-ez)<12) ids.push(i);
@@ -32,13 +33,13 @@ export function mouldedSeats(base:T.InstancedMesh,store:SeatStore) {
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   geo.computeVertexNormals();
   const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.80,side:T.DoubleSide,vertexColors:true}),ids.length);
-  const transform=new T.Matrix4(),hidden=new T.Matrix4().makeScale(0,0,0),color=new T.Color(),stone=new T.Color('#93877e');
+  const transform=new T.Matrix4(),color=new T.Color(),stone=new T.Color('#93877e');
   ids.forEach((seat,j)=>{
-    base.getMatrixAt(seat,transform);base.getColorAt(seat,color);
+    base.pick.getMatrixAt(seat,transform);base.pick.getColorAt(seat,color);
     mesh.setMatrixAt(j,transform);mesh.setColorAt(j,color.lerp(stone,.37));
-    base.setMatrixAt(seat,hidden);
   });
-  base.instanceMatrix.needsUpdate=true;
+  const hidden=new Set(ids);
+  base.setHidden(i=>hidden.has(i));
   mesh.name='Photo estimate: curved folding seats';mesh.receiveShadow=true;mesh.userData.seatIds=ids;
   return mesh;
 }

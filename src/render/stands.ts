@@ -5,6 +5,10 @@ import type { SeatStore } from '../geometry/seatplan';
 import { surveyedRake, surveyedTreads } from '../geometry/terrace-survey';
 import { stairMarkCollector, type StairMark } from '../geometry/stair-marks';
 import type { Vomitory } from '../geometry/vomitories';
+import { buildSeatBatches, type SeatLayer } from './seat-batches';
+import { TubeRun } from './tube-run';
+
+export type { SeatLayer } from './seat-batches';
 
 type V2 = [number, number];
 
@@ -214,7 +218,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
   const treads = new GeoBuilder();
   const walls = new GeoBuilder();
   const glass = new GeoBuilder();
-  const rails: THREE.BufferGeometry[] = [];
+  const rails = new TubeRun(6, true);
   const fences = (opts.fences ?? []).map((f) => fenceLine(f.top));
   const grid = seatGrid(store);
   const marks = opts.stairMarks && stairMarkCollector(store, opts.vomitories ?? [], grid.near);
@@ -398,10 +402,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
   const mids = [...aisleMids.values()].sort((p, q) => p.y - q.y);
   const tube = (a: THREE.Vector3, b: THREE.Vector3, r: number) => {
     marks?.rail([a.x,a.y,a.z], [b.x,b.y,b.z]);
-    const d = b.clone().sub(a);
-    const g = new THREE.CylinderGeometry(r, r, d.length(), 6, 1, true);
-    g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)));
-    rails.push(g);
+    rails.add(a, b, r);
   };
   const H = 0.95;
   for (const p of mids) {
@@ -443,7 +444,7 @@ export function buildTerraces(store: SeatStore, opts: TerraceOptions = {}): THRE
   );
   group.add(slabMesh, treadMesh, wallMesh, glassMesh);
   if (rails.length) {
-    const railMesh = new THREE.Mesh(mergeGeometries(rails)!, new THREE.MeshStandardMaterial({ color: '#a7acaf', roughness: 0.4, metalness: 0.65 }));
+    const railMesh = new THREE.Mesh(rails.merged(), new THREE.MeshStandardMaterial({ color: '#a7acaf', roughness: 0.4, metalness: 0.65 }));
     railMesh.castShadow = true;
     railMesh.userData.cameraSolid = false;
     group.add(railMesh);
@@ -487,67 +488,8 @@ function seatGeometry(spec: StadiumSpec): THREE.BufferGeometry {
   return g;
 }
 
-export interface SeatLayer {
-  mesh: THREE.InstancedMesh;
-  /** Undrawn copy with every seat in place, for picking a seat or the fan on it. */
-  pick: THREE.InstancedMesh;
-  setColor(i: number, c: THREE.Color): void;
-  commit(): void;
-  /** Leave seats out of the picture: a folded seat behind a standing fan reads as clutter. */
-  setHidden(hide: (i: number) => boolean): void;
-}
-
 export function buildSeats(spec: StadiumSpec, store: SeatStore): SeatLayer {
   const geo = seatGeometry(spec);
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0 });
-  const mesh = new THREE.InstancedMesh(geo, mat, store.count);
-  mesh.name = 'seats';
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const up = new THREE.Vector3(0, 1, 0);
-  const s = new THREE.Vector3(1, 1, 1);
-  const p = new THREE.Vector3();
-  for (let i = 0; i < store.count; i++) {
-    const fx = store.facing[i * 2];
-    const fz = store.facing[i * 2 + 1];
-    q.setFromAxisAngle(up, Math.atan2(fx, fz));
-    p.set(store.position[i * 3], store.position[i * 3 + 1], store.position[i * 3 + 2]);
-    m.compose(p, q, s);
-    mesh.setMatrixAt(i, m);
-  }
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.setColorAt(0, new THREE.Color(1, 1, 1));
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  mesh.computeBoundingSphere();
-  // Every seat, always, for clicking: a hidden seat (behind a standing fan) still picks its fan.
-  // Never drawn; raycasting doesn't look at `visible`.
-  const pick = new THREE.InstancedMesh(geo, mat, store.count);
-  pick.name = 'seat-picking';
-  pick.visible = false;
-  pick.instanceMatrix.array.set(mesh.instanceMatrix.array);
-  pick.computeBoundingSphere();
-  const full = Float32Array.from(mesh.instanceMatrix.array);
-  const hidden = new Uint8Array(store.count);
-  return {
-    mesh,
-    pick,
-    setColor: (i, c) => mesh.setColorAt(i, c),
-    commit: () => {
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    },
-    setHidden(hide) {
-      const a = mesh.instanceMatrix.array as Float32Array;
-      let changed = false;
-      for (let i = 0; i < store.count; i++) {
-        const h = hide(i) ? 1 : 0;
-        if (h === hidden[i]) continue;
-        hidden[i] = h;
-        changed = true;
-        if (h) a.fill(0, i * 16, i * 16 + 16);
-        else a.set(full.subarray(i * 16, i * 16 + 16), i * 16);
-      }
-      if (changed) mesh.instanceMatrix.needsUpdate = true;
-    },
-  };
+  return buildSeatBatches(store, geo, mat);
 }
