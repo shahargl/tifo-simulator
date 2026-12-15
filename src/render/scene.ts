@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createNavigation } from './navigation';
 export type { NavMode } from './navigation';
 import { Sky } from 'three/addons/objects/Sky.js';
@@ -406,11 +407,15 @@ export function buildSurroundings(spec: StadiumSpec, context: { footprint: [numb
     geo.rotateX(-Math.PI / 2);
     geos.push(geo);
   }
-  for (const geo of geos) {
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    g.add(mesh);
+  if (geos.length) {
+    const merged = mergeGeometries(geos, false);
+    for (const geo of geos) geo.dispose();
+    if (merged) {
+      const mesh = new THREE.Mesh(merged, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      g.add(mesh);
+    }
   }
   return g;
 }
