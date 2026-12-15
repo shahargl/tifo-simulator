@@ -6,6 +6,7 @@ const checks = {
   links:['scripts/check-view-links.mjs'],
   flags:['scripts/check-matchday-flags.mjs'],
   teddy:['tifos/2026-27-teddy-hapoel-away/analysis/check-browser.mjs'],
+  quality:['scripts/check-quality.mjs'],
   frame:['scripts/check-gate5-frame.mjs','.engine-check/frame'],
   smoke:['scripts/check-gate5-smoke.mjs','.engine-check/smoke'],
 };

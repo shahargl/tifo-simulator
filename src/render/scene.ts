@@ -7,7 +7,11 @@ export type NavMode = 'interior' | 'free';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { StageAO } from './quality-ao';
+import { pitchLights } from './quality-lights';
+import { stageShadowUpdates } from './quality-shadows';
+import { qualitySettings, readQuality } from './quality';
+export type { Quality } from './quality';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { StadiumSpec } from '../spec/types';
@@ -32,9 +36,10 @@ export function sunVector(spec: StadiumSpec, azimuthDeg: number, elevationDeg: n
 }
 
 export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
+  const quality = readQuality();
+  const settings = qualitySettings(quality, window.devicePixelRatio, matchMedia('(pointer: coarse)').matches);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-  // phones: GTAO + bloom at 3x DPR would cook the GPU; 1.5x still reads sharp on a small screen
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
+  renderer.setPixelRatio(settings.pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
@@ -78,7 +83,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff4e2', 3.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.mapSize.set(settings.sunSize, settings.sunSize);
   const sc = sun.shadow.camera as THREE.OrthographicCamera;
   sc.left = -140;
   sc.right = 140;
@@ -140,6 +145,17 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
 
   // floodlight rigs (created on demand for night)
   const spots: THREE.SpotLight[] = [];
+  if (quality !== 'ultra') {
+    const updates = stageShadowUpdates(scene);
+    canvas.addEventListener('webglcontextrestored', updates.invalidate);
+    scene.onBeforeRender = (r, _scene, view) => {
+      // Camera-bounds surveys, secondary panorama tiles, AO and FX opt out.
+      if (!r.shadowMap.autoUpdate || scene.overrideMaterial) return;
+      const refresh = updates.needed(view);
+      sun.shadow.autoUpdate = refresh;
+      for (const spot of spots) spot.shadow.autoUpdate = refresh;
+    };
+  }
   // Stand wash: floodlight spill and roof-edge lights that light the tiers at night. Each stand gets
   // a broad, shadowless spot from high over the opposite half of the pitch.
   const wash: THREE.SpotLight[] = [];
@@ -165,17 +181,21 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   }
 
   // post-processing
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: settings.msaa });
   const composer = new EffectComposer(renderer, rt);
+  // RenderPass draws into readBuffer. GTAO and OutputPass each swap once,
+  // so writeBuffer only ever sees the resolved colour, FX and bloom.
+  if (quality !== 'ultra') composer.writeBuffer.samples = 0;
   composer.addPass(new RenderPass(scene, camera));
   // Ambient occlusion: gives the rakes, seat rows and soffits their contact shadows.
-  const gtao = new GTAOPass(scene, camera, 1, 1);
-  gtao.output = GTAOPass.OUTPUT.Default;
+  const gtao = new StageAO(scene, camera, 1, 1);
+  gtao.scale = settings.aoScale;
+  gtao.output = StageAO.OUTPUT.Default;
   // Many surfaces here are DoubleSide; the depth/normal pre-pass must not cull them or AO "sees through" walls.
   gtao.normalMaterial.side = THREE.DoubleSide;
   gtao.blendIntensity = 0.85;
-  gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 2.0, scale: 1.0, samples: 16 });
-  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 2.0, scale: 1.0, samples: settings.aoSamples });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6 * settings.aoScale, rings: 2, samples: settings.denoiseSamples });
   composer.addPass(gtao);
   // Smoke and flares, after the AO (see fx-layer.ts) and before bloom (the flares should bloom).
   class AfterAOPass extends Pass {
@@ -185,9 +205,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     }
     render(r: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) {
       if (!fxLayer.users) return;
-      const gb = (gtao as unknown as { normalRenderTarget?: THREE.WebGLRenderTarget }).normalRenderTarget;
-      if (!gb?.depthTexture) return;
-      fxUniforms.uSceneDepth.value = gb.depthTexture;
+      fxUniforms.uSceneDepth.value = gtao.depthTexture;
       fxUniforms.uTargetSize.value.set(read.width, read.height);
       fxUniforms.uCamNear.value = camera.near;
       fxUniforms.uCamFar.value = camera.far;
@@ -315,26 +333,8 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
 
   function attachFloodlights(f: Floodlights) {
     floodlights = f;
-    // A handful of real lights stand in for ~140 floodlight heads: neighbouring rigs are merged in
-    // pairs (same total light, from their average place and aim). Every forward-shaded pixel loops
-    // over every light, and at night the crowd covers much of the screen: 18 lights ran at half the
-    // frame rate of 11, with no visible difference from these wide, soft spots.
-    const PER = 2;
-    for (let i = 0; i < f.rigs.length; i += PER) {
-      const group = f.rigs.slice(i, i + PER);
-      // Wide, fully soft cones: a real rig aims ~140 heads across the whole pitch, which lights it
-      // evenly. Narrow cones left a bright pool in the middle with the halfway line glaring in it.
-      const s = new THREE.SpotLight('#fffaf3', 4200 * group.length, 320, Math.PI / 3.4, 1, 2);
-      group.forEach((r) => {
-        s.position.addScaledVector(r.pos, 1 / group.length);
-        s.target.position.addScaledVector(r.target, 1 / group.length);
-      });
+    for (const s of pitchLights(f.rigs, quality, settings.spotSize)) {
       s.visible = false;
-      s.castShadow = (i / PER) % 3 === 0;
-      if (s.castShadow) {
-        s.shadow.mapSize.set(2048, 2048);
-        s.shadow.bias = -0.0003;
-      }
       scene.add(s, s.target);
       spots.push(s);
     }
@@ -633,13 +633,21 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   const gtaoAny = gtao as unknown as { _renderOverride: (...a: unknown[]) => void };
   const renderOverride = gtaoAny._renderOverride.bind(gtao);
   gtaoAny._renderOverride = (...a: unknown[]) => {
+    const r = a[0] as THREE.WebGLRenderer;
+    const shadows = r.shadowMap.autoUpdate;
     const hidden = [...noAO, ...aoStandIns.keys()];
     const was = hidden.map((o) => o.visible);
     hidden.forEach((o) => (o.visible = false));
-    renderOverride(...a);
-    hidden.forEach((o, i) => (o.visible = was[i]));
+    // The beauty pass already drew shadows. Rebuilding them with the AO
+    // exclusions would also remove the animated casters from a reused map.
+    if (quality !== 'ultra') r.shadowMap.autoUpdate = false;
+    try {
+      renderOverride(...a);
+    } finally {
+      r.shadowMap.autoUpdate = shadows;
+      hidden.forEach((o, i) => (o.visible = was[i]));
+    }
     if (a[1] !== gtao.normalMaterial || !aoStandIns.size) return;
-    const r = a[0] as THREE.WebGLRenderer;
     r.setRenderTarget(a[2] as THREE.WebGLRenderTarget);
     const autoClear = r.autoClear;
     r.autoClear = false;
@@ -702,7 +710,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     },
   };
 
-  return { renderer, scene, camera, controls, composer, setLight, setExposureScale, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds, dial };
+  return { quality, renderer, scene, camera, controls, composer, setLight, setExposureScale, attachFloodlights, registerEmissive, clampView, resetNav, setNavMode, nav, look, keyNav, excludeFromAO, setAOStandIn, setCameraBounds, dial };
 }
 
 /** Plaza, bowl floor and the surrounding city blocks from OSM footprints. */

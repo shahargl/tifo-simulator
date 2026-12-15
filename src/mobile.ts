@@ -45,7 +45,10 @@ const groups: Group[] = [
         ...$$('#stadiums button:not(.on)').map(el=>({el,label:`Switch to ${el.textContent}`,on:false}))];
     },
   },
-  { id: 'light', label: 'Light', empty: '', picks: () => $$('#light button').map(plain) },
+  { id: 'light', label: 'Display', empty: '', picks: () => [
+    ...$$('#light button').map(plain),
+    ...$$('#quality button').map(el => ({...plain(el), sub: 'Graphics · reloads'})),
+  ] },
 ];
 
 const dock = document.createElement('nav');

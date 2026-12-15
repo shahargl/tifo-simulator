@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { StadiumSpec } from './spec/types';
 import { buildSeatStore, seatId, seatPaletteId, type SeatPlanFile, type SeatStore } from './geometry/seatplan';
 import { buildPitch } from './render/pitch';
+import { QUALITIES, QUALITY_KEY } from './render/quality';
+import { framePolicy } from './render/frame-policy';
 import { buildSeats, buildTerraces } from './render/stands';
 import { venueCameras, venueFor, type CameraPreset } from './venues';
 import { createMatch } from './simulator/match';
@@ -177,13 +179,38 @@ async function main() {
     const custom = !presetOrbit || p.some((n, i) => Math.abs(n-presetOrbit![i]) > .00005);
     const player = match.tifoView?.player;
     const show = player && replayLink(player);
-    return viewURL(location.origin, {
+    const url = viewURL(location.origin, {
       stadium: STADIUM, tenant: isDefaultTenant ? undefined : tenant!.id, cam: activeCam, tifo: match.currentTifo,
       light: lightMode, mode: seatMode, crowd: match.crowdId,
       pose: custom ? p : undefined,
       time: photo?.active ? photo.time : show ? show.time : snapshot ? lastShowTime : undefined,
       playing: !!photo?.playing || !!show?.playing, clean, railStudy:railStudy.checked,
     });
+    if (initialQualityOverride) url.searchParams.set('quality', stage.quality);
+    return url;
+  }
+  const initialQualityOverride = new URLSearchParams(location.search).has('quality');
+  for (const quality of QUALITIES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.quality = quality;
+    button.textContent = quality[0].toUpperCase() + quality.slice(1);
+    button.classList.toggle('on', quality === stage.quality);
+    button.setAttribute('aria-pressed', String(quality === stage.quality));
+    button.onclick = () => {
+      if (quality === stage.quality) return;
+      const url = sharedURL(cleanView, true);
+      // Unlike sharing a replay, a quality change should resume at the current cut.
+      const player = match.tifoView?.player;
+      if (player && !photo?.active) {
+        url.searchParams.set('t', String(player.time()));
+        if (!player.playing()) url.searchParams.delete('play');
+      }
+      try { localStorage.setItem(QUALITY_KEY, quality); } catch { /* URL still works */ }
+      url.searchParams.set('quality', quality);
+      location.assign(url);
+    };
+    document.getElementById('quality')!.append(button);
   }
   function replaceAddress(url: URL) {
     if (location.href !== url.href) history.replaceState(history.state, '', url.href);
@@ -282,7 +309,7 @@ async function main() {
     loadProfile: file => load<CrowdProfile>(`${base}/${file}`),
     showScore: m => scoreboard.show(m ?? (isDefaultTenant ? undefined : { home: tenant!.club })),
     setAbsent: podiums.banners.setAbsent,
-    onCrowd: id => setOn('crowds', 'crowd', id),
+    onCrowd(id) { sceneRevision++; setOn('crowds', 'crowd', id); },
     onTifo(id) {
       sceneRevision++;
       if (activeCam === 'video') {
@@ -477,14 +504,21 @@ async function main() {
     camera.up.set(0, 1, 0);
   }
   const timer = new THREE.Timer();
+  timer.connect(document);
+  const drawFrame = framePolicy(camera, stage.quality === 'performance');
+  const invalidate = () => { sceneRevision++; };
+  window.addEventListener('resize', invalidate);
+  document.addEventListener('visibilitychange', invalidate);
+  canvas.addEventListener('webglcontextrestored', invalidate);
+  THREE.DefaultLoadingManager.onProgress = invalidate;
   const timeOffset = initial.cam === 'photo' ? 0 : initial.time ?? 0;
   const assetDialog=document.querySelector<HTMLDialogElement>('#asset-library')!;
   let frames = 0;
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((now) => {
     timer.update();
     // Keep the last stadium frame underneath the modal without drawing two
     // WebGL scenes continuously. A cold asset deep link still completes boot.
-    if(frames>=3 && assetDialog.open)return;
+    if(frames>=3 && (assetDialog.open || document.hidden))return;
     const dt = timer.getDelta();
     if (fly) {
       fly.t = Math.min(1, fly.t + dt / 1.6);
@@ -507,6 +541,9 @@ async function main() {
       camera.near = near;
       camera.updateProjectionMatrix();
     }
+    const active = frames < 3 || !!fly || !!photo?.active || !!match.tifoView?.player?.playing();
+    const animated = match.crowdId !== 'none' || !!match.currentTifo;
+    if (!drawFrame(now, sceneRevision + match.revision, animated, active)) return;
     lastShowTime=photo?.active ? photo.tick(dt) : timeOffset+timer.getElapsed();
     match.update(lastShowTime, !!photo?.active, canvas);
     if(photo?.active)photo.draw(sceneRevision + match.revision);
