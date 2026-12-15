@@ -36,7 +36,9 @@ try{
   for(const id of ['2025-26-r01-baim-litrof','gate-4-5-streamers']){
     await page.evaluate(id=>window.stadium.applyTifo(id),id);
     const show=await state();assert(show.flags.every(([,n])=>n===0));assert.equal(show.holders.length,0);
-    assert.deepEqual(show.banners,ordinary.banners);
+    const covered=id==='2025-26-r01-baim-litrof' ? ['north-100-anti','north-ussishkin'] : [];
+    const ids=await page.evaluate(()=>window.stadium.spec.structures.standBanners.map(f=>f.id));
+    assert.deepEqual(show.banners,ordinary.banners.map(([uuid],i)=>[uuid,!covered.includes(ids[i])]));
     await page.click('[data-tifo=""]');const restored=await state();assert.deepEqual(restored,ordinary);
   }
   await page.evaluate(()=>window.stadium.applyTifo('missing-home-display'));

@@ -83,8 +83,18 @@ try {
     const url=new URL(`/tifos/${id}/`,src);
     const spec=await (await fetch(new URL('tifo.json',url))).json();
     const {solution}=await (await fetch(new URL(spec.analysis.poses[0],url))).json();
-    for(const [values,expected] of [[on.scene.eye,solution.position],[on.scene.forward,solution.forward],[[on.scene.fov],[solution.vfovDeg]]])
-      assert.ok(values.every((v,i)=>Math.abs(v-expected[i])<1e-4),'The app did not open its marked camera');
+    // The live bounds lift the pivot and eye together to clear the stands (including
+    // on the pre-cleanup build). Reconstruct the unbounded pivot on the marked ray.
+    const bounded=await on.p.evaluate(({position,forward})=>{
+      const {stage,cameraBounds}=window.stadium;
+      const eye=stage.camera.position.clone().fromArray(position);
+      const distance=stage.controls.target.distanceTo(stage.camera.position);
+      const pivot=eye.clone().addScaledVector(eye.clone().fromArray(forward).normalize(),distance);
+      cameraBounds.constrain(eye,pivot);
+      return eye.toArray();
+    },solution);
+    for(const [values,expected] of [[on.scene.eye,bounded],[on.scene.forward,solution.forward],[[on.scene.fov],[solution.vfovDeg]]])
+      assert.ok(values.every((v,i)=>Math.abs(v-expected[i])<1e-4),`Camera: got ${values}, expected ${expected}`);
   }
   const c=createCanvas(W,H),ctx=c.getContext('2d');
   const pixels=async b=>{ctx.drawImage(await loadImage(b),0,0);return ctx.getImageData(0,0,W,H).data};

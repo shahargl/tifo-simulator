@@ -53,10 +53,13 @@ try {
   assert.equal(await page.evaluate(()=>window.stadium.crowd.fans().length),0);
 
   await page.click('[data-cam="north"]');
-  await page.waitForFunction(()=>!location.search.includes('pose=')&&location.search.includes('cam=north'));
+  // Camera bounds can add a pose to the preset. It must survive a clean-link round trip.
+  await page.waitForFunction(()=>new URL(location.href).searchParams.get('cam')==='north');
   await page.$eval('#share-clean',el=>{el.checked=true;});
   const clean=await copy();assert.equal(clean.searchParams.get('ui'),'0');
+  const north=await eye();
   await open(clean.href);assert.equal(await page.$('#panel'),null);
+  assert.ok((await eye()).every((n,i)=>Math.abs(n-north[i])<.015),'clean link restored a different camera');
   await page.keyboard.press('Escape');
   await select('tifo',tifo);await select('cam','north');await select('light','night');
   assert.ok(!new URL(page.url()).searchParams.has('ui'),'restoring the panel should make the URL editable again');
