@@ -52,7 +52,10 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   const fanData = createFanData(capacity, atlas);
   const { data, tex } = fanData;
   const { uniforms, materials, terraceDepth } = createCrowdShaders(atlas, tex);
-  const native = materials();
+  const native = materials(false, undefined, false, true, true);
+  // Solid procedural bodies cull hidden interior back-faces and use the fast matte
+  // night BRDF while close-up detailed actors (<15 m) keep full GGX shading.
+  const bodyNative = materials(false, undefined, false, false, true);
   const aoStandIns: [THREE.Mesh, THREE.Material][] = [];
 
   const group = new THREE.Group();
@@ -72,9 +75,9 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     aoStandIns.push([mesh, pair.aoMat]);
     return { mesh, aFan };
   }
-  const near = part('near', buildFanGeometry(1), capacity);
-  const far = part('far', buildFanGeometry(0), capacity);
-  const horizon = part('horizon',buildHorizonFan(),capacity);
+  const near = part('near', buildFanGeometry(1), capacity, bodyNative);
+  const far = part('far', buildFanGeometry(0), capacity, bodyNative);
+  const horizon = part('horizon',buildHorizonFan(),capacity, bodyNative);
   // Register stable colour/AO mesh pairs before the async geometry
   // arrives so the host can register its AO pass just once during startup.
   const detail = Array.from({length:SUMMER_BATCH+1},(_,i)=>{
@@ -87,7 +90,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
     card: part('cards', buildPropGeometry('card'), capacity),
     scarf: part('scarves', buildPropGeometry('scarf'), capacity),
   };
-  const terraceMaterials=materials(false,undefined,true);
+  const terraceMaterials=materials(false,undefined,true,true,true);
   const terraceFlags=part('terrace-flags',buildPropGeometry('terraceFlag'),capacity,terraceMaterials);
   terraceFlags.mesh.customDepthMaterial=terraceDepth;
   terraceFlags.mesh.castShadow=true;
@@ -381,10 +384,10 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       else eye.copy(cam as THREE.Vector3);
       const cellsChanged=cells.update(singleLensPixelHeight?camera:undefined);
       const fx=camera?.projectionMatrix.elements[0]??0,fy=camera?.projectionMatrix.elements[5]??0;
-      // Conservative even at the edge of a wide lens; panorama/fixtures keep
-      // the original distant mesh. Film/retina pixel sizes use the actual buffer.
+      // A 1.75 m spectator projects to (0.875 / d) * fy * singleLensPixelHeight px;
+      // below ~22 px tall an arm is ~1 px wide, so the articulated horizon mesh matches.
       const cutoff=singleLensPixelHeight&&camera instanceof THREE.PerspectiveCamera
-        ? singleLensPixelHeight*fy*2/24*Math.hypot(1,1/fx,1/fy)+3 : Infinity;
+        ? singleLensPixelHeight*fy*(0.875/22)*Math.hypot(1,1/fx,1/fy)+3 : Infinity;
       const baseChanged=cellsChanged||eye.distanceToSquared(lodAt)>9||cutoff!==horizonDistance;
       horizonDistance=cutoff;
       if(baseChanged) assignLod(eye);
@@ -411,7 +414,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       group.traverse(o=>{if(o instanceof THREE.InstancedMesh){o.geometry.dispose();o.dispose();}});
       terraceDepth.dispose();
       printTexture?.dispose();
-      for(const pair of [native,terraceMaterials,...detail,...prints.values()]) {pair.mat.dispose();pair.aoMat.dispose();}
+      for(const pair of [native,bodyNative,terraceMaterials,...detail,...prints.values()]) {pair.mat.dispose();pair.aoMat.dispose();}
       for(const f of flags) f.texture.dispose();
       for(const source of Object.values(sources))source.release();
       releaseWear();

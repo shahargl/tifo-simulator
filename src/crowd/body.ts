@@ -62,6 +62,30 @@ function tag(g: THREE.BufferGeometry, bone: number, part: number, variant = 0, a
   return g;
 }
 
+/** Duplicate triangles with reversed winding and inverted normals so a thin open shell
+ * (long hair) stays visible from both sides while the solid body uses FrontSide culling. */
+function doubleSided(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const front = g.index ? g.toNonIndexed() : g;
+  const back = front.clone();
+  const pos = back.getAttribute('position');
+  const nrm = back.getAttribute('normal');
+  const uv = back.getAttribute('uv');
+  for (let i = 0; i < pos.count; i += 3) {
+    for (const attr of [pos, nrm, uv]) {
+      if (!attr) continue;
+      for (let k = 0; k < attr.itemSize; k++) {
+        const a = attr.array[(i + 1) * attr.itemSize + k];
+        attr.array[(i + 1) * attr.itemSize + k] = attr.array[(i + 2) * attr.itemSize + k];
+        attr.array[(i + 2) * attr.itemSize + k] = a;
+      }
+    }
+  }
+  if (nrm) for (let i = 0; i < nrm.array.length; i++) nrm.array[i] = -nrm.array[i];
+  const merged = mergeGeometries([front, back])!;
+  back.dispose();
+  return merged;
+}
+
 /** Tapered tube from a to b (radii ra → rb), with a cap at each end. */
 function limb(a: V3, b: V3, ra: number, rb: number, seg: number, caps = true): THREE.BufferGeometry {
   const A = new THREE.Vector3(...a);
@@ -144,7 +168,7 @@ export function buildFanGeometry(detail: 0 | 1 = 1): THREE.BufferGeometry {
   const long = new THREE.CylinderGeometry(0.1, 0.12, 0.26, detail ? 10 : 3, 1, true, Math.PI * 0.6, Math.PI * 0.8);
   long.translate(H[0], H[1] - 0.09, H[2] - 0.015);
   const longCap = cap.clone();
-  parts.push(tag(mergeGeometries([long.toNonIndexed(), longCap.toNonIndexed()])!, BONE.head, PART.hair, VAR.hairLong));
+  parts.push(tag(mergeGeometries([doubleSided(long), longCap.toNonIndexed()])!, BONE.head, PART.hair, VAR.hairLong));
   // beanie
   const hat = new THREE.SphereGeometry(0.113, detail ? 12 : 6, detail ? 6 : 3, 0, Math.PI * 2, 0, Math.PI * 0.52);
   hat.scale(0.96, 1.15, 1.04);
@@ -206,7 +230,7 @@ export function buildHorizonFan():THREE.BufferGeometry {
   dome(.117,1.62,PART.hair,VAR.hairShort,Math.PI*.56);
   dome(.123,1.632,PART.hat,VAR.hat,Math.PI*.52);
   const hair=new THREE.CylinderGeometry(.104,.12,.23,4,1,true,Math.PI*.55,Math.PI*.90);
-  parts.push(tag(hair.translate(0,1.54,-.015),BONE.head,PART.hair,VAR.hairLong));
+  parts.push(tag(doubleSided(hair.translate(0,1.54,-.015)),BONE.head,PART.hair,VAR.hairLong));
   for(const s of [-1,1]){
     const point=(v:V3):V3=>[s*v[0],v[1],v[2]];
     const arm=s===1?BONE.lUpper:BONE.rUpper,leg=s===1?BONE.lThigh:BONE.rThigh;

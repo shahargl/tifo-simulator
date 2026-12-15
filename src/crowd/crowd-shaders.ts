@@ -25,26 +25,35 @@ uniform float uTime;
 uniform float uPrintTime;
 uniform vec2 uPrintRaise;
 uniform vec3 uCheck;
+#if defined(CROWD_COLOR) || defined(CROWD_DETAIL)
 varying float vPart;
-varying float vArmT;
 varying vec2 vUvC;
+#endif
+#ifdef CROWD_COLOR
+varying float vArmT;
 varying vec3 vRest;
+#ifdef CROWD_DETAIL
 varying float vTile;
 varying vec3 vSkin;
 varying vec3 vHair;
 varying vec3 vPants;
 varying vec3 vHat;
-varying vec3 vProp;
 varying float vBeard;
-varying float vShoe;
 varying float vWear;
 varying float vDye;
+#else
+varying vec3 vCol;
+varying vec3 vAlt;
+varying vec4 vMeta; // tile, beard, wear, dye
+#endif
+#endif
 
 vec4 fanTexel(float k) {
   // Fractional quarter marks promoted bodies and their props; identity is the integer slot.
   float i = floor(aFan) * ${TEXELS}.0 + k;
   return texelFetch(uFanData, ivec2(int(mod(i, ${TEX_W}.0)), int(floor(i / ${TEX_W}.0))), 0);
 }
+#ifdef CROWD_COLOR
 vec3 srgbToLinear(vec3 c) {
   return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 }
@@ -63,6 +72,7 @@ vec3 unpackColor(float f) {
     return srgbToLinear(unpackLinear(f));
   #endif
 }
+#endif
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
@@ -105,7 +115,6 @@ void moveBone(int bone, vec3 L, vec3 R, float sit, float t, float ph, inout vec3
 `;
 
 const VERT_POSE = /* glsl */ `
-  vec4 f0 = fanTexel(0.0);
   vec4 f1 = fanTexel(1.0);
   vec4 f2 = fanTexel(2.0);
   vec4 f3 = fanTexel(3.0);
@@ -396,20 +405,58 @@ const VERT_POSE = /* glsl */ `
     objectNormal = normalize(B*nrm);
   #endif
 
+  #if defined(CROWD_COLOR) || defined(CROWD_DETAIL)
   vPart = aPart;
-  vArmT = aArmT;
   vUvC = uv;
+  #endif
+  #ifdef CROWD_COLOR
+  vec4 f0 = fanTexel(0.0);
+  vArmT = aArmT;
   vRest = position;
+  #ifdef CROWD_DETAIL
   vTile = f0.x;
   vSkin = vTile < 0. ? unpackLinear(f0.y) : unpackColor(f0.y);
   vHair = unpackColor(f0.z);
   vPants = unpackColor(f0.w);
   vHat = hasHat ? unpackColor(f1.y) : vec3(0.0);
-  vProp = unpackColor(f3.w);
   vBeard = mod(f1.z,2.);
   vWear = floor(f1.z/2.);
-  vShoe = fract(aFan * 0.618) > 0.6 ? 0.85 : 0.08;
   vDye = fract(f2.z*43.27);
+  #else
+  int cPart = int(aPart + 0.5);
+  vMeta = vec4(f0.x, mod(f1.z, 2.), floor(f1.z / 2.), fract(f2.z * 43.27));
+  vCol = vec3(0.0);
+  vAlt = vec3(0.0);
+  if (cPart == 0 || cPart == 2) {
+    vCol = f0.x < 0. ? unpackLinear(f0.y) : unpackColor(f0.y);
+  } else if (cPart == 1) {
+    if (f0.x < 0.) vCol = unpackLinear(f0.y);
+    vAlt = unpackColor(f0.w);
+  } else if (cPart == 3) {
+    vCol = unpackColor(f0.w);
+  } else if (cPart == 4) {
+    vCol = vec3(fract(aFan * 0.618) > 0.6 ? 0.85 : 0.08);
+  } else if (cPart == 5) {
+    vCol = unpackColor(f0.z);
+  } else if (cPart == 6) {
+    vCol = hasHat ? unpackColor(f1.y) : vec3(0.0);
+  } else if (cPart == 7) {
+    vCol = vec3(0.32, 0.29, 0.25);
+  } else if (cPart == 8) {
+    vCol = unpackColor(f3.w);
+    if (uCheck.x > .5) {
+      vec3 cHair = unpackColor(f0.z);
+      vec3 cPants = unpackColor(f0.w);
+      vAlt.x = fract(sin(dot(cHair * 7. + cPants * 3. + vCol, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    }
+  } else if (cPart == 9 || cPart == 10) {
+    vCol = unpackColor(f3.w);
+  } else if (cPart == 11) {
+    vCol = f0.x < 0. ? unpackLinear(f0.y) : unpackColor(f0.y);
+    vAlt = unpackColor(f0.z);
+  }
+  #endif
+  #endif
 `;
 
 const FRAG_HEAD = /* glsl */ `
@@ -427,16 +474,20 @@ varying float vPart;
 varying float vArmT;
 varying vec2 vUvC;
 varying vec3 vRest;
+#ifdef DETAIL_FABRIC
 varying float vTile;
 varying vec3 vSkin;
 varying vec3 vHair;
 varying vec3 vPants;
 varying vec3 vHat;
-varying vec3 vProp;
 varying float vBeard;
-varying float vShoe;
 varying float vWear;
 varying float vDye;
+#else
+varying vec3 vCol;
+varying vec3 vAlt;
+varying vec4 vMeta;
+#endif
 vec3 torsoPrint(float tile, vec2 uv) {
   vec2 grid=vec2(8.,4.), cell=vec2(mod(tile,8.),3.-floor(tile/8.));
   // Both ends meet in the middle of the back emblem. Skip just half a
@@ -447,62 +498,59 @@ vec3 torsoPrint(float tile, vec2 uv) {
   uv.x=clamp(fract(uv.x),inset,1.-inset);
   return textureGrad(uAtlas,(cell+uv)/grid,dx/grid,dy/grid).rgb;
 }
-vec3 hatAlbedo() {
-  if (uWearReady<.5 || mod(vWear,2.)<.5) return vHat;
+vec3 hatAlbedo(vec3 fallback, float wear) {
+  if (uWearReady<.5 || mod(wear,2.)<.5) return fallback;
   // Both native and sculpted crowns have +Z (the forehead) at sphere U=.25.
   return texture2D(uWearMap,vec2(fract(vUvC.x+.25),.503+.494*clamp(vUvC.y,0.,1.))).rgb;
 }
-vec3 scarfAlbedo() {
+vec3 scarfAlbedo(float wear) {
   if (uWearReady<.5) return mod(floor(vUvC.x*11.),2.)<.5 ? vec3(.54,.012,.025) : vec3(.85);
-  float band=floor(mod(vWear,8.)/2.)>1.5 ? 0. : .25;
+  float band=floor(mod(wear,8.)/2.)>1.5 ? 0. : .25;
   return texture2D(uWearMap,vec2(clamp(vUvC.x,.001,.999),band+.004+.242*vUvC.y)).rgb;
 }
-bool shinyFabric(int part) {
-  if(mod(floor(vWear/8.),2.)<.5 || vTile<0.) return false;
+bool shinyFabric(int part, float wear, float tile) {
+  if(mod(floor(wear/8.),2.)<.5 || tile<0.) return false;
   #ifdef DETAIL_FABRIC
     bool sleeve=part==0 && vArmT>=0.;
   #else
     bool sleeve=part==2;
   #endif
-  return (part==1 && vRest.y>.99) || part==12 || (sleeve && vArmT<uSleeves[int(vTile+.5)].w);
+  return (part==1 && vRest.y>.99) || part==12 || (sleeve && vArmT<uSleeves[int(tile+.5)].w);
 }
 `;
 
 const FRAG_COLOR = /* glsl */ `
   int part = int(vPart + 0.5);
-  vec3 col = vSkin;
+  float cTile = vMeta.x, cBeard = vMeta.y, cWear = vMeta.z, cDye = vMeta.w;
+  vec3 col = vCol;
   if (part == 1) {
-    if (vTile < 0.) {
+    if (cTile < 0.) {
       // The procedural trunk includes the pelvis. Jeans cover it up to
       // the waist; above it the torso shares the face and both arms' skin.
-      if (vUvC.y < .20) col = vPants * (vUvC.y > .16 ? .78 : 1.);
-    } else if (vUvC.y < 0.11) col = vPants;
+      if (vUvC.y < .20) col = vAlt * (vUvC.y > .16 ? .78 : 1.);
+    } else if (vUvC.y < 0.11) col = vAlt;
     else {
-      col=torsoPrint(floor(vTile+.5),vec2(vUvC.x,clamp(vUvC.y,.02,.98)));
+      col=torsoPrint(floor(cTile+.5),vec2(vUvC.x,clamp(vUvC.y,.02,.98)));
     }
-  } else if (part == 2 && vTile >= 0.) {
-    vec4 sl = uSleeves[int(floor(vTile + 0.5))];
-    col = vArmT < sl.w ? sl.rgb : vSkin;
-  } else if (part == 3) col = vPants;
-  else if (part == 4) col = vec3(vShoe);
-  else if (part == 5) col = vHair;
-  else if (part == 6) col = hatAlbedo();
-  else if (part == ${NECK_SCARF_PART}) col = scarfAlbedo();
-  else if (part == 7) col = vec3(0.32, 0.29, 0.25);
+  } else if (part == 2 && cTile >= 0.) {
+    vec4 sl = uSleeves[int(floor(cTile + 0.5))];
+    if (vArmT < sl.w) col = sl.rgb;
+  } else if (part == 6) col = hatAlbedo(vCol, cWear);
+  else if (part == ${NECK_SCARF_PART}) col = scarfAlbedo(cWear);
   #ifdef MATCHDAY_PRINT
   else if (part == 8) {
     col=texture2D(uFlagPrint,vUvC).rgb;
     if(!gl_FrontFacing)col=mix(col,vec3(.55),.12); // mirrored ink showing through thin cloth
   }
   #endif
-  else if (part == 8 && vWear >= 16. && uPrintReady>.5) {
-    float panel=floor(vWear/16.)-1.;
+  else if (part == 8 && cWear >= 16. && uPrintReady>.5) {
+    float panel=floor(cWear/16.)-1.;
     // Both prints have a narrow pale hem and red space around the artwork.
     vec2 edge=min(vUvC,1.-vUvC);
     float d=min(edge.x,edge.y), aa=max(.002,fwidth(d)*.55);
     vec2 uv=clamp((vUvC-.11)/.78,.005,.995);
     vec3 print=texture2D(uDisplayPrint,vec2(.5*(panel+uv.x),uv.y)).rgb;
-    col=mix(vProp,print,smoothstep(.10,.115,d));
+    col=mix(vCol,print,smoothstep(.10,.115,d));
     col=mix(col,vec3(.92,.74,.64),1.-smoothstep(.018-aa,.018+aa,d));
   }
   else if (part == 8 && uCheck.x > .5) {
@@ -510,31 +558,30 @@ const FRAG_COLOR = /* glsl */ `
     // flags in a crowd are not one flag: checkered in a few sizes, striped, plain, split on the
     // diagonal, each faded a little differently. A per-fan hash (hair, trousers, colour) picks the
     // variant; the fan's own colour (the seat map) says which colour takes the corner square.
-    float fh = fract(sin(dot(vHair * 7. + vPants * 3. + vProp, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float fh = vAlt.x;
     float fh2 = fract(fh * 57.31), fh3 = fract(fh2 * 7.3);
-    float phase = distance(vProp, uCheckA) <= distance(vProp, uCheckB) ? 0. : 1.;
+    float phase = distance(vCol, uCheckA) <= distance(vCol, uCheckB) ? 0. : 1.;
     vec3 A = phase < .5 ? uCheckA : uCheckB, B = phase < .5 ? uCheckB : uCheckA;
     if (fh < .56) {
       vec2 cell = floor(vec2(vUvC.x * (uCheck.y - 1. + floor(fh2 * 3.)), vUvC.y * (uCheck.z + floor(fh3 * 2.))));
       col = mod(cell.x + cell.y, 2.) < .5 ? A : B;
     } else if (fh < .70) col = mod(floor(vUvC.y * 5.), 2.) < .5 ? A : B;
-    else if (fh < .86) col = vProp;
+    else if (fh < .86) col = vCol;
     else col = (vUvC.x + (fh2 < .5 ? vUvC.y : 1. - vUvC.y)) > 1. ? A : B;
     col *= .74 + .3 * fh3 + .1 * sin(vUvC.x * 17. + fh * 40.);
   }
-  else if (part == 8 || part == 9) col = vProp;
-  else if (part == 10) col = mod(floor(vArmT * 9.0), 2.0) < 0.5 ? vProp : vec3(0.85);
+  else if (part == 10) col = mod(floor(vArmT * 9.0), 2.0) < 0.5 ? vCol : vec3(0.85);
   else if (part == 11) {
     // face, drawn in the head's rest frame (front = +z)
     vec3 q = vRest - ${v3(JOINT.head)};
     if (q.z > 0.035) {
       vec2 e = vec2(abs(q.x) - 0.031, q.y - 0.016) / vec2(0.012, 0.0068);
       if (dot(e, e) < 1.0) col = vec3(0.04, 0.03, 0.025);
-      if (abs(q.y - 0.036) < 0.0045 && abs(abs(q.x) - 0.032) < 0.017) col = vHair * 0.8;
-      if (abs(q.y + 0.05) < 0.004 && abs(q.x) < 0.021) col = vSkin * vec3(0.62, 0.42, 0.4);
+      if (abs(q.y - 0.036) < 0.0045 && abs(abs(q.x) - 0.032) < 0.017) col = vAlt * 0.8;
+      if (abs(q.y + 0.05) < 0.004 && abs(q.x) < 0.021) col = vCol * vec3(0.62, 0.42, 0.4);
       if (abs(q.x) < 0.011 && q.y < 0.01 && q.y > -0.028) col *= 0.93;
     }
-    if (vBeard > 0.5 && q.y < -0.03 && q.z > 0.0 && !(abs(q.y + 0.05) < 0.004 && abs(q.x) < 0.021)) col = mix(col, vHair, 0.7);
+    if (cBeard > 0.5 && q.y < -0.03 && q.z > 0.0 && !(abs(q.y + 0.05) < 0.004 && abs(q.x) < 0.021)) col = mix(col, vAlt, 0.7);
   }
   diffuseColor.rgb = col;
 `;
@@ -587,9 +634,28 @@ const DETAIL_COLOR = /* glsl */ `
     float lid=smoothstep(.001,.009,vRest.y-uEyeCenter.y);
     col=eye*vec3(.77,.70,.65)*(1.-.33*lid);
   }
-  else if (part==6) col=hatAlbedo();
-  else if (part==${NECK_SCARF_PART}) col=scarfAlbedo();
+  else if (part==6) col=hatAlbedo(vHat, vWear);
+  else if (part==${NECK_SCARF_PART}) col=scarfAlbedo(vWear);
   diffuseColor.rgb=col;
+`;
+
+const DISTANT_BRDF = /* glsl */ `
+#if NUM_SPOT_LIGHTS + NUM_POINT_LIGHTS > 2
+#undef RE_Direct
+#undef RE_IndirectDiffuse
+#undef RE_IndirectSpecular
+void RE_Direct_CrowdDistant(const in IncidentLight directLight, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 ccN, const in PhysicalMaterial m, inout ReflectedLight rl) {
+  float dotNL = saturate(dot(n, directLight.direction));
+  vec3 irr = dotNL * directLight.color;
+  // Roughness 0.82 dielectric: ~95.5% Lambertian diffuse + ~1.5% broad specular sheen.
+  rl.directDiffuse += irr * (BRDF_Lambert(m.diffuseContribution) * 0.955 + vec3(0.015 * RECIPROCAL_PI));
+}
+void RE_IndirectDiffuse_CrowdDistant(const in vec3 irradiance, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 ccN, const in PhysicalMaterial m, inout ReflectedLight rl) {
+  rl.indirectDiffuse += irradiance * BRDF_Lambert(m.diffuseContribution) * 0.945;
+}
+#define RE_Direct RE_Direct_CrowdDistant
+#define RE_IndirectDiffuse RE_IndirectDiffuse_CrowdDistant
+#endif
 `;
 
 /** Light passing through a flag's thin cloth (floodlights behind it at night), as emission × its colour. */
@@ -612,17 +678,18 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
     uCheckA: { value: new THREE.Color() },
     uCheckB: { value: new THREE.Color() },
   };
-  function materials(detail = false, flag?:MatchdayFlag, terrace = false) {
+  function materials(detail = false, flag?:MatchdayFlag, terrace = false, doubleSide = true, distant = false) {
     const source = {
       uFaceMap:{value:null as THREE.Texture|null}, uHairMap:{value:null as THREE.Texture|null},
       uEyeMap:{value:null as THREE.Texture|null}, uShirtMap:{value:null as THREE.Texture|null},
       uPantsMap:{value:null as THREE.Texture|null}, uShoeMap:{value:null as THREE.Texture|null},
       uModelShoes:{value:new THREE.Color()}, uComplexion:{value:new THREE.Color()}, uEyeCenter:{value:new THREE.Vector3()},
     };
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
-    const aoMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+    const side = doubleSide ? THREE.DoubleSide : THREE.FrontSide;
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side });
+    const aoMat = new THREE.MeshNormalMaterial({ side });
     for (const material of [mat,aoMat]) {
-      material.customProgramCacheKey = () => `native-crowd-v7-${detail}-${flag?.width??0}-${flag?.hoist??''}-${terrace}-${material.type}`;
+      material.customProgramCacheKey = () => `native-crowd-v9-${detail}-${flag?.width??0}-${flag?.hoist??''}-${terrace}-${distant}-${material.type}`;
       material.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, uniforms, detail?source:{});
         if(flag) {
@@ -630,23 +697,28 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
           sh.vertexShader=`#define MATCHDAY_PRINT\n#define MATCHDAY_WIDTH ${flag.width.toFixed(4)}\n#define MATCHDAY_SLOPE ${flag.hoist==='left'?'-1.0':'1.0'}\n`+sh.vertexShader;
           if(material===mat)sh.fragmentShader='#define MATCHDAY_PRINT\nuniform sampler2D uFlagPrint;\n'+sh.fragmentShader;
         }
-        sh.vertexShader = (terrace?'#define TERRACE_CLOTH\n':detail?'#define CROWD_DETAIL\n':'') + sh.vertexShader
+        const defs = (material===mat?'#define CROWD_COLOR\n':'') + (terrace?'#define TERRACE_CLOTH\n':detail?'#define CROWD_DETAIL\n':'');
+        sh.vertexShader = defs + sh.vertexShader
           .replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
           .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${VERT_POSE}`)
           .replace('#include <begin_vertex>', 'vec3 transformed = p;');
         if (material===mat) {
           if(detail)sh.fragmentShader='#define DETAIL_FABRIC\n'+sh.fragmentShader;
+          const wearVar = detail ? 'vWear' : 'cWear', tileVar = detail ? 'vTile' : 'cTile', dyeVar = detail ? 'vDye' : 'cDye';
           sh.fragmentShader=sh.fragmentShader
             .replace('#include <common>', `#include <common>\n${FRAG_HEAD}\n${detail?DETAIL_HEAD:''}`)
             .replace('#include <color_fragment>', `#include <color_fragment>\n${detail?DETAIL_COLOR:FRAG_COLOR}`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-              if(shinyFabric(part)) {
-                float fold=sin(vRest.x*68.+sin(vRest.y*22.)*2.+vRest.y*36.+6.28*vDye);
+              if(shinyFabric(part, ${wearVar}, ${tileVar})) {
+                float fold=sin(vRest.x*68.+sin(vRest.y*22.)*2.+vRest.y*36.+6.28*${dyeVar});
                 // Satin, not wet plastic: a lower roughness turned every floodlight into a white
                 // glint on each shoulder, which read as camera sparkle at distance.
                 roughnessFactor=.58+.08*fold;
-                diffuseColor.rgb*=1.14+.62*vDye+.12*fold;
+                diffuseColor.rgb*=1.14+.62*${dyeVar}+.12*fold;
               }`);
+          if (distant && !detail) sh.fragmentShader=sh.fragmentShader
+            .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${DISTANT_BRDF}`)
+            .replace('#include <lights_fragment_end>', '#if NUM_SPOT_LIGHTS + NUM_POINT_LIGHTS > 2\nirradiance += iblIrradiance;\nreflectedLight.indirectSpecular += iblIrradiance * (RECIPROCAL_PI * 0.055);\n#endif\n#include <lights_fragment_end>');
           if (!detail) sh.fragmentShader=sh.fragmentShader
             .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (int(vPart + 0.5) == 8) roughnessFactor = 0.5;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (int(vPart + 0.5) == 8) totalEmissiveRadiance += diffuseColor.rgb * uFlagGlow;');
