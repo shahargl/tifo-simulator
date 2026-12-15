@@ -63,6 +63,7 @@ export function createForeground(store: SeatStore, scene: Scene, crowd: CrowdLay
   scene.add(group);
   let cast: Fan[] = [];
   const cells = new Map<string, Seat[]>();
+  let deferredReserved: ReadonlySet<number> | undefined;
   const cache = new Map<string, Actor>(); // insertion order is LRU; detached actors are not animated
   const active = new Map<string, Seat>();
   let pending: Seat[] = [];
@@ -119,13 +120,21 @@ export function createForeground(store: SeatStore, scene: Scene, crowd: CrowdLay
     cast = fullCast;
     active.clear(); pending = []; clearCache(); cells.clear();
     dirty = true; failed = false;
+    // During a replay only the native batches render. Don't rebuild thousands
+    // of foreground candidates on every cue. A resume without a recast still
+    // needs the latest roster and its original reserved-seat exclusions.
+    deferredReserved = suspended ? new Set(reserved) : undefined;
+    if (!suspended) indexCast(reserved);
+  }
+
+  function indexCast(reserved?: ReadonlySet<number>) {
     for (let index = 0; index < cast.length; index++) {
       const f = cast[index], id = f.seat;
       const compatible=f.pose==='rest' && f.motion==='sway' || homeMatchGestures &&
         ['rest','clap','fist','armsUp'].includes(f.pose) && ['jump','bounce','pump','clap','still'].includes(f.motion);
       // These seats already get the rigged, instanced close-up with the actual artwork.
       // The gesture actor's generic number/crest or plain hat would erase the match kit.
-      if (!f.present || f.stance !== 'stand' || !compatible || isSupporterShirt(f.outfit) || f.outfit==='bare-torso' ||
+      if (!f.present || f.height <= 0 || f.stance !== 'stand' || !compatible || isSupporterShirt(f.outfit) || f.outfit==='bare-torso' ||
           f.beanie || f.neckScarf ||
           f.prop !== 'none' || reserved?.has(id)) continue;
       const p = id * 3, d = id * 2, x = store.position[p], z = store.position[p + 2];
@@ -214,7 +223,12 @@ export function createForeground(store: SeatStore, scene: Scene, crowd: CrowdLay
   return {
     setRoster,
     update(time: number, camera: PerspectiveCamera, height: number) {
-      if (disposed || suspended || failed || !cells.size) return;
+      if (disposed || suspended || failed) return;
+      if (deferredReserved) {
+        indexCast(deferredReserved);
+        deferredReserved = undefined;
+      }
+      if (!cells.size) return;
       camera.getWorldPosition(eye); camera.getWorldQuaternion(rotation);
       const travel = eye.distanceToSquared(lastEye), turn = Math.abs(rotation.dot(lastRotation));
       const moved = travel > .35 ** 2 || turn < .9997 || !lastProjection.equals(camera.projectionMatrix);
@@ -241,7 +255,7 @@ export function createForeground(store: SeatStore, scene: Scene, crowd: CrowdLay
       if (disposed) return;
       disposed = true;
       restore(); clearCache(); engine?.library.dispose(); engine = undefined;
-      group.removeFromParent(); cells.clear(); cast = [];
+      group.removeFromParent(); cells.clear(); cast = []; deferredReserved = undefined;
     },
   };
 }
