@@ -4,7 +4,8 @@
  * tools/tifo/extract_banner.py built, in cloth (cloth.ts).
  */
 import * as THREE from 'three';
-import { seatId, type SeatStore } from '../geometry/seatplan';
+import type { SeatStore } from '../geometry/seatplan';
+import { armsUp, flagDesign, waveOrHold } from './flag-design';
 import { splitTifoId, type TifoBannerMesh, type TifoFlashTrack, type TifoPose, type TifoSeatDesign, type TifoShow, type TifoSpec } from './types';
 import { buildEffects, SHOW_ALL } from './effects';
 import { bindLightBearers, carrying, castLightBearers } from './replay-bearers';
@@ -105,6 +106,8 @@ export interface TifoView {
   casting(fans: Fan[]): Fan[];
   /** Changes when the show moves on to other roles (another display's flags): cast the crowd again. */
   castKey?(): string;
+  /** Editable maps keyed by tifo element ID. Changes recast on the next frame. */
+  flagDesigns?: ReadonlyMap<string, ReturnType<typeof flagDesign>>;
   /** Replays whose hand props follow the source clock need their bodies on that clock as well. */
   crowdTime?(): number;
   reservedSeats?(): ReadonlySet<number>;
@@ -151,25 +154,11 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
 
   // ── casting: which fan does what during the display ──
   // Flags: one seat map per flag display; a show of several holds up each in its own window.
-  type Role = { kind: 'flag'; color: string; id: string } | { kind: 'hold' };
-  const flagRoles: { window: ShowWindow; roles: Map<number, Role> }[] = [];
-  if (tifo.seatMaps.length) {
-    const ids = new Map<string, number>();
-    for (let i = 0; i < store.count; i++) ids.set(seatId(store, i), i);
-    for (const m of tifo.seatMaps) {
-      const roles = new Map<number, Role>();
-      const colors = tifo.spec.elements.find(e => e.id === m.element)?.colors;
-      for (const [sid, p] of Object.entries(m.seats.seats)) {
-        const i = ids.get(sid);
-        // A declared flag colour is cloth even when it comes first in the spec palette.
-        // Old maps without a colour list use the original unclassified-background rule.
-        if (i !== undefined && (colors?.length ? colors.includes(p) : p !== fallback.id) && m.seats.palette[p])
-          roles.set(i, { kind: 'flag', color: m.seats.palette[p], id: p });
-      }
-      flagRoles.push({ window: m.window, roles });
-    }
-  }
-  const holders = new Map<number, Role>();
+  const flagRoles = tifo.seatMaps.map(({element, window, seats}) => {
+    const colors = tifo.spec.elements.find(e => e.id === element)?.colors;
+    return {element, window, design: flagDesign(store, seats, colors, fallback?.id)};
+  });
+  const holders = new Map<number, {kind: 'hold'}>();
   // Fans holding a sheet: the seats right behind the edge it is held by (mesh support), arms up.
   // Everyone else under or behind a sheet just stands — a hung sheet isn't carried by the crowd.
   for (const { mesh } of tifo.banners) {
@@ -206,7 +195,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       costume=dressCast(store,dress,print,tifo.dir,fans);
       costumes.set(fans,costume);
     }
-    const flags = flagRoles[activeFlags()]?.roles;
+    const flags = flagRoles[activeFlags()]?.design.roles;
     const activeBearers = bearers.active(showT);
     const result = fans.map((f): Fan => {
       if (!stands.has(store.stand[f.seat])) return f;
@@ -230,8 +219,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
           const share = fp.blockShirtShare ?? 92;
           if ((f.seat * 2654435761 >>> 0) % 100 < share) g.outfit = shirt;
           const hold = store.t[f.seat] > (fp.upperT ?? 2) ? fp.blockHoldShareUpper ?? fp.blockHoldShare ?? 15 : fp.blockHoldShare ?? 25;
-          if ((f.seat * 40503 + 17 >>> 0) % 997 / 997 * 100 >= hold) return { ...g, prop: 'none', pose: 'armsUp', motion: 'hold' };
-          return { ...g, prop: 'flag', propColor: col, srgbFlag, pose: 'flag', motion: tifo.spec.render?.terraceFlags ? 'terraceWave' : 'wave', energy: 0.55 + (f.energy % 0.45) };
+          return waveOrHold(g, col, hold, tifo.spec.render?.terraceFlags, srgbFlag);
         }
       }
       if (r?.kind === 'flag') {
@@ -240,10 +228,9 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
         if (shirt && (f.seat * 2654435761 >>> 0) % 100 < (fp?.shirtShare ?? 80)) g.outfit = shirt;
         const hold = fp?.upperT !== undefined && store.t[f.seat] > fp.upperT ? fp.holdShareUpper ?? fp.holdShare : fp?.holdShare;
         // not every fan has a flag: some clap or just stand with arms up
-        if (hold !== undefined && (f.seat * 40503 + 17 >>> 0) % 997 / 997 * 100 >= hold) return { ...g, prop: 'none', pose: 'armsUp', motion: 'hold' };
-        return { ...g, prop: 'flag', propColor: r.color, srgbFlag, pose: 'flag', motion: tifo.spec.render?.terraceFlags ? 'terraceWave' : 'wave', energy: 0.55 + (f.energy % 0.45) };
+        return waveOrHold(g, r.color, hold, tifo.spec.render?.terraceFlags, srgbFlag);
       }
-      if (r?.kind === 'hold') return { ...g, prop: 'none', pose: 'armsUp', motion: 'hold' };
+      if (r?.kind === 'hold') return armsUp(g);
       return g;
     });
     bearers.sync(result);
@@ -448,7 +435,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   // ── streamers, flares, smoke ──
   const occupied = new Set(holders.keys());
   if(tifo.spec.elements.some(e=>e.placement?.handheld))
-    for (const map of flagRoles) for (const seat of map.roles.keys()) occupied.add(seat);
+    for (const map of flagRoles) for (const seat of map.design.roles.keys()) occupied.add(seat);
   const cast = castLightBearers(store,tifo.spec,tifo.flashTracks,occupied);
   const effects = buildEffects(store, cast.spec, vomitories, cast.tracks);
   const bearers = bindLightBearers(store,cast.parts,effects.group);
@@ -487,7 +474,11 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     group,
     aoStandIns,
     casting,
-    castKey: () => `${activeFlags()}:${bearers.key(showT)}${printsUp()?':prints':''}`,
+    flagDesigns: new Map(flagRoles.map(m => [m.element, m.design])),
+    castKey: () => {
+      const index = activeFlags(), revision = flagRoles[index]?.design.revision;
+      return `${index}:${bearers.key(showT)}${printsUp()?':prints':''}${revision ? `:edit${revision}` : ''}`;
+    },
     // Only tracked bearers need the whole pose frozen to the show clock.
     // A two-stick display cues the lift separately from ongoing cheering.
     crowdTime: show && cast.parts.length ? () => showT : undefined,
