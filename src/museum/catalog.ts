@@ -6,7 +6,7 @@ export type ExhibitSort = 'newest' | 'oldest' | 'title';
 export type MuseumRoute =
   | { view: 'stadiums' }
   | { view: 'teams' }
-  | { view: 'stadium'; id: string; sort: ExhibitSort }
+  | { view: 'stadium'; id: string; sort: ExhibitSort; club?: string }
   | { view: 'team'; id: string; sort: ExhibitSort };
 
 export interface ClubInfo {
@@ -54,10 +54,26 @@ const CLUB_TABLE: Record<string, ClubInfo> = {
     nameEn: 'Beitar Jerusalem',
     nameHe: 'בית״ר ירושלים',
     surface: '#F6E27F',
-    accent: '#161614',
+    accent: '#E0B200',
     ink: '#161614',
   },
-  'Hapoel Be\'er Sheva': {
+  'Hapoel Jerusalem': {
+    id: 'hapoel-jerusalem',
+    nameEn: 'Hapoel Jerusalem',
+    nameHe: 'הפועל ירושלים',
+    surface: '#F9C4BE',
+    accent: '#C8102E',
+    ink: '#161614',
+  },
+  'Hapoel Haifa': {
+    id: 'hapoel-haifa',
+    nameEn: 'Hapoel Haifa',
+    nameHe: 'הפועל חיפה',
+    surface: '#F9C4BE',
+    accent: '#C8102E',
+    ink: '#161614',
+  },
+  "Hapoel Be'er Sheva": {
     id: 'hapoel-beer-sheva',
     nameEn: "Hapoel Be'er Sheva",
     nameHe: 'הפועל באר שבע',
@@ -225,6 +241,49 @@ export function buildTeamSummaries(entries: TifoIndexEntry[]): TeamSummary[] {
   return [...map.values()].sort((a, b) => b.count - a.count || a.club.nameHe.localeCompare(b.club.nameHe, 'he'));
 }
 
+export function buildStadiumClubOptions(stadiumId: string, stadiumExhibits: TifoIndexEntry[]): TeamSummary[] {
+  const map = new Map<string, TeamSummary>();
+  const homeOrder = new Map<string, number>();
+  stadiumHomeClubs(stadiumId).forEach((name, idx) => {
+    const info = clubInfo(name);
+    homeOrder.set(info.id, idx);
+    map.set(info.id, { club: info, count: 0, exhibits: [] });
+  });
+  for (const e of stadiumExhibits) {
+    const info = clubInfo(e.club);
+    const existing = map.get(info.id);
+    if (existing) {
+      existing.count += 1;
+      existing.exhibits.push(e);
+    } else {
+      map.set(info.id, { club: info, count: 1, exhibits: [e] });
+    }
+  }
+  return [...map.values()].sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    const ha = homeOrder.get(a.club.id) ?? 99;
+    const hb = homeOrder.get(b.club.id) ?? 99;
+    if (ha !== hb) return ha - hb;
+    return a.club.nameHe.localeCompare(b.club.nameHe, 'he');
+  });
+}
+
+export function stadiumClubViewParams(
+  stadium: StadiumIndexEntry,
+  selectedClubId?: string,
+): { crowd?: string; tenant?: string } {
+  if (selectedClubId && stadium.tenants?.length) {
+    const matched = stadium.tenants.find((t) => t.club && clubInfo(t.club).id === selectedClubId);
+    if (matched) {
+      return {
+        tenant: matched.id,
+        crowd: matched.id === 'maccabi' ? 'maccabi-home' : stadiumDefaultCrowd(stadium),
+      };
+    }
+  }
+  return { crowd: stadiumDefaultCrowd(stadium) };
+}
+
 export function seasonSpan(entries: TifoIndexEntry[]): string {
   const seasons = Array.from(new Set(entries.map((e) => e.season).filter(Boolean) as string[])).sort();
   if (!seasons.length) return '2025/26 — 2026/27';
@@ -256,8 +315,9 @@ export function exhibitHref(entry: TifoIndexEntry): string {
   return withBase(`/s/${entry.stadium}/tifos/${entry.id}?${params.toString()}`);
 }
 
-export function stadiumHref(stadiumId: string, cam = 'aerial', crowd?: string): string {
+export function stadiumHref(stadiumId: string, cam = 'aerial', crowd?: string, tenant?: string): string {
   const params = new URLSearchParams();
+  if (tenant) params.set('tenant', tenant);
   if (crowd) params.set('crowd', crowd);
   const qs = params.toString();
   return withBase(`/s/${stadiumId}/views/${cam}${qs ? `?${qs}` : ''}`);
@@ -268,7 +328,10 @@ export function readMuseumRoute(search: string): MuseumRoute {
   const sortRaw = q.get('sort');
   const sort: ExhibitSort = sortRaw === 'oldest' || sortRaw === 'title' ? sortRaw : 'newest';
   const venueId = q.get('venue');
-  if (venueId) return { view: 'stadium', id: venueId, sort };
+  if (venueId) {
+    const club = q.get('club') || undefined;
+    return club ? { view: 'stadium', id: venueId, sort, club } : { view: 'stadium', id: venueId, sort };
+  }
   const teamId = q.get('team');
   if (teamId) return { view: 'team', id: teamId, sort };
   if (q.get('tab') === 'teams') return { view: 'teams' };
@@ -281,6 +344,7 @@ export function writeMuseumRoute(route: MuseumRoute): string {
     q.set('tab', 'teams');
   } else if (route.view === 'stadium') {
     q.set('venue', route.id);
+    if (route.club) q.set('club', route.club);
     if (route.sort !== 'newest') q.set('sort', route.sort);
   } else if (route.view === 'team') {
     q.set('team', route.id);

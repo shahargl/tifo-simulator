@@ -138,7 +138,42 @@ try {
     await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-teams.png` });
   }
 
-  // 3. Teddy Stadium detail view -> verify looping video preview plays -> click into 3D simulator
+  // 3. Bloomfield club filter -> Hapoel & Maccabi never mixed, switching tabs updates cards & 3D enter link
+  await page.goto(`${base}/?venue=bloomfield`, { waitUntil: 'networkidle0', timeout: 30_000 });
+  await page.waitForSelector('.ms-club-tab', { timeout: 10_000 });
+  const bloomfieldHapoel = await page.evaluate(() => ({
+    tabs: [...document.querySelectorAll('.ms-club-tab')].map((b) => b.dataset.club),
+    active: document.querySelector('.ms-club-tab.active')?.dataset.club,
+    cards: document.querySelectorAll('.ms-exhibit-card').length,
+    hasMaccabi: [...document.querySelectorAll('.ms-exhibit-club')].some((el) => el.textContent?.includes('מכבי')),
+  }));
+  if (bloomfieldHapoel.active !== 'hapoel-tel-aviv' || bloomfieldHapoel.hasMaccabi || bloomfieldHapoel.cards < 1) {
+    throw Error(`Bloomfield should default to Hapoel only without mixing Maccabi: ${JSON.stringify(bloomfieldHapoel)}`);
+  }
+  if (process.env.CAPTURE_DIR) {
+    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-bloomfield-hapoel.png` });
+  }
+  await page.click('.ms-club-tab[data-club="maccabi-tel-aviv"]');
+  await page.waitForSelector('.ms-club-tab.active[data-club="maccabi-tel-aviv"]', { timeout: 5_000 });
+  const bloomfieldMaccabi = await page.evaluate(() => ({
+    search: location.search,
+    cards: document.querySelectorAll('.ms-exhibit-card').length,
+    enterHref: document.querySelector('.ms-enter-3d')?.getAttribute('href') || '',
+    hasHapoel: [...document.querySelectorAll('.ms-exhibit-club')].some((el) => el.textContent?.includes('הפועל')),
+  }));
+  if (
+    !bloomfieldMaccabi.search.includes('club=maccabi-tel-aviv') ||
+    bloomfieldMaccabi.cards !== 2 ||
+    bloomfieldMaccabi.hasHapoel ||
+    !bloomfieldMaccabi.enterHref.includes('tenant=maccabi')
+  ) {
+    throw Error(`Bloomfield Maccabi filter check failed: ${JSON.stringify(bloomfieldMaccabi)}`);
+  }
+  if (process.env.CAPTURE_DIR) {
+    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-bloomfield-maccabi.png` });
+  }
+
+  // 4. Teddy Stadium detail view -> verify looping video preview plays -> click into 3D simulator
   await page.goto(`${base}/?venue=teddy`, { waitUntil: 'networkidle0', timeout: 30_000 });
   await page.waitForSelector('.ms-exhibit-card video.ms-exhibit-video', { timeout: 10_000 });
   await page.waitForFunction(

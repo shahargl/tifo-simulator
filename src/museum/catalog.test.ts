@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { StadiumIndexEntry, TifoIndexEntry } from '../tifo/types';
 import { isMuseumRoute } from '../view-link';
 import {
+  buildStadiumClubOptions,
   buildTeamSummaries,
   formatHeaderCountHe,
   formatTifoCountHe,
@@ -102,9 +103,25 @@ test('museum route state round-trips cleanly through query strings', () => {
     sort: 'oldest',
   });
   assert.deepEqual(readMuseumRoute('?venue=bloomfield'), { view: 'stadium', id: 'bloomfield', sort: 'newest' });
+  assert.deepEqual(
+    readMuseumRoute(writeMuseumRoute({ view: 'stadium', id: 'bloomfield', sort: 'newest', club: 'maccabi-tel-aviv' })),
+    { view: 'stadium', id: 'bloomfield', sort: 'newest', club: 'maccabi-tel-aviv' },
+  );
   assert.deepEqual(readMuseumRoute(writeMuseumRoute({ view: 'team', id: 'hapoel-tel-aviv', sort: 'title' })), {
     view: 'team',
     id: 'hapoel-tel-aviv',
     sort: 'title',
   });
+
+  const bloomfieldClubs = buildStadiumClubOptions(
+    'bloomfield',
+    visibleExhibits(sample).filter((e) => e.stadium === 'bloomfield'),
+  );
+  assert.deepEqual(
+    bloomfieldClubs.map((c) => [c.club.id, c.count]),
+    [
+      ['hapoel-tel-aviv', 1],
+      ['maccabi-tel-aviv', 1],
+    ],
+  );
 });

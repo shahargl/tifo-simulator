@@ -2,6 +2,7 @@ import './museum.css';
 import { withBase } from '../base-path';
 import type { StadiumIndexEntry, TifoIndexEntry } from '../tifo/types';
 import {
+  buildStadiumClubOptions,
   buildTeamSummaries,
   cityHe,
   clubInfo,
@@ -17,7 +18,7 @@ import {
   readMuseumRoute,
   seasonSpan,
   sortExhibits,
-  stadiumDefaultCrowd,
+  stadiumClubViewParams,
   stadiumHomeClubs,
   stadiumHref,
   stadiumShortHe,
@@ -355,9 +356,16 @@ export async function mountMuseum() {
         ? team.club.nameHe
         : current.id;
 
+    const stadiumAllExhibits = current.view === 'stadium' ? exhibits.filter((e) => e.stadium === current.id) : [];
+    const clubOptions = current.view === 'stadium' ? buildStadiumClubOptions(current.id, stadiumAllExhibits) : [];
+    const activeClubOption =
+      current.view === 'stadium'
+        ? (current.club ? clubOptions.find((o) => o.club.id === current.club) : undefined) ?? clubOptions[0]
+        : undefined;
+
     const list = sortExhibits(
       current.view === 'stadium'
-        ? exhibits.filter((e) => e.stadium === current.id)
+        ? (activeClubOption ? activeClubOption.exhibits : stadiumAllExhibits)
         : team?.exhibits ?? [],
       current.sort,
     );
@@ -386,9 +394,12 @@ export async function mountMuseum() {
       controls.append(sortSel);
     }
 
+    const viewParams = stadium ? stadiumClubViewParams(stadium, activeClubOption?.club.id) : {};
+    const enterUrl = stadium ? stadiumHref(stadium.id, 'aerial', viewParams.crowd, viewParams.tenant) : '';
+
     if (stadium) {
       const enter = el('a', 'ms-enter-3d');
-      enter.href = stadiumHref(stadium.id, 'aerial', stadiumDefaultCrowd(stadium));
+      enter.href = enterUrl;
       enter.textContent = 'כניסה לאצטדיון 3D';
       const ic = el('span');
       ic.innerHTML = arrowDiagSvg(true);
@@ -399,6 +410,34 @@ export async function mountMuseum() {
     head.append(controls);
     shell.append(head);
 
+    if (current.view === 'stadium' && clubOptions.length > 1) {
+      const clubBar = el('div', 'ms-club-tabs');
+      clubBar.setAttribute('role', 'tablist');
+      clubBar.setAttribute('aria-label', 'בחירת קבוצה');
+      for (const opt of clubOptions) {
+        const isActive = opt.club.id === activeClubOption?.club.id;
+        const btn = el('button', isActive ? 'ms-club-tab active' : 'ms-club-tab');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.dataset.club = opt.club.id;
+        btn.style.setProperty('--tab-accent', opt.club.accent);
+        const crestWrap = el('span', 'ms-club-tab-crest');
+        crestWrap.append(createClubCrestEl(opt.club.nameEn, opt.club.nameHe, 22));
+        btn.append(
+          crestWrap,
+          el('span', 'ms-club-tab-name', opt.club.nameHe),
+          el('span', 'ms-club-tab-count', String(opt.count)),
+        );
+        btn.onclick = () => {
+          if (isActive) return;
+          navigate({ view: 'stadium', id: current.id, sort: current.sort, club: opt.club.id }, false);
+        };
+        clubBar.append(btn);
+      }
+      shell.append(clubBar);
+    }
+
     if (list.length > 0) {
       const grid = el('div', 'ms-exhibits-grid');
       for (const entry of list) grid.append(renderExhibitCard(entry));
@@ -406,7 +445,6 @@ export async function mountMuseum() {
     } else if (stadium) {
       const empty = el('div', 'ms-empty-state');
       const stageWrap = el('div', 'ms-empty-stage');
-      const enterUrl = stadiumHref(stadium.id, 'aerial', stadiumDefaultCrowd(stadium));
       stageWrap.append(
         createStadiumTurntable({
           poster: stadium.poster,
@@ -417,8 +455,9 @@ export async function mountMuseum() {
         }),
       );
       const copy = el('div', 'ms-empty-copy');
+      const clubLabel = activeClubOption ? ` של ${activeClubOption.club.nameHe}` : '';
       copy.append(
-        el('h3', undefined, `עדיין אין תפאורות מתועדות ב${stadiumShortHe(stadium)}`),
+        el('h3', undefined, `עדיין אין תפאורות מתועדות${clubLabel} ב${stadiumShortHe(stadium)}`),
         el(
           'p',
           undefined,
