@@ -192,8 +192,8 @@ await withBuild('dist', async (base) => {
       fs.mkdirSync(path.dirname(target.out), { recursive: true });
 
       const vf = target.plan.speed && target.plan.speed !== 1
-        ? `setpts=${(1 / target.plan.speed).toFixed(4)}*PTS,fps=${FPS}`
-        : `fps=${FPS}`;
+        ? `setpts=${(1 / target.plan.speed).toFixed(4)}*PTS,fps=${FPS},scale=in_range=full:out_range=tv,format=yuv420p`
+        : `fps=${FPS},scale=in_range=full:out_range=tv,format=yuv420p`;
 
       execFileSync(
         'ffmpeg',
@@ -214,6 +214,14 @@ await withBuild('dist', async (base) => {
           '4.0',
           '-pix_fmt',
           'yuv420p',
+          '-color_range',
+          'tv',
+          '-colorspace',
+          'bt709',
+          '-color_primaries',
+          'bt709',
+          '-color_trc',
+          'bt709',
           '-crf',
           '26',
           '-preset',

@@ -50,7 +50,7 @@ function ensureFonts() {
 
 async function loadJson<T>(path: string, fallback: T): Promise<T> {
   try {
-    const r = await fetch(withBase(path));
+    const r = await fetch(withBase(path), { cache: 'no-cache' });
     if (!r.ok) return fallback;
     return (await r.json()) as T;
   } catch {
@@ -254,9 +254,8 @@ export async function mountMuseum() {
     return shell;
   }
 
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let videoObserver: IntersectionObserver | null = null;
-  if (!reducedMotion && typeof IntersectionObserver !== 'undefined') {
+  if (typeof IntersectionObserver !== 'undefined') {
     videoObserver = new IntersectionObserver(
       (entries) => {
         for (const item of entries) {
@@ -268,7 +267,7 @@ export async function mountMuseum() {
           }
         }
       },
-      { rootMargin: '120px 0px', threshold: 0.05 },
+      { rootMargin: '160px 0px', threshold: 0.01 },
     );
   }
 
@@ -277,7 +276,7 @@ export async function mountMuseum() {
     card.href = exhibitHref(entry);
 
     const thumb = el('div', 'ms-exhibit-thumb');
-    if (entry.preview && !reducedMotion) {
+    if (entry.preview) {
       const video = document.createElement('video');
       video.className = 'ms-exhibit-video';
       video.src = withBase(entry.preview);
@@ -287,10 +286,15 @@ export async function mountMuseum() {
       video.loop = true;
       video.autoplay = true;
       video.playsInline = true;
-      video.preload = 'metadata';
+      video.preload = 'auto';
       video.setAttribute('muted', '');
+      video.setAttribute('autoplay', '');
+      video.setAttribute('loop', '');
       video.setAttribute('playsinline', '');
       video.setAttribute('aria-label', entry.title.he || entry.title.en);
+      video.addEventListener('canplay', () => {
+        if (video.paused) void video.play().catch(() => {});
+      });
       thumb.append(video);
       if (videoObserver) videoObserver.observe(video);
       else void video.play().catch(() => {});

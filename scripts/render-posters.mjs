@@ -29,11 +29,12 @@ const PEAK_TIME = {
   '2026-27-teddy-hapoel-away': 4.4,
 };
 
-// Every stadium preview is rendered WITH its matchday crowd so cards are alive, never empty.
+// Every stadium preview is rendered WITH its matchday crowd in crisp daylight so crowds
+// stay vivid and readable even under Teddy's and Sammy Ofer's full roofs.
 const STADIUM_VIEWS = {
-  bloomfield: 's/bloomfield/views/aerial?light=golden&crowd=hapoel-home&ui=0&quality=auto',
-  teddy: 's/teddy/views/aerial?light=golden&crowd=hapoel-away&ui=0&quality=auto',
-  'sammy-ofer': 's/sammy-ofer/views/aerial?light=golden&crowd=maccabi-home&ui=0&quality=auto',
+  bloomfield: 's/bloomfield/views/aerial?light=day&crowd=hapoel-home&ui=0&quality=auto',
+  teddy: 's/teddy/views/aerial?light=day&crowd=hapoel-away&ui=0&quality=auto',
+  'sammy-ofer': 's/sammy-ofer/views/aerial?light=day&crowd=maccabi-home&ui=0&quality=auto',
 };
 
 function loadTargets() {
