@@ -1046,91 +1046,119 @@ html[data-view='studio'] #rotate {
   gap: 8px;
 }
 
-/* Floating 3D Paint / Pyro Brush Dock */
-.st-brush-dock {
+/* Mobile Read-Only 3D Viewer (preserves WebGL canvas across resizes, never dead-ends shared links) */
+.st-shell.is-mobile .st-panel,
+.st-shell.is-mobile .st-brand,
+.st-shell.is-mobile .st-sep,
+.st-shell.is-mobile .st-preset-select,
+.st-shell.is-mobile .st-title-input,
+.st-shell.is-mobile .st-saved,
+.st-shell.is-mobile .st-icon-btn,
+.st-shell.is-mobile .st-header .st-btn-ghost,
+.st-shell.is-mobile .st-brush-dock,
+.st-shell.is-mobile .st-hud {
+  display: none !important;
+}
+
+.st-shell.is-mobile .st-header {
+  padding: 0 10px;
+  gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.st-shell.is-mobile .st-header-group {
+  min-width: 0;
+  gap: 6px;
+}
+
+.st-shell.is-mobile .st-back {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.st-shell.is-mobile .st-select {
+  max-width: 138px;
+  font-size: 11.5px;
+}
+
+.st-shell.is-mobile .st-vp-bar {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  left: 8px;
+  right: 8px;
+}
+
+.st-shell.is-mobile .st-seg {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+
+.st-shell.is-mobile .st-seg button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+.st-mobile-pill {
+  display: none;
+}
+
+.st-shell.is-mobile .st-mobile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   position: absolute;
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px;
-  border-radius: 12px;
-  background: rgba(14, 16, 22, 0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-}
-
-.st-brush-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #cfd3de;
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.14s, color 0.14s, border-color 0.14s;
-}
-
-.st-brush-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.st-brush-btn.on {
-  background: var(--st-accent);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: var(--st-accent-fg);
-}
-
-.st-brush-btn.on.strobe {
-  background: #e8edf7;
-  color: #0e1017;
-  border-color: #ffffff;
-}
-
-.st-brush-btn.on.fw {
-  background: #e09c1d;
-  color: #0e1017;
-}
-
-.st-brush-sep {
-  width: 1px;
-  height: 18px;
-  background: rgba(255, 255, 255, 0.12);
-  margin: 0 2px;
-}
-
-.st-brush-hint {
-  position: absolute;
-  top: 56px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 6;
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(14, 16, 22, 0.86);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(var(--st-accent-rgb), 0.45);
   color: #f4f1ea;
-  font-size: 12px;
-  font-weight: 500;
-  pointer-events: none;
+  font-size: 11.5px;
+  font-weight: 600;
   white-space: nowrap;
+  z-index: 6;
+  pointer-events: none;
 }
 
-.st-viewport.brush-active .st-canvas {
-  cursor: crosshair;
+.st-modal-warn {
+  margin: 0;
+  font-size: 12px;
+  color: #ffd43b;
+}
+
+.st-modal-err {
+  margin: 0;
+  font-size: 12px;
+  color: #ff7b85;
+}
+
+.st-import-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.st-import-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d1017;
+  color: #e2e6f0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  padding: 8px 10px;
+  resize: vertical;
 }
 
 /* Mobile Gate */

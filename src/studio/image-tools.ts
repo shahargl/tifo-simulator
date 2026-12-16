@@ -1,5 +1,6 @@
 import type { RleMosaicGrid } from '../tifo/primitives/schema';
 import { quantizePixelsToRleGrid } from '../tifo/primitives/seat-pattern';
+import { registerManagedBlobUrl, saveLocalImageBlob } from './drafts';
 
 export interface UploadedLocalImage {
   id: string;
@@ -39,9 +40,12 @@ export async function prepareLocalImage(file: File): Promise<UploadedLocalImage>
     const blob = await new Promise<Blob>((resolve, reject) => {
       cv.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to encode image'))), 'image/webp', 0.9);
     });
+    const id = `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     const blobUrl = URL.createObjectURL(blob);
+    registerManagedBlobUrl(blobUrl, id);
+    void saveLocalImageBlob(id, blob);
     return {
-      id: `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      id,
       name: file.name,
       blobUrl,
       width: w,

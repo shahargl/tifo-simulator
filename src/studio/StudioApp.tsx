@@ -15,8 +15,9 @@ import {
 } from '../tifo/primitives/schema';
 import type { SpanRegionQuery } from '../tifo/primitives/stand-address';
 import { applyStudioOps } from './apply-ops';
-import { loadDraft, saveDraft } from './drafts';
+import { loadDraft, revokeUnusedBlobUrls, saveDraft } from './drafts';
 import { imageUrlToRleMosaic, prepareLocalImage, type UploadedLocalImage } from './image-tools';
+import { decodeBlueprintFromHash, encodeBlueprintForHash, parseBlueprintJson } from './share-link';
 import {
   clubPaletteFor,
   createQuickElement,
@@ -148,7 +149,16 @@ export function StudioApp() {
   const [dragOver, setDragOver] = useState(false);
   const [dropModalImg, setDropModalImg] = useState<UploadedLocalImage | null>(null);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
-  const [shareModal, setShareModal] = useState<{ open: boolean; thumb?: string; copied?: boolean }>({ open: false });
+  const [shareModal, setShareModal] = useState<{
+    open: boolean;
+    thumb?: string;
+    copied?: boolean;
+    linkCopied?: boolean;
+    linkWarning?: string;
+    importOpen?: boolean;
+    importText?: string;
+    importError?: string;
+  }>({ open: false });
 
   // OpenAI dev key support (sessionStorage only, used only when running on localhost Vite dev server)
   const isLocalDev = import.meta.env.DEV;
@@ -166,6 +176,9 @@ export function StudioApp() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const applySeqRef = useRef(0);
+  const applyInFlightRef = useRef(false);
+  const pendingBpRef = useRef<TifoBlueprint | null>(null);
+  const sharedBlueprintRef = useRef<TifoBlueprint | null>(null);
 
   const club = useMemo(() => clubPaletteFor(stadiumId, tenantId), [stadiumId, tenantId]);
   const shellThemeStyle = useMemo(() => {
@@ -212,39 +225,92 @@ export function StudioApp() {
     [standCounts],
   );
 
-  // Compile and hot-swap blueprint into the live 3D engine
+  // Compile and hot-swap blueprint into the live 3D engine (latest-wins coalescing for smooth 60fps dragging)
+  const flushBlueprintTo3D = useCallback(async () => {
+    if (applyInFlightRef.current) return;
+    applyInFlightRef.current = true;
+    try {
+      while (pendingBpRef.current) {
+        const next = pendingBpRef.current;
+        pendingBpRef.current = null;
+        const ctrl = controllerRef.current;
+        if (!ctrl) break;
+        const seq = ++applySeqRef.current;
+        try {
+          const res = await ctrl.applyBlueprint(next, true);
+          if (seq === applySeqRef.current) {
+            setStats(res.stats);
+            setWarnings(res.warnings);
+          }
+        } catch (err) {
+          if (seq === applySeqRef.current) {
+            setWarnings([err instanceof Error ? err.message : String(err)]);
+          }
+        }
+        // Only persist once the drag/burst settles (no newer pending blueprint queued)
+        if (!pendingBpRef.current) {
+          const liveBlobs = new Set<string>();
+          for (const el of next.elements) {
+            if (el.proceduralBanner?.artwork.source === 'image' && el.proceduralBanner.artwork.url.startsWith('blob:')) {
+              liveBlobs.add(el.proceduralBanner.artwork.url);
+            }
+          }
+          void saveDraft(stadiumId, tenantId, next).then(() => {
+            setSaveStamp(new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }));
+          });
+          revokeUnusedBlobUrls(liveBlobs);
+        }
+      }
+    } finally {
+      applyInFlightRef.current = false;
+    }
+  }, [stadiumId, tenantId]);
+
   const syncBlueprintTo3D = useCallback(
     async (next: TifoBlueprint, recordUndo: boolean) => {
-      const ctrl = controllerRef.current;
-      if (!ctrl) return;
-      if (recordUndo && blueprint) {
-        setUndoStack((h) => [...h.slice(-24), blueprint]);
+      if (!controllerRef.current) return;
+      if (recordUndo && blueprintRef.current) {
+        const prev = blueprintRef.current;
+        setUndoStack((h) => [...h.slice(-24), prev]);
         setRedoStack([]);
       }
       setBlueprint(next);
-      const seq = ++applySeqRef.current;
-      try {
-        const res = await ctrl.applyBlueprint(next, true);
-        if (seq !== applySeqRef.current) return;
-        setStats(res.stats);
-        setWarnings(res.warnings);
-      } catch (err) {
-        if (seq !== applySeqRef.current) return;
-        setWarnings([err instanceof Error ? err.message : String(err)]);
-      }
-      void saveDraft(stadiumId, tenantId, next).then(() => {
-        setSaveStamp(new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }));
-      });
+      pendingBpRef.current = next;
+      await flushBlueprintTo3D();
     },
-    [blueprint, stadiumId, tenantId],
+    [flushBlueprintTo3D],
   );
 
-  // Mount / remount 3D stadium on stadium or tenant change
+  // Decode shared #bp=... URL hash once on initial mount (switches stadium/club if needed)
   useEffect(() => {
-    if (!isDesktop) return;
+    if (!location.hash.includes('bp=')) return;
+    let active = true;
+    void decodeBlueprintFromHash(location.hash).then((decoded) => {
+      if (!active || !decoded) return;
+      sharedBlueprintRef.current = decoded;
+      if (decoded.stadium !== stadiumId || (decoded.tenant ?? undefined) !== tenantId) {
+        setStadiumId(decoded.stadium);
+        setTenantId(decoded.tenant ?? undefined);
+      } else if (controllerRef.current) {
+        sharedBlueprintRef.current = null;
+        void syncBlueprintTo3D(
+          { ...decoded, stadiumGeometryVersion: controllerRef.current.geometryVersion },
+          true,
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Mount / remount 3D stadium on stadium or tenant change (works on both desktop editor and mobile 3D viewer)
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let cancelled = false;
+    pendingBpRef.current = null;
 
     setReady(false);
     setLoadError(null);
@@ -283,9 +349,16 @@ export function StudioApp() {
 
         const switched = cleanOnSwitchRef.current;
         cleanOnSwitchRef.current = false;
-        const presetParam = switched ? null : new URLSearchParams(location.search).get('preset');
+        const sharedBp =
+          sharedBlueprintRef.current &&
+          sharedBlueprintRef.current.stadium === stadiumId &&
+          (sharedBlueprintRef.current.tenant ?? undefined) === tenantId
+            ? sharedBlueprintRef.current
+            : null;
+        if (sharedBp) sharedBlueprintRef.current = null;
+        const presetParam = switched || sharedBp ? null : new URLSearchParams(location.search).get('preset');
         const requestedPreset = presetParam ? presets.find((p) => p.id === presetParam) : null;
-        const draft = switched || requestedPreset ? null : await loadDraft(stadiumId, tenantId);
+        const draft = switched || sharedBp || requestedPreset ? null : await loadDraft(stadiumId, tenantId);
         const cleanPreset = presets.find((p) => p.id === 'clean-canvas') ?? presets[0];
         const starter = switched ? cleanPreset : (requestedPreset ?? presets[0]);
         const targetClub = clubPaletteFor(stadiumId, tenantId);
@@ -293,29 +366,31 @@ export function StudioApp() {
           draft &&
           draft.blueprint.stadium === stadiumId &&
           (draft.blueprint.tenant ?? undefined) === tenantId;
-        const initialBp: TifoBlueprint = draftMatchesClub
-          ? { ...draft.blueprint, stadiumGeometryVersion: ctrl.geometryVersion }
-          : {
-              ...starter.build({
-                stadium: stadiumId,
-                tenantId,
-                geometryVersion: ctrl.geometryVersion,
-                stand: primary,
-                availableStands: ctrl.stands,
-                resolveSpan: ctrl.resolveSpan,
-              }),
-              tenant: tenantId,
-              palette: [
-                { id: 'primary', color: targetClub.primary },
-                { id: 'secondary', color: targetClub.secondary },
-                { id: 'accent', color: targetClub.accent },
-              ],
-            };
+        const initialBp: TifoBlueprint = sharedBp
+          ? { ...sharedBp, stadiumGeometryVersion: ctrl.geometryVersion }
+          : draftMatchesClub
+            ? { ...draft.blueprint, stadiumGeometryVersion: ctrl.geometryVersion }
+            : {
+                ...starter.build({
+                  stadium: stadiumId,
+                  tenantId,
+                  geometryVersion: ctrl.geometryVersion,
+                  stand: primary,
+                  availableStands: ctrl.stands,
+                  resolveSpan: ctrl.resolveSpan,
+                }),
+                tenant: tenantId,
+                palette: [
+                  { id: 'primary', color: targetClub.primary },
+                  { id: 'secondary', color: targetClub.secondary },
+                  { id: 'accent', color: targetClub.accent },
+                ],
+              };
         if (switched) {
           void saveDraft(stadiumId, tenantId, initialBp);
         }
 
-        const initialCam = switched || draftMatchesClub ? primary : (starter.initialCamera ?? primary);
+        const initialCam = switched || sharedBp || draftMatchesClub ? primary : (starter.initialCamera ?? primary);
         setCameraFocus(initialCam);
         ctrl.focusStand(initialCam, true);
 
@@ -340,10 +415,12 @@ export function StudioApp() {
 
     return () => {
       cancelled = true;
+      pendingBpRef.current = null;
       controllerRef.current?.dispose();
       controllerRef.current = null;
+      revokeUnusedBlobUrls();
     };
-  }, [stadiumId, tenantId, isDesktop, presets]);
+  }, [stadiumId, tenantId, presets]);
 
   const handleUndo = useCallback(() => {
     if (!undoStack.length || !blueprint) return;
@@ -360,19 +437,6 @@ export function StudioApp() {
     setUndoStack((h) => [...h, blueprint]);
     void syncBlueprintTo3D(next, false);
   }, [redoStack, blueprint, syncBlueprintTo3D]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      e.preventDefault();
-      if (e.shiftKey) handleRedo();
-      else handleUndo();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [handleUndo, handleRedo]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -729,6 +793,54 @@ export function StudioApp() {
     [blueprint, syncBlueprintTo3D],
   );
 
+  // Keyboard shortcuts: Cmd/Ctrl+Z (Undo), Cmd/Ctrl+Shift+Z or Ctrl+Y (Redo), Esc (Orbit/Close),
+  // Delete/Backspace (Remove layer), H (Hide/Show layer), D (Duplicate layer)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isEditingText =
+        tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target?.isContentEditable);
+
+      if (e.key === 'Escape') {
+        setCtxMenu(null);
+        setDropModalImg(null);
+        setShareModal((s) => (s.open ? { open: false } : s));
+        setBrushTool('orbit');
+        return;
+      }
+
+      if (isEditingText) return;
+
+      const mod = e.metaKey || e.ctrlKey;
+      const key = e.key.toLowerCase();
+      if (mod && key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+      if (mod && key === 'y') {
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+      if (!isDesktop || !selectedLayerId) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        removeElement(selectedLayerId);
+      } else if (!mod && key === 'h') {
+        e.preventDefault();
+        toggleElementHidden(selectedLayerId);
+      } else if (!mod && key === 'd') {
+        e.preventDefault();
+        duplicateElement(selectedLayerId);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isDesktop, selectedLayerId, handleUndo, handleRedo, removeElement, toggleElementHidden, duplicateElement]);
+
   const setElementSpanU = useCallback(
     (id: string, nextSpan: [number, number], recordUndo = true) => {
       const curBp = blueprintRef.current;
@@ -941,26 +1053,58 @@ export function StudioApp() {
     });
   }, [blueprint, layerStandFilter]);
 
-  if (!isDesktop) {
-    return (
-      <div className="st-mobile-gate" dir="rtl">
-        <div className="st-mobile-card">
-          <span className="st-badge">TIFO STUDIO · 3D</span>
-          <h1>סטודיו התפאורות זמין במחשב בלבד</h1>
-          <p>בניית תפאורות תלת־ממדיות על כל 4 היציעים דורשת מסך רחב (1024px ומעלה).</p>
-          <p className="st-mobile-en" dir="ltr">
-            Tifo Studio requires a desktop browser (&ge;1024px) for the live 3D composer.
-          </p>
-          <a className="st-btn st-btn-primary" href={withBase('/')}>
-            חזרה למוזיאון התפאורות
-          </a>
-        </div>
-      </div>
-    );
-  }
+  const handleCopyShareLink = useCallback(async () => {
+    if (!blueprint) return;
+    const { hash, strippedBlobCount } = await encodeBlueprintForHash(blueprint);
+    const url = new URL(location.href);
+    url.searchParams.set('stadium', blueprint.stadium);
+    if (blueprint.tenant) url.searchParams.set('tenant', blueprint.tenant);
+    else url.searchParams.delete('tenant');
+    url.searchParams.delete('preset');
+    url.hash = hash.slice(1);
+    try {
+      await navigator.clipboard.writeText(url.href);
+    } catch {
+      window.history.replaceState(window.history.state, '', url.href);
+    }
+    setShareModal((s) => ({
+      ...s,
+      linkCopied: true,
+      linkWarning:
+        strippedBlobCount > 0
+          ? `שים לב: ${strippedBlobCount} תמונות מקומיות הומרו לכיתוב בקישור השיתוף.`
+          : undefined,
+    }));
+  }, [blueprint]);
+
+  const handleImportBlueprint = useCallback(() => {
+    const res = parseBlueprintJson(shareModal.importText ?? '');
+    if (!res.ok) {
+      setShareModal((s) => ({ ...s, importError: res.error }));
+      return;
+    }
+    const imported = res.blueprint;
+    setShareModal({ open: false });
+    if (imported.stadium !== stadiumId || (imported.tenant ?? undefined) !== tenantId) {
+      sharedBlueprintRef.current = imported;
+      const url = new URL(location.href);
+      url.searchParams.set('stadium', imported.stadium);
+      if (imported.tenant) url.searchParams.set('tenant', imported.tenant);
+      else url.searchParams.delete('tenant');
+      url.searchParams.delete('preset');
+      window.history.replaceState(window.history.state, '', url.href);
+      setStadiumId(imported.stadium);
+      setTenantId(imported.tenant ?? undefined);
+      return;
+    }
+    const ctrl = controllerRef.current;
+    if (!ctrl) return;
+    void syncBlueprintTo3D({ ...imported, stadiumGeometryVersion: ctrl.geometryVersion }, true);
+    setSelectedLayerId(imported.elements[0]?.id ?? null);
+  }, [shareModal.importText, stadiumId, tenantId, syncBlueprintTo3D]);
 
   return (
-    <div className="st-shell" dir="rtl" style={shellThemeStyle}>
+    <div className={`st-shell ${!isDesktop ? 'is-mobile' : ''}`} dir="rtl" style={shellThemeStyle}>
       {/* Top Bar */}
       <header className="st-header">
         <div className="st-header-group">
@@ -2320,6 +2464,10 @@ export function StudioApp() {
             </div>
           )}
 
+          {ready && (
+            <div className="st-mobile-pill">👁️ מצב צפייה · עריכה מלאה במחשב</div>
+          )}
+
           {/* Floating Minimal Top Viewport Controls */}
           <div className="st-vp-bar">
             <div className="st-seg">
@@ -2499,7 +2647,7 @@ export function StudioApp() {
         );
       })()}
 
-      {/* Save / Share Modal */}
+      {/* Save / Share / Import Modal */}
       {shareModal.open && blueprint && (
         <div className="st-modal-bg" onClick={() => setShareModal({ open: false })}>
           <div className="st-modal" onClick={(e) => e.stopPropagation()}>
@@ -2509,9 +2657,15 @@ export function StudioApp() {
                 <img src={shareModal.thumb} alt={blueprint.title.he} />
               </div>
             )}
-            <p className="st-modal-sub">הטיוטה שמורה אוטומטית בדפדפן. אפשר להוריד תמונה או להעתיק את תצורת התפאורה.</p>
+            <p className="st-modal-sub">
+              הטיוטה שמורה אוטומטית בדפדפן (כולל תמונות שהעלית). אפשר לשתף קישור ישיר, להוריד תמונה או לייבא Blueprint.
+            </p>
+            {shareModal.linkWarning && <p className="st-modal-warn">{shareModal.linkWarning}</p>}
             <div className="st-modal-btns">
-              <button type="button" className="st-btn st-btn-primary" onClick={handleDownloadSnapshot}>
+              <button type="button" className="st-btn st-btn-primary" onClick={() => void handleCopyShareLink()}>
+                {shareModal.linkCopied ? '✓ הקישור הועתק' : '🔗 העתק קישור שיתוף'}
+              </button>
+              <button type="button" className="st-btn st-btn-ghost" onClick={handleDownloadSnapshot}>
                 הורד תמונת PNG
               </button>
               <button
@@ -2523,12 +2677,34 @@ export function StudioApp() {
                   });
                 }}
               >
-                {shareModal.copied ? '✓ הועתק' : 'העתק Blueprint'}
+                {shareModal.copied ? '✓ JSON הועתק' : 'העתק Blueprint'}
+              </button>
+              <button
+                type="button"
+                className="st-btn st-btn-ghost"
+                onClick={() => setShareModal((s) => ({ ...s, importOpen: !s.importOpen, importError: undefined }))}
+              >
+                📥 ייבא JSON
               </button>
               <button type="button" className="st-btn st-btn-ghost" onClick={() => setShareModal({ open: false })}>
                 סגור
               </button>
             </div>
+            {shareModal.importOpen && (
+              <div className="st-import-box">
+                <textarea
+                  dir="ltr"
+                  rows={5}
+                  placeholder='{"version":1,"stadium":"bloomfield",...}'
+                  value={shareModal.importText ?? ''}
+                  onChange={(e) => setShareModal((s) => ({ ...s, importText: e.target.value, importError: undefined }))}
+                />
+                {shareModal.importError && <p className="st-modal-err">{shareModal.importError}</p>}
+                <button type="button" className="st-btn st-btn-primary" onClick={handleImportBlueprint}>
+                  טען Blueprint לסצנה
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

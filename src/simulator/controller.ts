@@ -343,8 +343,12 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
   const invalidate = () => {
     sceneRevision++;
   };
+  const onContextLost = (e: Event) => {
+    e.preventDefault();
+  };
   window.addEventListener('resize', invalidate);
   document.addEventListener('visibilitychange', invalidate);
+  canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', invalidate);
 
   let disposed = false;
@@ -746,7 +750,9 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
       controls.removeEventListener('start', onControlsStart);
       window.removeEventListener('resize', invalidate);
       document.removeEventListener('visibilitychange', invalidate);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', invalidate);
+      match.dispose();
       timer.dispose();
       controls.dispose();
       clearHighlightMeshes();
@@ -759,7 +765,23 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
         void texPromise.then((t) => t.dispose()).catch(() => {});
       }
       blueprintTextures.clear();
+      // Free remaining GPU geometries & materials in the scene before releasing the WebGL context
+      scene.traverse((obj) => {
+        if ('geometry' in obj && obj.geometry instanceof THREE.BufferGeometry) {
+          obj.geometry.dispose();
+        }
+        if ('material' in obj && obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          for (const mat of mats) {
+            if (mat && typeof (mat as THREE.Material).dispose === 'function') {
+              (mat as THREE.Material).dispose();
+            }
+          }
+        }
+      });
+      composer.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

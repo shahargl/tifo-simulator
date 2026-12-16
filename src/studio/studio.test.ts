@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { TifoBlueprint } from '../tifo/primitives/schema';
+import { applyStudioOps } from './apply-ops';
+import { clubPaletteFor, makeStarterPresets, type ResolveSpanFn } from './presets';
+import { decodeBlueprintFromHash, encodeBlueprintForHash, parseBlueprintJson } from './share-link';
+
+const stubResolveSpan: ResolveSpanFn = (stand, region) => ({
+  stand,
+  region: region ?? 'all',
+  where: { blocks: region === 'left-half' ? ['A1', 'A2'] : region === 'right-half' ? ['A3', 'A4'] : ['A1', 'A2', 'A3', 'A4'] },
+  seatCount: 1200,
+  rowRange: [1, 30],
+  entrancesInStand: ['E1', 'E2', 'E3', 'E4'],
+  warnings: [],
+});
+
+function sampleBlueprint(): TifoBlueprint {
+  return {
+    schemaVersion: 1,
+    stadium: 'sammy-ofer',
+    stadiumGeometryVersion: 'test-geom-v1',
+    title: { he: 'תפאורת מכבי חיפה', en: 'Maccabi Haifa Tifo' },
+    lighting: 'night',
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: '#008c3c' },
+      { id: 'secondary', color: '#f2efe9' },
+      { id: 'accent', color: '#101810' },
+    ],
+    elements: [
+      {
+        id: 'manuela-1',
+        kind: 'manuela',
+        stand: 'north',
+        proceduralBanner: {
+          stand: 'north',
+          where: { spanU: [0.22, 0.78] },
+          mount: 'vertical',
+          heightM: 18,
+          artwork: {
+            source: 'text',
+            text: 'אבי רן',
+            textColor: '#f2efe9',
+            backgroundColor: '#008c3c',
+            borderColor: '#f2efe9',
+            fontWeight: 'black',
+          },
+        },
+      },
+      {
+        id: 'blob-banner',
+        kind: 'dropBanner',
+        stand: 'north',
+        proceduralBanner: {
+          stand: 'north',
+          where: { spanU: [0.1, 0.9] },
+          artwork: {
+            source: 'image',
+            url: 'blob:http://localhost:5173/ephemeral-upload-id',
+            fit: 'contain',
+          },
+        },
+      },
+    ],
+  };
+}
+
+test('share-link compresses, strips ephemeral blob: URLs, and round-trips TifoBlueprint cleanly', async () => {
+  const bp = sampleBlueprint();
+  const { hash, strippedBlobCount } = await encodeBlueprintForHash(bp);
+  assert.equal(strippedBlobCount, 1);
+  assert.ok(hash.startsWith('#bp='), `expected #bp= prefix, got ${hash.slice(0, 12)}`);
+
+  const decoded = await decodeBlueprintFromHash(hash);
+  assert.ok(decoded, 'decoded blueprint must not be null');
+  assert.equal(decoded.stadium, 'sammy-ofer');
+  assert.equal(decoded.title.he, 'תפאורת מכבי חיפה');
+  assert.equal(decoded.elements.length, 2);
+  assert.equal(decoded.elements[0].proceduralBanner?.mount, 'vertical');
+  assert.equal(decoded.elements[1].proceduralBanner?.artwork.source, 'text');
+});
+
+test('parseBlueprintJson rejects invalid JSON and bad schemas, accepts valid sanitized JSON', () => {
+  assert.equal(parseBlueprintJson('').ok, false);
+  assert.equal(parseBlueprintJson('{not json').ok, false);
+  assert.equal(parseBlueprintJson('{"schemaVersion":99}').ok, false);
+
+  const ok = parseBlueprintJson(JSON.stringify(sampleBlueprint()));
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.blueprint.elements[1].proceduralBanner?.artwork.source, 'text');
+  }
+});
+
+test('makeStarterPresets enforces strict club isolation and club palettes per stadium', () => {
+  const haifaPresets = makeStarterPresets('sammy-ofer', undefined);
+  assert.ok(!haifaPresets.some((p) => p.id.startsWith('museum-')), 'Haifa must not show Bloomfield museum presets');
+  assert.equal(clubPaletteFor('sammy-ofer').primary, '#008c3c');
+
+  const teddyPresets = makeStarterPresets('teddy', undefined);
+  assert.ok(!teddyPresets.some((p) => p.id.startsWith('museum-')), 'Teddy must not show Bloomfield museum presets');
+  assert.equal(clubPaletteFor('teddy').primary, '#ffd100');
+
+  const hapoelPresets = makeStarterPresets('bloomfield', 'hapoel');
+  assert.ok(hapoelPresets.some((p) => p.id === 'museum-ultras-1999'));
+  assert.ok(!hapoelPresets.some((p) => p.id === 'museum-maccabi-1906'));
+  assert.equal(clubPaletteFor('bloomfield', 'hapoel').primary, '#d3121f');
+
+  const maccabiPresets = makeStarterPresets('bloomfield', 'maccabi');
+  assert.ok(maccabiPresets.some((p) => p.id === 'museum-maccabi-1906'));
+  assert.ok(!maccabiPresets.some((p) => p.id === 'museum-ultras-1999'));
+  assert.equal(clubPaletteFor('bloomfield', 'maccabi').primary, '#f5c400');
+});
+
+test('applyStudioOps executes scene, vertical manuela, seat pattern, pyro, and remove_elements deterministically', async () => {
+  const club = clubPaletteFor('sammy-ofer');
+  const start: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'sammy-ofer',
+    stadiumGeometryVersion: 'test-geom-v1',
+    title: { he: 'נקי', en: 'Clean' },
+    lighting: 'day',
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: club.primary },
+      { id: 'secondary', color: club.secondary },
+      { id: 'accent', color: club.accent },
+    ],
+    elements: [],
+  };
+
+  const res = await applyStudioOps({
+    current: start,
+    club,
+    resolveSpan: stubResolveSpan,
+    ops: [
+      { name: 'set_scene', args: { lighting: 'night', titleHe: 'לילה ירוק בסמי עופר' } },
+      {
+        name: 'upsert_banner',
+        args: {
+          id: 'hoist-1',
+          kind: 'manuela',
+          stand: 'north',
+          region: 'center',
+          mount: 'vertical',
+          heightM: 20,
+          text: 'מכבי חיפה',
+        },
+      },
+      {
+        name: 'upsert_seat_pattern',
+        args: {
+          id: 'cards-east',
+          kind: 'cards',
+          stand: 'east',
+          region: 'all',
+          mode: 'text',
+          text: '1913',
+        },
+      },
+      {
+        name: 'upsert_pyro',
+        args: {
+          id: 'strobes-north',
+          preset: 'strobes',
+          stand: 'north',
+          region: 'all',
+          pattern: 'edges',
+          count: 36,
+          colorId: 'white',
+        },
+      },
+    ],
+  });
+
+  assert.equal(res.blueprint.lighting, 'night');
+  assert.equal(res.blueprint.title.he, 'לילה ירוק בסמי עופר');
+  assert.equal(res.blueprint.elements.length, 3);
+  assert.equal(res.blueprint.elements[0].proceduralBanner?.mount, 'vertical');
+  assert.equal(res.blueprint.elements[0].proceduralBanner?.heightM, 20);
+  assert.ok(res.blueprint.stands.includes('east'));
+  assert.ok(res.summariesHe.length >= 4);
+
+  const cleared = await applyStudioOps({
+    current: res.blueprint,
+    club,
+    resolveSpan: stubResolveSpan,
+    ops: [{ name: 'remove_elements', args: { stand: 'north' } }],
+  });
+  assert.equal(cleared.blueprint.elements.length, 1);
+  assert.equal(cleared.blueprint.elements[0].id, 'cards-east');
+});

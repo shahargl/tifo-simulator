@@ -238,6 +238,12 @@ export function createMatch(options: MatchOptions) {
 
   return {
     applyTifo, applyLoadedTifo, applyCrowd, restoreCrowd, getProfile,
+    dispose() {
+      selection?.abort();
+      selection = undefined;
+      teardownTifo();
+      if (drums) scene.remove(drums.group);
+    },
     get crowdId() { return crowdId; },
     get currentTifo() { return currentTifo; },
     get tifoView() { return tifoView; },

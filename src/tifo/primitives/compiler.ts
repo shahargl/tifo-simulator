@@ -56,12 +56,43 @@ export interface CompileResult {
   };
 }
 
+const MAX_ARTWORK_CACHE = 32;
+const canvasArtworkCache = new Map<string, HTMLCanvasElement>();
+
+function getCachedCanvasArtwork(key: string): HTMLCanvasElement | undefined {
+  const hit = canvasArtworkCache.get(key);
+  if (!hit) return undefined;
+  // Refresh LRU recency
+  canvasArtworkCache.delete(key);
+  canvasArtworkCache.set(key, hit);
+  return hit;
+}
+
+function putCachedCanvasArtwork(key: string, cv: HTMLCanvasElement): void {
+  if (canvasArtworkCache.size >= MAX_ARTWORK_CACHE) {
+    const oldest = canvasArtworkCache.keys().next().value;
+    if (oldest) canvasArtworkCache.delete(oldest);
+  }
+  canvasArtworkCache.set(key, cv);
+}
+
 async function renderCanvasArtwork(artwork: Extract<BannerArtwork, { source: 'text' | 'stripes' }>, aspect: number): Promise<THREE.Texture> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     await document.fonts.ready;
   }
   const W = 1536;
-  const H = Math.max(192, Math.min(1536, Math.round(W / Math.max(0.5, Math.min(8, aspect)))));
+  const rawH = Math.max(192, Math.min(1536, Math.round(W / Math.max(0.5, Math.min(8, aspect)))));
+  const H = Math.max(192, Math.round(rawH / 16) * 16);
+  const cacheKey = `${W}x${H}:${JSON.stringify(artwork)}`;
+  const cached = getCachedCanvasArtwork(cacheKey);
+  if (cached) {
+    const tex = new THREE.CanvasTexture(cached);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 16;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
@@ -229,6 +260,7 @@ async function renderCanvasArtwork(artwork: Extract<BannerArtwork, { source: 'te
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, W, H);
 
+  putCachedCanvasArtwork(cacheKey, cv);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
