@@ -25,7 +25,7 @@ import {
   visibleExhibits,
   writeMuseumRoute,
 } from './catalog';
-import { arrowDiagSvg, brandFlagSvg, clubCrestSvg } from './crests';
+import { arrowDiagSvg, clubCrestSvg } from './crests';
 import { createStadiumTurntable } from './turntable';
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -112,8 +112,13 @@ export async function mountMuseum() {
 
     const brand = el('a', 'ms-brand');
     brand.href = withBase('/');
-    brand.innerHTML = brandFlagSvg();
-    brand.append(el('span', 'ms-brand-name', 'מוזיאון התפאורות'));
+    const logo = document.createElement('img');
+    logo.className = 'ms-brand-logo';
+    logo.src = withBase('/brand/logo-shield.webp');
+    logo.alt = 'סמל מוזיאון התפאורות';
+    logo.width = 38;
+    logo.height = 38;
+    brand.append(logo, el('span', 'ms-brand-name', 'מוזיאון התפאורות'));
     brand.onclick = (ev) => {
       ev.preventDefault();
       navigate({ view: 'stadiums' });
@@ -393,7 +398,14 @@ export async function mountMuseum() {
     const shell = el('div', 'ms-shell');
     const row = el('div', 'ms-footer-row');
 
-    const copy = el('span', undefined, '© מוזיאון התפאורות');
+    const copy = el('span', 'ms-footer-brand');
+    const seal = document.createElement('img');
+    seal.className = 'ms-footer-seal';
+    seal.src = withBase('/brand/logo-seal.webp');
+    seal.alt = '';
+    seal.width = 24;
+    seal.height = 24;
+    copy.append(seal, el('span', undefined, '© מוזיאון התפאורות'));
     const assetsBtn = el('button', 'ms-footer-btn', 'ספריית נכסים');
     assetsBtn.type = 'button';
     assetsBtn.onclick = () => openAssets();
