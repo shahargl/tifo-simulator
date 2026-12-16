@@ -5,7 +5,7 @@ import { FLAG_W, FLAG_POLE_DIR, TERRACE_FLAG, JOINT } from './body';
 import { NECK_SCARF_PART } from './accessories';
 import { MOTIONS, TEXELS, TEX_W } from './fan-data';
 import type { MatchdayFlag } from './matchday-flags';
-import type { OutfitAtlas } from './outfits';
+import { ATLAS_COLS, ATLAS_ROWS, ATLAS_SLOTS, type OutfitAtlas } from './outfits';
 
 const v3 = (a: readonly number[]) => `vec3(${a.map((x) => x.toFixed(4)).join(', ')})`;
 
@@ -469,7 +469,7 @@ uniform float uFlagGlow;
 uniform vec3 uCheck;
 uniform vec3 uCheckA;
 uniform vec3 uCheckB;
-uniform vec4 uSleeves[32];
+uniform vec4 uSleeves[${ATLAS_SLOTS}];
 varying float vPart;
 varying float vArmT;
 varying vec2 vUvC;
@@ -489,7 +489,7 @@ varying vec3 vAlt;
 varying vec4 vMeta;
 #endif
 vec3 torsoPrint(float tile, vec2 uv) {
-  vec2 grid=vec2(8.,4.), cell=vec2(mod(tile,8.),3.-floor(tile/8.));
+  vec2 grid=vec2(${ATLAS_COLS}.,${ATLAS_ROWS}.), cell=vec2(mod(tile,${ATLAS_COLS}.),${ATLAS_ROWS - 1}.-floor(tile/${ATLAS_COLS}.));
   // Both ends meet in the middle of the back emblem. Skip just half a
   // texel at each edge; don't let a 1→0 jump select a blurry mip.
   float inset=.5*grid.x/float(textureSize(uAtlas,0).x);
@@ -672,7 +672,7 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
     uWearReady: {value:0},
     uDisplayPrint: {value:null as THREE.Texture|null},
     uPrintReady: {value:0},
-    uSleeves: { value: Array.from({ length: 32 }, (_, i) => new THREE.Vector4().fromArray(atlas.sleeves, i * 4)) },
+    uSleeves: { value: Array.from({ length: ATLAS_SLOTS }, (_, i) => new THREE.Vector4().fromArray(atlas.sleeves, i * 4)) },
     uFlagGlow: { value: FLAG_GLOW.day },
     uCheck: { value: new THREE.Vector3() },
     uCheckA: { value: new THREE.Color() },

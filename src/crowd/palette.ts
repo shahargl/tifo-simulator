@@ -23,6 +23,7 @@ export const HAT_COLORS: Record<string, string> = {
   red: '#c8102e',
   black: '#141416',
   white: '#ecebe8',
+  green: '#00753a',
 };
 
 /** Skin tones, lightest to darkest; a fan's `skin` (0..1) interpolates along them. */
