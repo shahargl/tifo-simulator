@@ -25,7 +25,7 @@ import {
   visibleExhibits,
   writeMuseumRoute,
 } from './catalog';
-import { arrowDiagSvg, clubCrestSvg } from './crests';
+import { arrowDiagSvg, createClubCrestEl } from './crests';
 import { createStadiumTurntable } from './turntable';
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -195,8 +195,9 @@ export async function mountMuseum() {
       const crestsWrap = el('span', 'ms-home-crests');
       for (const clubName of stadiumHomeClubs(s.id)) {
         const badge = el('span', 'ms-mini-crest');
-        badge.title = clubInfo(clubName).nameHe;
-        badge.innerHTML = clubCrestSvg(clubName, 22);
+        const info = clubInfo(clubName);
+        badge.title = info.nameHe;
+        badge.append(createClubCrestEl(clubName, info.nameHe, 24));
         crestsWrap.append(badge);
       }
 
@@ -234,8 +235,7 @@ export async function mountMuseum() {
       const visual = el('div', 'ms-team-visual');
       visual.style.setProperty('--club-surface', t.club.surface);
       const num = el('span', 'ms-num-badge', formatIndexBadge(idx));
-      const crest = el('div');
-      crest.innerHTML = clubCrestSvg(t.club.nameEn, 148);
+      const crest = createClubCrestEl(t.club.nameEn, t.club.nameHe, 152);
       const countBadge = el('span', 'ms-stage-count', formatTifoCountHe(t.count));
       const arrow = el('span', 'ms-stage-arrow');
       arrow.innerHTML = arrowDiagSvg(true);

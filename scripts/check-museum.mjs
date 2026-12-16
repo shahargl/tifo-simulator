@@ -86,11 +86,24 @@ try {
     btn.click();
   });
   await page.waitForSelector('.ms-team-card', { timeout: 5_000 });
-  const teamsState = await page.evaluate(() => ({
-    search: location.search,
-    teams: document.querySelectorAll('.ms-team-card').length,
-    crests: document.querySelectorAll('.ms-crest-svg').length,
-  }));
+  const teamsState = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll('#museum .ms-crest-img')];
+    await Promise.all(
+      imgs.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise((resolve) => {
+              img.addEventListener('load', resolve, { once: true });
+              img.addEventListener('error', resolve, { once: true });
+            }),
+      ),
+    );
+    return {
+      search: location.search,
+      teams: document.querySelectorAll('.ms-team-card').length,
+      crests: imgs.filter((img) => img.complete && img.naturalWidth > 0).length,
+    };
+  });
   if (!teamsState.search.includes('tab=teams') || teamsState.teams < 2 || teamsState.crests < 2) {
     throw Error(`Teams view check failed: ${JSON.stringify(teamsState)}`);
   }

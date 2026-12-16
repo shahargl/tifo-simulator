@@ -502,17 +502,19 @@ body[data-view='museum'] #m-dock {
 }
 
 .ms-mini-crest {
-  width: 22px;
+  width: 24px;
   height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.ms-mini-crest .ms-crest-svg {
-  width: 22px;
+.ms-mini-crest .ms-crest-img {
+  width: 24px;
   height: 24px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
 /* ── Teams Grid ── */
@@ -556,13 +558,16 @@ body[data-view='museum'] #m-dock {
   overflow: hidden;
 }
 
-.ms-crest-svg {
+.ms-crest-img {
+  width: 152px;
+  height: 152px;
+  object-fit: contain;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(22, 22, 20, 0.14));
+  filter: drop-shadow(0 6px 14px rgba(22, 22, 20, 0.16));
   transition: transform 0.24s ease;
 }
 
-.ms-team-card:hover .ms-team-visual .ms-crest-svg {
+.ms-team-card:hover .ms-team-visual .ms-crest-img {
   transform: scale(1.04);
 }
 
