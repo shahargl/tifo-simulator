@@ -1,0 +1,60 @@
+{
+  "id": "maccabi-home",
+  "name": { "en": "Maccabi Haifa home match", "he": "משחק בית של מכבי חיפה" },
+  "description": "A full house for a Maccabi Haifa home league match, all in green. The Green Apes in lower Avi Ran (101–109) all standing and moving; the families' stand in south upper (228–234) seated; the rest mostly seated. Only Maccabi fans are modelled: the guest stand is filled like any other block. Shares are first estimates, to be tuned against match footage.",
+  "people": {
+    "skin": [0.02, 0.42],
+    "skinDark": 0.05,
+    "hair": { "short": 0.68, "bald": 0.12, "long": 0.2 },
+    "hairColors": { "black": 0.42, "darkBrown": 0.3, "brown": 0.14, "lightBrown": 0.05, "blond": 0.03, "ginger": 0.01, "grey": 0.05 },
+    "beard": 0.32,
+    "hat": 0.06,
+    "hatColors": { "green": 0.6, "white": 0.2, "black": 0.2 },
+    "pants": { "jeans": 0.35, "darkJeans": 0.25, "black": 0.25, "grey": 0.1, "khaki": 0.05 },
+    "height": { "mean": 1.74, "sd": 0.075 }
+  },
+  "base": {
+    "occupancy": 0.88,
+    "stance": { "sit": 0.8, "stand": 0.2 },
+    "outfits": { "maccabi-haifa-home": 0.45, "green-tee": 0.3, "white-tee": 0.08, "black-tee": 0.05, "casual-jacket": 0.12 },
+    "motion": { "still": 0.45, "sway": 0.35, "clap": 0.2 },
+    "pose": { "rest": 0.92, "phone": 0.08 },
+    "energy": [0.3, 0.8]
+  },
+  "zones": [
+    {
+      "note": "Green Apes (fanZones: green-apes), lower Avi Ran behind the north goal. Everybody stands.",
+      "match": { "blocks": ["101", "102", "103", "104", "105", "106", "107", "108", "109"] },
+      "occupancy": 0.97,
+      "stance": { "stand": 1 },
+      "outfits": { "maccabi-haifa-home": 0.45, "green-tee": 0.42, "black-tee": 0.08, "white-tee": 0.05 },
+      "motion": { "jump": 0.35, "bounce": 0.35, "clap": 0.15, "pump": 0.15 },
+      "pose": { "rest": 0.8, "fist": 0.2 },
+      "energy": [0.6, 1]
+    },
+    {
+      "note": "Families' stand (fanZones: maccabi-families), south upper: seated, lots of kit.",
+      "match": { "blocks": ["228", "229", "230", "231", "232", "233", "234"] },
+      "occupancy": 0.9,
+      "stance": { "sit": 0.9, "stand": 0.1 },
+      "outfits": { "maccabi-haifa-home": 0.6, "green-tee": 0.25, "white-tee": 0.1, "casual-jacket": 0.05 },
+      "motion": { "still": 0.3, "sway": 0.4, "clap": 0.3 }
+    },
+    {
+      "note": "West building hospitality: clubs (4xx, 601) and boxes (5xx). Seated, fewer shirts.",
+      "match": { "gates": ["VIP"] },
+      "stance": { "sit": 1 },
+      "outfits": { "casual-jacket": 0.45, "white-tee": 0.15, "black-tee": 0.12, "maccabi-haifa-home": 0.18, "green-tee": 0.1 },
+      "motion": { "still": 0.6, "sway": 0.4 },
+      "energy": [0.2, 0.5]
+    },
+    {
+      "match": { "gates": ["תקשורת"] },
+      "occupancy": 0.35,
+      "stance": { "sit": 1 },
+      "outfits": { "casual-jacket": 0.6, "black-tee": 0.4 },
+      "motion": { "still": 1 },
+      "pose": { "rest": 0.7, "phone": 0.3 }
+    }
+  ]
+}

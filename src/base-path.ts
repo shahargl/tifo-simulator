@@ -28,7 +28,16 @@ export const withBase = (path: string) => (BASE === '/' ? path : BASE + path.rep
 export const withoutBase = (path: string) =>
   BASE !== '/' && path.startsWith(BASE) ? '/' + path.slice(BASE.length) : path;
 
-if (BASE !== '/') {
+if (BASE !== '/' && typeof window !== 'undefined') {
+  try {
+    const pending = sessionStorage.getItem('__pr_redirect');
+    if (pending && location.pathname === BASE) {
+      sessionStorage.removeItem('__pr_redirect');
+      history.replaceState(null, '', BASE + pending.replace(/^\//, ''));
+    }
+  } catch {
+    /* ignore storage errors */
+  }
   const fetch0 = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     if (typeof input === 'string') return fetch0(rebase(input), init);

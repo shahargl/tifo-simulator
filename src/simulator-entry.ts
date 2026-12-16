@@ -9,6 +9,7 @@ import { venueCameras, venueFor, type CameraPreset } from './venues';
 import { createMatch } from './simulator/match';
 import { createReplay, replayLink } from './simulator/replay';
 import { buildShell } from './render/shell';
+import { buildRoof } from './render/roof';
 import { buildStructures } from './render/structures';
 import { buildPodiums } from './render/podiums';
 import { detectVomitories } from './geometry/vomitories';
@@ -63,6 +64,9 @@ async function main() {
   document.title=`Tifo Museum — ${spec.name.en}${tenant?' · '+tenant.name.en:''}`;
   for(const el of document.querySelectorAll('.loading-title,#panel header .title'))el.textContent=spec.name.en;
   document.querySelector('#panel .subtitle')!.textContent=`${spec.name.he} · ${spec.location.city}`;
+  if (STADIUM !== 'bloomfield') {
+    document.querySelector('#rotate p')!.textContent = `${spec.name.en} needs the whole width. Rotate to landscape to step into the stadium.`;
+  }
   const backMuseum = document.querySelector<HTMLAnchorElement>('#back-museum');
   if (backMuseum) backMuseum.href = withBase('/');
   const isDefaultTenant = !tenant || tenant.id === defaultId;
@@ -88,7 +92,8 @@ async function main() {
     fences: spec.structures.supporterFences, vomitories, stairMarks: venue.collectStairs ? stairMarks : undefined,
   });
   const seats = buildSeats(spec, store);
-  const shell = buildShell(spec, store);
+  const roof = spec.envelope.roof ? buildRoof(spec, store) : null;
+  const shell = roof ?? buildShell(spec, store);
   scene.add(surroundings, pitch, terraces, seats.mesh, shell);
   const signage = venue.signage?.();
   if (signage) scene.add(signage.group);
@@ -110,10 +115,11 @@ async function main() {
     bowl: [terraces, seats.mesh, shell, podiums.group, st.group],
   });
   stage.setCameraBounds(cameraBounds);
-  stage.attachFloodlights(st.floodlights);
+  const floodlights = roof && !st.floodlights.rigs.length ? roof.floodlights : st.floodlights;
+  stage.attachFloodlights(floodlights);
   // what the volumetric smoke lights itself with, and the box it may fill
   fxStage.renderer = renderer;
-  fxStage.floodlights = st.floodlights.rigs.map((r) => r.pos.clone());
+  fxStage.floodlights = floodlights.rigs.map((r) => r.pos.clone());
   fxStage.boards = { halfL: spec.pitch.length / 2 + spec.structures.boards.offset, halfW: spec.pitch.width / 2 + spec.structures.boards.offset, y: spec.structures.boards.height / 2 };
   {
     const xs = spec.envelope.outline.map((p) => p[0]), zs = spec.envelope.outline.map((p) => p[1]);
@@ -121,6 +127,7 @@ async function main() {
   }
   stage.registerEmissive(st.boards.material, 0.55, 1.6);
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
+  for (const e of roof?.emissives ?? []) stage.registerEmissive(e.material, e.day, e.night, e.golden);
   const scoreboard = createScoreboard(venue.clubScreens ? undefined : spec.name.en);
   for (const s of st.screens) {
     const m = s.material as THREE.MeshStandardMaterial;

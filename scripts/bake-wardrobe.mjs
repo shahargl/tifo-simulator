@@ -4,18 +4,18 @@
 import {createCanvas,loadImage} from '@napi-rs/canvas';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {OUTFITS,paintOutfitSheet} from '../src/crowd/outfits.ts';
+import {CLUB_OUTFITS,OUTFITS,paintOutfitSheet} from '../src/crowd/outfits.ts';
 
 const root=resolve(import.meta.dirname,'..'), directory=resolve(root,'src/crowd/generated');
 const {shirts}=JSON.parse(await readFile(resolve(root,'public/supporter-wear/shirts/manifest.json'),'utf8'));
-const ids=new Set(OUTFITS.map(o=>o.id));
+const ids=new Set([...OUTFITS,...CLUB_OUTFITS].map(o=>o.id));
 const garments=await Promise.all(shirts.map(async s=>{
   if(ids.has(s.id)||!/^\/supporter-wear\/shirts\/[\w-]+\.png$/.test(s.texture))throw Error(`Invalid shirt: ${s.id}`);
   ids.add(s.id);
   const image=await loadImage(resolve(root,'public',s.texture.slice(1)));
   return {...s,draw(ctx,w,h){ctx.fillStyle=s.sleeveColor;ctx.fillRect(0,0,w,h);ctx.drawImage(image,0,0,w,h);}};
 }));
-const outfits=[...OUTFITS,...garments],canvas=createCanvas(1,1);
+const outfits=[...OUTFITS,...garments,...CLUB_OUTFITS],canvas=createCanvas(1,1);
 const {tiles,sleeves,cols,rows}=paintOutfitSheet(outfits,true,canvas);
 const manifest={cols,rows,tiles:Object.fromEntries(tiles),sleeves:[...sleeves],names:Object.fromEntries(outfits.map(o=>[o.id,o.name]))};
 await mkdir(directory,{recursive:true});

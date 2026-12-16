@@ -4,6 +4,7 @@ import * as T from 'three';
 import type { SeatStore } from '../geometry/seatplan';
 import { createForeground } from './foreground';
 import { buildCrowd } from './layer';
+import { ATLAS_COLS, ATLAS_ROWS, ATLAS_SLOTS } from './outfits';
 import type { Fan, StairSupporter } from './types';
 
 function fan(seat: number, changes: Partial<Fan> = {}): Fan {
@@ -27,7 +28,7 @@ function fixture(t: TestContext, count = 6) {
   }
   const store = { count, position, facing } as SeatStore;
   const crowd = buildCrowd(store, {
-    texture: new T.Texture(), cols: 8, rows: 4, sleeves: new Float32Array(128),
+    texture: new T.Texture(), cols: ATLAS_COLS, rows: ATLAS_ROWS, sleeves: new Float32Array(ATLAS_SLOTS * 4),
     tiles: new Map([['red-tee', { first: 0, count: 2 }], ['hoodie', { first: 2, count: 1 }]]),
   }, [{ asset: 'club', name: 'Club', width: 1, height: .7, pole: 2, hoist: 'left',
     texture: new T.Texture(), holders: new Set([1]), seats: ['1'] }], 1);

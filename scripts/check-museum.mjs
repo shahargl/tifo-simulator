@@ -40,7 +40,7 @@ try {
   });
 
   if (museumState.cards < 8) throw Error(`Expected >= 8 exhibit cards, got ${museumState.cards}`);
-  if (museumState.stadiums < 2) throw Error(`Expected >= 2 stadium cards, got ${museumState.stadiums}`);
+  if (museumState.stadiums < 3) throw Error(`Expected >= 3 stadium cards, got ${museumState.stadiums}`);
   if (museumState.brokenImages.length) {
     throw Error(`Broken museum posters: ${museumState.brokenImages.join(', ')}`);
   }

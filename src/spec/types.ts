@@ -32,7 +32,6 @@ export interface StadiumSpec {
     haze?: { color: string; density: number };
     wash?: Partial<Record<StandSide, { angleDeg: number; penumbra: number; intensity: number }>>;
   };
-  views?: { id: string; label: string; pos: [number,number,number]; target: [number,number,number]; fov?: number; nav?: 'interior'|'free' }[];
   location: {
     lat: number;
     lon: number;
@@ -76,6 +75,8 @@ export interface StadiumSpec {
    * (src/tenant.ts). Without this list the stadium has a single, unnamed tenant and nothing is filtered. */
   tenants?: TenantSpec[];
   fanZones: FanZoneSpec[];
+  /** Camera presets for this stadium. Without them the app uses Bloomfield's presets (src/main.ts). */
+  views?: ViewSpec[];
   references: {
     sources: SourceRef[];
     photos: PhotoRef[];
@@ -87,6 +88,16 @@ export interface StadiumSpec {
    * "what is still estimated" report.
    */
   provenance: Record<string, Provenance>;
+}
+
+export interface ViewSpec {
+  id: string;
+  label: string;
+  pos: Vec3;
+  target: Vec3;
+  fov?: number;
+  /** 'interior': a spectator's view, kept inside the stadium (render/scene.ts setNavMode). */
+  nav?: 'free' | 'interior';
 }
 
 export interface MatchdayFlagSpec {
@@ -168,6 +179,8 @@ export interface SeatPlanSpec {
   seatNumbering: string;
   /** Which stand each gate belongs to (seat map sections carry a gate). */
   standOfGate: Record<string, StandSide>;
+  /** Per-block exceptions to `standOfGate`, for blocks with no gate or a gate on another side. */
+  standOfSection?: Record<string, StandSide>;
 }
 
 /** One straight run of rows: tread height y = y0 + (row - rows[0]) * riser. */
@@ -191,11 +204,11 @@ export interface GateSpec {
   /** Gate labels in the seat plan that this published gate covers (e.g. "1/VIP" → ["1", "VIP", "עיתונאים"]). */
   planGates: string[];
   /**
-   * Published seat count for this gate (e.g. from the club or Wikipedia).
+   * Published seat count for this gate (e.g. from the club or Wikipedia), when one is published.
    * Informational: the seats themselves come from `seatPlan`, and
    * `npm run spec:check` reports how far the two disagree.
    */
-  seats: number;
+  seats?: number;
   /** Optional published breakdown of `seats` by ticket category (names as published). */
   split?: Record<string, number>;
   use: string;
@@ -221,16 +234,106 @@ export interface EnvelopeSpec {
   /** Outermost plan outline of the facade (the "girdle"), pitch frame. */
   outline: Vec2[];
   outlineSource: string;
-  soffitHeight: number;
-  soffitInset: number;
-  girdleHeight: { ends: number; sides: number; zigzag: number };
-  crownHeight: { ends: number; sides: number };
+  /**
+   * A roof over the whole bowl that also forms the facade (src/render/roof.ts). When set, it is
+   * drawn instead of the open-bowl facade that the fields below describe (src/render/shell.ts).
+   */
+  roof?: RoofSpec;
+  /** The raised concourse deck the roof stands on, with its stairs down to the plaza. */
+  plinth?: PlinthSpec;
+  soffitHeight?: number;
+  soffitInset?: number;
+  girdleHeight?: { ends: number; sides: number; zigzag: number };
+  crownHeight?: { ends: number; sides: number };
   /** Minimum gap between the last row and the inner face of the crown. */
-  crownClearance: number;
-  colonnade: { spacing: number; diameter: number; inset: number };
-  balcony: { height: number; depth: number };
-  groundFloorInset: number;
+  crownClearance?: number;
+  colonnade?: { spacing: number; diameter: number; inset: number };
+  balcony?: { height: number; depth: number };
+  groundFloorInset?: number;
   colors: { skin: string; soffit: string; columns: string; glazing: string; /** Inner wall behind the last rows; default the white wave of Bloomfield. */ interior?: string };
+}
+
+/**
+ * A ring roof lofted through closed plan loops, from the opening over the pitch out to the foot of
+ * the facade. Heights are given at the middle of each side and blend round the corners.
+ */
+export interface RoofSpec {
+  /**
+   * Loops from the inner edge outward, each further out than the one before in every direction.
+   * The last one is the facade foot (or, with `belly`, its widest girth); the glazed ground floor
+   * runs under it down to the ground.
+   */
+  loops: RoofLoop[];
+  /** The roof is translucent from loops[0] out to loops[translucentTo] (0: no translucent band). */
+  translucentTo: number;
+  /** Thickness where the solid roof starts (behind the translucent band), the fascia seen from the pitch. */
+  edgeDepth: number;
+  /**
+   * Underside: from the fascia back to a rear wall this far behind the last row, `clearance` above
+   * it. With `fall`, it drops no more than that from the fascia, and the rear wall is taller instead.
+   */
+  underside: { behindLastRow: number; clearance: number; fall?: number };
+  /** A building front on the rear wall of these sides: `color` panels with glazed floors, metres below the underside. */
+  rearWall?: { sides: StandSide[]; color: string; glazing: [number, number][] };
+  /** Radial trusses under the roof, from the inner edge back to the rear wall, deepest at the wall; `rings` lattice trusses run round between the catwalk and the wall. */
+  trusses: { spacing: number; depth: number; rings?: number };
+  /**
+   * Floodlights on the catwalk that runs round loops[catwalk.loop]. With `depth`, the catwalk is a
+   * lattice girder that deep, its lamps along the top chord; without, a walkway and rail.
+   */
+  catwalk: { loop: number; lights: number; depth?: number };
+  /**
+   * Below the last loop the shell curls back under itself: a rounded belly `tuck` metres in and
+   * down to `soffit`, over a glazed concourse `glazingSetback` further in, standing on the plinth.
+   * Without it the facade drops straight from the last loop to the ground.
+   */
+  belly?: { soffit: Record<StandSide, number>; tuck: number; glazingSetback: number };
+  /**
+   * Columns under the belly, evenly spaced round the facade (or along the `sides` named), each a
+   * trunk that forks into a V.
+   */
+  columns?: { count: number; trunk: number; spread: number; diameter: number; sides?: StandSide[] };
+  /** Diamond shingles of the cladding, metres across and up the surface. */
+  shingles?: { width: number; height: number };
+  /** Lettering on the shell, centred on the ray at `bearing` (degrees from +X toward +Z) at height `y`. */
+  signs?: { lines: { text: string; height: number }[]; gap: number; bearing: number; y: number; color: string }[];
+  /** Lettering on a panel on the rear wall above the last row, facing the bowl, on the ray at `bearing`. */
+  wallSigns?: { lines: { text: string; height: number }[]; gap: number; bearing: number; y: number; color: string; panel: { color: string; width: number; height: number } }[];
+  /** Glazed slits in the shell, round from one bearing to the other at height `y`. */
+  ribbons?: { from: number; to: number; y: number; height: number }[];
+  /** Lit at night (and the facade, less, at golden hour): the facade uplight and the underside wash. */
+  lighting?: { facade: string; underside?: string };
+  /** `translucent` is the band lit through from below; `translucentTop` how it looks from above (default the same). */
+  colors: { cladding: string; underside: string; translucent: string; translucentTop?: string; trusses: string };
+}
+
+/** A raised deck round the stadium, walled where the plaza lies below it, banked where the ground meets it. */
+export interface PlinthSpec {
+  /** Plan of the deck, pitch frame, counter-clockwise or clockwise. */
+  outline: Vec2[];
+  /** Deck level above the pitch. */
+  height: number;
+  /** Edges (i: outline[i] → outline[i+1]) where the ground rises to the deck: a slope this wide instead of a wall. */
+  banks?: { edges: number[]; width: number };
+  /** Edges with a glazed shopfront in the wall, this high from the plaza. */
+  shopfronts?: { edges: number[]; height: number };
+  /** Straight stairs from the deck down to the plaza over a plan rectangle; `down` is the way they descend. */
+  stairs: { id: string; x: Vec2; z: Vec2; down: '+x' | '-x' | '+z' | '-z'; flights: number; lanes: number }[];
+  /** Glass boxes on the deck (lift and stair heads). */
+  pavilions?: { at: Vec2; size: Vec2; height: number }[];
+  colors: { wall: string; deck: string; glass: string; rails: string };
+}
+
+export interface RoofLoop {
+  /** A rounded rectangle; radius is per corner [+X+Z, −X+Z, −X−Z, +X−Z] or one for all. */
+  rect?: { x: Vec2; z: Vec2; radius: number | [number, number, number, number] };
+  /** Use envelope.outline as this loop's plan, `inset` metres in toward the centre spot. */
+  outline?: true;
+  inset?: number | Record<StandSide, number>;
+  /** Height at the middle of each side; corners blend between the two sides. */
+  height: Record<StandSide, number>;
+  /** Extra height at the middle of a side, falling to nothing toward its corners (an arched edge). */
+  arch?: Partial<Record<StandSide, number>>;
 }
 
 export interface StructuresSpec {
@@ -252,6 +355,7 @@ export interface StructuresSpec {
   screens: ScreenSpec[];
   /** Advertiser LED screens standing in front of a stand (render/sponsor-screen.ts). */
   sponsorScreens?: SponsorScreenSpec[];
+  /** `words` repeat along the LED boards; without them the boards carry Bloomfield's text. */
   boards: { height: number; offset: number; lightNorthEnd?: boolean; words?: string[] };
   dugouts: DugoutSpec[];
   galleries?: GallerySpec[];
@@ -409,6 +513,8 @@ export interface ScreenSpec {
   facing: Vec2; // direction the face points, in plan
   width: number;
   height: number;
+  /** Hung from the roof on hangers instead of standing on legs on the stand. */
+  hung?: boolean;
 }
 
 export interface SponsorScreenSpec {

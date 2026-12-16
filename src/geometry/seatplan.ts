@@ -34,8 +34,8 @@ export interface SeatStore {
   warnings: string[];
 }
 
-export function standOfSection(spec: StadiumSpec, gate: string | null): StandSide {
-  return (gate && spec.seatPlan.standOfGate[gate]) || 'west';
+export function standOfSection(spec: StadiumSpec, gate: string | null, name?: string): StandSide {
+  return (name && spec.seatPlan.standOfSection?.[name]) || (gate && spec.seatPlan.standOfGate[gate]) || 'west';
 }
 
 function runFor(runs: RowRun[], row: number): RowRun | undefined {
@@ -72,7 +72,7 @@ export function buildSeatStore(spec: StadiumSpec, plan: SeatPlanFile): SeatStore
   const section = new Uint16Array(n);
   const stand: StandSide[] = new Array(n);
   const warnings: string[] = [];
-  const sectionStand = plan.sections.map((s) => standOfSection(spec, s.gate));
+  const sectionStand = plan.sections.map((s) => standOfSection(spec, s.gate, s.name));
 
   // Rows without a numeric name (e.g. one in the accessible areas) take the
   // height of the nearest numbered seat in the same section.

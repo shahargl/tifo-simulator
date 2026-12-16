@@ -6,13 +6,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
+# Serialise with PR preview deploys so gh-pages updates never race.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,16 +26,42 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: actions/configure-pages@v5
-      # vite build directly: the type check lives in `npm run build` and in local dev, and an
-      # in-progress module elsewhere in the tree shouldn't take the live site down.
-      # Served from the root of tifo.shahar.blog (public/CNAME), so no base path; for a
-      # <user>.github.io/<repo>/ deploy set BASE_PATH: /<repo>/ (src/base-path.ts)
+      # Served from the root of tifo.shahar.blog (public/CNAME), so BASE_PATH is '/'.
       - run: npx vite build
         env:
           BASE_PATH: /
+
+      # Preserve active /pr/<N>/ previews stored on the orphan gh-pages branch,
+      # replace the root site with this build, and push a single clean snapshot.
+      - name: Assemble site with active PR previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          if git fetch --depth=1 origin gh-pages 2>/dev/null; then
+            git archive origin/gh-pages | tar -x -C _site
+          fi
+          # Keep pr/ directory, replace everything else at the root with dist/.
+          find _site -mindepth 1 -maxdepth 1 ! -name 'pr' -exec rm -rf {} +
+          cp -a dist/. _site/
+          touch _site/.nojekyll
+
+          # Store as a single-commit orphan snapshot so binary assets never bloat git history.
+          git init _site_git
+          cp -a _site/. _site_git/
+          cd _site_git
+          git checkout -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy main (${GITHUB_SHA::7})"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin gh-pages
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     needs: build

@@ -32,7 +32,6 @@ const TYPE_FILTERS: [ExhibitTypeFilter, string][] = [
 const UPCOMING_STADIUMS = [
   'Turner Stadium · Be’er Sheva',
   'HaMoshava · Petah Tikva',
-  'Sammy Ofer · Haifa',
   'Netanya Stadium',
 ];
 
@@ -431,16 +430,22 @@ export async function mountMuseum() {
       const drummers = el('a', undefined, 'Gate 5 drummers');
       drummers.href = stadiumHref('bloomfield', 'drumline', 'hapoel-home');
       actions.append(matchday, drummers);
+    } else if (s.id === 'sammy-ofer') {
+      const matchday = el('a', undefined, 'Maccabi Haifa matchday');
+      matchday.href = stadiumHref('sammy-ofer', 'tv', 'maccabi-home');
+      actions.append(matchday);
     }
-    const filterLink = el('a', undefined, `View ${exhibitCount} ${exhibitCount === 1 ? 'tifo' : 'tifos'}`);
-    filterLink.href = '#exhibits';
-    filterLink.onclick = (ev) => {
-      ev.preventDefault();
-      filter = { ...filter, venue: s.id };
-      update();
-      exhibitsSection.scrollIntoView({ behavior: 'smooth' });
-    };
-    actions.append(filterLink);
+    if (exhibitCount > 0) {
+      const filterLink = el('a', undefined, `View ${exhibitCount} ${exhibitCount === 1 ? 'tifo' : 'tifos'}`);
+      filterLink.href = '#exhibits';
+      filterLink.onclick = (ev) => {
+        ev.preventDefault();
+        filter = { ...filter, venue: s.id };
+        update();
+        exhibitsSection.scrollIntoView({ behavior: 'smooth' });
+      };
+      actions.append(filterLink);
+    }
 
     body.append(title, meta, actions);
     card.append(thumb, body);
