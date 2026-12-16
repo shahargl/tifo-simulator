@@ -138,9 +138,16 @@ try {
     await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-teams.png` });
   }
 
-  // 3. Teddy Stadium detail view -> click into 3D simulator
+  // 3. Teddy Stadium detail view -> verify looping video preview plays -> click into 3D simulator
   await page.goto(`${base}/?venue=teddy`, { waitUntil: 'networkidle0', timeout: 30_000 });
-  await page.waitForSelector('.ms-exhibit-card', { timeout: 10_000 });
+  await page.waitForSelector('.ms-exhibit-card video.ms-exhibit-video', { timeout: 10_000 });
+  await page.waitForFunction(
+    () => {
+      const v = document.querySelector('.ms-exhibit-card video.ms-exhibit-video');
+      return !!v && v.readyState >= 2 && v.videoWidth > 0 && !v.paused;
+    },
+    { timeout: 15_000 },
+  );
   if (process.env.CAPTURE_DIR) {
     await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-teddy.png` });
   }

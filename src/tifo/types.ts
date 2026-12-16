@@ -336,6 +336,7 @@ export interface TifoIndexEntry {
   kinds?: TifoElementKind[];
   hasShow?: boolean;
   poster?: string;
+  preview?: string;
   when?: string;
   match?: TifoIndexMatch;
   hypothetical?: boolean;

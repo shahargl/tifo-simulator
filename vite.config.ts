@@ -141,6 +141,14 @@ function tifoIndex(root: string) {
         const f = path.join(dir, id, 'design', 'poster.webp');
         return fs.existsSync(f) ? `/tifos/${id}/design/poster.webp` : undefined;
       };
+      const previewFor = (phase?: string) => {
+        if (phase) {
+          const pf = path.join(dir, id, 'design', `preview-${phase}.mp4`);
+          if (fs.existsSync(pf)) return `/tifos/${id}/design/preview-${phase}.mp4`;
+        }
+        const f = path.join(dir, id, 'design', 'preview.mp4');
+        return fs.existsSync(f) ? `/tifos/${id}/design/preview.mp4` : undefined;
+      };
       const base = {
         dir: id,
         stadium: t.stadium,
@@ -160,6 +168,7 @@ function tifoIndex(root: string) {
               new Set((p.elements ?? []).map((eid) => elementsById.get(eid)?.kind).filter(Boolean)),
             );
             const poster = posterFor(p.id);
+            const preview = previewFor(p.id);
             return {
               ...base,
               id: `${id}__${p.id}`,
@@ -168,12 +177,14 @@ function tifoIndex(root: string) {
               kinds,
               ...(p.when && { when: p.when }),
               ...(poster && { poster }),
+              ...(preview && { preview }),
               ...((t.hidden || p.hidden) && { hidden: true }),
             };
           },
         );
       const kinds = Array.from(new Set((t.elements ?? []).map((e: { kind: string }) => e.kind)));
       const poster = posterFor();
+      const preview = previewFor();
       return [
         {
           ...base,
@@ -182,6 +193,7 @@ function tifoIndex(root: string) {
           stands: t.stands,
           kinds,
           ...(poster && { poster }),
+          ...(preview && { preview }),
           ...(t.hidden && { hidden: true }),
         },
       ];

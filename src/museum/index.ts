@@ -254,12 +254,47 @@ export async function mountMuseum() {
     return shell;
   }
 
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  let videoObserver: IntersectionObserver | null = null;
+  if (!reducedMotion && typeof IntersectionObserver !== 'undefined') {
+    videoObserver = new IntersectionObserver(
+      (entries) => {
+        for (const item of entries) {
+          const v = item.target as HTMLVideoElement;
+          if (item.isIntersecting) {
+            void v.play().catch(() => {});
+          } else if (!v.paused) {
+            v.pause();
+          }
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.05 },
+    );
+  }
+
   function renderExhibitCard(entry: TifoIndexEntry): HTMLElement {
     const card = el('a', 'ms-exhibit-card');
     card.href = exhibitHref(entry);
 
     const thumb = el('div', 'ms-exhibit-thumb');
-    if (entry.poster) {
+    if (entry.preview && !reducedMotion) {
+      const video = document.createElement('video');
+      video.className = 'ms-exhibit-video';
+      video.src = withBase(entry.preview);
+      if (entry.poster) video.poster = withBase(entry.poster);
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('aria-label', entry.title.he || entry.title.en);
+      thumb.append(video);
+      if (videoObserver) videoObserver.observe(video);
+      else void video.play().catch(() => {});
+    } else if (entry.poster) {
       const img = document.createElement('img');
       img.src = withBase(entry.poster);
       img.alt = entry.title.he || entry.title.en;
@@ -437,6 +472,7 @@ export async function mountMuseum() {
   }
 
   function render() {
+    videoObserver?.disconnect();
     root.replaceChildren();
     root.append(renderBackdrop(), renderHeader());
     const main = el('main', 'ms-main');
