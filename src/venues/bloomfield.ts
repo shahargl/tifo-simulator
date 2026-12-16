@@ -14,7 +14,7 @@ export const bloomfield: Venue = {
   drumline: { platform, crowd: 'hapoel-home' },
   defaultViews: [
     { id: 'aerial', label: 'Aerial', pos: [-175, 125, 195], target: [0, 6, 0] },
-    { id: 'tv', label: 'TV camera (2–13)', pos: [0, 21, -74], target: [0, 0, 8], fov: 38, nav: 'interior' },
+    { id: 'tv', label: 'TV camera (2–13)', pos: [0, 22.5, -64], target: [0, 0, 8], fov: 38, nav: 'interior' },
     { id: 'north', label: 'From 4–5', pos: [76, 13, 2], target: [-30, 6, 0], fov: 55, nav: 'interior' },
     { id: 'supporters', label: 'Front row · Supporter wear', pos: [55.42,2.12,-15.71], target: [60.02,1.91,-17.15], fov: 31, nav: 'interior' },
     { id: 'photo', label: 'Panorama · Gate 4–5', pos: [84.77,15.26,27.69], target:[37.94,5.06,13.43] },
