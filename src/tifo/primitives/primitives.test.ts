@@ -1,0 +1,274 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { buildSeatStore, type SeatPlanFile } from '../../geometry/seatplan';
+import { detectVomitories } from '../../geometry/vomitories';
+import type { StadiumSpec } from '../../spec/types';
+import { isAllowedTextureUrl } from './asset-policy';
+import { buildProceduralBannerMesh } from './banner-mesh';
+import { compileBlueprint } from './compiler';
+import { stadiumGeometryVersion } from './geometry-version';
+import {
+  createPyroPreset,
+  createSmokePreset,
+  STUDIO_CAPS,
+  type TifoBlueprint,
+  tifoBlueprintSchema,
+} from './schema';
+import { buildProceduralSeatDesign, decodeRleMosaicGrid, detectSeatTierBands, quantizePixelsToRleGrid, splitSeatTextLines } from './seat-pattern';
+import { extractStadiumAIContext, resolveSpanQuery, resolveWhereSeats, samplePyroSeats } from './stand-address';
+
+const ROOT = path.resolve(import.meta.dirname, '../../..');
+
+function loadRealStadium(id: string) {
+  const dir = path.join(ROOT, 'stadiums', id);
+  const spec = JSON.parse(fs.readFileSync(path.join(dir, 'stadium.json'), 'utf8')) as StadiumSpec;
+  const plan = JSON.parse(fs.readFileSync(path.join(dir, spec.seatPlan.file), 'utf8')) as SeatPlanFile;
+  const store = buildSeatStore(spec, plan);
+  const vomitories = detectVomitories(spec, store);
+  return { spec, store, vomitories };
+}
+
+test('stadiumGeometryVersion is deterministic across runs', () => {
+  const { spec, store } = loadRealStadium('bloomfield');
+  const v1 = stadiumGeometryVersion(spec, store);
+  const v2 = stadiumGeometryVersion(spec, store);
+  assert.equal(v1, v2);
+  assert.match(v1, /^bloomfield@[\w-]+#[0-9a-f]{8}$/);
+});
+
+test('resolveSpanQuery resolves left-half, right-half, center and all across real stadiums', () => {
+  for (const id of ['bloomfield', 'teddy', 'sammy-ofer']) {
+    const { spec, store, vomitories } = loadRealStadium(id);
+    const all = resolveSpanQuery(store, vomitories, 'north', 'all');
+    const left = resolveSpanQuery(store, vomitories, 'north', 'left-half');
+    const right = resolveSpanQuery(store, vomitories, 'north', 'right-half');
+    const center = resolveSpanQuery(store, vomitories, 'north', 'center');
+
+    assert.ok(all.seatCount > 500, `${id} north stand should have >500 seats`);
+    assert.ok(left.seatCount > 100 && left.seatCount < all.seatCount, `${id} left-half should be a proper subset`);
+    assert.ok(right.seatCount > 100 && right.seatCount < all.seatCount, `${id} right-half should be a proper subset`);
+    assert.ok(center.seatCount > 50, `${id} center should have seats`);
+    assert.ok((left.where.blocks?.length ?? 0) > 0, `${id} left-half resolves to concrete block names`);
+
+    const aiCtx = extractStadiumAIContext(spec, store, vomitories, stadiumGeometryVersion(spec, store), ['red-shirt', 'white-shirt']);
+    assert.equal(aiCtx.stadiumId, id);
+    assert.equal(aiCtx.stands.length, 4);
+  }
+});
+
+test('procedural frontBanner and dropBanner on half of Bloomfield Gates 4-5 have valid pitch-facing geometry', () => {
+  const { spec, store, vomitories } = loadRealStadium('bloomfield');
+  const half45 = resolveSpanQuery(store, vomitories, 'north', 'left-half');
+
+  const front = buildProceduralBannerMesh(spec, store, vomitories, 'half-front', 'frontBanner', {
+    stand: 'north',
+    where: half45.where,
+    heightM: 2.8,
+    artwork: { source: 'text', text: 'הפועל תל אביב', textColor: '#ffffff', backgroundColor: '#c8102e', fontWeight: 'black' },
+  });
+  const drop = buildProceduralBannerMesh(spec, store, vomitories, 'half-drop', 'dropBanner', {
+    stand: 'north',
+    where: half45.where,
+    rows: [1, 18],
+    artwork: { source: 'stripes', colors: ['#c8102e', '#ffffff'], orientation: 'vertical', stripes: 5 },
+  });
+
+  for (const [label, res] of [
+    ['frontBanner', front],
+    ['dropBanner', drop],
+  ] as const) {
+    assert.ok(res.mesh, `${label} mesh should compile`);
+    const m = res.mesh!;
+    assert.ok(m.positions.length >= 48 && m.indices.length >= 18, `${label} should have real subdivided grid`);
+    assert.ok(m.positions.every(Number.isFinite), `${label} vertices must be finite`);
+    assert.ok(m.uvs.every((v) => v >= -1e-6 && v <= 1 + 1e-6), `${label} UVs must stay in [0,1]`);
+    assert.ok((m.support ?? []).some((s) => s > 0.8), `${label} should mark held edge support > 0.8`);
+
+    // Every single triangle normal must face the pitch center (0, 0, 0)
+    for (let t = 0; t < m.indices.length; t += 3) {
+      const a = m.indices[t], b = m.indices[t + 1], c = m.indices[t + 2];
+      const ax = m.positions[a * 3], ay = m.positions[a * 3 + 1], az = m.positions[a * 3 + 2];
+      const abx = m.positions[b * 3] - ax, aby = m.positions[b * 3 + 1] - ay, abz = m.positions[b * 3 + 2] - az;
+      const acx = m.positions[c * 3] - ax, acy = m.positions[c * 3 + 1] - ay, acz = m.positions[c * 3 + 2] - az;
+      const nx = aby * acz - abz * acy;
+      const ny = abz * acx - abx * acz;
+      const nz = abx * acy - aby * acx;
+      const dot = nx * -ax + ny * -ay + nz * -az;
+      assert.ok(dot >= -1e-4, `${label} triangle ${t / 3} normal should face pitch (dot=${dot})`);
+    }
+  }
+});
+
+test('RLE imageMosaic quantization & seat assignment is deterministic', () => {
+  const { store, vomitories } = loadRealStadium('bloomfield');
+  const palette = [
+    { id: 'red', color: '#c8102e' },
+    { id: 'white', color: '#ffffff' },
+  ];
+  const w = 16, h = 8;
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      const isRed = x < w / 2;
+      rgba[o] = isRed ? 200 : 250;
+      rgba[o + 1] = isRed ? 20 : 250;
+      rgba[o + 2] = isRed ? 40 : 250;
+      rgba[o + 3] = 255;
+    }
+  }
+  const grid = quantizePixelsToRleGrid(rgba, w, h, palette);
+  const decoded = decodeRleMosaicGrid(grid);
+  assert.equal(decoded.length, w * h);
+  assert.equal(decoded[0], 0);
+  assert.equal(decoded[w - 1], 1);
+
+  const half = resolveSpanQuery(store, vomitories, 'north', 'all');
+  const r1 = buildProceduralSeatDesign(store, vomitories, palette, {
+    mode: 'rleMosaic',
+    stand: 'north',
+    where: half.where,
+    grid,
+  });
+  const r2 = buildProceduralSeatDesign(store, vomitories, palette, {
+    mode: 'rleMosaic',
+    stand: 'north',
+    where: half.where,
+    grid,
+  });
+  assert.ok(r1.design && r1.seatCount > 500);
+  assert.deepEqual(r1.design, r2.design);
+});
+
+test('asset-policy blocks arbitrary external URLs and allows bucket origin + repo paths', () => {
+  const opts = { assetOrigin: 'https://abc123.supabase.co', allowBlob: false };
+  assert.equal(isAllowedTextureUrl('https://evil.example/tracker.png', opts), false);
+  assert.equal(isAllowedTextureUrl('http://abc123.supabase.co/storage/v1/object/public/tifo-assets/a.webp', opts), false);
+  assert.equal(isAllowedTextureUrl('https://abc123.supabase.co/storage/v1/object/public/tifo-assets/a.webp', opts), true);
+  assert.equal(isAllowedTextureUrl('blob:https://tifo.shahar.blog/123', opts), false);
+  assert.equal(isAllowedTextureUrl('blob:https://tifo.shahar.blog/123', { ...opts, allowBlob: true }), true);
+  assert.equal(isAllowedTextureUrl('/tifos/2026-27-gate5/design/a.png', opts), true);
+  assert.equal(isAllowedTextureUrl('/tifos/../etc/passwd', opts), false);
+});
+
+test('compileBlueprint compiles a full multi-primitive blueprint and enforces safety caps', async () => {
+  const { spec, store, vomitories } = loadRealStadium('bloomfield');
+  const geomVersion = stadiumGeometryVersion(spec, store);
+  const leftHalf = resolveSpanQuery(store, vomitories, 'north', 'left-half');
+  const allNorth = resolveSpanQuery(store, vomitories, 'north', 'all');
+
+  const bp: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    stadiumGeometryVersion: geomVersion,
+    lighting: 'night',
+    title: { he: 'בדיקת סטודיו · שער 4-5', en: 'Studio Test · Gate 4-5' },
+    stands: ['north'],
+    palette: [
+      { id: 'red', color: '#c8102e' },
+      { id: 'white', color: '#ffffff' },
+    ],
+    elements: [
+      {
+        id: 'front-left',
+        kind: 'frontBanner',
+        stand: 'north',
+        proceduralBanner: {
+          stand: 'north',
+          where: leftHalf.where,
+          heightM: 2.8,
+          artwork: { source: 'text', text: 'אולטראס הפועל', textColor: '#ffffff', backgroundColor: '#c8102e', fontWeight: 'black' },
+        },
+      },
+      {
+        id: 'flags-checker',
+        kind: 'handFlags',
+        stand: 'north',
+        colors: ['red', 'white'],
+        proceduralSeats: {
+          mode: 'checkerboard',
+          stand: 'north',
+          where: allNorth.where,
+          colorIds: ['red', 'white'],
+          cols: 10,
+          rowsCount: 4,
+        },
+      },
+      createPyroPreset({ id: 'flares-row1', preset: 'handFlares', stand: 'north', where: allNorth.where, row: 1, count: 24, colorId: 'red' }),
+      createSmokePreset({ id: 'smoke-row1', preset: 'flareSmoke', stand: 'north', where: allNorth.where, litBy: ['flares-row1'], colorId: 'white' }),
+    ],
+  };
+
+  const compiled = await compileBlueprint(bp, { spec, store, vomitories }, { headless: true });
+  assert.equal(compiled.stats.bannerCount, 1);
+  assert.equal(compiled.stats.seatMapCount, 1);
+  assert.ok(compiled.stats.totalMappedSeats > 1000);
+  assert.equal(compiled.warnings.length, 0);
+  assert.equal(compiled.loaded.spec.elements.length, 4);
+
+  // Abusive flare count exceeds STUDIO_CAPS.maxTotalFlares and must fail schema validation
+  const abusive: TifoBlueprint = {
+    ...bp,
+    elements: [
+      createPyroPreset({ id: 'p1', preset: 'handFlares', stand: 'north', count: STUDIO_CAPS.maxFlaresPerElement }),
+      createPyroPreset({ id: 'p2', preset: 'handFlares', stand: 'north', count: STUDIO_CAPS.maxFlaresPerElement }),
+      createPyroPreset({ id: 'p3', preset: 'handFlares', stand: 'north', count: 10 }),
+    ],
+  };
+  assert.equal(tifoBlueprintSchema.safeParse(abusive).success, false);
+});
+
+test('samplePyroSeats covers full width (front-line) and both wings vertically (edges) on Bloomfield North', async () => {
+  const { spec, store, vomitories } = loadRealStadium('bloomfield');
+  const allNorth = resolveSpanQuery(store, vomitories, 'north', 'all');
+
+  const frontLine = samplePyroSeats(store, vomitories, 'north', allNorth.where, 'front-line', 36);
+  const edges = samplePyroSeats(store, vomitories, 'north', allNorth.where, 'edges', 48);
+  const topRow = samplePyroSeats(store, vomitories, 'north', allNorth.where, 'top-row', 28);
+  const perimeter = samplePyroSeats(store, vomitories, 'north', allNorth.where, 'perimeter', 48);
+
+  assert.ok(frontLine.length >= 24, `front-line should span across the stand, got ${frontLine.length}`);
+  assert.ok(edges.length >= 36, `edges should populate both left and right wings, got ${edges.length}`);
+  assert.ok(topRow.length >= 20, `top-row should span top rows, got ${topRow.length}`);
+  assert.ok(perimeter.length >= 32, `perimeter should frame the stand, got ${perimeter.length}`);
+
+  // Verify front-line includes outer upper wing blocks (e.g. 311/312/318) rather than only lower center row 1
+  const frontBlocks = new Set(frontLine.map((s) => s.split('-')[0]));
+  assert.ok(frontBlocks.size >= 6, `expected front-line across >=6 blocks, got ${[...frontBlocks].join(',')}`);
+
+  // Verify compileBlueprint resolves placement.pattern into concrete placement.seats
+  const bp: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    stadiumGeometryVersion: stadiumGeometryVersion(spec, store),
+    lighting: 'night',
+    title: { he: 'בדיקת פלאשים בקצוות' },
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: '#c8102e' },
+      { id: 'secondary', color: '#ffffff' },
+    ],
+    elements: [
+      createPyroPreset({ id: 'strobes-edges', preset: 'strobes', stand: 'north', pattern: 'edges', count: 48, colorId: 'white' }),
+    ],
+  };
+  const compiled = await compileBlueprint(bp, { spec, store, vomitories }, { headless: true });
+  const strobesEl = compiled.loaded.spec.elements.find((e) => e.id === 'strobes-edges');
+  assert.ok(strobesEl?.placement?.seats && strobesEl.placement.seats.length >= 36);
+  assert.ok(compiled.loaded.spec.palette.some((p) => p.id === 'white' && p.color === '#ffffff'));
+});
+
+test('seat text layout splits multi-word Hebrew phrases into 2 balanced lines and detects two-tier concourses', () => {
+  assert.deepEqual(splitSeatTextLines('הפועל תל אביב', false), ['הפועל', 'תל אביב']);
+  assert.deepEqual(splitSeatTextLines('מכבי חיפה', true), ['מכבי', 'חיפה']);
+  assert.deepEqual(splitSeatTextLines('1923', true), ['1923']);
+
+  // Sammy Ofer North (Avi Ran) is a real two-tier stand — detectSeatTierBands must separate upper & lower tiers
+  const sammy = loadRealStadium('sammy-ofer');
+  const sel = resolveWhereSeats(sammy.store, sammy.vomitories, 'north');
+  const tiers = detectSeatTierBands(sammy.store, sel.seats, sel.minY, sel.maxY - sel.minY);
+  assert.equal(tiers.length, 2, `Expected 2 tier bands on Sammy Ofer North, got ${tiers.length}`);
+  assert.ok(tiers[0].vLo > tiers[1].vHi, 'Upper tier must sit cleanly above the concourse gap');
+});

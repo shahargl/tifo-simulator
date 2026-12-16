@@ -1,6 +1,7 @@
 import { zoneMatches } from '../crowd/generate';
 import type { Fan } from '../crowd/types';
 import { hash01, seatId, type SeatStore } from '../geometry/seatplan';
+import { isAllowedTextureUrl } from './primitives/asset-policy';
 import type { TifoElement } from './types';
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -105,7 +106,12 @@ export function dressCast(store:SeatStore, dress:NonNullable<TifoElement['dress'
     const crest=z ? .5+.47*pocket(x*7,y*6,75) : .5;
     // Match the red ground of extract-prints.mjs so the edge of the
     // rectangular atlas crop is invisible within the unprinted border.
+    const sheet =
+      print.sheet.startsWith('/') || print.sheet.startsWith('https://') || print.sheet.startsWith('blob:')
+        ? (isAllowedTextureUrl(print.sheet, { allowBlob: !dir }) ? print.sheet : '')
+        : `${dir}/${print.sheet}`;
+    if (!sheet) return dressed;
     return {...dressed,pose:'flag',motion:'doublePole',prop:'flag',propColor:'#cf1430',srgbFlag:true,
-      flagPrint:{sheet:`${dir}/${print.sheet}`,panel:hash01(key,32104)<crest ? 0 : 1,raise:print.raise}};
+      flagPrint:{sheet,panel:hash01(key,32104)<crest ? 0 : 1,raise:print.raise}};
   };
 }

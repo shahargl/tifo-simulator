@@ -1,0 +1,312 @@
+import type { StandSide } from '../spec/types';
+import {
+  createFireworksPreset,
+  createPyroPreset,
+  createSmokePreset,
+  type BlueprintElement,
+  type TifoBlueprint,
+} from '../tifo/primitives/schema';
+import { imageUrlToRleMosaic, type UploadedLocalImage } from './image-tools';
+import {
+  REGION_LABELS_HE,
+  STAND_LABELS_HE,
+  type ClubPalettePreset,
+  type ResolveSpanFn,
+} from './presets';
+import type { StudioOp } from './server/chat-handler';
+
+function upsertById(elements: BlueprintElement[], el: BlueprintElement): BlueprintElement[] {
+  const idx = elements.findIndex((e) => e.id === el.id);
+  if (idx >= 0) {
+    const next = [...elements];
+    next[idx] = el;
+    return next;
+  }
+  return [...elements, el];
+}
+
+export interface AppliedOpsResult {
+  blueprint: TifoBlueprint;
+  summariesHe: string[];
+  focusTarget?: StandSide | 'aerial';
+}
+
+/**
+ * Deterministically executes structured AI StudioOps against the live stadium geometry,
+ * returning the updated TifoBlueprint and clean human-readable Hebrew action badges (zero dev jargon).
+ */
+export async function applyStudioOps(args: {
+  ops: readonly StudioOp[];
+  current: TifoBlueprint;
+  resolveSpan: ResolveSpanFn;
+  club: ClubPalettePreset;
+  standLabels?: Record<StandSide, string>;
+  attachedImage?: UploadedLocalImage | null;
+}): Promise<AppliedOpsResult> {
+  const { ops, resolveSpan, club, attachedImage } = args;
+  const standNames = args.standLabels ?? STAND_LABELS_HE;
+  const bp: TifoBlueprint = structuredClone(args.current);
+  const summariesHe: string[] = [];
+  let focusTarget: StandSide | 'aerial' | undefined;
+
+  const ensureStand = (s: StandSide) => {
+    if (!bp.stands.includes(s)) bp.stands.push(s);
+  };
+
+  for (const op of ops) {
+    switch (op.name) {
+      case 'set_scene': {
+        if (op.args.lighting) {
+          bp.lighting = op.args.lighting;
+          summariesHe.push(
+            op.args.lighting === 'night'
+              ? 'תאורת משחק לילה'
+              : op.args.lighting === 'golden'
+                ? 'תאורת שקיעה'
+                : 'תאורת יום',
+          );
+        }
+        if (op.args.titleHe) {
+          bp.title = { ...bp.title, he: op.args.titleHe };
+        }
+        if (op.args.palette?.length) {
+          bp.palette = op.args.palette;
+          summariesHe.push('עודכנה פלטת צבעים');
+        }
+        break;
+      }
+
+      case 'remove_elements': {
+        if (op.args.clearAll) {
+          bp.elements = [];
+          summariesHe.push('ניקוי כל האצטדיון');
+          break;
+        }
+        const idSet = new Set(op.args.ids ?? []);
+        bp.elements = bp.elements.filter((el) => {
+          if (idSet.size && idSet.has(el.id)) return false;
+          if (op.args.stand && op.args.kind) return !(el.stand === op.args.stand && el.kind === op.args.kind);
+          if (op.args.stand && !op.args.kind && !idSet.size) return el.stand !== op.args.stand;
+          if (op.args.kind && !op.args.stand && !idSet.size) return el.kind !== op.args.kind;
+          return true;
+        });
+        if (op.args.stand) summariesHe.push(`נוקה ${standNames[op.args.stand]}`);
+        break;
+      }
+
+      case 'upsert_banner': {
+        const a = op.args;
+        ensureStand(a.stand);
+        const span = resolveSpan(a.stand, a.region);
+        const where = a.spanU ? { spanU: a.spanU } : span.where;
+        const primary = bp.palette[0]?.color ?? club.primary;
+        const secondary = bp.palette[1]?.color ?? club.secondary;
+        const isFront = a.kind === 'frontBanner' || a.kind === 'manuela';
+        const artwork =
+          a.useAttachedImage && attachedImage
+            ? ({ source: 'image', url: attachedImage.blobUrl, fit: 'cover' } as const)
+            : ({
+                source: 'text',
+                text: a.text || (isFront ? club.bannerTextHe : club.shortTextHe),
+                ...(a.subtitle ? { subtitle: a.subtitle } : {}),
+                textColor: a.textColor ?? (isFront ? secondary : primary),
+                backgroundColor: a.backgroundColor ?? (isFront ? primary : secondary),
+                ...(a.secondaryColor ? { secondaryColor: a.secondaryColor } : {}),
+                backgroundStyle: a.backgroundStyle ?? 'solid',
+                borderColor: a.borderColor ?? (isFront ? secondary : primary),
+                fontWeight: 'black',
+                fontScale: a.fontScale ?? 1,
+                ...(a.crestLeft ? { crestLeft: a.crestLeft } : {}),
+                ...(a.crestRight ? { crestRight: a.crestRight } : {}),
+              } as const);
+
+        const mount = a.mount ?? (a.kind === 'manuela' ? 'vertical' : a.kind === 'dropBanner' ? 'rake' : 'rail');
+        bp.elements = upsertById(bp.elements, {
+          id: a.id,
+          kind: a.kind,
+          stand: a.stand,
+          proceduralBanner: {
+            stand: a.stand,
+            where,
+            mount,
+            ...(mount === 'rake'
+              ? { rows: a.rows ?? [3, 24] }
+              : mount === 'vertical'
+                ? { heightM: a.heightM ?? 18.0 }
+                : { heightM: a.heightM ?? 1.9 }),
+            artwork,
+          },
+        });
+        const label = a.kind === 'manuela' ? 'מנואלה' : a.kind === 'frontBanner' ? 'שלט חזית' : 'דגל פריסה';
+        summariesHe.push(
+          `${standNames[a.stand]} · ${label}${a.text ? ` "${a.text}"` : ''}`,
+        );
+        break;
+      }
+
+      case 'upsert_seat_pattern': {
+        const a = op.args;
+        ensureStand(a.stand);
+        const span = resolveSpan(a.stand, a.region);
+        const colorIds = a.colorIds?.length ? a.colorIds : ['primary', 'secondary'];
+
+        // Replace prior cards/handFlags on the same stand so mosaics never collide
+        bp.elements = bp.elements.filter(
+          (e) => !(e.stand === a.stand && (e.kind === 'cards' || e.kind === 'handFlags') && e.id !== a.id),
+        );
+
+        let proceduralSeats: NonNullable<BlueprintElement['proceduralSeats']>;
+        let descHe: string;
+        if (a.mode === 'attachedImageMosaic' && attachedImage) {
+          const grid = await imageUrlToRleMosaic(attachedImage.blobUrl, bp.palette, 64, 28);
+          proceduralSeats = { mode: 'rleMosaic', stand: a.stand, where: span.where, grid };
+          descHe = 'פסיפס תמונה';
+        } else if (a.mode === 'text') {
+          const txt = a.text || club.yearText;
+          proceduralSeats = {
+            mode: 'text',
+            stand: a.stand,
+            where: span.where,
+            text: txt,
+            fgColorId: a.fgColorId ?? 'secondary',
+            bgColorId: a.bgColorId ?? 'primary',
+          };
+          descHe = `פסיפס "${txt}"`;
+        } else if (a.mode === 'stripes') {
+          proceduralSeats = {
+            mode: 'stripes',
+            stand: a.stand,
+            where: span.where,
+            colorIds,
+            orientation: a.orientation ?? 'vertical',
+            stripes: a.stripes ?? 9,
+          };
+          descHe = a.orientation === 'horizontal' ? 'פסים אופקיים' : 'פסים אנכיים';
+        } else if (a.mode === 'checkerboard') {
+          proceduralSeats = {
+            mode: 'checkerboard',
+            stand: a.stand,
+            where: span.where,
+            colorIds: [colorIds[0] ?? 'primary', colorIds[1] ?? 'secondary'],
+            cols: a.cols ?? 12,
+            rowsCount: a.rowsCount ?? 4,
+          };
+          descHe = 'שחמט';
+        } else {
+          proceduralSeats = {
+            mode: 'solid',
+            stand: a.stand,
+            where: span.where,
+            colorId: colorIds[0] ?? 'primary',
+          };
+          descHe = 'צבע אחיד';
+        }
+
+        bp.elements = upsertById(bp.elements, {
+          id: a.id,
+          kind: a.kind,
+          stand: a.stand,
+          colors: colorIds,
+          proceduralSeats,
+        });
+        const kindHe = a.kind === 'handFlags' ? 'דגלונים' : 'פלקטים';
+        summariesHe.push(`${standNames[a.stand]} · ${kindHe} (${descHe})`);
+        break;
+      }
+
+      case 'upsert_pyro': {
+        const a = op.args;
+        ensureStand(a.stand);
+        const span = resolveSpan(a.stand, a.region);
+        const colorId = a.preset === 'strobes' ? 'white' : a.colorId;
+        bp.elements = upsertById(
+          bp.elements,
+          createPyroPreset({
+            id: a.id,
+            preset: a.preset,
+            stand: a.stand,
+            where: span.where,
+            pattern: a.pattern,
+            colorId,
+            count: a.count,
+          }),
+        );
+        const patternHe: Record<string, string> = {
+          'front-line': 'לכל האורך',
+          'top-row': 'שורה עליונה',
+          edges: 'בקצוות',
+          'left-edge': 'קצה שמאל',
+          'right-edge': 'קצה ימין',
+          perimeter: 'בהיקף',
+          scattered: 'מפוזרים',
+        };
+        const kindHe = a.preset === 'strobes' ? 'פלאשים' : a.preset === 'magnesiumFlares' ? 'מגנזיום' : 'אבוקות';
+        summariesHe.push(
+          `${standNames[a.stand]} · ${a.count} ${kindHe} (${patternHe[a.pattern] ?? a.pattern})`,
+        );
+        break;
+      }
+
+      case 'upsert_fireworks': {
+        const a = op.args;
+        ensureStand(a.stand);
+        bp.elements = upsertById(
+          bp.elements,
+          createFireworksPreset({
+            id: a.id,
+            stand: a.stand,
+            shellCount: a.shellCount,
+            colorIds: a.colorIds,
+          }),
+        );
+        summariesHe.push(`${standNames[a.stand]} · ${a.shellCount} זיקוקים`);
+        break;
+      }
+
+      case 'upsert_smoke': {
+        const a = op.args;
+        ensureStand(a.stand);
+        const span = resolveSpan(a.stand, a.region);
+        const existingPyro = bp.elements.filter((e) => e.kind === 'pyro' && e.stand === a.stand).map((e) => e.id);
+        const base = createSmokePreset({
+          id: a.id,
+          preset: 'flareSmoke',
+          stand: a.stand,
+          where: span.where,
+          colorId: a.colorId,
+          litBy: a.litBy?.length ? a.litBy : existingPyro,
+        });
+        bp.elements = upsertById(bp.elements, {
+          ...base,
+          density: a.density,
+        });
+        summariesHe.push(`${standNames[a.stand]} · עשן (${REGION_LABELS_HE[a.region]})`);
+        break;
+      }
+
+      case 'upsert_streamers': {
+        const a = op.args;
+        ensureStand(a.stand);
+        const span = resolveSpan(a.stand, a.region);
+        bp.elements = upsertById(bp.elements, {
+          id: a.id,
+          kind: 'streamers',
+          stand: a.stand,
+          colors: a.colorIds ?? ['primary', 'secondary'],
+          region: span.where,
+        });
+        summariesHe.push(`${standNames[a.stand]} · סרטים`);
+        break;
+      }
+
+      case 'focus_camera': {
+        focusTarget = op.args.target;
+        break;
+      }
+    }
+  }
+
+  // Deduplicate badges cleanly
+  const uniqueSummaries = [...new Set(summariesHe)].slice(0, 6);
+  return { blueprint: bp, summariesHe: uniqueSummaries, focusTarget };
+}

@@ -310,6 +310,18 @@ body[data-view='museum'] #m-dock {
   color: var(--ms-paper) !important;
 }
 
+.ms-enter-studio {
+  background: #d92632;
+  border-color: #d92632;
+  color: #fff !important;
+}
+
+.ms-enter-studio:hover {
+  background: #b51c27;
+  border-color: #b51c27;
+  color: #fff !important;
+}
+
 /* ── Stadiums 3-Column Grid ── */
 .ms-stadiums-grid {
   display: grid;

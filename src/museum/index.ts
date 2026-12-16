@@ -447,6 +447,13 @@ export async function mountMuseum() {
     const enterUrl = stadium ? stadiumHref(stadium.id, 'aerial', viewParams.crowd, viewParams.tenant) : '';
 
     if (stadium) {
+      const studioBtn = el('a', 'ms-enter-3d ms-enter-studio');
+      const sq = new URLSearchParams({ stadium: stadium.id });
+      if (viewParams.tenant) sq.set('tenant', viewParams.tenant);
+      studioBtn.href = withBase(`/studio?${sq.toString()}`);
+      studioBtn.textContent = 'בנה תפאורה · Studio';
+      controls.append(studioBtn);
+
       const enter = el('a', 'ms-enter-3d');
       enter.href = enterUrl;
       enter.textContent = 'כניסה לאצטדיון 3D';

@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -254,10 +254,54 @@ function spaFallback(): Plugin {
   };
 }
 
+function studioDevApi(): Plugin {
+  return {
+    name: 'studio-dev-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/studio/chat', async (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Method not allowed' }));
+          return;
+        }
+        // Re-read .env / .env.local on request so adding OPENAI_API_KEY never requires restarting Vite
+        const env = loadEnv('development', import.meta.dirname, '');
+        const devHeaderKey = typeof req.headers['x-openai-key'] === 'string' ? req.headers['x-openai-key'].trim() : '';
+        const apiKey = devHeaderKey || env.OPENAI_API_KEY || process.env.OPENAI_API_KEY || '';
+        if (!apiKey) {
+          res.statusCode = 503;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'OPENAI_API_KEY is not configured', code: 'MISSING_API_KEY' }));
+          return;
+        }
+        try {
+          const chunks: Buffer[] = [];
+          for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          const mod = await server.ssrLoadModule('/src/studio/server/chat-handler.ts');
+          const result = await mod.handleStudioChat(body, {
+            apiKey,
+            model: env.OPENAI_MODEL || process.env.OPENAI_MODEL,
+          });
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(result));
+        } catch (err) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: err instanceof Error ? err.message : 'AI request failed' }));
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // served from the root of tifo.shahar.blog; under a /<repo>/ path build with BASE_PATH=/<repo>/ (src/base-path.ts)
   base: process.env.BASE_PATH ?? '/',
   server: { port: 5173, host: '127.0.0.1' },
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
-  plugins: [stadiumData(), tifoData(), spaFallback()],
+  plugins: [stadiumData(), tifoData(), studioDevApi(), spaFallback()],
 });

@@ -19,6 +19,10 @@ import { capoPair } from './crowd/capo-pair';
 import { buildSurroundings, createStage, type LightMode } from './render/scene';
 import { buildCameraBounds } from './render/camera-bounds';
 import type { TifoIndexEntry } from './tifo/types';
+import { compileBlueprint } from './tifo/primitives/compiler';
+import { stadiumGeometryVersion } from './tifo/primitives/geometry-version';
+import type { TifoBlueprint } from './tifo/primitives/schema';
+import { extractStadiumAIContext, resolveSpanQuery } from './tifo/primitives/stand-address';
 import { buildCrowd, type CrowdLayer } from './crowd/layer';
 import { loadWardrobe } from './crowd/baked-wardrobe';
 import { prepareMatchdayFlags } from './crowd/matchday-flags';
@@ -570,7 +574,22 @@ async function main() {
     const p = CAMERAS.find((c) => c.id === id) ?? (id === 'video' ? replay.videoCam : null);
     if (p) flyTo(p, instant);
   };
-  Object.assign(window, { stadium: { spec, store, seats, stage, vomitories, setPose, unfreeze, applyTifo, applyCrowd, crowd, cam, cameraBounds } });
+  const blueprintTextures = new Map<string, Promise<THREE.Texture>>();
+  const applyBlueprint = async (bp: TifoBlueprint, allowBlob = false) => {
+    const compiled = await compileBlueprint(bp, { spec, store, vomitories }, { textureCache: blueprintTextures, allowBlob });
+    await match.applyLoadedTifo(compiled.loaded, true);
+    applyLight(bp.lighting);
+    sceneRevision++;
+    return compiled;
+  };
+  const geometryVersion = stadiumGeometryVersion(spec, store);
+  const aiContext = () => extractStadiumAIContext(spec, store, vomitories, geometryVersion, outfitNames.keys());
+  Object.assign(window, {
+    stadium: {
+      spec, store, seats, stage, vomitories, setPose, unfreeze, applyTifo, applyBlueprint, applyCrowd,
+      crowd, cam, cameraBounds, geometryVersion, aiContext, resolveSpan: (stand: 'north' | 'east' | 'south' | 'west', region: 'all' | 'left-half' | 'right-half' | 'center' | 'lower-tier' | 'upper-tier' = 'all') => resolveSpanQuery(store, vomitories, stand, region),
+    },
+  });
 }
 
 function renderStats(spec: StadiumSpec, store: SeatStore) {

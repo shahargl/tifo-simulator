@@ -21,7 +21,9 @@
         if (pending && (p === '/' || p === '')) p = '/' + pending.replace(/^\//, '');
         var clean = p.replace(/\/+$/, '') || '/';
         var simKey = /(?:^|[?&])(cam|tifo|crowd|light|mode|pose|quality|stadium|tenant|t|ui)=/i;
-        if (clean === '/' && !simKey.test(location.search)) {
+        if (clean === '/studio' || clean.indexOf('/studio/') === 0) {
+          document.documentElement.dataset.view = 'studio';
+        } else if (clean === '/' && !simKey.test(location.search)) {
           document.documentElement.dataset.view = 'museum';
           var tc = document.querySelector('meta[name="theme-color"]');
           if (tc) tc.setAttribute('content', '#f7f6f1');
@@ -34,6 +36,7 @@
   <body>
     <script type="module" src="/src/base-path.ts"></script>
     <div id="museum" hidden></div>
+    <div id="studio-root" hidden></div>
     <canvas id="view"></canvas>
     <div id="rotate" role="dialog" aria-label="Rotate your phone"><div class="rotate-phone" aria-hidden="true"></div>
       <h2>Turn your phone sideways</h2><p>Rotate to landscape to step into the stadium.</p></div>

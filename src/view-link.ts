@@ -22,6 +22,12 @@ function readOrbit(raw: string | null): Orbit | undefined {
 
 const SIM_QUERY_KEYS = ['stadium', 'cam', 'tifo', 'crowd', 'light', 'mode', 'pose', 'play', 't', 'tenant'];
 
+/** True for the desktop Tifo Studio composer route (/studio). */
+export function isStudioRoute(url: URL): boolean {
+  const path = withoutBase(url.pathname).replace(/\/+$/, '') || '/';
+  return path === '/studio' || path.startsWith('/studio/');
+}
+
 /** True for the Museum landing page (/). Legacy simulator query links (/?cam=..., /?tifo=...) and all /s/... routes open the 3D viewer directly. */
 export function isMuseumRoute(url: URL): boolean {
   const path = withoutBase(url.pathname).replace(/\/+$/, '') || '/';
