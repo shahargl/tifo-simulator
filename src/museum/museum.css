@@ -461,6 +461,41 @@ body[data-view='museum'] #m-dock {
   color: #161614;
 }
 
+/* Coming Soon stadium cards */
+.ms-stadium-soon .ms-stadium-frame,
+.ms-stadium-soon .ms-stadium-band {
+  cursor: default;
+}
+
+.ms-stadium-soon:hover .ms-stadium-frame {
+  transform: none;
+  box-shadow: none;
+}
+
+.ms-soon-stage {
+  cursor: default;
+}
+
+.ms-soon-stage .ms-stage-poster {
+  filter: saturate(0.86) contrast(0.98);
+}
+
+.ms-soon-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 5px 12px;
+  border-radius: 0;
+  background: var(--ms-dot);
+  color: #faf9f5;
+  font-family: var(--ms-sans);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
 /* Deep charcoal footer band on stadium & team cards */
 .ms-stadium-band {
   display: flex;
@@ -687,17 +722,24 @@ body[data-view='museum'] #m-dock {
   transform: scale(1.04);
 }
 
-.ms-show-pill {
+.ms-exhibit-launch {
   position: absolute;
-  top: 0;
-  inset-inline-start: 0;
-  padding: 5px 10px;
-  border-radius: 0;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 36px;
+  height: 36px;
+  background: #1e1d1b;
+  color: #faf9f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.ms-exhibit-card:hover .ms-exhibit-launch {
   background: var(--ms-dot);
-  color: #161614;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  color: #faf9f5;
 }
 
 .ms-exhibit-title {

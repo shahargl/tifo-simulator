@@ -35,6 +35,7 @@ try {
       dir: document.querySelector('#museum')?.getAttribute('dir'),
       heading: document.querySelector('.ms-display')?.textContent?.trim() || '',
       stadiums: document.querySelectorAll('.ms-stadium-item').length,
+      comingSoon: document.querySelectorAll('.ms-stadium-soon .ms-soon-badge').length,
       orbitHints: document.querySelectorAll('.ms-orbit-hint').length,
       brokenImages: imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
       hasScene: !!window.__ready,
@@ -43,7 +44,8 @@ try {
   });
 
   if (stadiumsState.dir !== 'rtl') throw Error(`Expected RTL museum, got ${stadiumsState.dir}`);
-  if (stadiumsState.stadiums < 3) throw Error(`Expected >= 3 stadium cards, got ${stadiumsState.stadiums}`);
+  if (stadiumsState.stadiums < 6) throw Error(`Expected >= 6 stadium cards (3 live + 3 coming soon), got ${stadiumsState.stadiums}`);
+  if (stadiumsState.comingSoon < 3) throw Error(`Expected >= 3 coming-soon stadium badges, got ${stadiumsState.comingSoon}`);
   if (stadiumsState.orbitHints < 3) throw Error(`Expected 360° interactive turntable on all 3 stadiums, got ${stadiumsState.orbitHints}`);
   if (stadiumsState.brokenImages.length) {
     throw Error(`Broken museum posters: ${stadiumsState.brokenImages.join(', ')}`);
@@ -100,7 +102,7 @@ try {
   if (process.env.CAPTURE_DIR) {
     await page.goto(`${base}/`, { waitUntil: 'networkidle0', timeout: 30_000 });
     await page.waitForSelector('.ms-stadium-item', { timeout: 10_000 });
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-stadiums.png` });
+    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-stadiums.png`, fullPage: true });
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
     await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-mobile.png` });
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
@@ -145,10 +147,18 @@ try {
     tabs: [...document.querySelectorAll('.ms-club-tab')].map((b) => b.dataset.club),
     active: document.querySelector('.ms-club-tab.active')?.dataset.club,
     cards: document.querySelectorAll('.ms-exhibit-card').length,
+    launchIcons: document.querySelectorAll('.ms-exhibit-card .ms-exhibit-launch svg').length,
+    legacyShowPills: document.querySelectorAll('.ms-show-pill').length,
     hasMaccabi: [...document.querySelectorAll('.ms-exhibit-club')].some((el) => el.textContent?.includes('מכבי')),
   }));
-  if (bloomfieldHapoel.active !== 'hapoel-tel-aviv' || bloomfieldHapoel.hasMaccabi || bloomfieldHapoel.cards < 1) {
-    throw Error(`Bloomfield should default to Hapoel only without mixing Maccabi: ${JSON.stringify(bloomfieldHapoel)}`);
+  if (
+    bloomfieldHapoel.active !== 'hapoel-tel-aviv' ||
+    bloomfieldHapoel.hasMaccabi ||
+    bloomfieldHapoel.cards < 1 ||
+    bloomfieldHapoel.launchIcons !== bloomfieldHapoel.cards ||
+    bloomfieldHapoel.legacyShowPills !== 0
+  ) {
+    throw Error(`Bloomfield should default to Hapoel only with launch icons and no 3D show pill: ${JSON.stringify(bloomfieldHapoel)}`);
   }
   if (process.env.CAPTURE_DIR) {
     await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-bloomfield-hapoel.png` });

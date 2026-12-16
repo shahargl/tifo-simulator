@@ -58,3 +58,7 @@ export function arrowDiagSvg(rtl = true): string {
     ? `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 14.5L5.5 5.5M5.5 13V5.5H13"/></svg>`
     : `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 14.5L14.5 5.5M7 5.5H14.5V13"/></svg>`;
 }
+
+export function expandFullExperienceSvg(): string {
+  return `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3.5h4v4M16.5 3.5L11.5 8.5M7.5 16.5h-4v-4M3.5 16.5L8.5 11.5"/></svg>`;
+}

@@ -4,6 +4,7 @@ import type { StadiumIndexEntry, TifoIndexEntry } from '../tifo/types';
 import {
   buildStadiumClubOptions,
   buildTeamSummaries,
+  COMING_SOON_STADIUMS,
   cityHe,
   clubInfo,
   type ExhibitSort,
@@ -25,7 +26,7 @@ import {
   visibleExhibits,
   writeMuseumRoute,
 } from './catalog';
-import { arrowDiagSvg, createClubCrestEl } from './crests';
+import { arrowDiagSvg, createClubCrestEl, expandFullExperienceSvg } from './crests';
 import { createStadiumTurntable } from './turntable';
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -208,6 +209,51 @@ export async function mountMuseum() {
       grid.append(item);
     });
 
+    const liveIds = new Set(stadiums.map((s) => s.id));
+    const upcoming = COMING_SOON_STADIUMS.filter((s) => !liveIds.has(s.id));
+    upcoming.forEach((s, offset) => {
+      const item = el('article', 'ms-stadium-item ms-stadium-soon');
+      item.setAttribute('aria-label', `${s.nameHe} — בקרוב`);
+      const frame = el('div', 'ms-stadium-frame');
+
+      const stage = el('div', 'ms-stage ms-soon-stage');
+      const img = document.createElement('img');
+      img.className = 'ms-stage-poster';
+      img.src = withBase(s.poster);
+      img.alt = `${s.nameHe} — הדמיה תלת-ממדית (בקרוב)`;
+      img.decoding = 'async';
+      img.draggable = false;
+
+      const numBadge = el('span', 'ms-num-badge', formatIndexBadge(stadiums.length + offset));
+      const soonBadge = el('span', 'ms-soon-badge', 'בקרוב');
+      stage.append(img, numBadge, soonBadge);
+
+      const footerBand = el('div', 'ms-stadium-band');
+      const title = el('h2', 'ms-stadium-title', s.nameHe);
+      const metaRow = el('div', 'ms-stadium-meta-row');
+      const metaText = el(
+        'span',
+        'ms-stadium-meta',
+        `${cityHe(s.city)} · ${s.seats.toLocaleString('he-IL')} מושבים`,
+      );
+
+      const crestsWrap = el('span', 'ms-home-crests');
+      for (const clubName of s.homeClubs) {
+        const badge = el('span', 'ms-mini-crest');
+        const info = clubInfo(clubName);
+        badge.title = info.nameHe;
+        badge.append(createClubCrestEl(clubName, info.nameHe, 24));
+        crestsWrap.append(badge);
+      }
+
+      metaRow.append(metaText, crestsWrap);
+      footerBand.append(title, metaRow);
+
+      frame.append(stage, footerBand);
+      item.append(frame);
+      grid.append(item);
+    });
+
     shell.append(grid);
     return shell;
   }
@@ -305,9 +351,12 @@ export async function mountMuseum() {
       img.alt = entry.title.he || entry.title.en;
       thumb.append(img);
     }
-    if (entry.hasShow) {
-      thumb.append(el('span', 'ms-show-pill', '▶ מופע 3D'));
-    }
+
+    const launch = el('span', 'ms-exhibit-launch');
+    launch.setAttribute('aria-hidden', 'true');
+    launch.title = 'כניסה לחוויה המלאה';
+    launch.innerHTML = expandFullExperienceSvg();
+    thumb.append(launch);
 
     const title = el('h3', 'ms-exhibit-title', entry.title.he || entry.title.en);
     card.append(thumb, title);

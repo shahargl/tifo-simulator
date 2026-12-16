@@ -81,7 +81,55 @@ const CLUB_TABLE: Record<string, ClubInfo> = {
     accent: '#C8102E',
     ink: '#161614',
   },
+  'Maccabi Netanya': {
+    id: 'maccabi-netanya',
+    nameEn: 'Maccabi Netanya',
+    nameHe: 'מכבי נתניה',
+    surface: '#F6E27F',
+    accent: '#E0B200',
+    ink: '#161614',
+  },
 };
+
+export interface ComingSoonStadium {
+  id: string;
+  nameHe: string;
+  nameEn: string;
+  city: string;
+  seats: number;
+  poster: string;
+  homeClubs: string[];
+}
+
+export const COMING_SOON_STADIUMS: ComingSoonStadium[] = [
+  {
+    id: 'turner',
+    nameHe: 'אצטדיון טוטו טרנר',
+    nameEn: 'Toto Turner Stadium',
+    city: "Be'er Sheva",
+    seats: 16126,
+    poster: '/coming-soon/turner.webp',
+    homeClubs: ["Hapoel Be'er Sheva"],
+  },
+  {
+    id: 'hamoshava',
+    nameHe: 'אצטדיון המושבה',
+    nameEn: 'HaMoshava Stadium',
+    city: 'Petah Tikva',
+    seats: 11500,
+    poster: '/coming-soon/hamoshava.webp',
+    homeClubs: [],
+  },
+  {
+    id: 'netanya',
+    nameHe: 'אצטדיון נתניה',
+    nameEn: 'Netanya Stadium',
+    city: 'Netanya',
+    seats: 13610,
+    poster: '/coming-soon/netanya.webp',
+    homeClubs: ['Maccabi Netanya'],
+  },
+];
 
 const TEAM_NAMES_HE: Record<string, string> = {
   'Hapoel Tel Aviv': 'הפועל תל אביב',
