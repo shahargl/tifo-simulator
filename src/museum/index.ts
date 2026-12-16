@@ -19,8 +19,8 @@ import {
   seasonSpan,
   sortExhibits,
   stadiumDefaultCrowd,
+  stadiumHomeClubs,
   stadiumHref,
-  stadiumPastel,
   stadiumShortHe,
   visibleExhibits,
   writeMuseumRoute,
@@ -114,10 +114,10 @@ export async function mountMuseum() {
     brand.href = withBase('/');
     const logo = document.createElement('img');
     logo.className = 'ms-brand-logo';
-    logo.src = withBase('/brand/logo-shield.webp');
+    logo.src = withBase('/brand/logo-primary.webp');
     logo.alt = 'סמל מוזיאון התפאורות';
-    logo.width = 38;
-    logo.height = 38;
+    logo.width = 44;
+    logo.height = 44;
     brand.append(logo, el('span', 'ms-brand-name', 'מוזיאון התפאורות'));
     brand.onclick = (ev) => {
       ev.preventDefault();
@@ -162,6 +162,7 @@ export async function mountMuseum() {
     stadiums.forEach((s, idx) => {
       const count = exhibits.filter((e) => e.stadium === s.id).length;
       const openStadium = () => navigate({ view: 'stadium', id: s.id, sort: 'newest' });
+      const href = withBase('/') + writeMuseumRoute({ view: 'stadium', id: s.id, sort: 'newest' });
 
       const item = el('article', 'ms-stadium-item');
       const frame = el('div', 'ms-stadium-frame');
@@ -171,31 +172,39 @@ export async function mountMuseum() {
         turntable: s.turntable,
         alt: `${s.name.he} — תצוגה תלת-ממדית עם קהל`,
         badgeText: formatIndexBadge(idx),
+        countText: formatTifoCountHe(count),
+        arrowSvg: arrowDiagSvg(true),
         onOpen: openStadium,
       });
 
-      const strip = el('a', 'ms-stadium-strip');
-      strip.href = withBase('/') + writeMuseumRoute({ view: 'stadium', id: s.id, sort: 'newest' });
-      strip.style.setProperty('--strip-bg', stadiumPastel(s.id, idx));
-      strip.onclick = (ev) => {
+      const footerBand = el('a', 'ms-stadium-band');
+      footerBand.href = href;
+      footerBand.onclick = (ev) => {
         ev.preventDefault();
         openStadium();
       };
-      strip.append(el('span', 'ms-strip-count', formatTifoCountHe(count)));
-      const arrow = el('span', 'ms-circle-arrow');
-      arrow.innerHTML = arrowDiagSvg(true);
-      strip.append(arrow);
 
-      frame.append(stage, strip);
-
-      const caption = el('div', 'ms-caption');
-      caption.onclick = openStadium;
-      caption.append(
-        el('h2', undefined, s.name.he),
-        el('p', undefined, `${cityHe(s.city)} · ${(s.seats ?? s.capacity).toLocaleString('he-IL')} מושבים`),
+      const title = el('h2', 'ms-stadium-title', s.name.he);
+      const metaRow = el('div', 'ms-stadium-meta-row');
+      const metaText = el(
+        'span',
+        'ms-stadium-meta',
+        `${cityHe(s.city)} · ${(s.seats ?? s.capacity).toLocaleString('he-IL')} מושבים`,
       );
 
-      item.append(frame, caption);
+      const crestsWrap = el('span', 'ms-home-crests');
+      for (const clubName of stadiumHomeClubs(s.id)) {
+        const badge = el('span', 'ms-mini-crest');
+        badge.title = clubInfo(clubName).nameHe;
+        badge.innerHTML = clubCrestSvg(clubName, 22);
+        crestsWrap.append(badge);
+      }
+
+      metaRow.append(metaText, crestsWrap);
+      footerBand.append(title, metaRow);
+
+      frame.append(stage, footerBand);
+      item.append(frame);
       grid.append(item);
     });
 
@@ -212,33 +221,34 @@ export async function mountMuseum() {
     const grid = el('div', 'ms-teams-grid');
     teams.forEach((t, idx) => {
       const openTeam = () => navigate({ view: 'team', id: t.club.id, sort: 'newest' });
+      const href = withBase('/') + writeMuseumRoute({ view: 'team', id: t.club.id, sort: 'newest' });
       const item = el('article', 'ms-team-item');
 
       const card = el('a', 'ms-team-card');
-      card.href = withBase('/') + writeMuseumRoute({ view: 'team', id: t.club.id, sort: 'newest' });
-      card.style.setProperty('--club-surface', t.club.surface);
+      card.href = href;
       card.onclick = (ev) => {
         ev.preventDefault();
         openTeam();
       };
 
+      const visual = el('div', 'ms-team-visual');
+      visual.style.setProperty('--club-surface', t.club.surface);
       const num = el('span', 'ms-num-badge', formatIndexBadge(idx));
       const crest = el('div');
-      crest.innerHTML = clubCrestSvg(t.club.nameEn, 152);
-
-      const bottom = el('div', 'ms-team-bottom');
-      bottom.append(el('span', 'ms-strip-count', formatTifoCountHe(t.count)));
-      const arrow = el('span', 'ms-circle-arrow');
+      crest.innerHTML = clubCrestSvg(t.club.nameEn, 148);
+      const countBadge = el('span', 'ms-stage-count', formatTifoCountHe(t.count));
+      const arrow = el('span', 'ms-stage-arrow');
       arrow.innerHTML = arrowDiagSvg(true);
-      bottom.append(arrow);
+      visual.append(num, crest, countBadge, arrow);
 
-      card.append(num, crest, bottom);
+      const band = el('div', 'ms-stadium-band');
+      band.append(
+        el('h2', 'ms-stadium-title', t.club.nameHe),
+        el('div', 'ms-stadium-meta', t.club.nameEn),
+      );
 
-      const caption = el('div', 'ms-caption');
-      caption.onclick = openTeam;
-      caption.append(el('h2', undefined, t.club.nameHe), el('p', undefined, t.club.nameEn));
-
-      item.append(card, caption);
+      card.append(visual, band);
+      item.append(card);
       grid.append(item);
     });
 
@@ -401,7 +411,7 @@ export async function mountMuseum() {
     const copy = el('span', 'ms-footer-brand');
     const seal = document.createElement('img');
     seal.className = 'ms-footer-seal';
-    seal.src = withBase('/brand/logo-seal.webp');
+    seal.src = withBase('/brand/logo-primary.webp');
     seal.alt = '';
     seal.width = 24;
     seal.height = 24;

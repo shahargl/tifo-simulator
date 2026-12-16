@@ -83,19 +83,43 @@ export function clubCrestSvg(club: string, size = 148): string {
 
   if (/maccabi haifa/i.test(club)) {
     return `<svg viewBox="0 0 200 220" width="${size}" height="${Math.round(size * 1.1)}" aria-hidden="true" class="ms-crest-svg">
-      <path d="M100 22 L166 48 V126 C166 168 136 194 100 208 C64 194 34 168 34 126 V48 Z" fill="#007A3D" stroke="#FFFFFF" stroke-width="6"/>
-      <text x="100" y="114" fill="#FFFFFF" font-size="24" font-weight="900" text-anchor="middle" font-family="Heebo, Arial Hebrew, sans-serif">מכבי</text>
-      <text x="100" y="144" fill="#FFFFFF" font-size="20" font-weight="800" text-anchor="middle" font-family="Heebo, Arial Hebrew, sans-serif">חיפה</text>
-      <text x="100" y="176" fill="#DDF5E6" font-size="12" font-weight="700" text-anchor="middle" font-family="IBM Plex Mono, monospace">1913</text>
+      <circle cx="100" cy="118" r="82" fill="#007A3D" stroke="#FFFFFF" stroke-width="8"/>
+      <circle cx="100" cy="118" r="62" fill="#FFFFFF"/>
+      <circle cx="100" cy="118" r="52" fill="#007A3D"/>
+      <polygon points="100,82 114,110 144,114 122,135 128,164 100,150 72,164 78,135 56,114 86,110" fill="#FFFFFF"/>
+    </svg>`;
+  }
+
+  if (/hapoel haifa/i.test(club)) {
+    return `<svg viewBox="0 0 200 220" width="${size}" height="${Math.round(size * 1.1)}" aria-hidden="true" class="ms-crest-svg">
+      <path d="M100 24 L172 52 V124 C172 168 140 194 100 210 C60 194 28 168 28 124 V52 Z" fill="#C8102E" stroke="#FFFFFF" stroke-width="7"/>
+      <path d="M100 36 L158 58 V122 C158 158 132 180 100 194 V36 Z" fill="#161614"/>
+      <circle cx="100" cy="112" r="34" fill="#FFFFFF" stroke="#161614" stroke-width="5"/>
+      <polygon points="100,86 118,99 111,121 89,121 82,99" fill="#C8102E"/>
     </svg>`;
   }
 
   if (/beitar/i.test(club)) {
     return `<svg viewBox="0 0 200 220" width="${size}" height="${Math.round(size * 1.1)}" aria-hidden="true" class="ms-crest-svg">
-      <circle cx="100" cy="118" r="78" fill="#161614" stroke="#F5C400" stroke-width="6"/>
-      <circle cx="100" cy="118" r="64" fill="#F5C400"/>
-      <text x="100" y="116" fill="#161614" font-size="24" font-weight="900" text-anchor="middle" font-family="Heebo, Arial Hebrew, sans-serif">בית״ר</text>
-      <text x="100" y="142" fill="#161614" font-size="16" font-weight="800" text-anchor="middle" font-family="Heebo, Arial Hebrew, sans-serif">ירושלים</text>
+      <path d="M100 22 L172 50 V126 C172 170 138 196 100 210 C62 196 28 170 28 126 V50 Z" fill="#161614" stroke="#F5C400" stroke-width="8"/>
+      <path d="M100 38 L156 60 V124 C156 158 130 180 100 192 C70 180 44 158 44 124 V60 Z" fill="#F5C400"/>
+      <g fill="#161614">
+        <rect x="93" y="76" width="14" height="72" rx="4"/>
+        <path d="M62,92 C62,126 138,126 138,92" fill="none" stroke="#161614" stroke-width="11" stroke-linecap="round"/>
+        <path d="M74,84 C74,110 126,110 126,84" fill="none" stroke="#161614" stroke-width="9" stroke-linecap="round"/>
+        <rect x="74" y="148" width="52" height="10" rx="3"/>
+      </g>
+    </svg>`;
+  }
+
+  if (/hapoel jerusalem/i.test(club)) {
+    return `<svg viewBox="0 0 200 220" width="${size}" height="${Math.round(size * 1.1)}" aria-hidden="true" class="ms-crest-svg">
+      <path d="M100 24 L170 50 V126 C170 168 138 194 100 208 C62 194 30 168 30 126 V50 Z" fill="#C8102E" stroke="#FFFFFF" stroke-width="7"/>
+      <path d="M46 66 H154 V124 C154 156 128 178 100 190 C72 178 46 156 46 124 Z" fill="#161614"/>
+      <path d="M66 66 H90 V182 C78 174 66 160 66 138 Z" fill="#C8102E"/>
+      <path d="M110 66 H134 V138 C134 160 122 174 110 182 Z" fill="#C8102E"/>
+      <circle cx="100" cy="116" r="24" fill="#FFFFFF"/>
+      <circle cx="100" cy="116" r="14" fill="#C8102E"/>
     </svg>`;
   }
 

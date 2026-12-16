@@ -115,6 +115,16 @@ const FALLBACK_CROWD: Record<string, string> = {
   'sammy-ofer': 'maccabi-home',
 };
 
+const STADIUM_HOME_CLUBS: Record<string, string[]> = {
+  bloomfield: ['Hapoel Tel Aviv', 'Maccabi Tel Aviv'],
+  teddy: ['Beitar Jerusalem', 'Hapoel Jerusalem'],
+  'sammy-ofer': ['Maccabi Haifa', 'Hapoel Haifa'],
+};
+
+export function stadiumHomeClubs(id: string): string[] {
+  return STADIUM_HOME_CLUBS[id] ?? [];
+}
+
 export function clubSlug(name: string): string {
   return name
     .toLowerCase()

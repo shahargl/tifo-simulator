@@ -128,8 +128,8 @@ body[data-view='museum'] #m-dock {
 }
 
 .ms-brand-logo {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
@@ -174,10 +174,10 @@ body[data-view='museum'] #m-dock {
 .ms-switch {
   justify-self: end;
   display: inline-flex;
-  align-items: center;
-  padding: 3px;
+  align-items: stretch;
+  padding: 0;
   border: 1.5px solid var(--ms-rule);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
 }
 
@@ -187,17 +187,21 @@ body[data-view='museum'] #m-dock {
   color: var(--ms-ink);
   font-family: var(--ms-sans);
   font-size: 13.5px;
-  font-weight: 700;
-  padding: 7px 19px;
-  border-radius: 999px;
+  font-weight: 800;
+  padding: 9px 22px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease;
   white-space: nowrap;
 }
 
+.ms-switch button + button {
+  border-inline-start: 1.5px solid var(--ms-rule);
+}
+
 .ms-switch button.active {
-  background: var(--ms-ink);
-  color: var(--ms-paper);
+  background: var(--ms-dot);
+  color: var(--ms-ink);
 }
 
 /* ── Main Content ── */
@@ -272,16 +276,16 @@ body[data-view='museum'] #m-dock {
 .ms-sort-select {
   appearance: none;
   -webkit-appearance: none;
-  padding: 9px 18px 9px 36px;
-  border-radius: 999px;
-  border: 1.25px solid var(--ms-rule);
-  background: transparent
+  padding: 9px 16px 9px 34px;
+  border-radius: 0;
+  border: 1.5px solid var(--ms-rule);
+  background: var(--ms-paper)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23161614' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5'/%3E%3C/svg%3E")
-    no-repeat left 14px center;
+    no-repeat left 12px center;
   color: var(--ms-ink);
   font-family: var(--ms-sans);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -290,25 +294,27 @@ body[data-view='museum'] #m-dock {
   align-items: center;
   gap: 8px;
   padding: 9px 18px;
-  border-radius: 999px;
-  background: var(--ms-ink);
-  color: var(--ms-paper) !important;
+  border-radius: 0;
+  border: 1.5px solid var(--ms-rule);
+  background: var(--ms-dot);
+  color: var(--ms-ink) !important;
   font-size: 13.5px;
-  font-weight: 700;
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  font-weight: 800;
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
   white-space: nowrap;
 }
 
 .ms-enter-3d:hover {
   transform: translateY(-1px);
-  opacity: 0.9;
+  background: var(--ms-ink);
+  color: var(--ms-paper) !important;
 }
 
 /* ── Stadiums 3-Column Grid ── */
 .ms-stadiums-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 22px;
 }
 
 .ms-stadium-item {
@@ -317,22 +323,23 @@ body[data-view='museum'] #m-dock {
 }
 
 .ms-stadium-frame {
-  border-radius: 14px;
+  border-radius: 0;
+  border: 1.5px solid #1e1d1b;
   overflow: hidden;
-  background: #221d1a;
-  box-shadow: 0 1px 2px rgba(22, 22, 20, 0.06);
+  background: #1e1d1b;
+  box-shadow: 0 2px 6px rgba(22, 22, 20, 0.08);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ms-stadium-item:hover .ms-stadium-frame {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(22, 22, 20, 0.1);
+  box-shadow: 0 14px 30px rgba(22, 22, 20, 0.16);
 }
 
 /* Interactive 360° Stadium Stage */
 .ms-stage {
   position: relative;
-  aspect-ratio: 16 / 10.5;
+  aspect-ratio: 16 / 10.6;
   overflow: hidden;
   background: #2b231d;
   cursor: grab;
@@ -369,16 +376,16 @@ body[data-view='museum'] #m-dock {
 
 .ms-num-badge {
   position: absolute;
-  top: 13px;
-  right: 13px;
-  padding: 4px 9px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--ms-ink);
+  top: 0;
+  right: 0;
+  padding: 5px 11px;
+  border-radius: 0;
+  background: #1e1d1b;
+  color: #faf9f5;
   font-family: var(--ms-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   line-height: 1.2;
   direction: ltr;
   unicode-bidi: isolate;
@@ -387,16 +394,16 @@ body[data-view='museum'] #m-dock {
 
 .ms-orbit-hint {
   position: absolute;
-  top: 13px;
-  left: 13px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(22, 22, 20, 0.68);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #ffffff;
+  top: 9px;
+  left: 9px;
+  padding: 3px 8px;
+  border-radius: 0;
+  background: rgba(24, 23, 21, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #faf9f5;
   font-family: var(--ms-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   direction: ltr;
@@ -409,57 +416,103 @@ body[data-view='museum'] #m-dock {
   opacity: 0.35;
 }
 
-/* Pastel footer strip on stadium cards */
-.ms-stadium-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 13px 18px;
-  background: var(--strip-bg, #f7b49d);
+.ms-stage-count {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-start: 10px;
+  padding: 5px 11px;
+  border-radius: 0;
+  background: #faf9f5;
   color: var(--ms-ink);
-  cursor: pointer;
+  font-family: var(--ms-sans);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  pointer-events: none;
 }
 
-.ms-strip-count {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.ms-circle-arrow {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--ms-ink);
-  color: var(--ms-paper);
+.ms-stage-arrow {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #1e1d1b;
+  color: #faf9f5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.18s ease;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
-.ms-stadium-strip:hover .ms-circle-arrow,
-.ms-team-card:hover .ms-circle-arrow {
-  transform: scale(1.07);
+.ms-stadium-item:hover .ms-stage-arrow,
+.ms-team-card:hover .ms-stage-arrow,
+.ms-stage-arrow:hover {
+  background: var(--ms-dot);
+  color: #161614;
 }
 
-.ms-caption {
-  padding-top: 14px;
+/* Deep charcoal footer band on stadium & team cards */
+.ms-stadium-band {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 17px 16px;
+  background: #1e1d1b;
+  color: #faf9f5;
   cursor: pointer;
 }
 
-.ms-caption h2 {
-  margin: 0 0 3px;
-  font-size: 21px;
-  font-weight: 800;
+.ms-stadium-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
   letter-spacing: -0.02em;
-  line-height: 1.2;
+  line-height: 1.18;
+  color: #faf9f5;
 }
 
-.ms-caption p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--ms-muted);
+.ms-stadium-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.ms-stadium-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(250, 249, 245, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-home-crests {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ms-mini-crest {
+  width: 22px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-mini-crest .ms-crest-svg {
+  width: 22px;
+  height: 24px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
 }
 
 /* ── Teams Grid ── */
@@ -475,23 +528,32 @@ body[data-view='museum'] #m-dock {
 }
 
 .ms-team-card {
-  position: relative;
-  border-radius: 14px;
-  aspect-ratio: 16 / 10;
-  min-height: 270px;
-  background: var(--club-surface, #ffbebc);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
+  flex-direction: column;
+  border-radius: 0;
+  border: 1.5px solid #1e1d1b;
+  background: #1e1d1b;
   overflow: hidden;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(22, 22, 20, 0.08);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ms-team-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(22, 22, 20, 0.09);
+  box-shadow: 0 14px 30px rgba(22, 22, 20, 0.16);
+}
+
+.ms-team-visual {
+  position: relative;
+  aspect-ratio: 16 / 9.2;
+  min-height: 230px;
+  background: var(--club-surface, #ffbebc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+  overflow: hidden;
 }
 
 .ms-crest-svg {
@@ -500,19 +562,8 @@ body[data-view='museum'] #m-dock {
   transition: transform 0.24s ease;
 }
 
-.ms-team-card:hover .ms-crest-svg {
+.ms-team-card:hover .ms-team-visual .ms-crest-svg {
   transform: scale(1.04);
-}
-
-.ms-team-bottom {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
 }
 
 /* ── Exhibits Detail Grid ── */
@@ -531,7 +582,8 @@ body[data-view='museum'] #m-dock {
 .ms-exhibit-thumb {
   position: relative;
   aspect-ratio: 16 / 10;
-  border-radius: 12px;
+  border-radius: 0;
+  border: 1.5px solid #1e1d1b;
   overflow: hidden;
   background: #1a1816;
   margin-bottom: 14px;
@@ -551,14 +603,14 @@ body[data-view='museum'] #m-dock {
 
 .ms-show-pill {
   position: absolute;
-  top: 11px;
-  inset-inline-end: 11px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(22, 22, 20, 0.8);
-  color: #ffffff;
+  top: 0;
+  inset-inline-start: 0;
+  padding: 5px 10px;
+  border-radius: 0;
+  background: var(--ms-dot);
+  color: #161614;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.02em;
 }
 
@@ -608,13 +660,14 @@ body[data-view='museum'] #m-dock {
   gap: 32px;
   align-items: center;
   padding: 28px;
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--ms-paper-deep);
-  border: 1px solid var(--ms-hairline);
+  border: 1.5px solid #1e1d1b;
 }
 
 .ms-empty-stage {
-  border-radius: 12px;
+  border-radius: 0;
+  border: 1.5px solid #1e1d1b;
   overflow: hidden;
 }
 
@@ -718,7 +771,7 @@ body[data-view='museum'] #m-dock {
   .ms-exhibits-grid {
     grid-template-columns: 1fr;
   }
-  .ms-team-card {
-    min-height: 220px;
+  .ms-team-visual {
+    min-height: 200px;
   }
 }

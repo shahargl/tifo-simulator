@@ -16,6 +16,8 @@ export interface TurntableOptions {
   turntable?: string;
   alt: string;
   badgeText: string;
+  countText?: string;
+  arrowSvg?: string;
   onOpen: () => void;
 }
 
@@ -47,6 +49,27 @@ export function createStadiumTurntable(opts: TurntableOptions): HTMLElement {
   hint.className = 'ms-orbit-hint';
   hint.textContent = '↻ 360°';
   if (opts.turntable) wrap.append(hint);
+
+  if (opts.countText) {
+    const countBadge = document.createElement('span');
+    countBadge.className = 'ms-stage-count';
+    countBadge.textContent = opts.countText;
+    wrap.append(countBadge);
+  }
+
+  if (opts.arrowSvg) {
+    const arrowBtn = document.createElement('button');
+    arrowBtn.type = 'button';
+    arrowBtn.className = 'ms-stage-arrow';
+    arrowBtn.setAttribute('aria-label', opts.alt);
+    arrowBtn.innerHTML = opts.arrowSvg;
+    arrowBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    arrowBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      opts.onOpen();
+    });
+    wrap.append(arrowBtn);
+  }
 
   let spriteUrl = '';
   let spriteReady = false;
