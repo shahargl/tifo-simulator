@@ -17,6 +17,7 @@ function stadiumIndex(root: string) {
     .map((id) => {
       const spec = JSON.parse(fs.readFileSync(path.join(src, id, 'stadium.json'), 'utf8'));
       const posterFile = path.join(src, id, 'derived', 'poster.webp');
+      const turntableFile = path.join(src, id, 'derived', 'turntable.webp');
       let seats: number | undefined;
       const planFile = path.join(src, id, 'derived', 'seatplan.json');
       if (fs.existsSync(planFile)) {
@@ -28,12 +29,14 @@ function stadiumIndex(root: string) {
           /* ignore */
         }
       }
+      const defaultCrowd = spec.crowds?.[0]?.id;
       return {
         id,
         name: spec.name,
         city: spec.location?.city ?? '',
         capacity: spec.facts?.capacity ?? seats ?? 0,
         ...(seats ? { seats } : {}),
+        ...(defaultCrowd ? { defaultCrowd } : {}),
         ...(spec.tenants?.length
           ? {
               tenants: spec.tenants.map((t: { id: string; name: unknown; club?: string }) => ({
@@ -44,6 +47,7 @@ function stadiumIndex(root: string) {
             }
           : {}),
         ...(fs.existsSync(posterFile) ? { poster: `/stadiums/${id}/derived/poster.webp` } : {}),
+        ...(fs.existsSync(turntableFile) ? { turntable: `/stadiums/${id}/derived/turntable.webp` } : {}),
       };
     });
 }

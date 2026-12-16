@@ -13,12 +13,12 @@ page.on('response', (res) => {
 });
 
 try {
+  // 1. Stadiums landing view (Hebrew RTL editorial)
   await page.goto(`${base}/`, { waitUntil: 'networkidle0', timeout: 30_000 });
-  await page.waitForSelector('.ms-card', { timeout: 10_000 });
+  await page.waitForSelector('.ms-stadium-item', { timeout: 10_000 });
 
-  const museumState = await page.evaluate(async () => {
+  const stadiumsState = await page.evaluate(async () => {
     const imgs = [...document.querySelectorAll('#museum img')];
-    for (const img of imgs) img.loading = 'eager';
     await Promise.all(
       imgs.map((img) =>
         img.complete
@@ -30,53 +30,83 @@ try {
       ),
     );
     return {
-      cards: document.querySelectorAll('.ms-card').length,
-      stadiums: document.querySelectorAll('.ms-stadium-card').length,
+      dir: document.querySelector('#museum')?.getAttribute('dir'),
+      heading: document.querySelector('.ms-display')?.textContent?.trim() || '',
+      stadiums: document.querySelectorAll('.ms-stadium-item').length,
+      orbitHints: document.querySelectorAll('.ms-orbit-hint').length,
       brokenImages: imgs.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
-      heroTitle: document.querySelector('.ms-hero h1')?.textContent || '',
       hasScene: !!window.__ready,
       visibleCanvases: [...document.querySelectorAll('canvas')].filter((c) => c.offsetParent !== null).length,
     };
   });
 
-  if (museumState.cards < 8) throw Error(`Expected >= 8 exhibit cards, got ${museumState.cards}`);
-  if (museumState.stadiums < 3) throw Error(`Expected >= 3 stadium cards, got ${museumState.stadiums}`);
-  if (museumState.brokenImages.length) {
-    throw Error(`Broken museum posters: ${museumState.brokenImages.join(', ')}`);
+  if (stadiumsState.dir !== 'rtl') throw Error(`Expected RTL museum, got ${stadiumsState.dir}`);
+  if (stadiumsState.stadiums < 3) throw Error(`Expected >= 3 stadium cards, got ${stadiumsState.stadiums}`);
+  if (stadiumsState.orbitHints < 3) throw Error(`Expected 360° interactive turntable on all 3 stadiums, got ${stadiumsState.orbitHints}`);
+  if (stadiumsState.brokenImages.length) {
+    throw Error(`Broken museum posters: ${stadiumsState.brokenImages.join(', ')}`);
   }
-  if (museumState.hasScene || museumState.visibleCanvases > 0) {
-    throw Error(`Museum landing route should keep 3D unmounted: ${JSON.stringify(museumState)}`);
+  if (stadiumsState.hasScene || stadiumsState.visibleCanvases > 0) {
+    throw Error(`Museum landing route should keep 3D unmounted: ${JSON.stringify(stadiumsState)}`);
   }
-
   const threeChunks = loadedScripts.filter((s) => /three|simulator-entry/i.test(s));
   if (threeChunks.length) {
     throw Error(`Museum landing route eagerly loaded 3D chunks: ${threeChunks.join(', ')}`);
   }
 
+  // Test interactive 360° drag on the first stadium card (should rotate sprite, NOT navigate)
+  const firstStage = await page.$('.ms-stage');
+  const box = await firstStage.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForSelector('.ms-stage-sprite.ready', { timeout: 10_000 });
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  const afterDrag = await page.evaluate(() => ({
+    search: location.search,
+    pos: document.querySelector('.ms-stage-sprite')?.style.backgroundPosition || '',
+  }));
+  if (afterDrag.search !== '' || afterDrag.pos === '0% 0%') {
+    throw Error(`Interactive 360° turntable drag failed: ${JSON.stringify(afterDrag)}`);
+  }
+
   if (process.env.CAPTURE_DIR) {
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-desktop.png`, fullPage: true });
+    await page.goto(`${base}/`, { waitUntil: 'networkidle0', timeout: 30_000 });
+    await page.waitForSelector('.ms-stadium-item', { timeout: 10_000 });
+    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-stadiums.png` });
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
     await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-mobile.png` });
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   }
 
-  // Filter by Teddy stadium and verify URL + grid update.
+  // 2. Teams view
   await page.evaluate(() => {
-    const btn = [...document.querySelectorAll('.ms-pill')].find((b) => b.textContent?.includes('Teddy'));
-    if (!btn) throw Error('Missing Teddy filter pill');
+    const btn = [...document.querySelectorAll('.ms-switch button')].find((b) => b.textContent?.includes('קבוצות'));
+    if (!btn) throw Error('Missing Teams toggle button');
     btn.click();
   });
-  const filtered = await page.evaluate(() => ({
-    url: location.search,
-    cards: document.querySelectorAll('.ms-card').length,
+  await page.waitForSelector('.ms-team-card', { timeout: 5_000 });
+  const teamsState = await page.evaluate(() => ({
+    search: location.search,
+    teams: document.querySelectorAll('.ms-team-card').length,
+    crests: document.querySelectorAll('.ms-crest-svg').length,
   }));
-  if (!filtered.url.includes('venue=teddy') || filtered.cards !== 1) {
-    throw Error(`Expected venue=teddy with 1 card, got ${JSON.stringify(filtered)}`);
+  if (!teamsState.search.includes('tab=teams') || teamsState.teams < 2 || teamsState.crests < 2) {
+    throw Error(`Teams view check failed: ${JSON.stringify(teamsState)}`);
+  }
+  if (process.env.CAPTURE_DIR) {
+    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-teams.png` });
   }
 
-  // Click into the Winged Devil exhibit (or Teddy exhibit) and verify the decluttered 3D viewer boots.
-  const targetHref = await page.evaluate(() => document.querySelector('.ms-card')?.getAttribute('href'));
-  if (!targetHref) throw Error('Missing exhibit link');
+  // 3. Teddy Stadium detail view -> click into 3D simulator
+  await page.goto(`${base}/?venue=teddy`, { waitUntil: 'networkidle0', timeout: 30_000 });
+  await page.waitForSelector('.ms-exhibit-card', { timeout: 10_000 });
+  if (process.env.CAPTURE_DIR) {
+    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/museum-teddy.png` });
+  }
+
+  const targetHref = await page.evaluate(() => document.querySelector('.ms-exhibit-card')?.getAttribute('href'));
+  if (!targetHref) throw Error('Missing exhibit link on Teddy page');
   await page.goto(new URL(targetHref, `${base}/`).href, { waitUntil: 'networkidle0', timeout: 45_000 });
   await page.waitForFunction(() => !!window.__ready, { timeout: 30_000 });
   await new Promise((r) => setTimeout(r, 800));
@@ -97,14 +127,10 @@ try {
     throw Error(`Unexpected viewer state: ${JSON.stringify(viewerState)}`);
   }
 
-  if (process.env.CAPTURE_DIR) {
-    await page.screenshot({ path: `${process.env.CAPTURE_DIR}/viewer-decluttered.png` });
-  }
-
   if (errors.length) throw Error(`Browser errors:\n${errors.join('\n')}`);
 
   console.log(
-    `Museum OK: ${museumState.cards} exhibits, ${museumState.stadiums} stadiums, 0 broken posters, 0 Three.js chunks on /, viewer enter OK (${viewerState.activeTifo})`,
+    `Museum OK: ${stadiumsState.stadiums} interactive crowded stadiums, ${teamsState.teams} teams, 0 broken posters, 0 Three.js chunks on /, 360° drag OK (${afterDrag.pos}), viewer enter OK`,
   );
 } finally {
   await browser.close();

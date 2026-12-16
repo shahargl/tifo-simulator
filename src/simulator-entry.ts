@@ -302,7 +302,7 @@ async function main() {
       const hideBtn = document.createElement('button');
       hideBtn.type = 'button';
       hideBtn.dataset.tifo = '';
-      hideBtn.textContent = 'Hide tifo';
+      hideBtn.textContent = 'הסתר תפאורה';
       hideBtn.onclick = () => applyTifo('');
       tifoBox.append(activeBtn, hideBtn);
     } else {
@@ -310,14 +310,14 @@ async function main() {
       noneBtn.type = 'button';
       noneBtn.dataset.tifo = '';
       noneBtn.className = 'on';
-      noneBtn.textContent = 'None';
+      noneBtn.textContent = 'ללא תפאורה';
       noneBtn.onclick = () => applyTifo('');
       tifoBox.append(noneBtn);
     }
     const browse = document.createElement('a');
     browse.className = 'museum-switch';
-    browse.href = withBase(`/?venue=${encodeURIComponent(STADIUM)}#exhibits`);
-    browse.textContent = id ? 'Switch tifo in Museum →' : 'Browse tifos in Museum →';
+    browse.href = withBase(`/?venue=${encodeURIComponent(STADIUM)}`);
+    browse.textContent = id ? 'החלף תפאורה במוזיאון ←' : 'לתפאורות במוזיאון ←';
     tifoBox.append(browse);
   }
   const replay = createReplay({

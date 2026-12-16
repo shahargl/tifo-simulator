@@ -349,6 +349,8 @@ export interface StadiumIndexEntry {
   city: string;
   capacity: number;
   seats?: number;
+  defaultCrowd?: string;
   tenants?: { id: string; name: Localized; club?: string }[];
   poster?: string;
+  turntable?: string;
 }
