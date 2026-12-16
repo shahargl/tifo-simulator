@@ -85,14 +85,25 @@ function tifoData(): Plugin {
   };
 }
 
-/** GitHub Pages has no rewrites: its 404 page is the app, so a shared /s/... view link still opens. */
+/**
+ * GitHub Pages has no rewrites: its 404 page is the app, so a shared /s/... view link still opens.
+ * For PR previews served under /pr/<N>/, GitHub Pages still serves the root /404.html on deep
+ * links (/pr/<N>/s/...); bounce those into /pr/<N>/ so the PR's own bundle loads and restores the
+ * path via src/base-path.ts.
+ */
+const PR_404_REDIRECT = `<script>!function(){var m=/^(\\/pr\\/[^/]+)(\\/.*)$/.exec(location.pathname);if(m&&m[2]!=="/"&&m[2]!=="/index.html"){try{sessionStorage.setItem("__pr_redirect",m[2]+location.search+location.hash)}catch(e){}location.replace(m[1]+"/")}}();</script>`;
+
 function spaFallback(): Plugin {
   return {
     name: 'spa-fallback',
     apply: 'build',
     writeBundle({ dir }) {
       if (!dir) throw new Error('Missing Pages output directory');
-      fs.copyFileSync(path.join(dir, 'index.html'), path.join(dir, '404.html'));
+      const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+      const fallback = (process.env.BASE_PATH ?? '/') === '/'
+        ? html.replace('<head>', `<head>\n    ${PR_404_REDIRECT}`)
+        : html;
+      fs.writeFileSync(path.join(dir, '404.html'), fallback);
     },
   };
 }
