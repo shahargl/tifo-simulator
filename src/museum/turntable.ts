@@ -74,6 +74,7 @@ export function createStadiumTurntable(opts: TurntableOptions): HTMLElement {
   let spriteUrl = '';
   let spriteReady = false;
   let spriteLoading = false;
+  let spriteRevealed = false;
   let frame = 0;
   let dragging = false;
   let moved = 0;
@@ -82,6 +83,12 @@ export function createStadiumTurntable(opts: TurntableOptions): HTMLElement {
   let lastX = 0;
   let velocity = 0;
   let rafId = 0;
+
+  function revealSprite() {
+    if (spriteRevealed || !spriteReady) return;
+    spriteRevealed = true;
+    spriteLayer.classList.add('active');
+  }
 
   function applyFrame(f: number) {
     frame = ((f % FRAMES) + FRAMES) % FRAMES;
@@ -102,8 +109,9 @@ export function createStadiumTurntable(opts: TurntableOptions): HTMLElement {
       spriteReady = true;
       spriteLoading = false;
       spriteLayer.style.backgroundImage = `url("${spriteUrl}")`;
-      spriteLayer.classList.add('ready');
+      spriteLayer.dataset.loaded = '1';
       applyFrame(frame);
+      if (dragging && moved > CLICK_TOLERANCE) revealSprite();
     };
     loader.onerror = () => {
       spriteLoading = false;
@@ -162,6 +170,7 @@ export function createStadiumTurntable(opts: TurntableOptions): HTMLElement {
     lastX = ev.clientX;
     moved = Math.max(moved, Math.abs(dxTotal));
     if (moved > CLICK_TOLERANCE && spriteReady) {
+      revealSprite();
       hint.classList.add('interacted');
       applyFrame(startFrame - dxTotal / DRAG_PX_PER_FRAME);
       velocity = -dxStep / DRAG_PX_PER_FRAME;
@@ -200,6 +209,7 @@ export function createStadiumTurntable(opts: TurntableOptions): HTMLElement {
       ev.preventDefault();
       ensureSprite();
       if (spriteReady) {
+        revealSprite();
         hint.classList.add('interacted');
         applyFrame(frame + (ev.key === 'ArrowRight' ? 1 : -1));
       }

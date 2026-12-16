@@ -35,7 +35,6 @@ const groups: Group[] = [
     empty: 'Free look',
     picks: () => {
       const video = $<HTMLButtonElement>('#tifo-cam');
-      const library = $<HTMLButtonElement>('#open-assets');
       const cams = PHONE_VIEWS.map((id) => $<HTMLButtonElement>(`#cams button[data-cam="${id}"]`)).filter((b) => !!b);
       const anyOn = $$('#cams button').some((b) => b.classList.contains('on'));
       // the video camera isn't a #cams preset; the address says when it's the active camera
@@ -45,7 +44,6 @@ const groups: Group[] = [
         ? [{ el: Object.assign(document.createElement('button'), { onclick: () => location.assign(museum.href) }), label: '← Tifo Museum', on: false }]
         : [];
       return [...(video ? [{ el: video, label: 'Video camera', on: onVideo }] : []), ...cams.map(plain),
-        ...(library&&!library.hidden ? [{el:library,label:'Asset library',on:false}] : []),
         ...openMuseum];
     },
   },

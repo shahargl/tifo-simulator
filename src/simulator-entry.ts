@@ -25,8 +25,7 @@ import { prepareMatchdayFlags } from './crowd/matchday-flags';
 import type { CrowdProfile } from './crowd/types';
 import {matchPanel} from './match-day/panel';
 import type {PhotoCamera} from './match-day/camera';
-import {readView, type Orbit} from './view-link';
-import {assetViewURL as viewURL, initAssetLibrary} from './asset-library';
+import {readView, viewURL, type Orbit} from './view-link';
 import {stage as loadStage, loaded, failed} from './loading';
 import { createViewDial } from './view-dial';
 import { fxStage } from './render/fx-layer';
@@ -34,7 +33,6 @@ import { createScoreboard } from './render/scoreboard';
 import { defaultTenant, forTenant, pickTenant } from './tenant';
 import {withBase} from './base-path';
 
-const openAsset=initAssetLibrary();
 const initial = readView(new URL(location.href));
 const STADIUM = initial.stadium;
 
@@ -102,8 +100,7 @@ async function main() {
   const capoAnchors=(spec.structures.capoPlatforms??[]).map(p=>terraceAnchor(p,vomitories));
   const CAMERAS = venueCameras(venue, spec, capoAnchors, camera.aspect);
   if (tenant && !tenant.archive) {
-    // Hapoel's supporter-wear archive: the asset library and the front-row camera that shows it
-    document.getElementById('open-assets')?.setAttribute('hidden', '');
+    // Hapoel's front-row supporter-wear camera
     const i=CAMERAS.findIndex(c => c.id === 'supporters');if(i>=0)CAMERAS.splice(i,1);
   }
   const leaders=(spec.structures.capoPlatforms??[]).map(p=>capoPair(p,vomitories));
@@ -455,9 +452,8 @@ async function main() {
         title.textContent='Role';value.textContent='Drummer';role.append(title,value);insp.append(role);
       }
       if(fan.flagAsset){
-        const id=fan.flagAsset, b=document.createElement('button');
-        b.type='button';b.textContent=prints.flags.find(f=>f.asset===id)?.name??id;b.onclick=()=>openAsset(id);
-        insp.append(b);
+        const id=fan.flagAsset, flagRow=row.cloneNode(false) as HTMLDivElement, title=document.createElement('span'), value=document.createElement('b');
+        title.textContent='Flag';value.textContent=prints.flags.find(f=>f.asset===id)?.name??id;flagRow.append(title,value);insp.append(flagRow);
       }
     }
     insp.hidden = false;
@@ -528,13 +524,10 @@ async function main() {
   canvas.addEventListener('webglcontextrestored', invalidate);
   THREE.DefaultLoadingManager.onProgress = invalidate;
   const timeOffset = initial.cam === 'photo' ? 0 : initial.time ?? 0;
-  const assetDialog=document.querySelector<HTMLDialogElement>('#asset-library')!;
   let frames = 0;
   renderer.setAnimationLoop((now) => {
     timer.update();
-    // Keep the last stadium frame underneath the modal without drawing two
-    // WebGL scenes continuously. A cold asset deep link still completes boot.
-    if(frames>=3 && (assetDialog.open || document.hidden))return;
+    if(frames>=3 && document.hidden)return;
     const dt = timer.getDelta();
     if (fly) {
       fly.t = Math.min(1, fly.t + dt / 1.6);

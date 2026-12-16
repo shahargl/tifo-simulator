@@ -54,19 +54,40 @@ try {
     throw Error(`Museum landing route eagerly loaded 3D chunks: ${threeChunks.join(', ')}`);
   }
 
-  // Test interactive 360° drag on the first stadium card (should rotate sprite, NOT navigate)
+  // Verify Asset Library UI is completely absent from the website
+  const hasAssetUi = await page.evaluate(
+    () =>
+      !!document.querySelector('#open-assets, #asset-library, .ms-footer-btn') ||
+      (document.body.textContent ?? '').includes('ספריית נכסים'),
+  );
+  if (hasAssetUi) throw Error('Asset library UI should be removed from website');
+
+  // Test hover + interactive 360° drag on the first stadium card:
+  // 1) Hover preloads sprite silently without swapping/changing the preview image
+  // 2) Dragging activates the 16:9 sprite and rotates without navigating
   const firstStage = await page.$('.ms-stage');
   const box = await firstStage.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForSelector('.ms-stage-sprite.ready', { timeout: 10_000 });
+  await page.waitForSelector('.ms-stage-sprite[data-loaded="1"]', { timeout: 10_000 });
+  const afterHover = await page.evaluate(() => {
+    const s = document.querySelector('.ms-stage-sprite');
+    return { active: s?.classList.contains('active') ?? false, opacity: s ? getComputedStyle(s).opacity : '' };
+  });
+  if (afterHover.active || afterHover.opacity !== '0') {
+    throw Error(`Hover unexpectedly swapped preview image: ${JSON.stringify(afterHover)}`);
+  }
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
   await page.mouse.up();
-  const afterDrag = await page.evaluate(() => ({
-    search: location.search,
-    pos: document.querySelector('.ms-stage-sprite')?.style.backgroundPosition || '',
-  }));
-  if (afterDrag.search !== '' || afterDrag.pos === '0% 0%') {
+  const afterDrag = await page.evaluate(() => {
+    const s = document.querySelector('.ms-stage-sprite');
+    return {
+      search: location.search,
+      active: s?.classList.contains('active') ?? false,
+      pos: s?.style.backgroundPosition || '',
+    };
+  });
+  if (afterDrag.search !== '' || !afterDrag.active || afterDrag.pos === '0% 0%') {
     throw Error(`Interactive 360° turntable drag failed: ${JSON.stringify(afterDrag)}`);
   }
 

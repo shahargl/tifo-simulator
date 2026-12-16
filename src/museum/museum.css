@@ -361,16 +361,20 @@ body[data-view='museum'] #m-dock {
 
 .ms-stage-sprite {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  min-width: 100%;
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
   background-repeat: no-repeat;
   background-size: 400% 400%;
   background-position: 0% 0%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease;
 }
 
-.ms-stage-sprite.ready {
+.ms-stage-sprite.active {
   opacity: 1;
 }
 
@@ -713,24 +717,6 @@ body[data-view='museum'] #m-dock {
   font-family: var(--ms-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
-}
-
-.ms-footer-btn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-family: var(--ms-sans);
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(250, 249, 245, 0.92);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.ms-footer-btn:hover {
-  color: #ffffff;
 }
 
 /* ── Responsive ── */

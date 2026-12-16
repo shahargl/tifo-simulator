@@ -1,5 +1,4 @@
 import './museum.css';
-import { initAssetLibrary } from '../asset-library';
 import { withBase } from '../base-path';
 import type { StadiumIndexEntry, TifoIndexEntry } from '../tifo/types';
 import {
@@ -65,7 +64,6 @@ export async function mountMuseum() {
   document.title = 'מוזיאון התפאורות — ליגת העל';
   ensureFonts();
 
-  const openAssets = initAssetLibrary();
   const root = document.getElementById('museum') ?? (() => {
     const d = document.createElement('div');
     d.id = 'museum';
@@ -416,14 +414,11 @@ export async function mountMuseum() {
     seal.width = 24;
     seal.height = 24;
     copy.append(seal, el('span', undefined, '© מוזיאון התפאורות'));
-    const assetsBtn = el('button', 'ms-footer-btn', 'ספריית נכסים');
-    assetsBtn.type = 'button';
-    assetsBtn.onclick = () => openAssets();
 
     const years = el('span', undefined, span);
     years.dir = 'ltr';
 
-    row.append(copy, assetsBtn, years);
+    row.append(copy, years);
     shell.append(row);
     footer.append(shell);
     return footer;
