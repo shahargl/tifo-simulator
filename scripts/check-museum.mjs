@@ -7,9 +7,11 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
 const errors = watchErrors(page);
 const loadedScripts = [];
+const loadedImages = [];
 page.on('response', (res) => {
   const url = res.url();
   if (url.endsWith('.js')) loadedScripts.push(url.split('/').pop());
+  if (/\.(?:jpe?g|png|webp|svg)(?:\?|$)/i.test(url)) loadedImages.push(url);
 });
 
 try {
@@ -52,6 +54,10 @@ try {
   const threeChunks = loadedScripts.filter((s) => /three|simulator-entry/i.test(s));
   if (threeChunks.length) {
     throw Error(`Museum landing route eagerly loaded 3D chunks: ${threeChunks.join(', ')}`);
+  }
+  const loadingSplash = loadedImages.filter((u) => /\/loading(?:-maccabi)?\.jpg/i.test(u));
+  if (loadingSplash.length) {
+    throw Error(`Museum route should never load simulator splash background: ${loadingSplash.join(', ')}`);
   }
 
   // Verify Asset Library UI is completely absent from the website

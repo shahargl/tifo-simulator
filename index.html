@@ -11,6 +11,23 @@
     <link rel="apple-touch-icon" href="%BASE_URL%brand/icon-192.png" />
     <title>מוזיאון התפאורות — ליגת העל</title>
     <link rel="icon" type="image/png" href="%BASE_URL%brand/favicon-64.png" />
+    <script>
+      (function () {
+        var base = '%BASE_URL%';
+        var p = location.pathname;
+        if (base !== '/' && p.indexOf(base) === 0) p = '/' + p.slice(base.length);
+        var pending = '';
+        try { pending = sessionStorage.getItem('__pr_redirect') || ''; } catch (e) {}
+        if (pending && (p === '/' || p === '')) p = '/' + pending.replace(/^\//, '');
+        var clean = p.replace(/\/+$/, '') || '/';
+        var simKey = /(?:^|[?&])(cam|tifo|crowd|light|mode|pose|quality|stadium|tenant|t|ui)=/i;
+        if (clean === '/' && !simKey.test(location.search)) {
+          document.documentElement.dataset.view = 'museum';
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', '#f7f6f1');
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/mobile.css" />
   </head>
