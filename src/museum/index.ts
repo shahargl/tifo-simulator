@@ -419,9 +419,21 @@ export async function mountMuseum() {
     return footer;
   }
 
+  function renderBackdrop(): HTMLElement {
+    const wrap = el('div', 'ms-backdrop');
+    wrap.setAttribute('aria-hidden', 'true');
+    const img = document.createElement('img');
+    img.className = 'ms-backdrop-img';
+    img.src = withBase('/brand/crowd-bg.webp');
+    img.alt = '';
+    img.decoding = 'async';
+    wrap.append(img);
+    return wrap;
+  }
+
   function render() {
     root.replaceChildren();
-    root.append(renderHeader());
+    root.append(renderBackdrop(), renderHeader());
     const main = el('main', 'ms-main');
     if (route.view === 'teams') main.append(renderTeamsView());
     else if (route.view === 'stadium' || route.view === 'team') main.append(renderDetailView(route));
