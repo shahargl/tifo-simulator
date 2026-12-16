@@ -40,9 +40,13 @@ const groups: Group[] = [
       const anyOn = $$('#cams button').some((b) => b.classList.contains('on'));
       // the video camera isn't a #cams preset; the address says when it's the active camera
       const onVideo = !anyOn && readView(new URL(location.href)).cam === 'video';
+      const museum = $<HTMLAnchorElement>('#back-museum');
+      const openMuseum = museum
+        ? [{ el: Object.assign(document.createElement('button'), { onclick: () => location.assign(museum.href) }), label: '← Tifo Museum', on: false }]
+        : [];
       return [...(video ? [{ el: video, label: 'Video camera', on: onVideo }] : []), ...cams.map(plain),
         ...(library&&!library.hidden ? [{el:library,label:'Asset library',on:false}] : []),
-        ...$$('#stadiums button:not(.on)').map(el=>({el,label:`Switch to ${el.textContent}`,on:false}))];
+        ...openMuseum];
     },
   },
   { id: 'light', label: 'Display', empty: '', picks: () => [

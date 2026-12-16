@@ -313,12 +313,42 @@ export interface TifoPose {
   solution?: { position: number[]; forward: number[]; up: number[]; vfovDeg: number; rmsPx?: number };
 }
 
+export interface TifoIndexMatch {
+  competition?: string;
+  home?: string;
+  away?: string;
+  score?: string;
+  date?: string | null;
+  kickoffLight?: 'day' | 'golden' | 'night';
+}
+
 export interface TifoIndexEntry {
   id: string;
+  dir?: string;
   stadium: string;
   /** the club whose view lists it (TifoSpec.tenant); absent = the stadium's default tenant */
   tenant?: string;
   title: Localized;
+  by?: string;
+  club?: string;
+  season?: string;
+  stands?: StandSide[];
+  kinds?: TifoElementKind[];
+  hasShow?: boolean;
+  poster?: string;
+  when?: string;
+  match?: TifoIndexMatch;
+  hypothetical?: boolean;
   /** not listed in the menus (TifoPhase.hidden, TifoSpec.hidden) */
   hidden?: boolean;
+}
+
+export interface StadiumIndexEntry {
+  id: string;
+  name: Localized;
+  city: string;
+  capacity: number;
+  seats?: number;
+  tenants?: { id: string; name: Localized; club?: string }[];
+  poster?: string;
 }

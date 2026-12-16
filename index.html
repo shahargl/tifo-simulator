@@ -9,13 +9,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="%BASE_URL%icon.svg" />
-    <title>Tifo Simulator</title>
+    <title>Ligat Ha'Al Tifo Museum</title>
     <link rel="icon" href="%BASE_URL%icon.svg">
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/mobile.css" />
   </head>
   <body>
     <script type="module" src="/src/base-path.ts"></script>
+    <div id="museum" hidden></div>
     <canvas id="view"></canvas>
     <div id="rotate" role="dialog" aria-label="Rotate your phone"><div class="rotate-phone" aria-hidden="true"></div>
       <h2>Turn your phone sideways</h2><p>Rotate to landscape to step into the stadium.</p></div>
@@ -23,20 +24,21 @@
     <div id="photo-overlay" aria-hidden="true" hidden><img alt=""><i></i></div>
     <div id="loading" role="progressbar" aria-label="Loading the stadium" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="loading-card">
-        <div class="loading-title">Tifo Simulator</div>
+        <div class="loading-title">Tifo Museum</div>
         <div class="loading-row"><span id="loading-text">Building the stadium…</span><b id="loading-pct">0%</b></div>
         <div class="loading-bar"><i id="loading-fill"></i></div>
       </div>
     </div>
     <aside id="panel" hidden>
       <header>
-        <div class="title">Tifo Simulator</div>
+        <div class="panel-top">
+          <a id="back-museum" href="/">← Museum</a>
+          <button type="button" id="open-assets" aria-haspopup="dialog" aria-controls="asset-library">Asset library</button>
+        </div>
+        <div class="title">Tifo Museum</div>
         <div class="subtitle"></div>
-        <nav id="stadiums" class="buttons" aria-label="Stadium"></nav>
-        <nav id="tenants" class="tenants" aria-label="Club" hidden></nav>
         <div class="buttons share-actions">
           <button type="button" id="share-view">Copy view link</button>
-          <button type="button" id="open-assets" aria-haspopup="dialog" aria-controls="asset-library">Asset library</button>
           <label><input id="share-clean" type="checkbox"> Hide controls in link</label>
         </div>
         <small id="share-status" role="status"></small>
@@ -172,6 +174,5 @@
       </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
-    <script type="module" src="/src/mobile.ts"></script>
   </body>
 </html>
