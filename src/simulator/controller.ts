@@ -74,7 +74,9 @@ export interface StadiumController {
   resolveBalconyFascia(stand: StandSide): BalconyFasciaSpec | null;
   applyBlueprint(bp: TifoBlueprint, allowBlob?: boolean): Promise<CompileResult>;
   setLighting(mode: LightMode): void;
-  focusStand(target: StandSide | 'aerial', instant?: boolean, gateId?: string): void;
+  focusStand(target: StandSide | 'aerial' | 'midfield', instant?: boolean, gateId?: string): void;
+  /** Smoothly zoom camera toward the clicked stand point (two-stage: section close-up → front-row detail). */
+  zoomToStandAt(clientX: number, clientY: number): PickedSeat | null;
   setCamera(id: string, instant?: boolean): void;
   setOrbitEnabled(enabled: boolean): void;
   pickSeatAt(clientX: number, clientY: number): PickedSeat | null;
@@ -284,9 +286,26 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     flyToVec(new THREE.Vector3(...p.pos), new THREE.Vector3(...p.target), p.fov ?? 45, instant);
   }
 
-  function focusStand(target: StandSide | 'aerial', instant = false, gateId?: string) {
+  function focusStand(target: StandSide | 'aerial' | 'midfield', instant = false, gateId?: string) {
     if (target === 'aerial') {
       setCamera('aerial', instant);
+      return;
+    }
+    if (target === 'midfield') {
+      // Stand right on the center spot looking slightly upward toward the primary/requested stand;
+      // keeping target just 2.4 m ahead of camera centers the OrbitControls pivot right on midfield
+      // so dragging spins 360° cleanly around all four stands from pitch level.
+      const lookStand: StandSide =
+        gateId === 'north' || gateId === 'south' || gateId === 'east' || gateId === 'west'
+          ? gateId
+          : stands.includes('north')
+            ? 'north'
+            : stands[0] ?? 'north';
+      const lx = lookStand === 'north' ? 1 : lookStand === 'south' ? -1 : 0;
+      const lz = lookStand === 'east' ? 1 : lookStand === 'west' ? -1 : 0;
+      const pos = new THREE.Vector3(-lx * 1.2, 2.1, -lz * 1.2);
+      const aim = new THREE.Vector3(lx * 1.2, 2.35, lz * 1.2);
+      flyToVec(pos, aim, 60, instant);
       return;
     }
     const gateBlocks = gateId
@@ -621,6 +640,60 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     };
   }
 
+  function zoomToStandAt(clientX: number, clientY: number): PickedSeat | null {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const targets: THREE.Object3D[] = [terraces, ...pickableBanners];
+    const hits = raycaster.intersectObjects(targets, true);
+    if (!hits.length) return null;
+    const p = hits[0].point;
+
+    // Resolve nearest seat to derive stand identity + exact inward pitchward facing (works on curved bowls too)
+    let bestIdx = -1;
+    let bestD2 = 64; // within 8 m so banners/parapets near seats resolve cleanly
+    const pos = store.position;
+    for (let i = 0; i < store.count; i++) {
+      const dx = pos[i * 3] - p.x;
+      const dy = pos[i * 3 + 1] - p.y;
+      const dz = pos[i * 3 + 2] - p.z;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx < 0) return null;
+
+    const stand = store.stand[bestIdx] as StandSide;
+    let fx = store.facing[bestIdx * 2];
+    let fz = store.facing[bestIdx * 2 + 1];
+    const flen = Math.hypot(fx, fz);
+    if (flen > 1e-4) {
+      fx /= flen;
+      fz /= flen;
+    } else {
+      fx = stand === 'north' ? -1 : stand === 'south' ? 1 : 0;
+      fz = stand === 'east' ? -1 : stand === 'west' ? 1 : 0;
+    }
+
+    const target = new THREE.Vector3(p.x, Math.max(1.2, p.y + 0.8), p.z);
+    const curDist = camera.position.distanceTo(target);
+    // Two-stage zoom: far/aerial → tight section view (18m); already close → front-row fan close-up (8.5m)
+    const closeStage = curDist <= 26;
+    const dist = closeStage ? 8.5 : 18;
+    const liftY = closeStage ? 1.4 : 2.6;
+    const fov = closeStage ? 34 : 40;
+    const dest = new THREE.Vector3(target.x + fx * dist, Math.max(2.2, target.y + liftY), target.z + fz * dist);
+    flyToVec(dest, target, fov, false);
+
+    return {
+      seatId: seatId(store, bestIdx),
+      stand,
+    };
+  }
+
   // Precompute lateral bounds [sMin, sMax] per stand for 0..1 continuous Photoshop drag positioning
   const standLatBounds = new Map<StandSide, [number, number]>();
   for (const s of stands) {
@@ -741,6 +814,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     },
     setLighting,
     focusStand,
+    zoomToStandAt,
     setCamera,
     setOrbitEnabled(enabled: boolean) {
       controls.enabled = enabled;

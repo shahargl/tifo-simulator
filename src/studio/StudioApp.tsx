@@ -129,7 +129,7 @@ export function StudioApp() {
 
   const [activeStand, setActiveStand] = useState<StandSide>('north');
   const [activeTier, setActiveTier] = useState<'all' | 'upper-tier' | 'lower-tier'>('all');
-  const [cameraFocus, setCameraFocus] = useState<StandSide | 'aerial'>('aerial');
+  const [cameraFocus, setCameraFocus] = useState<StandSide | 'aerial' | 'midfield'>('aerial');
   const [activeGate, setActiveGate] = useState<string | null>(null);
   const [availableStands, setAvailableStands] = useState<readonly StandSide[]>(['north', 'east', 'south', 'west']);
   const [standLabels, setStandLabels] = useState<Record<StandSide, string>>(STAND_LABELS_HE);
@@ -140,6 +140,8 @@ export function StudioApp() {
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; elementId: string } | null>(null);
   const isPaintingRef = useRef(false);
   const isDraggingOrbitRef = useRef(false);
+  const orbitDownRef = useRef<{ x: number; y: number } | null>(null);
+  const lastOrbitTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const dragMoveRef = useRef<{ elementId: string; stand: StandSide; startU: number; initSpan: [number, number] } | null>(null);
   const lastPaintMsRef = useRef(0);
   const lastHoverMsRef = useRef(0);
@@ -485,17 +487,20 @@ export function StudioApp() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleFocus = useCallback((target: StandSide | 'aerial', gateId?: string) => {
-    setCameraFocus(target);
-    setActiveGate(gateId ?? null);
-    controllerRef.current?.focusStand(target, false, gateId);
-    if (target !== 'aerial') {
-      setActiveStand((prev) => {
-        if (prev !== target) setActiveTier('all');
-        return target;
-      });
-    }
-  }, []);
+  const handleFocus = useCallback(
+    (target: StandSide | 'aerial' | 'midfield', gateId?: string) => {
+      setCameraFocus(target);
+      setActiveGate(target === 'aerial' || target === 'midfield' ? null : (gateId ?? null));
+      controllerRef.current?.focusStand(target, false, target === 'midfield' ? activeStand : gateId);
+      if (target !== 'aerial' && target !== 'midfield') {
+        setActiveStand((prev) => {
+          if (prev !== target) setActiveTier('all');
+          return target;
+        });
+      }
+    },
+    [activeStand],
+  );
 
   const handleSaveDevKey = useCallback(() => {
     const trimmed = keyDraft.trim();
@@ -2745,7 +2750,10 @@ export function StudioApp() {
             onPointerDown={(e) => {
               if (e.button === 0) setCtxMenu(null);
               if (brushTool === 'orbit') {
-                if (e.button === 0) isDraggingOrbitRef.current = true;
+                if (e.button === 0) {
+                  isDraggingOrbitRef.current = true;
+                  orbitDownRef.current = { x: e.clientX, y: e.clientY };
+                }
                 return;
               }
               if (e.button !== 0) return;
@@ -2810,16 +2818,40 @@ export function StudioApp() {
               const picked = controllerRef.current?.pickElementAt(e.clientX, e.clientY) ?? null;
               setHoveredElementId(picked);
             }}
-            onPointerUp={() => {
+            onPointerUp={(e) => {
               if (dragMoveRef.current && blueprintRef.current) {
                 void syncBlueprintTo3D(blueprintRef.current, true);
                 dragMoveRef.current = null;
+              }
+              if (brushTool === 'orbit' && e.button === 0 && orbitDownRef.current) {
+                const moved = Math.hypot(e.clientX - orbitDownRef.current.x, e.clientY - orbitDownRef.current.y);
+                orbitDownRef.current = null;
+                if (moved < 6) {
+                  const now = performance.now();
+                  const prev = lastOrbitTapRef.current;
+                  if (prev && now - prev.time < 340 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12) {
+                    lastOrbitTapRef.current = null;
+                    const hit = controllerRef.current?.zoomToStandAt(e.clientX, e.clientY);
+                    if (hit) {
+                      setCtxMenu(null);
+                      setCameraFocus(hit.stand);
+                      setActiveGate(null);
+                      setActiveStand((cur) => {
+                        if (cur !== hit.stand) setActiveTier('all');
+                        return hit.stand;
+                      });
+                    }
+                  } else {
+                    lastOrbitTapRef.current = { time: now, x: e.clientX, y: e.clientY };
+                  }
+                }
               }
               isPaintingRef.current = false;
               isDraggingOrbitRef.current = false;
             }}
             onPointerLeave={() => {
               dragMoveRef.current = null;
+              orbitDownRef.current = null;
               isPaintingRef.current = false;
               isDraggingOrbitRef.current = false;
               if (!ctxMenu) setHoveredElementId(null);
@@ -2969,6 +3001,14 @@ export function StudioApp() {
                 onClick={() => handleFocus('aerial')}
               >
                 360° אווירי
+              </button>
+              <button
+                type="button"
+                className={cameraFocus === 'midfield' ? 'on' : ''}
+                title="מרכז המגרש — סיבוב 360° מגובה הדשא"
+                onClick={() => handleFocus('midfield')}
+              >
+                מרכז המגרש
               </button>
               {availableStands.map((s) => (
                 <button
