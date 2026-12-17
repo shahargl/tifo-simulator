@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { SeatStore } from '../geometry/seatplan';
-import { armsUp, flagDesign, waveOrHold } from './flag-design';
+import { armsUp, flagDesign, holdCard, waveOrHold } from './flag-design';
 import { splitTifoId, type TifoBannerMesh, type TifoFlashTrack, type TifoPose, type TifoSeatDesign, type TifoShow, type TifoSpec } from './types';
 import { buildEffects, SHOW_ALL } from './effects';
 import { bindLightBearers, carrying, castLightBearers } from './replay-bearers';
@@ -171,10 +171,11 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   let showT = show ? show.rest : SHOW_ALL;
 
   // ── casting: which fan does what during the display ──
-  // Flags: one seat map per flag display; a show of several holds up each in its own window.
+  // Flags & cards: one seat map per display; a show of several holds up each in its own window.
   const flagRoles = tifo.seatMaps.map(({element, window, seats}) => {
-    const colors = tifo.spec.elements.find(e => e.id === element)?.colors;
-    return {element, window, design: flagDesign(store, seats, colors, fallback?.id)};
+    const el = tifo.spec.elements.find(e => e.id === element);
+    const roleKind = el?.kind === 'cards' ? 'card' : 'flag';
+    return {element, window, design: flagDesign(store, seats, el?.colors, fallback?.id, roleKind)};
   });
   const holders = new Map<number, {kind: 'hold'}>();
   // Fans holding a sheet: the seats right behind the edge it is held by (mesh support), arms up.
@@ -196,8 +197,11 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       }
     }
   }
-  // the flag display up at the show's time (without a show: the first)
-  const activeFlags = () => (show ? flagRoles.findIndex((m) => within(m.window, showT)) : flagRoles.length ? 0 : -1);
+  // Active flag/card displays at the show's time (without a show: all untimed seat maps coexist across stands)
+  const activeFlagIndices = () =>
+    show
+      ? flagRoles.reduce<number[]>((acc, m, idx) => (within(m.window, showT) ? (acc.push(idx), acc) : acc), [])
+      : flagRoles.map((_, idx) => idx);
   // blocks that keep their own crowd through the display (render.keepBlocks: the visiting fans)
   const keepList = tifo.spec.render?.keepBlocks ?? [];
   const srgbFlag = tifo.spec.render?.srgbFlags;
@@ -213,7 +217,14 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       costume=dressCast(store,dress,print,tifo.dir,fans);
       costumes.set(fans,costume);
     }
-    const flags = flagRoles[activeFlags()]?.design.roles;
+    const activeMaps = activeFlagIndices().map((idx) => flagRoles[idx].design.roles);
+    const lookupRole = (seat: number) => {
+      for (const map of activeMaps) {
+        const hit = map.get(seat);
+        if (hit) return hit;
+      }
+      return undefined;
+    };
     const activeBearers = bearers.active(showT);
     const result = fans.map((f): Fan => {
       if (!stands.has(store.stand[f.seat])) return f;
@@ -222,7 +233,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       const g: Fan = costume ? costume(f,printsUp()) : { ...f, present: true, stance: 'stand' };
       if(g===f)return f; // vacant seat or outside this clothing display
       if (activeBearers.has(f.seat)) return carrying(g);
-      const r = holders.get(f.seat) ?? flags?.get(f.seat);
+      const r = holders.get(f.seat) ?? lookupRole(f.seat);
       const fp = tifo.spec.render?.flagPattern;
       // Block stands (render.flagPattern.blockStands): each seat-plan block is one colour, worn by
       // nearly everyone in it, so the stand reads as a checkerboard of squares; few hold a flag.
@@ -239,6 +250,9 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
           const hold = store.t[f.seat] > (fp.upperT ?? 2) ? fp.blockHoldShareUpper ?? fp.blockHoldShare ?? 15 : fp.blockHoldShare ?? 25;
           return waveOrHold(g, col, hold, tifo.spec.render?.terraceFlags, srgbFlag);
         }
+      }
+      if (r?.kind === 'card') {
+        return holdCard(g, r.color);
       }
       if (r?.kind === 'flag') {
         // a block that holds one colour mostly wears it too (render.flagPattern.shirts), so the blocks read from afar
@@ -582,8 +596,9 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     casting,
     flagDesigns: new Map(flagRoles.map(m => [m.element, m.design])),
     castKey: () => {
-      const index = activeFlags(), revision = flagRoles[index]?.design.revision;
-      return `${index}:${bearers.key(showT)}${printsUp()?':prints':''}${revision ? `:edit${revision}` : ''}`;
+      const indices = activeFlagIndices();
+      const idxKey = indices.length ? indices.map((i) => `${i}:${flagRoles[i].design.revision}`).join(',') : '-1';
+      return `${idxKey}:${bearers.key(showT)}${printsUp()?':prints':''}`;
     },
     // Only tracked bearers need the whole pose frozen to the show clock.
     // A two-stick display cues the lift separately from ongoing cheering.

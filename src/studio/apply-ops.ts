@@ -202,7 +202,12 @@ export async function applyStudioOps(args: {
         let descHe: string;
         let finalColorIds = colorIds;
         if (a.mode === 'attachedImageMosaic' && activeImageUrl) {
-          const { grid, mergedPalette } = await toMosaic(activeImageUrl, bp.palette, 96, 44);
+          const isSingleTier = a.region === 'lower-tier' || a.region === 'upper-tier';
+          const isHalf = a.region === 'left-half' || a.region === 'right-half' || a.region === 'center';
+          const cols = isSingleTier ? 296 : isHalf ? 160 : 296;
+          const rows = isSingleTier ? 40 : 72;
+          const aspect = isSingleTier ? 5.2 : isHalf ? 1.6 : 3.1;
+          const { grid, mergedPalette } = await toMosaic(activeImageUrl, bp.palette, cols, rows, aspect);
           bp.palette = mergedPalette;
           proceduralSeats = { mode: 'rleMosaic', stand: a.stand, where: span.where, grid };
           finalColorIds = grid.palette;

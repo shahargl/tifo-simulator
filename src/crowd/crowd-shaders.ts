@@ -720,8 +720,8 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
             .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${DISTANT_BRDF}`)
             .replace('#include <lights_fragment_end>', '#if NUM_SPOT_LIGHTS + NUM_POINT_LIGHTS > 2\nirradiance += iblIrradiance;\nreflectedLight.indirectSpecular += iblIrradiance * (RECIPROCAL_PI * 0.055);\n#endif\n#include <lights_fragment_end>');
           if (!detail) sh.fragmentShader=sh.fragmentShader
-            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (int(vPart + 0.5) == 8) roughnessFactor = 0.5;')
-            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (int(vPart + 0.5) == 8) totalEmissiveRadiance += diffuseColor.rgb * uFlagGlow;');
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (int(vPart + 0.5) == 8) roughnessFactor = 0.5;\n  if (int(vPart + 0.5) == 9) roughnessFactor = 0.62;')
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (int(vPart + 0.5) == 8) totalEmissiveRadiance += diffuseColor.rgb * uFlagGlow;\n  if (int(vPart + 0.5) == 9) totalEmissiveRadiance += diffuseColor.rgb * (uFlagGlow * 0.9);');
         } else if (detail) {
           sh.fragmentShader='varying vec2 vUvC; varying float vPart; uniform sampler2D uHairMap;\n'+sh.fragmentShader
             .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(int(vPart+.5)==5 && texture2D(uHairMap,vUvC).a<.39) discard;');

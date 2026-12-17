@@ -22,8 +22,31 @@ export function decodeRleMosaicGrid(grid: RleMosaicGrid): Uint8Array {
   return out;
 }
 
+/** Perceptual redmean color distance squared (far better than raw RGB for skin tones vs grass/sky). */
+export function redmeanDistSq(
+  r1: number,
+  g1: number,
+  b1: number,
+  r2: number,
+  g2: number,
+  b2: number,
+): number {
+  const rm = (r1 + r2) * 0.5;
+  const dr = r1 - r2;
+  const dg = g1 - g2;
+  const db = b1 - b2;
+  return (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db;
+}
+
+export interface QuantizeRleOptions {
+  /** Floyd-Steinberg error diffusion strength [0..1]. 0 = crisp nearest-color, ~0.38 = smooth photo cards without speckle. */
+  ditherStrength?: number;
+  /** Optional photo sub-rect [x0, y0, x1, y1] (exclusive x1/y1) so flanking background wings stay pure flat club color. */
+  ditherRect?: readonly [number, number, number, number];
+}
+
 /**
- * Deterministic RGB color quantizer + RLE encoder (runs on client at upload time so
+ * Deterministic perceptual color quantizer + RLE encoder (runs on client at upload time so
  * creator and every viewer render the exact same seat mosaic).
  */
 export function quantizePixelsToRleGrid(
@@ -31,39 +54,71 @@ export function quantizePixelsToRleGrid(
   width: number,
   height: number,
   palette: { id: string; color: string }[],
+  opts: QuantizeRleOptions = {},
 ): RleMosaicGrid {
   const rgb = palette.map((p) => {
     const n = Number.parseInt(p.color.replace('#', ''), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
   });
 
+  const dither = Math.max(0, Math.min(1, opts.ditherStrength ?? 0));
+  const [dx0, dy0, dx1, dy1] = opts.ditherRect ?? [0, 0, width, height];
+
+  // Work in float RGB buffer when error-diffusion dithering is enabled
+  const buf = dither > 0 ? new Float32Array(width * height * 3) : null;
+  if (buf) {
+    for (let i = 0; i < width * height; i++) {
+      buf[i * 3] = rgba[i * 4];
+      buf[i * 3 + 1] = rgba[i * 4 + 1];
+      buf[i * 3 + 2] = rgba[i * 4 + 2];
+    }
+  }
+
   const runs: [number, number][] = [];
   let prevIdx = -1;
   let runLen = 0;
 
-  for (let i = 0; i < width * height; i++) {
-    const r = rgba[i * 4];
-    const g = rgba[i * 4 + 1];
-    const b = rgba[i * 4 + 2];
-    let best = 0;
-    let bestDist = Infinity;
-    for (let k = 0; k < rgb.length; k++) {
-      const dr = r - rgb[k][0];
-      const dg = g - rgb[k][1];
-      const db = b - rgb[k][2];
-      // Weighted perceptual Euclidean distance
-      const d = 0.299 * dr * dr + 0.587 * dg * dg + 0.114 * db * db;
-      if (d < bestDist) {
-        bestDist = d;
-        best = k;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const r = buf ? Math.max(0, Math.min(255, buf[i * 3])) : rgba[i * 4];
+      const g = buf ? Math.max(0, Math.min(255, buf[i * 3 + 1])) : rgba[i * 4 + 1];
+      const b = buf ? Math.max(0, Math.min(255, buf[i * 3 + 2])) : rgba[i * 4 + 2];
+
+      let best = 0;
+      let bestDist = Infinity;
+      for (let k = 0; k < rgb.length; k++) {
+        const d = redmeanDistSq(r, g, b, rgb[k][0], rgb[k][1], rgb[k][2]);
+        if (d < bestDist) {
+          bestDist = d;
+          best = k;
+        }
       }
-    }
-    if (best === prevIdx) {
-      runLen++;
-    } else {
-      if (prevIdx >= 0) runs.push([prevIdx, runLen]);
-      prevIdx = best;
-      runLen = 1;
+
+      if (buf && x >= dx0 && x < dx1 && y >= dy0 && y < dy1) {
+        const er = (r - rgb[best][0]) * dither;
+        const eg = (g - rgb[best][1]) * dither;
+        const eb = (b - rgb[best][2]) * dither;
+        const pushErr = (nx: number, ny: number, w: number) => {
+          if (nx < dx0 || nx >= dx1 || ny < dy0 || ny >= dy1) return;
+          const o = (ny * width + nx) * 3;
+          buf[o] += er * w;
+          buf[o + 1] += eg * w;
+          buf[o + 2] += eb * w;
+        };
+        pushErr(x + 1, y, 7 / 16);
+        pushErr(x - 1, y + 1, 3 / 16);
+        pushErr(x, y + 1, 5 / 16);
+        pushErr(x + 1, y + 1, 1 / 16);
+      }
+
+      if (best === prevIdx) {
+        runLen++;
+      } else {
+        if (prevIdx >= 0) runs.push([prevIdx, runLen]);
+        prevIdx = best;
+        runLen = 1;
+      }
     }
   }
   if (prevIdx >= 0) runs.push([prevIdx, runLen]);

@@ -621,7 +621,7 @@ export function StudioApp() {
       if (!next.stands.includes(activeStand)) next.stands.push(activeStand);
 
       if (mode === 'mosaic') {
-        const { grid, mergedPalette } = await imageUrlToPhotoMosaic(dropModalImg.blobUrl, next.palette, 96, 44);
+        const { grid, mergedPalette } = await imageUrlToPhotoMosaic(dropModalImg.blobUrl, next.palette, 296, 72, 3.1);
         next.palette = mergedPalette;
         next.elements = next.elements.filter((e) => !(e.stand === activeStand && (e.kind === 'cards' || e.kind === 'handFlags')));
         const el: BlueprintElement = {
@@ -2342,7 +2342,7 @@ export function StudioApp() {
                                     void prepareLocalImage(f)
                                       .then((img) => {
                                         lastImageRef.current = img;
-                                        return imageUrlToPhotoMosaic(img.blobUrl, blueprint.palette, 96, 44);
+                                        return imageUrlToPhotoMosaic(img.blobUrl, blueprint.palette, 296, 72, 3.1);
                                       })
                                       .then(({ grid, mergedPalette }) => {
                                         const next = structuredClone(blueprint);

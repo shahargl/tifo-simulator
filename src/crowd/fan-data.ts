@@ -86,7 +86,7 @@ export function createFanData(capacity: number, atlas: OutfitAtlas) {
     data[o + 12] = f.height / 1.75;
     data[o + 13] = f.build;
     data[o + 14] = onStair ? -1 : f.stance === 'sit' ? 1 : 0;
-    data[o + 15] = pack(f.propColor, f.prop === 'flag' && f.srgbFlag);
+    data[o + 15] = pack(f.propColor, (f.prop === 'flag' || f.prop === 'card') && f.srgbFlag);
 
     pending = true;
     if (full) return;

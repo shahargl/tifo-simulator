@@ -5,14 +5,14 @@ import type { TifoElement, TifoPaletteEntry, TifoSpec, TifoWhere } from '../type
 /** Hard resource caps so no AI prompt or malicious payload can freeze a viewer's browser. */
 export const STUDIO_CAPS = {
   maxElements: 32,
-  maxPaletteEntries: 16,
+  maxPaletteEntries: 24,
   maxBanners: 10,
   maxFlaresPerElement: 500,
   maxTotalFlares: 1500,
   maxSmokeEmittersPerElement: 40,
   maxFireworkShells: 24,
-  maxRleGridWidth: 96,
-  maxRleGridHeight: 64,
+  maxRleGridWidth: 320,
+  maxRleGridHeight: 96,
 } as const;
 
 export const CLUB_CREST_IDS = [
@@ -64,9 +64,9 @@ export const rleMosaicGridSchema = z.object({
   width: z.number().int().min(4).max(STUDIO_CAPS.maxRleGridWidth),
   height: z.number().int().min(4).max(STUDIO_CAPS.maxRleGridHeight),
   /** Palette IDs indexed by run values (0..palette.length - 1). */
-  palette: z.array(slugIdSchema).min(2).max(8),
+  palette: z.array(slugIdSchema).min(2).max(16),
   /** Run-length pairs: [paletteIndex, count]. Sum of counts must equal width * height. */
-  runs: z.array(z.tuple([z.number().int().min(0).max(7), z.number().int().min(1).max(8192)])).min(1).max(4096),
+  runs: z.array(z.tuple([z.number().int().min(0).max(15), z.number().int().min(1).max(32768)])).min(1).max(24576),
 });
 
 export type RleMosaicGrid = z.infer<typeof rleMosaicGridSchema>;
@@ -199,7 +199,7 @@ export const blueprintElementSchema = z.object({
   label: z.string().max(80).optional(),
   hidden: z.boolean().optional(),
   stand: standSideSchema.optional(),
-  colors: z.array(z.string().min(1).max(32)).max(8).optional(),
+  colors: z.array(z.string().min(1).max(32)).max(16).optional(),
   text: z.string().max(120).optional(),
   slogan: z.string().max(120).optional(),
   with: slugIdSchema.optional(),

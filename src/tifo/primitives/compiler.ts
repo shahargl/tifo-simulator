@@ -557,12 +557,13 @@ export async function compileBlueprint(
   }
 
   // 2. Compile procedural seat patterns (handFlags / cards).
-  // Merge all untimed seat patterns across all 4 stands into a single unified multi-stand seatMap
-  // so buildTifo() (which reads seatMaps[0] when no show timeline is active) renders every stand simultaneously!
+  // Merge untimed cards separately from untimed handFlags so buildTifo() renders
+  // flat overhead placards (cards) on card stands and waving flags (handFlags) on flag stands simultaneously!
   const timedSeatMaps: LoadedTifo['seatMaps'] = [];
-  const mergedSeats: Record<string, string> = {};
-  const mergedPalette: Record<string, string> = {};
-  let mergedElementId: string | null = null;
+  const mergedByKind: Record<'cards' | 'handFlags', { elementId: string | null; seats: Record<string, string>; palette: Record<string, string> }> = {
+    cards: { elementId: null, seats: {}, palette: {} },
+    handFlags: { elementId: null, seats: {}, palette: {} },
+  };
   let totalMappedSeats = 0;
 
   for (const el of activeElements) {
@@ -579,27 +580,30 @@ export async function compileBlueprint(
         seats: built.design,
       });
     } else {
-      mergedElementId ??= el.id;
-      Object.assign(mergedPalette, built.design.palette);
-      Object.assign(mergedSeats, built.design.seats);
+      const bucket = mergedByKind[el.kind];
+      bucket.elementId ??= el.id;
+      Object.assign(bucket.palette, built.design.palette);
+      Object.assign(bucket.seats, built.design.seats);
     }
   }
 
   // Clear any flag/card seat reserved for a handheld pyro/strobe bearer so castLightBearers()
-  // places the real 3D torch-holding supporter on that exact seat without colliding with a flag.
-  for (const sid of pyroSeatIds) {
-    if (sid in mergedSeats) delete mergedSeats[sid];
-  }
+  // places the real 3D torch-holding supporter on that exact seat without colliding with a flag/card.
   const seatMaps: LoadedTifo['seatMaps'] = [];
-  if (mergedElementId && Object.keys(mergedSeats).length > 0) {
-    // Ensure the anchor element carries all palette color IDs used across every stand's merged seat map
-    const anchorEl = tifoSpec.elements.find((e) => e.id === mergedElementId);
-    if (anchorEl) anchorEl.colors = Object.keys(mergedPalette);
-    seatMaps.push({
-      element: mergedElementId,
-      window: {},
-      seats: { palette: mergedPalette, seats: mergedSeats },
-    });
+  for (const kind of ['cards', 'handFlags'] as const) {
+    const bucket = mergedByKind[kind];
+    for (const sid of pyroSeatIds) {
+      if (sid in bucket.seats) delete bucket.seats[sid];
+    }
+    if (bucket.elementId && Object.keys(bucket.seats).length > 0) {
+      const anchorEl = tifoSpec.elements.find((e) => e.id === bucket.elementId);
+      if (anchorEl) anchorEl.colors = Object.keys(bucket.palette);
+      seatMaps.push({
+        element: bucket.elementId,
+        window: {},
+        seats: { palette: bucket.palette, seats: bucket.seats },
+      });
+    }
   }
   seatMaps.push(...timedSeatMaps);
 
