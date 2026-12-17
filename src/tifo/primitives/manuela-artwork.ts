@@ -12,6 +12,7 @@ export interface ProcessedBannerImageOptions {
 
 const IMAGE_CACHE_MAX = 24;
 const imageCanvasCache = new Map<string, HTMLCanvasElement>();
+const aiCutoutCache = new Map<string, Promise<Uint8ClampedArray | null>>();
 
 function getCachedCanvas(key: string): HTMLCanvasElement | undefined {
   const hit = imageCanvasCache.get(key);
@@ -550,7 +551,154 @@ function loadHtmlImage(url: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Render an uploaded banner/Manuela image into an aspect-correct, optionally background-cutout &
+ * Detect and strip uniform near-black or near-white letterbox bars from phone screenshots
+ * (e.g. WhatsApp/Instagram 9:16 screenshots with solid black top & bottom bars).
+ * Returns [x0, y0, x1, y1] inclusive pixel bounds of the real photo area.
+ */
+export function stripLetterboxBounds(
+  rgba: Uint8ClampedArray,
+  w: number,
+  h: number,
+): [number, number, number, number] {
+  const isUniformBarRow = (y: number): boolean => {
+    let minL = 255;
+    let maxL = 0;
+    let sumL = 0;
+    let count = 0;
+    const step = Math.max(1, Math.floor(w / 64));
+    for (let x = 0; x < w; x += step) {
+      const o = (y * w + x) * 4;
+      if (rgba[o + 3] < 128) return false;
+      const lum = rgba[o] * 0.299 + rgba[o + 1] * 0.587 + rgba[o + 2] * 0.114;
+      if (lum < minL) minL = lum;
+      if (lum > maxL) maxL = lum;
+      sumL += lum;
+      count++;
+    }
+    if (!count) return false;
+    const mean = sumL / count;
+    const spread = maxL - minL;
+    return spread <= 18 && (mean <= 18 || mean >= 240);
+  };
+
+  const isUniformBarCol = (x: number, y0: number, y1: number): boolean => {
+    let minL = 255;
+    let maxL = 0;
+    let sumL = 0;
+    let count = 0;
+    const step = Math.max(1, Math.floor((y1 - y0 + 1) / 64));
+    for (let y = y0; y <= y1; y += step) {
+      const o = (y * w + x) * 4;
+      if (rgba[o + 3] < 128) return false;
+      const lum = rgba[o] * 0.299 + rgba[o + 1] * 0.587 + rgba[o + 2] * 0.114;
+      if (lum < minL) minL = lum;
+      if (lum > maxL) maxL = lum;
+      sumL += lum;
+      count++;
+    }
+    if (!count) return false;
+    const mean = sumL / count;
+    const spread = maxL - minL;
+    return spread <= 18 && (mean <= 18 || mean >= 240);
+  };
+
+  let y0 = 0;
+  let y1 = h - 1;
+  const maxTrimY = Math.floor(h * 0.34);
+  while (y0 < maxTrimY && isUniformBarRow(y0)) y0++;
+  while (y1 > h - 1 - maxTrimY && y1 > y0 + 16 && isUniformBarRow(y1)) y1--;
+
+  let x0 = 0;
+  let x1 = w - 1;
+  const maxTrimX = Math.floor(w * 0.34);
+  while (x0 < maxTrimX && isUniformBarCol(x0, y0, y1)) x0++;
+  while (x1 > w - 1 - maxTrimX && x1 > x0 + 16 && isUniformBarCol(x1, y0, y1)) x1--;
+
+  if (x1 - x0 + 1 < w * 0.3 || y1 - y0 + 1 < h * 0.3) return [0, 0, w - 1, h - 1];
+  return [x0, y0, x1, y1];
+}
+
+function hasTransparentBorder(rgba: Uint8ClampedArray, w: number, h: number): boolean {
+  let borderTotal = 0;
+  let borderTransparent = 0;
+  for (let x = 0; x < w; x++) {
+    borderTotal += 2;
+    if (rgba[x * 4 + 3] < 128) borderTransparent++;
+    if (rgba[((h - 1) * w + x) * 4 + 3] < 128) borderTransparent++;
+  }
+  for (let y = 0; y < h; y++) {
+    borderTotal += 2;
+    if (rgba[y * w * 4 + 3] < 128) borderTransparent++;
+    if (rgba[(y * w + (w - 1)) * 4 + 3] < 128) borderTransparent++;
+  }
+  return borderTotal > 0 && borderTransparent / borderTotal > 0.08;
+}
+
+/**
+ * Lazy-loaded in-browser neural foreground segmentation (@imgly/background-removal ISNet ONNX).
+ * Handles arbitrary real-world photos (airplane cabins, grass, rooms, black shirts, multiple people)
+ * cleanly without eating clothing or leaving busy backgrounds behind. Cached per image URL.
+ */
+async function runNeuralBackgroundRemoval(
+  cacheKey: string,
+  workCv: HTMLCanvasElement,
+  ww: number,
+  wh: number,
+): Promise<Uint8ClampedArray | null> {
+  if (typeof window === 'undefined' || typeof Blob === 'undefined') return null;
+  let pending = aiCutoutCache.get(cacheKey);
+  if (!pending) {
+    pending = (async () => {
+      try {
+        const blob = await new Promise<Blob | null>((resolve) => workCv.toBlob(resolve, 'image/png'));
+        if (!blob) return null;
+        const { removeBackground } = await import('@imgly/background-removal');
+        const outBlob = await removeBackground(blob, {
+          model: 'isnet_quint8',
+          device: 'cpu',
+          output: { format: 'image/png', quality: 0.9 },
+        });
+        const objUrl = URL.createObjectURL(outBlob);
+        try {
+          const cutImg = await loadHtmlImage(objUrl);
+          const tmp = document.createElement('canvas');
+          tmp.width = ww;
+          tmp.height = wh;
+          const tctx = tmp.getContext('2d')!;
+          tctx.clearRect(0, 0, ww, wh);
+          tctx.drawImage(cutImg, 0, 0, ww, wh);
+          const cutPx = new Uint8ClampedArray(tctx.getImageData(0, 0, ww, wh).data);
+          // Crisp alpha binarization for Three.js alphaTest: 0.5 + verify subject wasn't wiped out
+          let opaque = 0;
+          const n = ww * wh;
+          for (let i = 0; i < n; i++) {
+            const a = cutPx[i * 4 + 3] >= 115 ? 255 : 0;
+            cutPx[i * 4 + 3] = a;
+            if (a === 255) opaque++;
+          }
+          if (opaque / n < 0.04) return null;
+          return cutPx;
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
+      } catch (err) {
+        console.warn('[Manuela] Neural background removal unavailable, falling back to border cutout:', err);
+        return null;
+      }
+    })();
+    aiCutoutCache.set(cacheKey, pending);
+    while (aiCutoutCache.size > 16) {
+      const oldest = aiCutoutCache.keys().next().value;
+      if (oldest === undefined) break;
+      aiCutoutCache.delete(oldest);
+    }
+  }
+  const result = await pending;
+  return result ? new Uint8ClampedArray(result) : null;
+}
+
+/**
+ * Render an uploaded banner/Manuela image into a square (1:1) or aspect-correct, optionally AI cut-out &
  * hand-painted ultras cloth THREE.CanvasTexture — NEVER pancake-stretching portraits across wide stands!
  */
 export async function renderBannerImageTexture(
@@ -577,29 +725,52 @@ export async function renderBannerImageTexture(
   const srcW = Math.max(1, img.naturalWidth || img.width);
   const srcH = Math.max(1, img.naturalHeight || img.height);
 
-  // Process image at crisp working resolution (max 512px) for fast (<40ms) cutout + painterly filter
-  const maxWork = 480;
-  const workScale = Math.min(1, maxWork / Math.max(srcW, srcH));
-  const ww = Math.max(32, Math.round(srcW * workScale));
-  const wh = Math.max(32, Math.round(srcH * workScale));
+  // 0. Downscale to crisp working resolution & auto-strip phone screenshot black/white letterbox bars!
+  const maxWork = 560;
+  const initScale = Math.min(1, maxWork / Math.max(srcW, srcH));
+  const rawW = Math.max(32, Math.round(srcW * initScale));
+  const rawH = Math.max(32, Math.round(srcH * initScale));
+  const rawCv = document.createElement('canvas');
+  rawCv.width = rawW;
+  rawCv.height = rawH;
+  const rawCtx = rawCv.getContext('2d')!;
+  rawCtx.drawImage(img, 0, 0, rawW, rawH);
+  const rawData = rawCtx.getImageData(0, 0, rawW, rawH).data;
+  const [lx0, ly0, lx1, ly1] = stripLetterboxBounds(rawData, rawW, rawH);
+
+  const ww = Math.max(32, lx1 - lx0 + 1);
+  const wh = Math.max(32, ly1 - ly0 + 1);
   const workCv = document.createElement('canvas');
   workCv.width = ww;
   workCv.height = wh;
   const wCtx = workCv.getContext('2d')!;
-  wCtx.drawImage(img, 0, 0, ww, wh);
-  const imgData = wCtx.getImageData(0, 0, ww, wh);
-  let px: Uint8ClampedArray = imgData.data;
+  wCtx.drawImage(rawCv, lx0, ly0, ww, wh, 0, 0, ww, wh);
+  let px: Uint8ClampedArray = new Uint8ClampedArray(wCtx.getImageData(0, 0, ww, wh).data);
 
-  // 1. Cut out background FIRST on the clean original photo so border gradients & subject edges are crisp
+  // 1. Cut out background FIRST on the clean letterbox-free photo (prefer real AI neural segmentation!)
+  let didCutout = false;
   if (cutout) {
-    px = cutoutSubjectRgba(px, ww, wh, { addClothBorder: false });
+    if (hasTransparentBorder(px, ww, wh)) {
+      didCutout = true;
+    } else {
+      const aiPx = await runNeuralBackgroundRemoval(`${opts.url}@${ww}x${wh}`, workCv, ww, wh);
+      if (aiPx) {
+        px = aiPx;
+        didCutout = true;
+      } else {
+        px = cutoutSubjectRgba(px, ww, wh, { addClothBorder: false });
+        didCutout = hasTransparentBorder(px, ww, wh);
+      }
+    }
   }
-  // 2. Apply hand-painted ultras cloth filter ONLY to the opaque foreground
+
+  // 2. Apply hand-painted ultras cloth filter ONLY to opaque pixels
   if (style === 'handPainted') {
     px = applyHandPaintedTifoFilter(px, ww, wh);
   }
-  // 3. Add authentic scissor-cut painted cloth outline rim around the cut-out silhouette
-  if (cutout && style === 'handPainted') {
+
+  // 3. Add authentic thin scissor-cut painted cloth outline rim around the cut-out silhouette
+  if (didCutout && style === 'handPainted') {
     px = cutoutSubjectRgba(px, ww, wh, {
       addClothBorder: true,
       borderColor: [238, 234, 226],
@@ -611,45 +782,61 @@ export async function renderBannerImageTexture(
   wCtx.putImageData(outImgData, 0, 0);
 
   // Tightly crop around the opaque subject when cut out so the Manuela stands tall & prominent!
-  const [bx0, by0, bx1, by1] = cutout ? tightOpaqueBounds(px, ww, wh) : [0, 0, ww - 1, wh - 1];
-  const cropW = Math.max(1, bx1 - bx0 + 1);
-  const cropH = Math.max(1, by1 - by0 + 1);
+  const [bx0, by0, bx1, by1] = didCutout ? tightOpaqueBounds(px, ww, wh) : [0, 0, ww - 1, wh - 1];
+  let cropX = bx0;
+  let cropY = by0;
+  let cropW = Math.max(1, bx1 - bx0 + 1);
+  let cropH = Math.max(1, by1 - by0 + 1);
 
   // Target canvas matching the real 3D mesh aspect ratio (zero stretching!)
-  const W = 1536;
-  const H = Math.max(256, Math.min(1536, Math.round(W / safeAspect)));
+  const W = 2048;
+  const H = Math.max(320, Math.min(2048, Math.round(W / safeAspect)));
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext('2d')!;
   ctx.clearRect(0, 0, W, H);
 
-  // If NOT cut out and background color is set, fill cloth backing
-  if (!cutout && opts.backgroundColor) {
+  if (!didCutout && !isVerticalManuela && opts.backgroundColor) {
     ctx.fillStyle = opts.backgroundColor;
     ctx.fillRect(0, 0, W, H);
   }
 
-  const subjectAspect = cropW / cropH;
   let drawW = W;
   let drawH = H;
   let dx = 0;
   let dy = 0;
 
-  if (fit === 'stretch') {
+  if (isVerticalManuela && !didCutout) {
+    // Authentic SQUARE (1:1) stadium Manuela cloth! Center-crop source into a bold 1:1 square
+    // (slightly top-biased at 32% when vertical so heads & faces are never chopped off!)
+    const side = Math.min(cropW, cropH);
+    if (cropW > side) {
+      cropX += Math.round((cropW - side) * 0.5);
+      cropW = side;
+    } else if (cropH > side) {
+      cropY += Math.round((cropH - side) * 0.32);
+      cropH = side;
+    }
+    const squarePx = Math.min(H * 0.96, W * 0.92);
+    drawW = squarePx;
+    drawH = squarePx;
+    dx = (W - drawW) / 2;
+    dy = H - drawH;
+  } else if (fit === 'stretch') {
     drawW = W;
     drawH = H;
-  } else if (fit === 'cover' && !cutout) {
+  } else if (fit === 'cover' && !didCutout) {
     const scale = Math.max(W / cropW, H / cropH);
     drawW = cropW * scale;
     drawH = cropH * scale;
     dx = (W - drawW) / 2;
     dy = (H - drawH) / 2;
   } else {
-    // Aspect-preserving contain: anchor bottom of Manuela cleanly to the front fence (dy = H - drawH),
-    // with 3% top breathing room so hoist cables attach cleanly to the upper edge!
+    // Aspect-preserving contain anchored cleanly to the bottom rail inside a balanced square/wide Manuela zone
+    const subjectAspect = cropW / cropH;
     const availH = H * 0.96;
-    const availW = W * 0.92;
+    const availW = isVerticalManuela ? Math.min(W * 0.92, H * 1.18) : W * 0.92;
     if (availW / availH > subjectAspect) {
       drawH = availH;
       drawW = drawH * subjectAspect;
@@ -663,7 +850,15 @@ export async function renderBannerImageTexture(
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(workCv, bx0, by0, cropW, cropH, dx, dy, drawW, drawH);
+  ctx.drawImage(workCv, cropX, cropY, cropW, cropH, dx, dy, drawW, drawH);
+
+  // For framed square hand-painted Manuelas, paint a crisp sewn cloth outer hem border
+  if (isVerticalManuela && !didCutout && style === 'handPainted') {
+    const hem = Math.max(5, Math.round(drawW * 0.014));
+    ctx.strokeStyle = 'rgba(236, 232, 224, 0.92)';
+    ctx.lineWidth = hem;
+    ctx.strokeRect(dx + hem * 0.5, dy + hem * 0.5, drawW - hem, drawH - hem);
+  }
 
   // Overlay subtle sewn horizontal cloth strip seams ONLY inside opaque painted cloth (`source-atop`)!
   ctx.save();
@@ -677,7 +872,7 @@ export async function renderBannerImageTexture(
     ctx.fillRect(0, sy + 3, W, 2);
   }
   if (style === 'handPainted') {
-    // Subtle vertical cloth fold shading & paint-roller unevenness inside the cutout
+    // Subtle vertical cloth fold shading & paint-roller unevenness inside the cloth
     for (let y = 0; y < H; y += 6) {
       ctx.fillStyle = y % 12 === 0 ? 'rgba(0,0,0,0.032)' : 'rgba(255,255,255,0.018)';
       ctx.fillRect(0, y, W, 2);

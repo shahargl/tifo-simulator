@@ -1086,6 +1086,17 @@ export function StudioApp() {
     }
   }, [activeImageManuela, blueprint, syncBlueprintTo3D]);
 
+  const handleToggleManuelaCutout = useCallback(() => {
+    if (!activeImageManuela || !blueprint) return;
+    const next = structuredClone(blueprint);
+    const el = next.elements.find((e) => e.id === activeImageManuela.id);
+    if (el?.proceduralBanner?.artwork.source === 'image') {
+      const cur = el.proceduralBanner.artwork.cutout ?? true;
+      el.proceduralBanner.artwork.cutout = !cur;
+      void syncBlueprintTo3D(next, true);
+    }
+  }, [activeImageManuela, blueprint, syncBlueprintTo3D]);
+
   const handleToggleFireworks = useCallback(() => {
     if (!blueprint) return;
     const next = structuredClone(blueprint);
@@ -2812,16 +2823,28 @@ export function StudioApp() {
                     ⬆️ הרם מנואלה
                   </button>
                   {activeImageManuela?.proceduralBanner?.artwork.source === 'image' && (
-                    <button
-                      type="button"
-                      className={`st-brush-btn ${(activeImageManuela.proceduralBanner.artwork.style ?? 'handPainted') === 'handPainted' ? 'on' : ''}`}
-                      onClick={handleToggleManuelaStyle}
-                      title="החלף בין מנואלה צבועה ביד (אמיתית) להדפסה מלאה"
-                    >
-                      {(activeImageManuela.proceduralBanner.artwork.style ?? 'handPainted') === 'handPainted'
-                        ? '🎨 צבוע ביד'
-                        : '🖨️ הדפסה מלאה'}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className={`st-brush-btn ${(activeImageManuela.proceduralBanner.artwork.style ?? 'handPainted') === 'handPainted' ? 'on' : ''}`}
+                        onClick={handleToggleManuelaStyle}
+                        title="החלף בין מנואלה צבועה ביד (אמיתית) להדפסה מלאה"
+                      >
+                        {(activeImageManuela.proceduralBanner.artwork.style ?? 'handPainted') === 'handPainted'
+                          ? '🎨 צבוע ביד'
+                          : '🖨️ הדפסה מלאה'}
+                      </button>
+                      <button
+                        type="button"
+                        className={`st-brush-btn ${(activeImageManuela.proceduralBanner.artwork.cutout ?? true) ? 'on' : ''}`}
+                        onClick={handleToggleManuelaCutout}
+                        title="החלף בין חיתוך רקע חכם ב-AI למנואלה מרובעת (1:1)"
+                      >
+                        {(activeImageManuela.proceduralBanner.artwork.cutout ?? true)
+                          ? '✂️ חיתוך רקע AI'
+                          : '⬜ מנואלה מרובעת'}
+                      </button>
+                    </>
                   )}
                 </>
               )}

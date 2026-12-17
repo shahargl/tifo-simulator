@@ -9,7 +9,7 @@ import { isAllowedTextureUrl } from './asset-policy';
 import { buildProceduralBannerMesh } from './banner-mesh';
 import { compileBlueprint } from './compiler';
 import { stadiumGeometryVersion } from './geometry-version';
-import { applyHandPaintedTifoFilter, cutoutSubjectRgba, tightOpaqueBounds } from './manuela-artwork';
+import { applyHandPaintedTifoFilter, cutoutSubjectRgba, stripLetterboxBounds, tightOpaqueBounds } from './manuela-artwork';
 import {
   createPyroPreset,
   createSmokePreset,
@@ -441,6 +441,26 @@ test('cutoutSubjectRgba removes flat wall + shadow background, keeps portrait fo
     if (bordered[p * 4 + 3] > 128) borderedOpaque++;
   }
   assert.ok(borderedOpaque > cutOpaque, 'cloth border must add a thin opaque rim around the cut-out silhouette');
+
+  // Verify phone-screenshot black letterbox bars are stripped cleanly
+  const lw = 40;
+  const lh = 80;
+  const letterboxed = new Uint8ClampedArray(lw * lh * 4);
+  for (let y = 0; y < lh; y++) {
+    for (let x = 0; x < lw; x++) {
+      const o = (y * lw + x) * 4;
+      const inPhoto = y >= 16 && y < 64;
+      letterboxed[o] = inPhoto ? 140 : 0;
+      letterboxed[o + 1] = inPhoto ? 100 : 0;
+      letterboxed[o + 2] = inPhoto ? 90 : 0;
+      letterboxed[o + 3] = 255;
+    }
+  }
+  const [lx0, ly0, lx1, ly1] = stripLetterboxBounds(letterboxed, lw, lh);
+  assert.equal(lx0, 0);
+  assert.equal(lx1, lw - 1);
+  assert.equal(ly0, 16, 'top black letterbox bar must be trimmed');
+  assert.equal(ly1, 63, 'bottom black letterbox bar must be trimmed');
 });
 
 test('compileBlueprint emits pulley hoist metadata on vertical Manuelas and omits it on rail frontBanners', async () => {

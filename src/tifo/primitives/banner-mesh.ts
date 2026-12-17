@@ -243,13 +243,29 @@ function buildVerticalHoistedSheet(
   const t0 = baseY;
   const t1 = baseY + heightM;
 
+  // Center full-stand vertical Manuelas symmetrically over the pitch centerline / goalposts (s = 0)
+  // so asymmetric corner blocks never push the Manuela off-center to the left or right!
+  let effS0 = s0;
+  let effS1 = s1;
+  if (!cfg.where?.spanU && s0 < 0 && s1 > 0) {
+    let standTotal = 0;
+    for (let i = 0; i < store.count; i++) if (store.stand[i] === cfg.stand) standTotal++;
+    if (seats.length >= standTotal * 0.8) {
+      const symHalf = Math.min(Math.abs(s0), Math.abs(s1));
+      if (symHalf >= 12) {
+        effS0 = -symHalf;
+        effS1 = symHalf;
+      }
+    }
+  }
+
   // Use kind: 'dropBanner' on the emitted mesh so render.ts applies natural hanging-cloth folds & wind sway
   const mesh = buildQuadGridMesh({
     elementId,
     kind: 'dropBanner',
     stand: cfg.stand,
-    s0,
-    s1,
+    s0: effS0,
+    s1: effS1,
     t0,
     t1,
     stepM: 0.45,
@@ -266,12 +282,12 @@ function buildVerticalHoistedSheet(
 
   // Authentic floodlit hoist cables running from the top cable bar back into the upper tier
   const ropes: [number, number, number, number, number, number][] = [];
-  const ropeCount = Math.max(5, Math.min(10, Math.round((s1 - s0) / 4.2)));
+  const ropeCount = Math.max(5, Math.min(10, Math.round((effS1 - effS0) / 4.2)));
   const anchorD = Math.max(planeD + 10, maxDepth - 2);
   const anchorY = Math.max(baseY + 6, Math.min(t1 - 4, maxSeatY * 0.72));
   for (let k = 0; k < ropeCount; k++) {
     const frac = ropeCount === 1 ? 0.5 : k / (ropeCount - 1);
-    const s = s0 + frac * (s1 - s0);
+    const s = effS0 + frac * (effS1 - effS0);
     // Slight catenary cable sag across the top bar
     const sag = 0.55 * (1 - (2 * frac - 1) ** 2);
     const [x0, y0, z0] = toWorld(f, planeD, t1 - sag, s);
@@ -279,8 +295,8 @@ function buildVerticalHoistedSheet(
     ropes.push([x0, y0, z0, x1, y1, z1]);
   }
   // Horizontal top suspension cable spanning slightly past both ends
-  const [lx, ly, lz] = toWorld(f, planeD, t1 + 0.3, s0 - 2.5);
-  const [rx, ry, rz] = toWorld(f, planeD, t1 + 0.3, s1 + 2.5);
+  const [lx, ly, lz] = toWorld(f, planeD, t1 + 0.3, effS0 - 2.5);
+  const [rx, ry, rz] = toWorld(f, planeD, t1 + 0.3, effS1 + 2.5);
   ropes.push([lx, ly, lz, rx, ry, rz]);
 
   return { mesh, ropes, warnings };
