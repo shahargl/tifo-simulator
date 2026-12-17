@@ -217,32 +217,28 @@ function buildVerticalHoistedSheet(
   s1: number,
   warnings: string[],
 ): ProceduralBannerResult {
-  // Measure front row depth & floor height plus back-tier rope anchor height across the stand span
-  const frontDepths: number[] = [];
-  const frontYs: number[] = [];
+  // Measure the true pitch-facing frontmost depth across ALL seats in the span (using minDepth, NOT
+  // median of row<=3 — upper tiers also number rows from 1, which previously pushed the Manuela 3m back
+  // behind the lower front rows so fans stood in front of the cloth!).
+  let minDepth = Infinity;
   let maxDepth = -Infinity;
   let maxSeatY = -Infinity;
+  const allYs: number[] = [];
   for (const i of seats) {
     const d = depthOf(f, store.position, i * 3);
     const y = store.position[i * 3 + 1];
+    if (d < minDepth) minDepth = d;
     if (d > maxDepth) maxDepth = d;
     if (y > maxSeatY) maxSeatY = y;
-    const r = Number.parseInt(store.row[i], 10);
-    if (Number.isFinite(r) && r <= 3) {
-      frontDepths.push(d);
-      frontYs.push(y);
-    }
+    allYs.push(y);
   }
-  if (!frontDepths.length) {
-    for (const i of seats) {
-      frontDepths.push(depthOf(f, store.position, i * 3));
-      frontYs.push(store.position[i * 3 + 1]);
-    }
-  }
-  const frontD = median(frontDepths);
-  const frontY = median(frontYs);
-  const planeD = frontD - (cfg.inFrontM ?? 0.55);
-  const baseY = Math.max(1.2, frontY + (cfg.bottomOffsetM ?? 0.35));
+  allYs.sort((a, b) => a - b);
+  // 2nd-percentile lowest seat height anchors to the true front parapet rail (even when curved/overhanging
+  // upper wings sit slightly closer in depth than the lower front row).
+  const frontY = allYs.length ? allYs[Math.min(allYs.length - 1, Math.floor(allYs.length * 0.02))] : 1.0;
+  // Hang cleanly in front of the frontmost seat row (+ raised fan arms & wind billow) right above the front fence rail
+  const planeD = minDepth - (cfg.inFrontM ?? 0.95);
+  const baseY = Math.max(1.45, frontY + (cfg.bottomOffsetM ?? 0.45));
   const heightM = cfg.heightM ?? 18.0;
   const t0 = baseY;
   const t1 = baseY + heightM;

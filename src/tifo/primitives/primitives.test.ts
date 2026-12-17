@@ -501,5 +501,12 @@ test('compileBlueprint emits pulley hoist metadata on vertical Manuelas and omit
   assert.ok(manuelaBanner?.hoist, 'Vertical Manuela must carry hoist animation metadata');
   assert.equal(manuelaBanner?.hoist?.durationS, 3.6);
   assert.ok((manuelaBanner?.hoist?.heightM ?? 0) >= 16, 'Vertical Manuela hoist height must match mesh height');
+  assert.ok((manuelaBanner?.mesh.size?.bottomY ?? 99) <= 2.2, 'Vertical Manuela must anchor right above the front fence rail');
+  const meshX = manuelaBanner!.mesh.positions[0];
+  let seatsInFront = 0;
+  for (let i = 0; i < store.count; i++) {
+    if (store.stand[i] === 'north' && store.position[i * 3] < meshX + 0.1) seatsInFront++;
+  }
+  assert.equal(seatsInFront, 0, 'Zero supporters may stand in front of a vertical hoisted Manuela');
   assert.equal(railBanner?.hoist, undefined, 'Rail frontBanner must NOT hoist vertically');
 });
