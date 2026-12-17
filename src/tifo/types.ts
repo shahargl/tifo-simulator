@@ -113,10 +113,21 @@ export interface TifoElement {
   covers?: string[];
   /** streamers: the rows they run over (front, back) and where along the stand. */
   rows?: [number, number];
-  span?: TifoSpan;
+  span?: TifoWhere;
   /** streamers: strip width, gap between strips, how high over the treads they're held, how far the
-   * front end hangs down. Colours alternate in `colors` order. */
-  strip?: { widthM: number; gapM?: number; heightM?: number; heldM?: number; hangM?: number };
+   * front end hangs down. Colours alternate in `colors` order unless proportional `bands` are given.
+   * Optional `roughness`, `metalness`, and `crinkle` (0..1) tune glossy polyethylene plastic sheen & creases. */
+  strip?: {
+    widthM: number;
+    gapM?: number;
+    heightM?: number;
+    heldM?: number;
+    hangM?: number;
+    bands?: { color: string; share: number }[];
+    roughness?: number;
+    metalness?: number;
+    crinkle?: number;
+  };
   /** pyro, smoke, streamers: the stand it is in (default: the tifo's first stand). */
   stand?: StandSide;
   /** pyro: `count` flares spread evenly along one row, held `heldM` over the tread; with `forwardM`,
