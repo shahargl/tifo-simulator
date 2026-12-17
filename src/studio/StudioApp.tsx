@@ -7,6 +7,7 @@ import type { CompileResult } from '../tifo/primitives/compiler';
 import {
   createFireworksPreset,
   createPyroPreset,
+  createSmokePreset,
   STUDIO_CAPS,
   type BlueprintElement,
   type ClubCrestId,
@@ -24,6 +25,7 @@ import {
   examplePromptsForStadium,
   makeStarterPresets,
   primaryStandFor,
+  type QuickElementKind,
   REGION_LABELS_HE,
   STAND_LABELS_HE,
   standLabelsFromSpec,
@@ -119,6 +121,7 @@ export function StudioApp() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeStand, setActiveStand] = useState<StandSide>('north');
+  const [activeTier, setActiveTier] = useState<'all' | 'upper-tier' | 'lower-tier'>('all');
   const [cameraFocus, setCameraFocus] = useState<StandSide | 'aerial'>('aerial');
   const [activeGate, setActiveGate] = useState<string | null>(null);
   const [availableStands, setAvailableStands] = useState<readonly StandSide[]>(['north', 'east', 'south', 'west']);
@@ -349,11 +352,16 @@ export function StudioApp() {
 
         const switched = cleanOnSwitchRef.current;
         cleanOnSwitchRef.current = false;
+        const hashBp =
+          !switched && !sharedBlueprintRef.current && location.hash.includes('bp=')
+            ? await decodeBlueprintFromHash(location.hash)
+            : null;
+        const candidateShared = sharedBlueprintRef.current ?? hashBp;
         const sharedBp =
-          sharedBlueprintRef.current &&
-          sharedBlueprintRef.current.stadium === stadiumId &&
-          (sharedBlueprintRef.current.tenant ?? undefined) === tenantId
-            ? sharedBlueprintRef.current
+          candidateShared &&
+          candidateShared.stadium === stadiumId &&
+          (candidateShared.tenant ?? undefined) === tenantId
+            ? candidateShared
             : null;
         if (sharedBp) sharedBlueprintRef.current = null;
         const presetParam = switched || sharedBp ? null : new URLSearchParams(location.search).get('preset');
@@ -390,7 +398,14 @@ export function StudioApp() {
           void saveDraft(stadiumId, tenantId, initialBp);
         }
 
-        const initialCam = switched || sharedBp || draftMatchesClub ? primary : (starter.initialCamera ?? primary);
+        const sharedCam =
+          sharedBp && sharedBp.stands.length === 1
+            ? sharedBp.stands[0]
+            : sharedBp && sharedBp.stands.length > 1
+              ? 'aerial'
+              : null;
+        const initialCam = sharedCam ?? (switched || draftMatchesClub ? primary : (starter.initialCamera ?? primary));
+        if (sharedCam && sharedCam !== 'aerial') setActiveStand(sharedCam);
         setCameraFocus(initialCam);
         ctrl.focusStand(initialCam, true);
 
@@ -446,7 +461,12 @@ export function StudioApp() {
     setCameraFocus(target);
     setActiveGate(gateId ?? null);
     controllerRef.current?.focusStand(target, false, gateId);
-    if (target !== 'aerial') setActiveStand(target);
+    if (target !== 'aerial') {
+      setActiveStand((prev) => {
+        if (prev !== target) setActiveTier('all');
+        return target;
+      });
+    }
   }, []);
 
   const handleSaveDevKey = useCallback(() => {
@@ -497,6 +517,7 @@ export function StudioApp() {
             blueprint,
             aiContext: ctrl.aiContext,
             activeStand,
+            activeTier,
             hasAttachedImage: Boolean(img),
           }),
         });
@@ -631,6 +652,7 @@ export function StudioApp() {
     setSelectedLayerId(null);
     setHoveredElementId(null);
     setActiveGate(null);
+    setActiveTier('all');
     setLayerStandFilter('all');
     setCtxMenu(null);
     setBrushTool('orbit');
@@ -670,8 +692,17 @@ export function StudioApp() {
     [blueprint, syncBlueprintTo3D],
   );
 
+  const standHasTwoTiers = useMemo(() => {
+    if (!ready || !controllerRef.current) return false;
+    const lo = controllerRef.current.resolveSpan(activeStand, 'lower-tier').where.blocks ?? [];
+    const hi = controllerRef.current.resolveSpan(activeStand, 'upper-tier').where.blocks ?? [];
+    if (!lo.length || !hi.length) return false;
+    const loSet = new Set(lo);
+    return hi.some((b) => !loSet.has(b));
+  }, [ready, activeStand, stadiumId]);
+
   const handleAddElement = useCallback(
-    (kind: 'frontBanner' | 'dropBanner' | 'manuela' | 'cards' | 'handFlags' | 'pyro' | 'smoke' | 'streamers', allStands = false) => {
+    (kind: QuickElementKind, allStands = false) => {
       const ctrl = controllerRef.current;
       if (!ctrl || !blueprint) return;
       const targets: StandSide[] = allStands ? [...availableStands] : [activeStand];
@@ -683,12 +714,27 @@ export function StudioApp() {
       let lastId = selectedLayerId;
       for (const st of targets) {
         if (!next.stands.includes(st)) next.stands.push(st);
+        const region: SpanRegionQuery =
+          !allStands && activeTier !== 'all'
+            ? activeTier
+            : kind === 'frontBanner'
+              ? 'left-half'
+              : kind === 'dropBanner'
+                ? 'center'
+                : 'all';
+        const targetBlocks = ctrl.resolveSpan(st, region).where.blocks;
         if (kind === 'cards' || kind === 'handFlags') {
-          next.elements = next.elements.filter((e) => !(e.stand === st && (e.kind === 'cards' || e.kind === 'handFlags')));
+          next.elements = next.elements.filter((e) => {
+            if (e.stand !== st || (e.kind !== 'cards' && e.kind !== 'handFlags')) return true;
+            const prevBlocks = e.proceduralSeats?.where?.blocks;
+            if (!prevBlocks?.length || !targetBlocks?.length) return false;
+            const prevSet = new Set(prevBlocks);
+            return !targetBlocks.some((b) => prevSet.has(b));
+          });
         }
         const el = createQuickElement(kind, {
           stand: st,
-          region: kind === 'frontBanner' ? 'left-half' : kind === 'dropBanner' ? 'center' : 'all',
+          region,
           resolveSpan: ctrl.resolveSpan,
           club,
           existingIds: new Set(next.elements.map((e) => e.id)),
@@ -700,7 +746,7 @@ export function StudioApp() {
       if (allStands) handleFocus('aerial');
       void syncBlueprintTo3D(next, true);
     },
-    [activeStand, availableStands, blueprint, club, handleFocus, selectedLayerId, syncBlueprintTo3D],
+    [activeStand, activeTier, availableStands, blueprint, club, handleFocus, selectedLayerId, syncBlueprintTo3D],
   );
 
   const updateElement = useCallback(
@@ -1025,25 +1071,6 @@ export function StudioApp() {
     void syncBlueprintTo3D(next, true);
   }, [blueprint, syncBlueprintTo3D]);
 
-  const handleAddStrobes = useCallback(() => {
-    if (!blueprint) return;
-    const next = structuredClone(blueprint);
-    if (!next.stands.includes(activeStand)) next.stands.push(activeStand);
-    const elId = `strobes-${activeStand}-${Date.now().toString(36).slice(-3)}`;
-    next.elements.push(
-      createPyroPreset({
-        id: elId,
-        preset: 'strobes',
-        stand: activeStand,
-        pattern: 'edges',
-        count: 48,
-        colorId: 'white',
-      }),
-    );
-    setSelectedLayerId(elId);
-    void syncBlueprintTo3D(next, true);
-  }, [activeStand, blueprint, syncBlueprintTo3D]);
-
   const visibleLayers = useMemo(() => {
     if (!blueprint) return [];
     if (layerStandFilter === 'all') return blueprint.elements;
@@ -1364,6 +1391,32 @@ export function StudioApp() {
                 {standCounts.south > 0 && <em>{standCounts.south}</em>}
               </button>
             </div>
+            {standHasTwoTiers && (
+              <div className="st-tier-bar" role="group" aria-label="בחירת מפלס ביציע">
+                <span className="st-tier-label">{standLabels[activeStand]}:</span>
+                <button
+                  type="button"
+                  className={activeTier === 'all' ? 'on' : ''}
+                  onClick={() => setActiveTier('all')}
+                >
+                  כל היציע
+                </button>
+                <button
+                  type="button"
+                  className={activeTier === 'lower-tier' ? 'on' : ''}
+                  onClick={() => setActiveTier('lower-tier')}
+                >
+                  תחתון
+                </button>
+                <button
+                  type="button"
+                  className={activeTier === 'upper-tier' ? 'on' : ''}
+                  onClick={() => setActiveTier('upper-tier')}
+                >
+                  עליון
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 2 Clean Tabs: AI Director vs Layers */}
@@ -1523,10 +1576,13 @@ export function StudioApp() {
                 </div>
               </div>
 
-              {/* Add Element on Active Stand or All 4 Stands */}
+              {/* Add Element on Active Stand (and Active Tier if two-tier) or All 4 Stands */}
               <div className="st-block">
                 <div className="st-block-title">
-                  <span>הוסף ל{standLabels[activeStand]}</span>
+                  <span>
+                    הוסף ל{standLabels[activeStand]}
+                    {activeTier === 'upper-tier' ? ' · עליון' : activeTier === 'lower-tier' ? ' · תחתון' : ''}
+                  </span>
                   <button
                     type="button"
                     className="st-link-btn"
@@ -1541,12 +1597,10 @@ export function StudioApp() {
                   <button type="button" onClick={() => handleAddElement('frontBanner')}>+ שלט חזית</button>
                   <button type="button" onClick={() => handleAddElement('cards')}>+ פלקטים</button>
                   <button type="button" onClick={() => handleAddElement('handFlags')}>+ דגלונים</button>
-                  <button type="button" onClick={() => handleAddElement('pyro')}>+ אבוקות</button>
-                  <button type="button" onClick={handleAddStrobes}>+ פלאשים בקצוות</button>
-                  <button type="button" onClick={handleToggleFireworks}>
-                    {hasFireworks ? '✓ הסר זיקוקים' : '+ זיקוקים'}
-                  </button>
-                  <button type="button" onClick={() => handleAddElement('smoke')}>+ עשן</button>
+                  <button type="button" onClick={() => handleAddElement('pyro')}>🔥 אבוקות ימיות</button>
+                  <button type="button" onClick={() => handleAddElement('strobes')}>⚡ פלאשים לבנים</button>
+                  <button type="button" onClick={() => handleAddElement('smoke')}>💨 רימוני עשן</button>
+                  <button type="button" onClick={() => handleAddElement('fireworks')}>🎆 זיקוקים</button>
                   <button type="button" onClick={() => handleAddElement('streamers')}>+ סרטים</button>
                   <label className="st-upload-btn">
                     + תמונה / לוגו
@@ -2077,6 +2131,29 @@ export function StudioApp() {
                           {el.proceduralSeats && (
                             <>
                               <label className="st-field">
+                                מפלס / אזור ביציע
+                                <select
+                                  value=""
+                                  onChange={(e) => {
+                                    const reg = e.target.value as SpanRegionQuery;
+                                    const ctrl = controllerRef.current;
+                                    if (!ctrl || !reg) return;
+                                    const span = ctrl.resolveSpan(el.stand ?? activeStand, reg);
+                                    updateElement(el.id, (cur) => {
+                                      if (cur.proceduralSeats) cur.proceduralSeats.where = span.where;
+                                      return cur;
+                                    });
+                                  }}
+                                >
+                                  <option value="">שנה מפלס / אזור…</option>
+                                  {(Object.keys(REGION_LABELS_HE) as SpanRegionQuery[]).map((r) => (
+                                    <option key={r} value={r}>
+                                      {REGION_LABELS_HE[r]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label className="st-field">
                                 דוגמה
                                 <select
                                   value={el.proceduralSeats.mode}
@@ -2152,27 +2229,41 @@ export function StudioApp() {
                                 <>
                                   <div className="st-row-2">
                                     <label className="st-field">
-                                      סוג אפקט
+                                      סוג פירוטכניקה
                                       <select
-                                        value={el.placement?.strobe ? 'strobes' : (el.placement?.bloom ?? 0) > 0.7 ? 'magnesiumFlares' : 'handFlares'}
+                                        value={
+                                          el.placement?.strobe
+                                            ? 'strobes'
+                                            : el.placement?.forwardM
+                                              ? 'pitchFlares'
+                                              : el.colors?.[0] === 'white' || el.placement?.handheld === true
+                                                ? 'magnesiumFlares'
+                                                : 'handFlares'
+                                        }
                                         onChange={(e) => {
-                                          const preset = e.target.value as 'handFlares' | 'strobes' | 'magnesiumFlares';
+                                          const preset = e.target.value as
+                                            | 'handFlares'
+                                            | 'strobes'
+                                            | 'magnesiumFlares'
+                                            | 'pitchFlares';
                                           updateElement(el.id, (cur) => {
-                                            const replaced = createPyroPreset({
+                                            const prevBlocks = cur.placement?.blocks;
+                                            return createPyroPreset({
                                               id: cur.id,
                                               preset,
                                               stand: cur.stand ?? activeStand,
-                                              pattern: cur.placement?.pattern ?? 'front-line',
+                                              where: prevBlocks?.length ? { blocks: prevBlocks } : undefined,
+                                              pattern: cur.placement?.pattern ?? (preset === 'strobes' ? 'edges' : 'front-line'),
                                               count: cur.placement?.count ?? 32,
-                                              colorId: preset === 'handFlares' ? 'primary' : 'white',
+                                              colorId: preset === 'strobes' || preset === 'magnesiumFlares' ? 'white' : 'primary',
                                             });
-                                            return replaced;
                                           });
                                         }}
                                       >
-                                        <option value="handFlares">אבוקות אדומות</option>
-                                        <option value="strobes">פלאשים / סטרובים לבנים</option>
-                                        <option value="magnesiumFlares">אבוקות מגנזיום</option>
+                                        <option value="handFlares">🔥 אבוקות ימיות (אש + עשן)</option>
+                                        <option value="strobes">⚡ פלאשים לבנים (סטרובים)</option>
+                                        <option value="magnesiumFlares">✨ מגנזיום לבן (רציף)</option>
+                                        <option value="pitchFlares">⚽ אבוקות לקו הדשא</option>
                                       </select>
                                     </label>
                                     <label className="st-field">
@@ -2186,7 +2277,6 @@ export function StudioApp() {
                                               ...(cur.placement ?? {}),
                                               fromEntrance: undefined,
                                               toEntrance: undefined,
-                                              blocks: undefined,
                                               spanU: undefined,
                                               pattern,
                                             };
@@ -2203,11 +2293,42 @@ export function StudioApp() {
                                     </label>
                                   </div>
                                   <label className="st-field">
+                                    מפלס / אזור ביציע
+                                    <select
+                                      value=""
+                                      onChange={(e) => {
+                                        const reg = e.target.value as SpanRegionQuery;
+                                        const ctrl = controllerRef.current;
+                                        if (!ctrl || !reg) return;
+                                        const span = ctrl.resolveSpan(el.stand ?? activeStand, reg);
+                                        updateElement(el.id, (cur) => {
+                                          cur.placement = {
+                                            ...(cur.placement ?? {}),
+                                            fromEntrance: undefined,
+                                            toEntrance: undefined,
+                                            spanU: undefined,
+                                            blocks: reg === 'all' ? undefined : span.where.blocks,
+                                          };
+                                          return cur;
+                                        });
+                                      }}
+                                    >
+                                      <option value="">
+                                        {el.placement?.blocks?.length ? `מוגבל ל־${el.placement.blocks.length} גושים (שנה…)` : 'כל היציע (שנה מפלס…)'}
+                                      </option>
+                                      {(Object.keys(REGION_LABELS_HE) as SpanRegionQuery[]).map((r) => (
+                                        <option key={r} value={r}>
+                                          {REGION_LABELS_HE[r]}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label className="st-field">
                                     כמות: {el.placement?.count ?? 24}
                                     <input
                                       type="range"
                                       min={4}
-                                      max={100}
+                                      max={120}
                                       value={el.placement?.count ?? 24}
                                       onChange={(e) => {
                                         const count = Number(e.target.value);
@@ -2234,7 +2355,7 @@ export function StudioApp() {
                                       }
                                     }}
                                   >
-                                    ⚡ בדוק פלאשים / אבוקות בלילה
+                                    ⚡ בדוק פירוטכניקה בלילה
                                   </button>
                                 </>
                               )}
@@ -2242,22 +2363,113 @@ export function StudioApp() {
                           )}
 
                           {el.kind === 'smoke' && (
-                            <label className="st-field">
-                              צפיפות עשן: {Math.round((el.density ?? 0.24) * 100)}%
-                              <input
-                                type="range"
-                                min={10}
-                                max={75}
-                                value={Math.round((el.density ?? 0.24) * 100)}
-                                onChange={(e) => {
-                                  const density = Number(e.target.value) / 100;
-                                  updateElement(el.id, (cur) => {
-                                    cur.density = density;
-                                    return cur;
-                                  });
-                                }}
-                              />
-                            </label>
+                            <>
+                              <div className="st-row-2">
+                                <label className="st-field">
+                                  סוג עשן
+                                  <select
+                                    value={(el.emitters ?? 0) > 0 ? 'smokeBombs' : 'flareSmoke'}
+                                    onChange={(e) => {
+                                      const preset = e.target.value as 'smokeBombs' | 'flareSmoke';
+                                      updateElement(el.id, (cur) => {
+                                        const prevBlocks = cur.region?.blocks;
+                                        return createSmokePreset({
+                                          id: cur.id,
+                                          preset,
+                                          stand: cur.stand ?? activeStand,
+                                          where: prevBlocks?.length ? { blocks: prevBlocks } : undefined,
+                                          colorId: cur.colors?.[0] ?? (preset === 'smokeBombs' ? 'primary' : 'secondary'),
+                                          emitters: preset === 'smokeBombs' ? Math.max(12, cur.emitters ?? 16) : 0,
+                                        });
+                                      });
+                                    }}
+                                  >
+                                    <option value="smokeBombs">💨 רימוני עשן צבעוני</option>
+                                    <option value="flareSmoke">🌫️ עשן אבוקות עדין</option>
+                                  </select>
+                                </label>
+                                <label className="st-field">
+                                  צבע עשן
+                                  <select
+                                    value={el.colors?.[0] ?? 'primary'}
+                                    onChange={(e) => {
+                                      const colorId = e.target.value;
+                                      updateElement(el.id, (cur) => {
+                                        cur.colors = [colorId];
+                                        return cur;
+                                      });
+                                    }}
+                                  >
+                                    <option value="primary">צבע ראשי (מועדון)</option>
+                                    <option value="secondary">צבע משני</option>
+                                    <option value="accent">צבע שלישי</option>
+                                    <option value="white">לבן</option>
+                                  </select>
+                                </label>
+                              </div>
+                              <label className="st-field">
+                                מפלס / אזור ביציע
+                                <select
+                                  value=""
+                                  onChange={(e) => {
+                                    const reg = e.target.value as SpanRegionQuery;
+                                    const ctrl = controllerRef.current;
+                                    if (!ctrl || !reg) return;
+                                    const span = ctrl.resolveSpan(el.stand ?? activeStand, reg);
+                                    updateElement(el.id, (cur) => {
+                                      cur.region = {
+                                        ...(cur.region ?? {}),
+                                        blocks: reg === 'all' ? undefined : span.where.blocks,
+                                      };
+                                      return cur;
+                                    });
+                                  }}
+                                >
+                                  <option value="">
+                                    {el.region?.blocks?.length ? `מוגבל ל־${el.region.blocks.length} גושים (שנה…)` : 'כל היציע (שנה מפלס…)'}
+                                  </option>
+                                  {(Object.keys(REGION_LABELS_HE) as SpanRegionQuery[]).map((r) => (
+                                    <option key={r} value={r}>
+                                      {REGION_LABELS_HE[r]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label className="st-field">
+                                צפיפות עשן: {Math.round((el.density ?? 0.72) * 100)}%
+                                <input
+                                  type="range"
+                                  min={15}
+                                  max={100}
+                                  value={Math.round((el.density ?? 0.72) * 100)}
+                                  onChange={(e) => {
+                                    const density = Number(e.target.value) / 100;
+                                    updateElement(el.id, (cur) => {
+                                      cur.density = density;
+                                      return cur;
+                                    });
+                                  }}
+                                />
+                              </label>
+                              {(el.emitters ?? 0) > 0 && (
+                                <label className="st-field">
+                                  כמות רימוני עשן: {el.emitters ?? 16}
+                                  <input
+                                    type="range"
+                                    min={4}
+                                    max={36}
+                                    value={el.emitters ?? 16}
+                                    onChange={(e) => {
+                                      const emitters = Number(e.target.value);
+                                      updateElement(el.id, (cur) => {
+                                        cur.emitters = emitters;
+                                        return cur;
+                                      });
+                                    }}
+                                  />
+                                </label>
+                              )}
+                            </>
                           )}
                         </div>
                       )}

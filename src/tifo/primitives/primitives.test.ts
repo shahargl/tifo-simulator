@@ -213,11 +213,62 @@ test('compileBlueprint compiles a full multi-primitive blueprint and enforces sa
     ...bp,
     elements: [
       createPyroPreset({ id: 'p1', preset: 'handFlares', stand: 'north', count: STUDIO_CAPS.maxFlaresPerElement }),
-      createPyroPreset({ id: 'p2', preset: 'handFlares', stand: 'north', count: STUDIO_CAPS.maxFlaresPerElement }),
-      createPyroPreset({ id: 'p3', preset: 'handFlares', stand: 'north', count: 10 }),
+      createPyroPreset({ id: 'p2', preset: 'handFlares', stand: 'east', count: STUDIO_CAPS.maxFlaresPerElement }),
+      createPyroPreset({ id: 'p3', preset: 'handFlares', stand: 'south', count: STUDIO_CAPS.maxFlaresPerElement }),
+      createPyroPreset({ id: 'p4', preset: 'handFlares', stand: 'west', count: 10 }),
     ],
   };
   assert.equal(tifoBlueprintSchema.safeParse(abusive).success, false);
+});
+
+test('compiler separates marine boat flares (colored flame + auto lit smoke) from white strobes', async () => {
+  const { spec, store, vomitories } = loadRealStadium('bloomfield');
+  const upperEast = resolveSpanQuery(store, vomitories, 'east', 'upper-tier');
+  const lowerEast = resolveSpanQuery(store, vomitories, 'east', 'lower-tier');
+  assert.ok(upperEast.where.blocks?.length && lowerEast.where.blocks?.length);
+
+  const bp: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    stadiumGeometryVersion: stadiumGeometryVersion(spec, store),
+    title: { he: 'בדיקת 4 סוגי פירו', en: '4 Pyro Types Test' },
+    lighting: 'night',
+    stands: ['east'],
+    palette: [
+      { id: 'primary', color: '#d3121f' },
+      { id: 'secondary', color: '#f2efe9' },
+      { id: 'accent', color: '#1c1a1d' },
+    ],
+    elements: [
+      createPyroPreset({
+        id: 'marine-upper',
+        preset: 'handFlares',
+        stand: 'east',
+        where: upperEast.where,
+        pattern: 'scattered',
+        count: 60,
+        colorId: 'primary',
+      }),
+      createPyroPreset({
+        id: 'strobes-lower',
+        preset: 'strobes',
+        stand: 'east',
+        where: lowerEast.where,
+        pattern: 'edges',
+        count: 24,
+        colorId: 'white',
+      }),
+    ],
+  };
+
+  const res = await compileBlueprint(bp, { spec, store, vomitories }, { headless: true });
+  const marine = res.loaded.spec.elements.find((e) => e.id === 'marine-upper');
+  const autoSmoke = res.loaded.spec.elements.find((e) => e.id === '__flare-smoke-marine-upper');
+  const strobes = res.loaded.spec.elements.find((e) => e.id === 'strobes-lower');
+
+  assert.ok(marine?.placement && marine.placement.handheld === false, 'Marine flares must render via FLARE_FS (colored flame)');
+  assert.ok(autoSmoke && autoSmoke.kind === 'smoke' && autoSmoke.litBy?.includes('marine-upper'), 'Marine flares must auto-pair lit volumetric smoke');
+  assert.ok(strobes?.placement && strobes.placement.handheld === true && strobes.placement.strobe, 'Strobes must render via handheld blinking white flash');
 });
 
 test('samplePyroSeats covers full width (front-line) and both wings vertically (edges) on Bloomfield North', async () => {

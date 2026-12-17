@@ -830,8 +830,20 @@ export function makeStarterPresets(stadium?: string, tenantId?: string): Starter
   });
 }
 
+export type QuickElementKind =
+  | 'frontBanner'
+  | 'dropBanner'
+  | 'manuela'
+  | 'cards'
+  | 'handFlags'
+  | 'pyro'
+  | 'strobes'
+  | 'smoke'
+  | 'fireworks'
+  | 'streamers';
+
 export function createQuickElement(
-  kind: 'frontBanner' | 'dropBanner' | 'manuela' | 'cards' | 'handFlags' | 'pyro' | 'smoke' | 'streamers',
+  kind: QuickElementKind,
   args: {
     stand: StandSide;
     region: SpanRegionQuery;
@@ -952,15 +964,33 @@ export function createQuickElement(
         where: span.where,
         pattern: 'front-line',
         colorId: 'primary',
-        count: 28,
+        count: 32,
+      });
+    case 'strobes':
+      return createPyroPreset({
+        id,
+        preset: 'strobes',
+        stand,
+        where: span.where,
+        pattern: 'edges',
+        colorId: 'white',
+        count: 44,
       });
     case 'smoke':
       return createSmokePreset({
         id,
-        preset: 'flareSmoke',
+        preset: 'smokeBombs',
         stand,
         where: span.where,
-        colorId: 'secondary',
+        colorId: 'primary',
+        emitters: 16,
+      });
+    case 'fireworks':
+      return createFireworksPreset({
+        id,
+        stand,
+        shellCount: 14,
+        colorIds: ['primary', 'secondary'],
       });
     case 'streamers':
       return {

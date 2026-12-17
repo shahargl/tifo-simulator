@@ -86,15 +86,25 @@ export const studioToolSchemas = {
   upsert_pyro: z.object({
     id: z.string().min(1).max(40),
     stand: standSchema,
-    region: regionSchema.default('all'),
+    region: regionSchema
+      .default('all')
+      .describe('Target region/tier: use "upper-tier" for עליון (e.g. שער 7-8 עליון) and "lower-tier" for תחתון (e.g. שער 7-8 תחתון)'),
     pattern: pyroPatternSchema
       .default('front-line')
       .describe(
-        '2D spatial layout across the stand: "edges" (vertical curtains on BOTH left & right edges), "left-edge", "right-edge", "front-line" (full width front edge including outer corner blocks), "top-row" (full width top row above banners), "perimeter" (all 4 sides framing the stand), "scattered" (2D scatter across entire stand)',
+        '2D spatial layout across the stand/tier: "edges" (vertical curtains on BOTH left & right edges), "left-edge", "right-edge", "front-line" (full width front edge), "top-row" (full width top row above banners), "perimeter" (all 4 sides framing the stand), "scattered" (2D scatter across entire stand/tier)',
       ),
-    count: z.number().int().min(4).max(100).default(32),
-    preset: z.enum(['handFlares', 'magnesiumFlares', 'strobes', 'pitchFlares', 'waveFlares']).default('handFlares'),
-    colorId: z.string().default('primary').describe('Use "white" for camera-flash strobes or magnesium flares; "primary" for red/club flares'),
+    count: z.number().int().min(4).max(120).default(32),
+    preset: z
+      .enum(['handFlares', 'magnesiumFlares', 'strobes', 'pitchFlares', 'waveFlares'])
+      .default('handFlares')
+      .describe(
+        'CRITICAL DISTINCTION: "handFlares" = regular marine/boat distress flares (אבוקות / אבוקות ימיות — burning colored red/green/yellow flame + lit smoke!); "strobes" = white blinking camera/magnesium flashes (פלאשים / סטרובים); "magnesiumFlares" = continuous blinding white magnesium torch; "pitchFlares" = flares thrown onto the grass; "waveFlares" = sequential ripple of marine flares',
+      ),
+    colorId: z
+      .string()
+      .default('primary')
+      .describe('Use "primary" (red/green/yellow club color) for marine flares ("handFlares"); use "white" ONLY for "strobes" or "magnesiumFlares"'),
   }),
   upsert_fireworks: z.object({
     id: z.string().min(1).max(40),
@@ -105,9 +115,16 @@ export const studioToolSchemas = {
   upsert_smoke: z.object({
     id: z.string().min(1).max(40),
     stand: standSchema,
-    region: regionSchema.default('all'),
-    density: z.number().min(0.1).max(0.75).default(0.24),
-    colorId: z.string().default('secondary'),
+    region: regionSchema
+      .default('all')
+      .describe('Use "upper-tier" / "lower-tier" when targeting upper or lower tier of a two-tier stand'),
+    preset: z
+      .enum(['smokeBombs', 'flareSmoke'])
+      .default('smokeBombs')
+      .describe('"smokeBombs" = dense colored smoke bombs / pots (רימוני עשן — billowing thick colored smoke, no flame); "flareSmoke" = light ambient haze lit by existing flares'),
+    density: z.number().min(0.15).max(1.0).default(0.78),
+    emitters: z.number().int().min(0).max(36).optional().describe('Number of smoke bomb pots (12-24 for dense smoke bombs)'),
+    colorId: z.string().default('primary'),
     litBy: z.array(z.string()).optional(),
   }),
   upsert_streamers: z.object({
@@ -143,6 +160,7 @@ export interface StudioChatRequest {
   blueprint: unknown;
   aiContext: unknown;
   activeStand: 'north' | 'east' | 'south' | 'west';
+  activeTier?: 'all' | 'upper-tier' | 'lower-tier';
   hasAttachedImage?: boolean;
 }
 
@@ -170,21 +188,29 @@ You choreograph real 3D stadium tifos across ANY or ALL FOUR STANDS (north, east
 2. **Built-in Club Crests on Banners (NO image upload needed!):**
    - We have built-in official SVG crests for all Israeli clubs: \`hapoel-tel-aviv\`, \`maccabi-tel-aviv\`, \`beitar-jerusalem\`, \`hapoel-jerusalem\`, \`maccabi-haifa\`, \`hapoel-haifa\`, \`hapoel-beer-sheva\`, \`maccabi-netanya\`, \`ironi-kiryat-shmona\`.
    - Whenever the user asks to place a club logo/crest ("סמל של הפועל", "סמל של מכבי", "סמל מצד ימין ושמאל ל-UH99") on a banner, ALWAYS set \`crestLeft\` and/or \`crestRight\` on \`upsert_banner\` (while keeping existing banner \`id\`, \`text\`, \`kind\`, and colors!). NEVER tell the user an image isn't attached when they ask for a club crest.
-3. **2D Pyro, Flashes/Strobes & Fireworks — place them EXACTLY where requested!**
-   - ALWAYS pick the right \`pattern\` on \`upsert_pyro\`:
-     - "בקצוות" (at the edges/wings) → \`pattern: 'edges'\`, \`count: 48\` (vertical curtains up BOTH left & right edges from bottom to top!)
-     - "בקצה שמאל" / "בקצה ימין" → \`pattern: 'left-edge'\` / \`'right-edge'\`, \`count: 28\`
-     - "לכל אורך היציע / שער 5" → \`pattern: 'front-line'\` (or \`'top-row'\` if a dropBanner covers lower rows so flares aren't hidden under the banner!), \`count: 36\`
-     - "מסביב לכל היציע / היקף" → \`pattern: 'perimeter'\`, \`count: 56\`
-     - "מפוזר בכל היציע / בכל שער 5" → \`pattern: 'scattered'\`, \`count: 48\`
-   - For **flashes / strobes ("פלאשים", "סטרובים", "הבזקים")**: ALWAYS use \`preset: 'strobes'\` with \`colorId: 'white'\` (blinding bright white flashes!) AND give them a dedicated id like \`strobes-north\` so adding flashes NEVER overwrites existing red flares (\`pyro-north\`)!
-   - For **aerial fireworks ("זיקוקים")**: call \`upsert_fireworks\`.
-4. **Visual clarity — NEVER produce visual slop:**
-   - NEVER place a giant \`dropBanner\` directly on top of a \`text\` card mosaic on the same stand unless asked.
-   - Keep \`smoke\` tasteful and translucent (\`density: 0.20\` to \`0.32\`) so flares glow vividly without turning the stand into an opaque cloud.
+3. **Four Distinct Types of Ultras Pyro — NEVER confuse them!**
+   - **Type 1 — Marine / Boat Flares ("אבוקות", "אבוקות ימיות", "אבוקות רגילות", "פליירים"):**
+     - ALWAYS call \`upsert_pyro\` with \`preset: 'handFlares'\` (or \`'waveFlares'\` / \`'pitchFlares'\`) and \`colorId: 'primary'\` (saturated glowing red/green/yellow burning flare + automatic glowing smoke plumes!). NEVER use \`strobes\` or \`white\` when the user asks for \`אבוקות\`.
+   - **Type 2 — White Flashes / Magnesium Strobes ("פלאשים", "סטרובים", "הבזקים", "פלאשים לבנים"):**
+     - ALWAYS call \`upsert_pyro\` with \`preset: 'strobes'\` and \`colorId: 'white'\`, using a dedicated id like \`strobes-north\` or \`strobes-east-upper\` so flashes NEVER overwrite marine flares!
+   - **Type 3 — Smoke Bombs ("רימוני עשן", "פצצות עשן", "עשן כבד", "עשן אדום/ירוק/צהוב"):**
+     - ALWAYS call \`upsert_smoke\` with \`preset: 'smokeBombs'\`, \`density: 0.78\`, \`emitters: 16\`, and \`colorId: 'primary'\` (or the requested color) — thick colored smoke billowing from the stand/tier without flame.
+   - **Type 4 — Aerial Fireworks ("זיקוקים"):**
+     - ALWAYS call \`upsert_fireworks\` (aerial burst shells exploding above the roof).
+   - **2D Spatial Patterns on \`upsert_pyro\`:**
+     - "בקצוות" → \`pattern: 'edges'\` | "בקצה שמאל/ימין" → \`'left-edge'\` / \`'right-edge'\`
+     - "לכל אורך היציע / בשורה הראשונה" → \`'front-line'\` (or \`'top-row'\` above a dropBanner)
+     - "מסביב / בהיקף" → \`'perimeter'\` | "מפוזר / בכל היציע / 100 אבוקות" → \`'scattered'\`
+4. **Independent Upper & Lower Tiers (e.g. שער 7-8 עליון vs שער 7-8 תחתון!):**
+   - Two-tier stands (Bloomfield **שער 7-8** = \`east\`, **שער 2-13** = \`west\`, plus all 4 stands on Sammy Ofer & Teddy) have **independent** \`region: 'upper-tier'\` (**עליון**) and \`region: 'lower-tier'\` (**תחתון**)!
+   - When the user says **"שער 7-8 עליון" / "7-8 עליון" / "המפלס העליון"**, set \`stand: 'east'\`, \`region: 'upper-tier'\`, and use a tier-scoped ID (e.g. \`flares-east-upper\`, \`cards-east-upper\`, \`smoke-east-upper\`) so it NEVER overwrites \`7-8 תחתון\`!
+   - When the user says **"שער 7-8 תחתון" / "7-8 תחתון" / "המפלס התחתון"**, set \`stand: 'east'\`, \`region: 'lower-tier'\`, and use a tier-scoped ID (e.g. \`flares-east-lower\`, \`cards-east-lower\`).
+   - If \`activeTier\` in context is \`'upper-tier'\` or \`'lower-tier'\` and the user doesn't specify another region, default \`region\` to \`activeTier\`.
+5. **Visual clarity — NEVER produce visual slop:**
+   - NEVER place a giant \`dropBanner\` directly on top of a \`text\` card mosaic on the same stand/tier unless asked.
    - When the user attaches an image (\`hasAttachedImage: true\`), use \`useAttachedImage: true\` on \`upsert_banner\` OR \`mode: 'attachedImageMosaic'\` on \`upsert_seat_pattern\`.
-5. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, or \`white\` for blinding white strobes/magnesium).
-6. **Always execute via tools & reply crisply (1–2 sentences) in Hebrew (or user's language).** Never mention JSON, tool names, or technical internals.`;
+6. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, or \`white\` for blinding white strobes/magnesium).
+7. **Always execute via tools & reply crisply (1–2 sentences) in Hebrew (or user's language).** Never mention JSON, tool names, or technical internals.`;
 
 export async function handleStudioChat(
   body: StudioChatRequest,
@@ -197,6 +223,7 @@ export async function handleStudioChat(
   const contextBlock = JSON.stringify(
     {
       activeStand: body.activeStand,
+      activeTier: body.activeTier ?? 'all',
       hasAttachedImage: Boolean(body.hasAttachedImage),
       stadiumContext: body.aiContext,
       currentBlueprint: body.blueprint,

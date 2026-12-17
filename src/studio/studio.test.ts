@@ -191,3 +191,103 @@ test('applyStudioOps executes scene, vertical manuela, seat pattern, pyro, and r
   assert.equal(cleared.blueprint.elements.length, 1);
   assert.equal(cleared.blueprint.elements[0].id, 'cards-east');
 });
+
+test('upper-tier and lower-tier on Gate 7-8 coexist independently with distinct pyro types', async () => {
+  const club = clubPaletteFor('bloomfield', 'hapoel');
+  const tierResolveSpan: ResolveSpanFn = (stand, region) => ({
+    stand,
+    region: region ?? 'all',
+    where: {
+      blocks:
+        region === 'upper-tier'
+          ? ['419', '420', '421', '422']
+          : region === 'lower-tier'
+            ? ['319', '320', '321', '322']
+            : ['319', '320', '321', '322', '419', '420', '421', '422'],
+    },
+    seatCount: 3000,
+    rowRange: [1, 24],
+    entrancesInStand: ['7', '8'],
+    warnings: [],
+  });
+
+  const base: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    tenant: 'hapoel',
+    stadiumGeometryVersion: 'test-geom-v1',
+    title: { he: 'שער 7-8 מפוצל', en: 'Split 7-8' },
+    lighting: 'night',
+    stands: ['east'],
+    palette: [
+      { id: 'primary', color: club.primary },
+      { id: 'secondary', color: club.secondary },
+      { id: 'accent', color: club.accent },
+    ],
+    elements: [],
+  };
+
+  const res = await applyStudioOps({
+    current: base,
+    club,
+    resolveSpan: tierResolveSpan,
+    ops: [
+      {
+        name: 'upsert_seat_pattern',
+        args: { id: 'cards-78-lower', kind: 'cards', stand: 'east', region: 'lower-tier', mode: 'stripes' },
+      },
+      {
+        name: 'upsert_seat_pattern',
+        args: { id: 'cards-78-upper', kind: 'cards', stand: 'east', region: 'upper-tier', mode: 'checkerboard' },
+      },
+      {
+        name: 'upsert_pyro',
+        args: {
+          id: 'flares-78-upper',
+          stand: 'east',
+          region: 'upper-tier',
+          pattern: 'scattered',
+          count: 100,
+          preset: 'handFlares',
+          colorId: 'primary',
+        },
+      },
+      {
+        name: 'upsert_smoke',
+        args: {
+          id: 'smoke-78-lower',
+          stand: 'east',
+          region: 'lower-tier',
+          preset: 'smokeBombs',
+          density: 0.8,
+          emitters: 16,
+          colorId: 'primary',
+        },
+      },
+    ],
+  });
+
+  // Both Lower 7-8 and Upper 7-8 mosaics must coexist without deleting each other!
+  const lowerCards = res.blueprint.elements.find((e) => e.id === 'cards-78-lower');
+  const upperCards = res.blueprint.elements.find((e) => e.id === 'cards-78-upper');
+  const upperFlares = res.blueprint.elements.find((e) => e.id === 'flares-78-upper');
+  const lowerSmoke = res.blueprint.elements.find((e) => e.id === 'smoke-78-lower');
+
+  assert.ok(lowerCards, 'Lower 7-8 cards must remain intact when Upper 7-8 cards are added');
+  assert.ok(upperCards, 'Upper 7-8 cards must be added');
+  assert.deepEqual(lowerCards.proceduralSeats?.where?.blocks, ['319', '320', '321', '322']);
+  assert.deepEqual(upperCards.proceduralSeats?.where?.blocks, ['419', '420', '421', '422']);
+
+  // Marine boat flares use FLARE_FS (handheld: false, colored flame) — NOT white strobes!
+  assert.ok(upperFlares);
+  assert.equal(upperFlares.placement?.handheld, false);
+  assert.equal(upperFlares.placement?.strobe, undefined);
+  assert.equal(upperFlares.colors?.[0], 'primary');
+  assert.equal(upperFlares.placement?.count, 100);
+  assert.deepEqual(upperFlares.placement?.blocks, ['419', '420', '421', '422']);
+
+  // Smoke bombs stay on lower-tier with real emitters
+  assert.ok(lowerSmoke);
+  assert.equal(lowerSmoke.emitters, 16);
+  assert.deepEqual(lowerSmoke.region?.blocks, ['319', '320', '321', '322']);
+});

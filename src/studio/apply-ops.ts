@@ -8,12 +8,23 @@ import {
 } from '../tifo/primitives/schema';
 import { imageUrlToRleMosaic, type UploadedLocalImage } from './image-tools';
 import {
-  REGION_LABELS_HE,
   STAND_LABELS_HE,
   type ClubPalettePreset,
   type ResolveSpanFn,
 } from './presets';
 import type { StudioOp } from './server/chat-handler';
+
+function blocksOverlap(a?: readonly string[], b?: readonly string[]): boolean {
+  if (!a?.length || !b?.length) return true;
+  const setA = new Set(a);
+  return b.some((x) => setA.has(x));
+}
+
+function standWithRegionHe(standLabel: string, region?: string): string {
+  if (region === 'upper-tier') return `${standLabel} (עליון)`;
+  if (region === 'lower-tier') return `${standLabel} (תחתון)`;
+  return standLabel;
+}
 
 function upsertById(elements: BlueprintElement[], el: BlueprintElement): BlueprintElement[] {
   const idx = elements.findIndex((e) => e.id === el.id);
@@ -150,10 +161,13 @@ export async function applyStudioOps(args: {
         const span = resolveSpan(a.stand, a.region);
         const colorIds = a.colorIds?.length ? a.colorIds : ['primary', 'secondary'];
 
-        // Replace prior cards/handFlags on the same stand so mosaics never collide
-        bp.elements = bp.elements.filter(
-          (e) => !(e.stand === a.stand && (e.kind === 'cards' || e.kind === 'handFlags') && e.id !== a.id),
-        );
+        // Replace prior cards/handFlags on the same stand ONLY when their block regions overlap
+        // so upper-tier (e.g. 7-8 עליון) and lower-tier (7-8 תחתון) can hold independent mosaics simultaneously!
+        bp.elements = bp.elements.filter((e) => {
+          if (e.id === a.id) return false;
+          if (e.stand !== a.stand || (e.kind !== 'cards' && e.kind !== 'handFlags')) return true;
+          return !blocksOverlap(e.proceduralSeats?.where?.blocks, span.where.blocks);
+        });
 
         let proceduralSeats: NonNullable<BlueprintElement['proceduralSeats']>;
         let descHe: string;
@@ -210,7 +224,7 @@ export async function applyStudioOps(args: {
           proceduralSeats,
         });
         const kindHe = a.kind === 'handFlags' ? 'דגלונים' : 'פלקטים';
-        summariesHe.push(`${standNames[a.stand]} · ${kindHe} (${descHe})`);
+        summariesHe.push(`${standWithRegionHe(standNames[a.stand], a.region)} · ${kindHe} (${descHe})`);
         break;
       }
 
@@ -218,7 +232,7 @@ export async function applyStudioOps(args: {
         const a = op.args;
         ensureStand(a.stand);
         const span = resolveSpan(a.stand, a.region);
-        const colorId = a.preset === 'strobes' ? 'white' : a.colorId;
+        const colorId = a.preset === 'strobes' || a.preset === 'magnesiumFlares' ? 'white' : a.colorId;
         bp.elements = upsertById(
           bp.elements,
           createPyroPreset({
@@ -240,9 +254,16 @@ export async function applyStudioOps(args: {
           perimeter: 'בהיקף',
           scattered: 'מפוזרים',
         };
-        const kindHe = a.preset === 'strobes' ? 'פלאשים' : a.preset === 'magnesiumFlares' ? 'מגנזיום' : 'אבוקות';
+        const kindHe =
+          a.preset === 'strobes'
+            ? 'פלאשים לבנים'
+            : a.preset === 'magnesiumFlares'
+              ? 'אבוקות מגנזיום'
+              : a.preset === 'pitchFlares'
+                ? 'אבוקות לדשא'
+                : 'אבוקות ימיות';
         summariesHe.push(
-          `${standNames[a.stand]} · ${a.count} ${kindHe} (${patternHe[a.pattern] ?? a.pattern})`,
+          `${standWithRegionHe(standNames[a.stand], a.region)} · ${a.count} ${kindHe} (${patternHe[a.pattern] ?? a.pattern})`,
         );
         break;
       }
@@ -267,20 +288,23 @@ export async function applyStudioOps(args: {
         const a = op.args;
         ensureStand(a.stand);
         const span = resolveSpan(a.stand, a.region);
+        const preset = a.preset ?? 'smokeBombs';
         const existingPyro = bp.elements.filter((e) => e.kind === 'pyro' && e.stand === a.stand).map((e) => e.id);
         const base = createSmokePreset({
           id: a.id,
-          preset: 'flareSmoke',
+          preset,
           stand: a.stand,
           where: span.where,
           colorId: a.colorId,
-          litBy: a.litBy?.length ? a.litBy : existingPyro,
+          emitters: a.emitters ?? (preset === 'smokeBombs' ? 16 : 0),
+          litBy: a.litBy?.length ? a.litBy : preset === 'flareSmoke' ? existingPyro : undefined,
         });
         bp.elements = upsertById(bp.elements, {
           ...base,
           density: a.density,
         });
-        summariesHe.push(`${standNames[a.stand]} · עשן (${REGION_LABELS_HE[a.region]})`);
+        const smokeHe = preset === 'smokeBombs' ? 'רימוני עשן' : 'עשן אבוקות';
+        summariesHe.push(`${standWithRegionHe(standNames[a.stand], a.region)} · ${smokeHe}`);
         break;
       }
 

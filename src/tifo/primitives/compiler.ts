@@ -387,18 +387,60 @@ export async function compileBlueprint(
     }
 
     if (!specEl.placement.forwardM && specEl.placement.seats?.length) {
-      // Enable native handheld torch/strobe bearers (modeled on real museum ACAB/Tfarku Otam replays)
-      specEl.placement.handheld = true;
-      if (specEl.placement.strobe) {
+      const isStrobe = Boolean(specEl.placement.strobe);
+      const isMagnesium = !isStrobe && (el.colors?.[0] === 'white' || el.placement.handheld === true);
+      if (isStrobe) {
+        // White camera/magnesium strobes: crisp blinking white handheld flashes, zero colored smoke blanket
+        specEl.placement.handheld = true;
         specEl.placement.sizeM = Math.max(2.6, Math.min(3.4, specEl.placement.sizeM ?? 3.1));
         specEl.placement.bloom = Math.min(0.75, specEl.placement.bloom ?? 0.55);
+        for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
+      } else if (isMagnesium) {
+        // Continuous white magnesium torches
+        specEl.placement.handheld = true;
+        specEl.placement.sizeM = Math.max(2.4, Math.min(3.2, specEl.placement.sizeM ?? 2.8));
+        specEl.placement.bloom = Math.max(0.72, specEl.placement.bloom ?? 0.85);
+        for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
       } else {
-        specEl.placement.sizeM = Math.max(2.0, Math.min(2.8, specEl.placement.sizeM ?? 2.2));
-        specEl.placement.bloom = Math.max(0.65, specEl.placement.bloom ?? 0.78);
+        // Marine / boat distress flares: rich saturated colored flame (FLARE_FS) — never white strobe shader!
+        specEl.placement.handheld = false;
+        specEl.placement.sizeM = Math.max(2.2, Math.min(3.4, specEl.placement.sizeM ?? 2.55));
+        specEl.placement.bloom = Math.max(0.3, Math.min(0.55, specEl.placement.bloom ?? 0.42));
+        specEl.placement.light = Math.max(1.2, specEl.placement.light ?? 1.45);
       }
-      for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
     }
   }
+
+  // Auto-pair lit volumetric flare smoke for marine boat flares that aren't already referenced by a manual smoke layer,
+  // so burning boat flares emit unmistakable colored lit smoke plumes (distinct from clean white strobes).
+  const coveredLitBy = new Set<string>();
+  for (const se of tifoSpec.elements) {
+    if (se.kind === 'smoke' && se.litBy) {
+      for (const id of se.litBy) coveredLitBy.add(id);
+    }
+  }
+  const autoSmokeEls: typeof tifoSpec.elements = [];
+  for (const el of activeElements) {
+    if (el.kind !== 'pyro' || !el.placement) continue;
+    if (el.placement.strobe || el.colors?.[0] === 'white' || el.placement.handheld === true) continue;
+    if (coveredLitBy.has(el.id)) continue;
+    const stand = el.stand ?? bp.stands[0];
+    autoSmokeEls.push({
+      id: `__flare-smoke-${el.id}`,
+      kind: 'smoke',
+      status: 'designed',
+      stand,
+      colors: [el.colors?.[0] ?? 'primary'],
+      region: el.placement.blocks?.length ? { blocks: el.placement.blocks } : {},
+      density: 0.36,
+      scale: 0.95,
+      riseM: 8.5,
+      glowRadiusM: 5.8,
+      emitters: 0,
+      litBy: [el.id],
+    });
+  }
+  if (autoSmokeEls.length) tifoSpec.elements.push(...autoSmokeEls);
 
   // Auto-cover stadium default stand rail cloths behind any Studio rail frontBanner / manuela so they never z-fight
   const standBanners = ctx.spec.structures.standBanners;
