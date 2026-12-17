@@ -14,6 +14,17 @@ export type Pose = 'rest' | 'armsUp' | 'flag' | 'card' | 'scarf' | 'clap' | 'fis
 export type Motion = 'still' | 'sway' | 'jump' | 'bounce' | 'clap' | 'wave' | 'pump' | 'hold' | 'poleWave' | 'terraceWave' | 'doublePole';
 export type PropKind = 'none' | 'flag' | 'card' | 'scarf';
 
+export type NeckScarfKind =
+  | 'graffiti'
+  | 'lyric'
+  | 'haifa-bars'
+  | 'haifa-ultras'
+  | 'mta-bars'
+  | 'mta-ultras'
+  | 'beitar-bars'
+  | 'beitar-ultras'
+  | 'hapoel-bars';
+
 export interface Fan {
   /** Ticket index for seated/standing ticket holders. Stair-only extras use a render id after the last ticket. */
   seat: number;
@@ -34,9 +45,9 @@ export interface Fan {
   looseStance?: boolean;
   /** One active two-panel tifo print sheet; panel 0 is its left half. */
   flagPrint?: { sheet: string; panel: 0 | 1; raise?: [number, number] };
-  /** Optional Hapoel merchandise, independent of choreographed hand props. */
+  /** Optional club/ultras merchandise, independent of choreographed hand props. */
   beanie?: 'uhta';
-  neckScarf?: 'graffiti' | 'lyric';
+  neckScarf?: NeckScarfKind;
   pants: string;
   /** Body height in metres (1.75 is the mesh's own height). */
   height: number;

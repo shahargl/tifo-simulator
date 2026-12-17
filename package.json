@@ -7,6 +7,7 @@
     "dev": "vite",
     "bake:pitch": "node scripts/bake-pitch.mjs",
     "bake:wardrobe": "node --import tsx scripts/bake-wardrobe.mjs",
+    "ingest:shirt": "node scripts/ingest-shirt.mjs",
     "bake:supporters": "node --import tsx scripts/bake-supporters.mjs",
     "prebuild": "npm run bake:wardrobe && npm run bake:supporters",
     "build": "tsc --noEmit && vite build",

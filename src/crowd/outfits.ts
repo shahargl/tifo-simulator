@@ -237,9 +237,178 @@ export const OUTFITS: Outfit[] = [
 ];
 
 const GREEN = '#00753a';
+const GREEN_BRIGHT = '#0a8a46';
+const YELLOW_MTA = '#f2c318';
+const BLUE_MTA = '#13449e';
+const NAVY_MTA = '#0d1e46';
+const YELLOW_BEITAR = '#f6bf0e';
+const CHARCOAL = '#1a1c22';
+const HEATHER_GREY = '#7a808a';
+
+function verticalStripes(ctx: CanvasRenderingContext2D, w: number, h: number, colorA: string, colorB: string, count = 8) {
+  base(ctx, w, h, colorA);
+  const step = w / count;
+  ctx.fillStyle = colorB;
+  for (let i = 0; i < count; i += 2) {
+    ctx.fillRect(i * step, 0, step * 0.5, h);
+  }
+  // Subtle fabric shading on top so stripes look woven, not flat bars
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0.12)');
+  g.addColorStop(0.25, 'rgba(0,0,0,0.02)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+  g.addColorStop(0.75, 'rgba(0,0,0,0.02)');
+  g.addColorStop(1, 'rgba(0,0,0,0.12)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function horizontalHoops(ctx: CanvasRenderingContext2D, w: number, h: number, colorA: string, colorB: string, bands = 6) {
+  base(ctx, w, h, colorA);
+  const bh = h / bands;
+  ctx.fillStyle = colorB;
+  for (let i = 1; i < bands; i += 2) ctx.fillRect(0, i * bh, w, bh);
+  // Side seam shadow
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0.11)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.04)');
+  g.addColorStop(1, 'rgba(0,0,0,0.11)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function diagonalSash(ctx: CanvasRenderingContext2D, w: number, h: number, sashColor: string, width = 28) {
+  ctx.save();
+  ctx.fillStyle = sashColor;
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 48, 0);
+  ctx.lineTo(w / 2 - 48 + width, 0);
+  ctx.lineTo(w / 2 + 58 + width, h);
+  ctx.lineTo(w / 2 + 58, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function crewCollar(ctx: CanvasRenderingContext2D, w: number, color: string, width = 6) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.arc(w / 2, -4, 24, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+}
+
+function poloCollar(ctx: CanvasRenderingContext2D, w: number, color: string, placketColor: string) {
+  ctx.fillStyle = color;
+  ctx.fillRect(w / 2 - 28, 0, 56, 13);
+  ctx.fillStyle = placketColor;
+  ctx.fillRect(w / 2 - 5, 10, 10, 26);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(w / 2, 20, 2, 0, Math.PI * 2);
+  ctx.arc(w / 2, 30, 2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function sponsorBar(ctx: CanvasRenderingContext2D, w: number, y: number, color: string, label?: string) {
+  ctx.save();
+  ctx.fillStyle = color;
+  if (label) {
+    ctx.font = 'bold 15px "Arial Narrow", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, w / 2, y);
+  } else {
+    ctx.fillRect(w / 2 - 30, y - 5, 60, 10);
+  }
+  ctx.restore();
+}
+
+function shieldCrest(ctx: CanvasRenderingContext2D, w: number, primary: string, secondary: string) {
+  const x = w / 2 + 25;
+  const y = 52;
+  ctx.save();
+  ctx.fillStyle = secondary;
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y - 10);
+  ctx.lineTo(x + 10, y - 10);
+  ctx.lineTo(x + 10, y + 2);
+  ctx.quadraticCurveTo(x, y + 13, x, y + 13);
+  ctx.quadraticCurveTo(x - 10, y + 2, x - 10, y + 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = primary;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.fillStyle = primary;
+  ctx.fillRect(x - 2.5, y - 7, 5, 15);
+  ctx.fillRect(x - 7, y - 2, 14, 4);
+  ctx.restore();
+}
+
+function hoodieShell(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  bodyColor: string,
+  bandColor: string | null,
+  stringColor: string,
+  accentText?: string,
+) {
+  base(ctx, w, h, bodyColor);
+  if (bandColor) {
+    ctx.fillStyle = bandColor;
+    ctx.fillRect(w / 2 - 58, 72, 116, 26);
+    if (accentText) {
+      ctx.fillStyle = bodyColor;
+      ctx.font = 'bold 14px "Arial Narrow", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(accentText, w / 2, 86);
+    }
+  }
+  // Kangaroo front pocket with subtle top seam highlight
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 36, 152);
+  ctx.lineTo(w / 2 + 36, 152);
+  ctx.lineTo(w / 2 + 42, 206);
+  ctx.lineTo(w / 2 - 42, 206);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Ribbed bottom hem
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  ctx.fillRect(0, h - 18, w, 18);
+  // Hood resting on the upper back (left/right edges of wrap)
+  ctx.fillStyle = 'rgba(0,0,0,0.26)';
+  for (const x of [0, w]) {
+    ctx.beginPath();
+    ctx.ellipse(x, 22, 48, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Drawstrings
+  ctx.strokeStyle = stringColor;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 9, 8);
+  ctx.lineTo(w / 2 - 11, 58);
+  ctx.moveTo(w / 2 + 9, 8);
+  ctx.lineTo(w / 2 + 11, 58);
+  ctx.stroke();
+}
+
+function shoulderPiping(ctx: CanvasRenderingContext2D, w: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.fillRect(w / 2 - 62, 0, 26, 10);
+  ctx.fillRect(w / 2 + 36, 0, 26, 10);
+}
 
 /** Packed after the authentic shirts, so those keep their atlas cells. */
 export const CLUB_OUTFITS: Outfit[] = [
+  // ── Maccabi Haifa ──────────────────────────────────────────────────────────
   {
     id: 'maccabi-haifa-home',
     name: 'Maccabi Haifa home shirt (green)',
@@ -248,9 +417,228 @@ export const CLUB_OUTFITS: Outfit[] = [
     variants: 2,
     draw(ctx, w, h, v) {
       base(ctx, w, h, GREEN);
+      // Subtle darker tonal pinstripes across front/back
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      for (let x = 8; x < w; x += 16) ctx.fillRect(x, 0, 3, h);
+      sideStripes(ctx, w, h, WHITE);
+      shoulderPiping(ctx, w, WHITE);
       vCollar(ctx, w, WHITE);
-      crest(ctx, w, GREEN, WHITE);
+      shieldCrest(ctx, w, GREEN, WHITE);
+      sponsorBar(ctx, w, 102, 'rgba(255,255,255,0.88)', 'HAIFA');
       if (v) backNumber(ctx, w, '10', WHITE);
+    },
+  },
+  {
+    id: 'maccabi-haifa-stripes',
+    name: 'Maccabi Haifa striped home kit (green & white)',
+    sleeves: 'short',
+    sleeveColor: GREEN,
+    variants: 2,
+    draw(ctx, w, h, v) {
+      verticalStripes(ctx, w, h, GREEN, WHITE, 8);
+      vCollar(ctx, w, WHITE, 24);
+      shieldCrest(ctx, w, GREEN, WHITE);
+      if (v) backNumber(ctx, w, '7', BLACK);
+    },
+  },
+  {
+    id: 'maccabi-haifa-away',
+    name: 'Maccabi Haifa away shirt (white & green sash)',
+    sleeves: 'short',
+    sleeveColor: WHITE,
+    draw(ctx, w, h) {
+      base(ctx, w, h, WHITE);
+      diagonalSash(ctx, w, h, GREEN, 28);
+      vCollar(ctx, w, GREEN, 24);
+      shieldCrest(ctx, w, WHITE, GREEN);
+    },
+  },
+  {
+    id: 'maccabi-haifa-retro',
+    name: 'Maccabi Haifa retro hooped kit',
+    sleeves: 'short',
+    sleeveColor: GREEN_BRIGHT,
+    draw(ctx, w, h) {
+      horizontalHoops(ctx, w, h, GREEN_BRIGHT, WHITE, 6);
+      poloCollar(ctx, w, WHITE, GREEN_BRIGHT);
+      shieldCrest(ctx, w, GREEN_BRIGHT, WHITE);
+    },
+  },
+  {
+    id: 'maccabi-haifa-hoodie',
+    name: 'Green Apes ultras hoodie (black & green)',
+    sleeves: 'long',
+    sleeveColor: CHARCOAL,
+    draw(ctx, w, h) {
+      hoodieShell(ctx, w, h, CHARCOAL, GREEN_BRIGHT, WHITE, 'GREEN APES');
+    },
+  },
+
+  // ── Maccabi Tel Aviv ───────────────────────────────────────────────────────
+  {
+    id: 'maccabi-ta-home',
+    name: 'Maccabi Tel Aviv home shirt (yellow & blue)',
+    sleeves: 'short',
+    sleeveColor: YELLOW_MTA,
+    variants: 3,
+    draw(ctx, w, h, v) {
+      base(ctx, w, h, YELLOW_MTA);
+      sideStripes(ctx, w, h, BLUE_MTA);
+      shoulderPiping(ctx, w, BLUE_MTA);
+      vCollar(ctx, w, BLUE_MTA, 26);
+      shieldCrest(ctx, w, BLUE_MTA, WHITE);
+      sponsorBar(ctx, w, 102, BLUE_MTA, 'MACCABI');
+      if (v) backNumber(ctx, w, ['', '7', '10'][v], BLUE_MTA);
+    },
+  },
+  {
+    id: 'maccabi-ta-stripes',
+    name: 'Maccabi Tel Aviv striped kit (yellow & blue)',
+    sleeves: 'short',
+    sleeveColor: BLUE_MTA,
+    variants: 2,
+    draw(ctx, w, h, v) {
+      verticalStripes(ctx, w, h, YELLOW_MTA, BLUE_MTA, 8);
+      crewCollar(ctx, w, BLUE_MTA, 7);
+      shieldCrest(ctx, w, BLUE_MTA, YELLOW_MTA);
+      if (v) backNumber(ctx, w, '9', WHITE);
+    },
+  },
+  {
+    id: 'maccabi-ta-away',
+    name: 'Maccabi Tel Aviv away shirt (royal blue)',
+    sleeves: 'short',
+    sleeveColor: BLUE_MTA,
+    draw(ctx, w, h) {
+      base(ctx, w, h, BLUE_MTA);
+      sideStripes(ctx, w, h, YELLOW_MTA);
+      shoulderPiping(ctx, w, YELLOW_MTA);
+      vCollar(ctx, w, YELLOW_MTA, 24);
+      shieldCrest(ctx, w, YELLOW_MTA, BLUE_MTA);
+      sponsorBar(ctx, w, 102, YELLOW_MTA, 'MTA');
+    },
+  },
+  {
+    id: 'maccabi-ta-hoodie',
+    name: 'Maccabi Fanatics ultras hoodie (navy & yellow)',
+    sleeves: 'long',
+    sleeveColor: NAVY_MTA,
+    draw(ctx, w, h) {
+      hoodieShell(ctx, w, h, NAVY_MTA, YELLOW_MTA, YELLOW_MTA, 'GATE 11');
+    },
+  },
+
+  // ── Beitar Jerusalem ───────────────────────────────────────────────────────
+  {
+    id: 'beitar-home',
+    name: 'Beitar Jerusalem home stripes (yellow & black)',
+    sleeves: 'short',
+    sleeveColor: BLACK,
+    variants: 2,
+    draw(ctx, w, h, v) {
+      verticalStripes(ctx, w, h, YELLOW_BEITAR, BLACK, 8);
+      vCollar(ctx, w, BLACK, 25);
+      shieldCrest(ctx, w, BLACK, YELLOW_BEITAR);
+      if (v) backNumber(ctx, w, '8', WHITE);
+    },
+  },
+  {
+    id: 'beitar-home-classic',
+    name: 'Beitar Jerusalem classic yellow kit',
+    sleeves: 'short',
+    sleeveColor: YELLOW_BEITAR,
+    draw(ctx, w, h) {
+      base(ctx, w, h, YELLOW_BEITAR);
+      sideStripes(ctx, w, h, BLACK);
+      shoulderPiping(ctx, w, BLACK);
+      vCollar(ctx, w, BLACK, 25);
+      shieldCrest(ctx, w, BLACK, YELLOW_BEITAR);
+      sponsorBar(ctx, w, 102, BLACK, 'BEITAR');
+    },
+  },
+  {
+    id: 'beitar-away-black',
+    name: 'Beitar Jerusalem black kit (black & gold)',
+    sleeves: 'short',
+    sleeveColor: BLACK,
+    draw(ctx, w, h) {
+      base(ctx, w, h, BLACK);
+      sideStripes(ctx, w, h, YELLOW_BEITAR);
+      shoulderPiping(ctx, w, YELLOW_BEITAR);
+      vCollar(ctx, w, YELLOW_BEITAR, 25);
+      shieldCrest(ctx, w, YELLOW_BEITAR, BLACK);
+    },
+  },
+  {
+    id: 'beitar-hoodie',
+    name: 'Beitar ultras hoodie (black & yellow)',
+    sleeves: 'long',
+    sleeveColor: BLACK,
+    draw(ctx, w, h) {
+      hoodieShell(ctx, w, h, BLACK, YELLOW_BEITAR, YELLOW_BEITAR, 'LA FAMILIA');
+    },
+  },
+
+  // ── Hapoel extra terrace options ───────────────────────────────────────────
+  {
+    id: 'hapoel-away-sash',
+    name: 'Hapoel away shirt (white with red sash)',
+    sleeves: 'short',
+    sleeveColor: WHITE,
+    draw(ctx, w, h) {
+      base(ctx, w, h, WHITE);
+      diagonalSash(ctx, w, h, RED, 28);
+      vCollar(ctx, w, RED, 24);
+      crest(ctx, w, WHITE, RED);
+    },
+  },
+  {
+    id: 'hapoel-ultras-hoodie',
+    name: 'Gate 5 black ultras hoodie',
+    sleeves: 'long',
+    sleeveColor: BLACK,
+    draw(ctx, w, h) {
+      hoodieShell(ctx, w, h, BLACK, RED, WHITE, 'ULTRAS');
+    },
+  },
+
+  // ── Universal terrace streetwear ───────────────────────────────────────────
+  {
+    id: 'track-jacket-dark',
+    name: 'Terrace zip track jacket',
+    sleeves: 'long',
+    sleeveColor: '#1f2633',
+    variants: 2,
+    draw(ctx, w, h, v) {
+      const body = v ? '#1e2b24' : '#1f2633';
+      base(ctx, w, h, body);
+      // High zip collar
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(w / 2 - 28, 0, 56, 16);
+      // Twin classic track stripes on shoulders
+      ctx.fillStyle = 'rgba(240,240,240,0.82)';
+      ctx.fillRect(w / 2 - 58, 0, 22, 5);
+      ctx.fillRect(w / 2 - 58, 8, 22, 5);
+      ctx.fillRect(w / 2 + 36, 0, 22, 5);
+      ctx.fillRect(w / 2 + 36, 8, 22, 5);
+      // Metallic centre zip + welt side pockets
+      ctx.strokeStyle = 'rgba(225,228,235,0.7)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0);
+      ctx.lineTo(w / 2, h);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(0, h - 16, w, 16);
+    },
+  },
+  {
+    id: 'grey-hoodie',
+    name: 'Heather grey terrace hoodie',
+    sleeves: 'long',
+    sleeveColor: HEATHER_GREY,
+    draw(ctx, w, h) {
+      hoodieShell(ctx, w, h, HEATHER_GREY, null, '#e8e6e2');
     },
   },
 ];
@@ -266,7 +654,7 @@ export interface OutfitAtlas {
 }
 
 export const ATLAS_COLS = 8;
-export const ATLAS_ROWS = 6;
+export const ATLAS_ROWS = 10;
 export const ATLAS_SLOTS = ATLAS_COLS * ATLAS_ROWS;
 
 /** Same layout for the offline packer and the art-missing browser fallback. */

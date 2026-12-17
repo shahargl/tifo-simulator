@@ -135,7 +135,7 @@ const VERT_POSE = /* glsl */ `
     || (vr == 1 && hairStyle > 0.5 && !hasHat)
     || (vr == 2 && hairStyle > 1.5)
     || (vr == 3 && hasHat && !bucket)
-    || (vr == 4 && mod(f1.z,16.) >= 4.)
+    || (vr == 4 && (mod(f1.z,16.) >= 4. || f1.z >= 256.))
     || (vr == 10 && prop == 1) || (vr == 11 && prop == 2) || (vr == 12 && prop == 3);
 
   vec3 L = poseArm(pose, true);
@@ -161,21 +161,23 @@ const VERT_POSE = /* glsl */ `
   float t = loose ? uTime*(.78+.44*fract(f2.z*41.37)) : uTime;
   // Neighbours chant together without locking the flags' slower sway or
   // the head turns to the beat. Seat space keeps the phase stable on zoom.
+  vec3 seatPos = instanceMatrix[3].xyz;
+  float standWave = 0.055 * (seatPos.x + seatPos.z);
+  float wph = ph + standWave;
   float chant = 0.;
   if(loose){
-    vec3 seat=instanceMatrix[3].xyz;
-    float delay=.65*sin(dot(seat,vec3(.28,.41,-.23))) + 1.6*(f2.z-.5);
+    float delay=.65*sin(dot(seatPos,vec3(.28,.41,-.23))) + 1.6*(f2.z-.5);
     chant=sin(uTime*11.+delay+.34*sin(t*1.4+ph));
   }
   float lift = 0.0;
   float swayZ = 0.0;
-  if (motion == 1) swayZ = sin(t * 1.3 + ph) * 0.06 * en;
-  if (motion == 2) { float j = max(0.0, loose ? chant : sin(t * 11.0 + ph)); lift = j * 0.2 * en; L.x -= j * 0.25 * en; R.x -= j * 0.25 * en; }
-  if (motion == 3) { lift = ((loose ? chant : sin(t * 12.4 + ph)) * 0.5 + 0.5) * 0.06 * en; swayZ = sin(t * 6.2 + ph) * 0.02; }
-  if (motion == 4) { float c = (loose ? chant : sin(t * 13.0 + ph)) * 0.24 * en; L.y += c; R.y += c; }
+  if (motion == 1) swayZ = sin(t * 1.3 + wph) * 0.06 * en;
+  if (motion == 2) { float j = max(0.0, loose ? chant : sin(t * 11.0 + wph)); lift = j * 0.2 * en; L.x -= j * 0.25 * en; R.x -= j * 0.25 * en; }
+  if (motion == 3) { lift = ((loose ? chant : sin(t * 12.4 + wph)) * 0.5 + 0.5) * 0.06 * en; swayZ = sin(t * 6.2 + wph) * 0.02; }
+  if (motion == 4) { float c = (loose ? chant : sin(t * 13.0 + wph)) * 0.24 * en; L.y += c; R.y += c; }
   if (motion == 5) { R.y += sin(t * 6.0 + ph) * 0.6 * en; R.x += cos(t * 6.0 + ph) * 0.12 * en; }
   if (motion == 6) {
-    float pump=loose ? chant : sin(t * 9.5 + ph);
+    float pump=loose ? chant : sin(t * 9.5 + wph);
     if(loose && watching) R=poseArm(6,false);
     R.x += pump * 0.4 * en; lift = max(0.0, pump) * 0.05 * en;
   }
@@ -490,7 +492,7 @@ uniform float uFlagGlow;
 uniform vec3 uCheck;
 uniform vec3 uCheckA;
 uniform vec3 uCheckB;
-uniform vec4 uSleeves[${ATLAS_SLOTS}];
+uniform sampler2D uSleeveTex;
 varying float vPart;
 varying float vArmT;
 varying vec2 vUvC;
@@ -509,6 +511,9 @@ varying vec3 vCol;
 varying vec3 vAlt;
 varying vec4 vMeta;
 #endif
+vec4 sleeveInfo(float tile) {
+  return texelFetch(uSleeveTex, ivec2(clamp(int(floor(tile + 0.5)), 0, ${ATLAS_SLOTS - 1}), 0), 0);
+}
 vec3 torsoPrint(float tile, vec2 uv) {
   vec2 grid=vec2(${ATLAS_COLS}.,${ATLAS_ROWS}.), cell=vec2(mod(tile,${ATLAS_COLS}.),${ATLAS_ROWS - 1}.-floor(tile/${ATLAS_COLS}.));
   // Both ends meet in the middle of the back emblem. Skip just half a
@@ -525,9 +530,54 @@ vec3 hatAlbedo(vec3 fallback, float wear) {
   return texture2D(uWearMap,vec2(fract(vUvC.x+.25),.503+.494*clamp(vUvC.y,0.,1.))).rgb;
 }
 vec3 scarfAlbedo(float wear) {
+  int ext = int(floor(wear / 128.0) + 0.5);
+  if (ext > 0) {
+    // Knitted club jacquard scarf: ribbed wool texture + alternating club bars + woven edge trim.
+    vec3 cA = vec3(0.01, 0.22, 0.05);
+    vec3 cB = vec3(0.84, 0.83, 0.79);
+    vec3 cTrim = vec3(0.84, 0.83, 0.79);
+    float bars = 12.0;
+    if (ext == 2) { cA = vec3(0.015, 0.017, 0.02); cB = vec3(0.01, 0.28, 0.07); cTrim = vec3(0.82); bars = 8.0; }
+    else if (ext == 3) { cA = vec3(0.88, 0.54, 0.01); cB = vec3(0.012, 0.065, 0.34); cTrim = vec3(0.88, 0.54, 0.01); bars = 12.0; }
+    else if (ext == 4) { cA = vec3(0.008, 0.02, 0.085); cB = vec3(0.88, 0.54, 0.01); cTrim = vec3(0.015, 0.08, 0.42); bars = 8.0; }
+    else if (ext == 5) { cA = vec3(0.92, 0.52, 0.008); cB = vec3(0.012, 0.012, 0.015); cTrim = vec3(0.92, 0.52, 0.008); bars = 12.0; }
+    else if (ext == 6) { cA = vec3(0.012, 0.012, 0.015); cB = vec3(0.92, 0.52, 0.008); cTrim = vec3(0.82); bars = 8.0; }
+    else if (ext == 7) { cA = vec3(0.56, 0.012, 0.028); cB = vec3(0.85, 0.83, 0.79); cTrim = vec3(0.56, 0.012, 0.028); bars = 12.0; }
+    float u = clamp(vUvC.x, 0.0, 1.0);
+    float v = clamp(vUvC.y, 0.0, 1.0);
+    float stripe = mod(floor(u * bars), 2.0);
+    float fineBand = smoothstep(0.07, 0.11, abs(fract(u * bars) - 0.5));
+    vec3 col = mix(cA, cB, stripe);
+    // Thin woven trim borders along both edges of the scarf + subtle tassel contrast
+    if (v < 0.13 || v > 0.87) col = mix(col, cTrim, 0.78);
+    else if (fineBand < 0.25) col = mix(col, cTrim, 0.22);
+    if (u < 0.04 || u > 0.96) col = mix(cB, cTrim, 0.5);
+    float rib = 0.90 + 0.10 * sin(u * 175.0) * (0.65 + 0.35 * sin(v * 46.0));
+    return col * rib;
+  }
   if (uWearReady<.5) return mod(floor(vUvC.x*11.),2.)<.5 ? vec3(.54,.012,.025) : vec3(.85);
   float band=floor(mod(wear,8.)/2.)>1.5 ? 0. : .25;
   return texture2D(uWearMap,vec2(clamp(vUvC.x,.001,.999),band+.004+.242*vUvC.y)).rgb;
+}
+float clothShading(vec3 rest, vec2 uv, float dye, int part) {
+  if (part == 1 || part == 12) {
+    float ph = dye * 6.28318;
+    float fold1 = sin(rest.x * 32.0 + rest.y * 19.0 + ph);
+    float fold2 = sin(-rest.x * 24.0 + rest.y * 28.0 + ph * 1.7);
+    float weave = sin(uv.x * 220.0) * sin(uv.y * 170.0);
+    float hem = smoothstep(0.06, 0.22, uv.y);
+    float collar = smoothstep(1.0, 0.88, uv.y);
+    return (0.93 + 0.07 * hem * (0.86 + 0.14 * collar)) * (1.0 + 0.042 * fold1 + 0.025 * fold2 + 0.014 * weave);
+  }
+  if (part == 2) {
+    float elbowFold = sin(vArmT * 18.0 + dye * 6.28318);
+    return 0.97 + 0.035 * elbowFold;
+  }
+  if (part == ${NECK_SCARF_PART}) {
+    float knit = sin(uv.x * 180.0) * sin(uv.y * 42.0);
+    return 0.96 + 0.045 * knit;
+  }
+  return 1.0;
 }
 bool shinyFabric(int part, float wear, float tile) {
   if(mod(floor(wear/8.),2.)<.5 || tile<0.) return false;
@@ -536,13 +586,14 @@ bool shinyFabric(int part, float wear, float tile) {
   #else
     bool sleeve=part==2;
   #endif
-  return (part==1 && vRest.y>.99) || part==12 || (sleeve && vArmT<uSleeves[int(tile+.5)].w);
+  return (part==1 && vRest.y>.99) || part==12 || (sleeve && vArmT<sleeveInfo(tile).w);
 }
 `;
 
 const FRAG_COLOR = /* glsl */ `
   int part = int(vPart + 0.5);
   float cTile = vMeta.x, cBeard = vMeta.y, cWear = vMeta.z, cDye = vMeta.w;
+  float fpBits = mod(cWear, 128.);
   vec3 col = vCol;
   if (part == 1) {
     if (cTile < 0.) {
@@ -551,21 +602,22 @@ const FRAG_COLOR = /* glsl */ `
       if (vUvC.y < .20) col = vAlt * (vUvC.y > .16 ? .78 : 1.);
     } else if (vUvC.y < 0.11) col = vAlt;
     else {
-      col=torsoPrint(floor(cTile+.5),vec2(vUvC.x,clamp(vUvC.y,.02,.98)));
+      vec2 shirtUv = vec2(vUvC.x, clamp(vUvC.y, .02, .98));
+      col = torsoPrint(floor(cTile + .5), shirtUv) * clothShading(vRest, shirtUv, cDye, part);
     }
   } else if (part == 2 && cTile >= 0.) {
-    vec4 sl = uSleeves[int(floor(cTile + 0.5))];
-    if (vArmT < sl.w) col = sl.rgb;
+    vec4 sl = sleeveInfo(cTile);
+    if (vArmT < sl.w) col = sl.rgb * clothShading(vRest, vUvC, cDye, part);
   } else if (part == 6) col = hatAlbedo(vCol, cWear);
-  else if (part == ${NECK_SCARF_PART}) col = scarfAlbedo(cWear);
+  else if (part == ${NECK_SCARF_PART}) col = scarfAlbedo(cWear) * clothShading(vRest, vUvC, cDye, part);
   #ifdef MATCHDAY_PRINT
   else if (part == 8) {
     col=texture2D(uFlagPrint,vUvC).rgb;
     if(!gl_FrontFacing)col=mix(col,vec3(.55),.12); // mirrored ink showing through thin cloth
   }
   #endif
-  else if (part == 8 && cWear >= 16. && uPrintReady>.5) {
-    float panel=floor(cWear/16.)-1.;
+  else if (part == 8 && fpBits >= 16. && uPrintReady>.5) {
+    float panel=floor(fpBits/16.)-1.;
     // Both prints have a narrow pale hem and red space around the artwork.
     vec2 edge=min(vUvC,1.-vUvC);
     float d=min(edge.x,edge.y), aa=max(.002,fwidth(d)*.55);
@@ -632,17 +684,17 @@ const DETAIL_COLOR = /* glsl */ `
       col*=mix(vec3(1.),vec3(.72,.68,.66)+.22*min(vHair,vec3(.7)),jaw);
     }
     if (vTile>=0. && vArmT>=0.) {
-      vec4 sleeve=uSleeves[int(vTile+.5)];
-      if (vArmT<sleeve.w) col=sleeve.rgb;
+      vec4 sleeve=sleeveInfo(vTile);
+      if (vArmT<sleeve.w) col=sleeve.rgb * clothShading(vRest, vUvC, vDye, 2);
     }
   } else if (part==1 || part==12) {
-    vec4 sleeve=uSleeves[int(max(0.,vTile)+.5)];
+    vec4 sleeve=sleeveInfo(max(0.,vTile));
     float u=.5+atan(vRest.x,vRest.z)/6.2831853;
     float v=clamp((vRest.y-.86)/.64,.015,.985);
     col=torsoPrint(vTile,vec2(u,v));
     col=mix(col,sleeve.rgb,smoothstep(.15,.23,abs(vRest.x)));
-    if(part==1) col*=texture2D(uShirtMap,vUvC).rgb;
-    else col*=.83;
+    if(part==1) col*=texture2D(uShirtMap,vUvC).rgb * mix(1.0, clothShading(vRest, vec2(u,v), vDye, 1), 0.6);
+    else col*=.83 * clothShading(vRest, vec2(u,v), vDye, 12);
   } else if (part==3) col=vPants*texture2D(uPantsMap,vUvC).rgb;
   else if (part==4) col=uModelShoes*texture2D(uShoeMap,vUvC).rgb;
   else if (part==5) {
@@ -684,6 +736,13 @@ void RE_IndirectDiffuse_CrowdDistant(const in vec3 irradiance, const in vec3 p, 
 export const FLAG_GLOW = { day: 0.03, night: 0.16 };
 
 export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
+  const sleeveData = new Float32Array(ATLAS_SLOTS * 4);
+  sleeveData.set(atlas.sleeves.subarray(0, ATLAS_SLOTS * 4));
+  const sleeveTex = new THREE.DataTexture(sleeveData, ATLAS_SLOTS, 1, THREE.RGBAFormat, THREE.FloatType);
+  sleeveTex.magFilter = THREE.NearestFilter;
+  sleeveTex.minFilter = THREE.NearestFilter;
+  sleeveTex.needsUpdate = true;
+
   const uniforms = {
     uFanData: { value: tex },
     uTime: { value: 0 },
@@ -694,7 +753,7 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
     uWearReady: {value:0},
     uDisplayPrint: {value:null as THREE.Texture|null},
     uPrintReady: {value:0},
-    uSleeves: { value: Array.from({ length: ATLAS_SLOTS }, (_, i) => new THREE.Vector4().fromArray(atlas.sleeves, i * 4)) },
+    uSleeveTex: { value: sleeveTex },
     uFlagGlow: { value: FLAG_GLOW.day },
     uCheck: { value: new THREE.Vector3() },
     uCheckA: { value: new THREE.Color() },
@@ -711,7 +770,7 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, side });
     const aoMat = new THREE.MeshNormalMaterial({ side });
     for (const material of [mat,aoMat]) {
-      material.customProgramCacheKey = () => `native-crowd-v9-${detail}-${flag?.width??0}-${flag?.hoist??''}-${terrace}-${distant}-${material.type}`;
+      material.customProgramCacheKey = () => `native-crowd-v10-${detail}-${flag?.width??0}-${flag?.hoist??''}-${terrace}-${distant}-${material.type}`;
       material.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, uniforms, detail?source:{});
         if(flag) {
@@ -727,17 +786,28 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
         if (material===mat) {
           if(detail)sh.fragmentShader='#define DETAIL_FABRIC\n'+sh.fragmentShader;
           const wearVar = detail ? 'vWear' : 'cWear', tileVar = detail ? 'vTile' : 'cTile', dyeVar = detail ? 'vDye' : 'cDye';
+          const nightRimChunk = `
+            float rimNight = smoothstep(0.04, 0.16, uFlagGlow);
+            if (rimNight > 0.01 && part != 8 && part != 9) {
+              vec3 viewDir = normalize(vViewPosition);
+              float fres = pow(1.0 - saturate(abs(dot(normalize(normal), viewDir))), 3.1);
+              float upperMask = smoothstep(0.72, 1.52, vRest.y);
+              totalEmissiveRadiance += mix(vec3(0.06, 0.068, 0.082), diffuseColor.rgb * 0.28 + vec3(0.04), 0.45) * fres * upperMask * rimNight * 0.55;
+            }
+          `;
           sh.fragmentShader=sh.fragmentShader
             .replace('#include <common>', `#include <common>\n${FRAG_HEAD}\n${detail?DETAIL_HEAD:''}`)
             .replace('#include <color_fragment>', `#include <color_fragment>\n${detail?DETAIL_COLOR:FRAG_COLOR}`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+              if (part == ${NECK_SCARF_PART}) roughnessFactor = 0.94;
               if(shinyFabric(part, ${wearVar}, ${tileVar})) {
                 float fold=sin(vRest.x*68.+sin(vRest.y*22.)*2.+vRest.y*36.+6.28*${dyeVar});
                 // Satin, not wet plastic: a lower roughness turned every floodlight into a white
                 // glint on each shoulder, which read as camera sparkle at distance.
                 roughnessFactor=.58+.08*fold;
                 diffuseColor.rgb*=1.14+.62*${dyeVar}+.12*fold;
-              }`);
+              }`)
+            .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${nightRimChunk}`);
           if (distant && !detail) sh.fragmentShader=sh.fragmentShader
             .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${DISTANT_BRDF}`)
             .replace('#include <lights_fragment_end>', '#if NUM_SPOT_LIGHTS + NUM_POINT_LIGHTS > 2\nirradiance += iblIrradiance;\nreflectedLight.indirectSpecular += iblIrradiance * (RECIPROCAL_PI * 0.055);\n#endif\n#include <lights_fragment_end>');
@@ -762,5 +832,5 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
       .replace('#include <common>',`#include <common>\n${VERT_HEAD}`)
       .replace('#include <begin_vertex>',`vec3 objectNormal=normal;\n${VERT_POSE}\nvec3 transformed=p;`);
   };
-  return { uniforms, materials, terraceDepth };
+  return { uniforms, materials, terraceDepth, dispose: () => sleeveTex.dispose() };
 }
