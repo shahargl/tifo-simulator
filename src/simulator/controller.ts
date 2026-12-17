@@ -24,6 +24,7 @@ import { defaultTenant, forTenant, pickTenant } from '../tenant';
 import { compileBlueprint, type CompileResult } from '../tifo/primitives/compiler';
 import { stadiumGeometryVersion } from '../tifo/primitives/geometry-version';
 import type { TifoBlueprint } from '../tifo/primitives/schema';
+import type { TifoPlayer } from '../tifo/render';
 import {
   extractStadiumAIContext,
   latOf,
@@ -79,6 +80,8 @@ export interface StadiumController {
   setHighlightedElement(elementId: string | null): void;
   /** Re-trigger vertical Manuela pulley hoist-up animation from the bottom rail. */
   replayHoist(): void;
+  /** Access live timeline player when the active blueprint defines a timed `show`. */
+  getShowPlayer(): TifoPlayer | undefined;
   captureSnapshot(mime?: 'image/webp' | 'image/png', quality?: number): string;
   dispose(): void;
 }
@@ -380,7 +383,11 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
       camera.near = near;
       camera.updateProjectionMatrix();
     }
-    const active = frames < 3 || !!fly || Boolean(match.tifoView?.isHoisting?.());
+    const active =
+      frames < 3 ||
+      !!fly ||
+      Boolean(match.tifoView?.isHoisting?.()) ||
+      Boolean(match.tifoView?.player?.playing());
     const animated = match.crowdId !== 'none' || !!match.currentTifo;
     if (!drawFrame(now, sceneRevision + match.revision, animated, active)) return;
     if (seatPixels) seats.updateDetail(camera, canvas.height, seatPixels);
@@ -724,6 +731,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
       await match.applyLoadedTifo(compiled.loaded, true);
       rebuildElementRegistry(bp, compiled);
       if (bp.lighting !== lightMode) setLighting(bp.lighting);
+      if (bp.show) match.tifoView?.player?.play();
       sceneRevision++;
       return compiled;
     },
@@ -740,6 +748,9 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     replayHoist() {
       match.tifoView?.replayHoist?.();
       invalidate();
+    },
+    getShowPlayer() {
+      return match.tifoView?.player;
     },
     captureSnapshot(mime = 'image/webp', quality = 0.9) {
       composer.render();

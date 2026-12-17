@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { SeatStore } from '../../geometry/seatplan';
 import type { Vomitory } from '../../geometry/vomitories';
 import type { StadiumSpec } from '../../spec/types';
+import { sanitizeVectorGraphicSvg } from '../../studio/svg-mosaic';
 import type { LoadedTifo } from '../render';
 import type { TifoBannerMesh } from '../types';
 import { type AssetPolicyOptions, assertAllowedTextureUrl } from './asset-policy';
@@ -77,12 +78,16 @@ function putCachedCanvasArtwork(key: string, cv: HTMLCanvasElement): void {
   canvasArtworkCache.set(key, cv);
 }
 
-async function renderCanvasArtwork(artwork: Extract<BannerArtwork, { source: 'text' | 'stripes' }>, aspect: number): Promise<THREE.Texture> {
+async function renderCanvasArtwork(
+  artwork: Extract<BannerArtwork, { source: 'text' | 'stripes' | 'svg' }>,
+  aspect: number,
+): Promise<THREE.Texture> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     await document.fonts.ready;
   }
-  const W = 1536;
-  const rawH = Math.max(192, Math.min(1536, Math.round(W / Math.max(0.5, Math.min(8, aspect)))));
+  const W = artwork.source === 'svg' ? 2048 : 1536;
+  const maxAspect = artwork.source === 'svg' ? 16 : 8;
+  const rawH = Math.max(192, Math.min(1536, Math.round(W / Math.max(0.5, Math.min(maxAspect, aspect)))));
   const H = Math.max(192, Math.round(rawH / 16) * 16);
   const cacheKey = `${W}x${H}:${JSON.stringify(artwork)}`;
   const cached = getCachedCanvasArtwork(cacheKey);
@@ -106,7 +111,26 @@ async function renderCanvasArtwork(artwork: Extract<BannerArtwork, { source: 'te
     return seed / 4294967296;
   };
 
-  if (artwork.source === 'stripes') {
+  if (artwork.source === 'svg') {
+    const safeSvg = sanitizeVectorGraphicSvg(artwork.svg).replace(
+      /<svg\b([^>]*)>/i,
+      (full, attrs: string) =>
+        /\bpreserveAspectRatio\s*=/i.test(attrs) ? full : `<svg${attrs} preserveAspectRatio="none">`,
+    );
+    const blob = new Blob([safeSvg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Failed to rasterize SVG banner artwork'));
+        el.src = url;
+      });
+      ctx.drawImage(img, 0, 0, W, H);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } else if (artwork.source === 'stripes') {
     const n = artwork.stripes;
     for (let i = 0; i < n; i++) {
       ctx.fillStyle = artwork.colors[i % artwork.colors.length];
@@ -467,6 +491,8 @@ export async function compileBlueprint(
       wind: [0.05, 0.12, -0.32],
       emitters: 0,
       litBy: [el.id],
+      ...(el.from !== undefined ? { from: el.from } : {}),
+      ...(el.to !== undefined ? { to: el.to } : {}),
     });
   }
   if (autoSmokeEls.length) tifoSpec.elements.push(...autoSmokeEls);

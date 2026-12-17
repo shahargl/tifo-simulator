@@ -955,6 +955,25 @@ html[data-view='studio'] #rotate {
   color: var(--st-accent-fg);
 }
 
+.st-show-bar {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+}
+
+.st-show-clock {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #9ba3b8;
+}
+
 .st-hud {
   position: absolute;
   bottom: 12px;

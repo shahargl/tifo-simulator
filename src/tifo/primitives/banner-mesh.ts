@@ -358,10 +358,13 @@ function buildFrontSheet(
   }
   const substantial = runs.filter((r) => r.length >= 4);
   const chosenRun = (substantial.length ? substantial : runs).sort((a, b) => {
+    const meanYa = a.reduce((acc, idx) => acc + rawBinY[idx], 0) / a.length;
+    const meanYb = b.reduce((acc, idx) => acc + rawBinY[idx], 0) / b.length;
     const meanDa = a.reduce((acc, idx) => acc + rawBinD[idx], 0) / a.length;
     const meanDb = b.reduce((acc, idx) => acc + rawBinD[idx], 0) / b.length;
-    // Prefer the front-most (closest to pitch) substantial rail; break ties within 2m by longest run
-    if (Math.abs(meanDa - meanDb) > 2.0) return meanDa - meanDb;
+    // Across a true vertical tier cliff (e.g. lower vs upper tier), prefer the front-most lower rail;
+    // along a curved single-tier bowl (e.g. Sammy Ofer upper balcony), prefer the longest continuous span.
+    if (Math.abs(meanYa - meanYb) > 2.5 && Math.abs(meanDa - meanDb) > 2.0) return meanDa - meanDb;
     return b.length - a.length;
   })[0];
 
@@ -376,21 +379,26 @@ function buildFrontSheet(
   const inFrontM = cfg.inFrontM ?? (kind === 'manuela' ? 0.55 : 0.45);
   const heightM = cfg.heightM ?? (kind === 'manuela' ? 1.5 : 2.6);
   const bottomOffsetM = cfg.bottomOffsetM ?? (kind === 'manuela' ? -0.35 : -0.4);
+  const baseY = Math.max(0.35, median(smoothY) + bottomOffsetM);
 
-  // Check if a supporter fence runs along this stand & overlaps our lateral span; keep sheet cleanly in front of it.
-  const fences = (spec.structures.supporterFences ?? [])
-    .filter((fn) => fn.top?.length >= 2 && depthOf(f, fn.top[0], 0) > 10)
-    .map((fn) => {
-      const pts = fn.top
-        .map((p) => ({ s: latOf(f, p, 0), d: depthOf(f, p, 0) }))
-        .sort((a, b) => a.s - b.s);
-      return {
-        sMin: pts[0].s,
-        sMax: pts[pts.length - 1].s,
-        xs: pts.map((p) => p.s),
-        ds: pts.map((p) => p.d),
-      };
-    });
+  // Check if a supporter fence runs along this stand & overlaps our lateral span; only clamp lower-tier
+  // banners against pitch-level fences so upper-tier balcony banners stay flush on their own parapet.
+  const fences =
+    baseY < 6.0
+      ? (spec.structures.supporterFences ?? [])
+          .filter((fn) => fn.top?.length >= 2 && depthOf(f, fn.top[0], 0) > 10)
+          .map((fn) => {
+            const pts = fn.top
+              .map((p) => ({ s: latOf(f, p, 0), d: depthOf(f, p, 0) }))
+              .sort((a, b) => a.s - b.s);
+            return {
+              sMin: pts[0].s,
+              sMax: pts[pts.length - 1].s,
+              xs: pts.map((p) => p.s),
+              ds: pts.map((p) => p.d),
+            };
+          })
+      : [];
 
   const depthAt = (s: number): number => {
     let d = interp1d(binS, smoothD, s) - inFrontM;
@@ -403,7 +411,6 @@ function buildFrontSheet(
     return d;
   };
 
-  const baseY = Math.max(0.35, median(smoothY) + bottomOffsetM);
   const t0 = baseY;
   const t1 = baseY + heightM;
   const heldTopM = kind === 'manuela' ? 0.35 : 0.4;

@@ -151,6 +151,7 @@ export function StudioApp() {
   const [redoStack, setRedoStack] = useState<TifoBlueprint[]>([]);
   const [stats, setStats] = useState<CompileResult['stats'] | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [showState, setShowState] = useState<{ time: number; playing: boolean }>({ time: 0, playing: false });
   const [saveStamp, setSaveStamp] = useState<string | null>(null);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -218,6 +219,19 @@ export function StudioApp() {
     () => examplePromptsForStadium(stadiumId, tenantId, standLabels),
     [stadiumId, tenantId, standLabels],
   );
+
+  // Poll live timeline clock when the active blueprint defines a timed multi-stage `show`
+  useEffect(() => {
+    if (!ready || !blueprint?.show) return;
+    const sync = () => {
+      const p = controllerRef.current?.getShowPlayer();
+      if (!p) return;
+      setShowState({ time: p.time(), playing: p.playing() });
+    };
+    sync();
+    const id = window.setInterval(sync, 180);
+    return () => window.clearInterval(id);
+  }, [ready, blueprint?.show]);
 
   // Count elements per stand for the interactive mini stadium bowl map
   const standCounts = useMemo(() => {
@@ -385,25 +399,28 @@ export function StudioApp() {
           draft &&
           draft.blueprint.stadium === stadiumId &&
           (draft.blueprint.tenant ?? undefined) === tenantId;
+        const builtStarter = starter.build({
+          stadium: stadiumId,
+          tenantId,
+          geometryVersion: ctrl.geometryVersion,
+          stand: primary,
+          availableStands: ctrl.stands,
+          resolveSpan: ctrl.resolveSpan,
+        });
         const initialBp: TifoBlueprint = sharedBp
           ? { ...sharedBp, stadiumGeometryVersion: ctrl.geometryVersion }
           : draftMatchesClub
             ? { ...draft.blueprint, stadiumGeometryVersion: ctrl.geometryVersion }
             : {
-                ...starter.build({
-                  stadium: stadiumId,
-                  tenantId,
-                  geometryVersion: ctrl.geometryVersion,
-                  stand: primary,
-                  availableStands: ctrl.stands,
-                  resolveSpan: ctrl.resolveSpan,
-                }),
+                ...builtStarter,
                 tenant: tenantId,
-                palette: [
-                  { id: 'primary', color: targetClub.primary },
-                  { id: 'secondary', color: targetClub.secondary },
-                  { id: 'accent', color: targetClub.accent },
-                ],
+                palette: builtStarter.palette?.length
+                  ? builtStarter.palette
+                  : [
+                      { id: 'primary', color: targetClub.primary },
+                      { id: 'secondary', color: targetClub.secondary },
+                      { id: 'accent', color: targetClub.accent },
+                    ],
               };
         if (switched) {
           void saveDraft(stadiumId, tenantId, initialBp);
@@ -2983,6 +3000,60 @@ export function StudioApp() {
               ))}
             </div>
           </div>
+
+          {ready && blueprint?.show && (
+            <div className="st-show-bar" dir="rtl">
+              <div className="st-seg">
+                <button
+                  type="button"
+                  className={showState.playing ? 'on' : ''}
+                  onClick={() => {
+                    const p = controllerRef.current?.getShowPlayer();
+                    if (!p) return;
+                    if (p.playing()) p.pause();
+                    else p.play();
+                    setShowState({ time: p.time(), playing: p.playing() });
+                  }}
+                >
+                  {showState.playing ? '⏸ השהה' : '▶ נגן'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = controllerRef.current?.getShowPlayer();
+                    if (!p) return;
+                    p.seek(blueprint.show?.playFrom ?? blueprint.show?.rest ?? 0);
+                    p.play();
+                    setShowState({ time: p.time(), playing: p.playing() });
+                  }}
+                >
+                  ↺ מהתחלה
+                </button>
+                {blueprint.show.chapters?.map((ch, idx) => {
+                  const nextT = blueprint.show?.chapters?.[idx + 1]?.t ?? Number.POSITIVE_INFINITY;
+                  const active = showState.time >= ch.t && showState.time < nextT;
+                  return (
+                    <button
+                      key={`${ch.t}-${ch.title.en}`}
+                      type="button"
+                      className={active ? 'on' : ''}
+                      onClick={() => {
+                        const p = controllerRef.current?.getShowPlayer();
+                        if (!p) return;
+                        p.seek(ch.t + (idx > 0 ? 0.4 : 0));
+                        setShowState({ time: p.time(), playing: p.playing() });
+                      }}
+                    >
+                      {ch.title.he}
+                    </button>
+                  );
+                })}
+                <span className="st-show-clock">
+                  {showState.time.toFixed(1)}s / {blueprint.show.end}s
+                </span>
+              </div>
+            </div>
+          )}
 
           {ready && stats && (
             <div className="st-hud">

@@ -628,14 +628,14 @@ export function samplePyroSeats(
             return { p, d2: dx * dx + dy * dy };
           })
           .sort((a, b) => a.d2 - b.d2);
-        // Space flares by >= 1.2m around each hotspot so eye clusters glow naturally without stacking on one head
+        // Space flares by >= 0.95m around each hotspot so eye clusters blaze tightly without stacking on one fan
         let added = 0;
         for (const item of ranked) {
           if (added >= perAnchor) break;
           const tooClose = chosen.some((c) => {
             const dx = (c.u - item.p.u) * sSpan;
             const dy = (c.v - item.p.v) * ySpan;
-            return dx * dx + dy * dy < 1.2 * 1.2;
+            return dx * dx + dy * dy < 0.95 * 0.95;
           });
           if (tooClose) continue;
           used.add(item.p.idx);

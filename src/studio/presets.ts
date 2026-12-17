@@ -7,6 +7,7 @@ import {
   type TifoBlueprint,
 } from '../tifo/primitives/schema';
 import type { ResolvedSpanAdvice, SpanRegionQuery } from '../tifo/primitives/stand-address';
+import { buildSammyMadMickeyBlueprint } from './sammy-mickey-preset';
 
 export interface ClubPalettePreset {
   id: string;
@@ -741,6 +742,16 @@ export function makeStarterPresets(stadium?: string, tenantId?: string): Starter
             createPyroPreset({ id: 'strobes-mta', preset: 'strobes', stand: s, pattern: 'edges', count: 44, colorId: 'white' }),
           ],
         };
+      },
+    },
+    {
+      id: 'sammy-mad-mickey',
+      nameHe: 'מיקי מאוס משוגע · רצועה ← אבוקות',
+      subtitleHe: 'שחזור יציע אבי רן: פסיפס + רצועת מרפסת עם עיני X כועסות ← הדלקת אבוקות אש בעיניים',
+      initialCamera: 'north',
+      onlyStadium: 'sammy-ofer',
+      build({ tenantId, geometryVersion }) {
+        return buildSammyMadMickeyBlueprint(geometryVersion, tenantId);
       },
     },
     {

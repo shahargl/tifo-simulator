@@ -105,6 +105,11 @@ export const bannerArtworkSchema = z.discriminatedUnion('source', [
     orientation: z.enum(['vertical', 'horizontal']).default('vertical'),
     stripes: z.number().int().min(2).max(24).default(5),
   }),
+  z.object({
+    source: z.literal('svg'),
+    /** Self-contained flat-color geometric SVG rendered as hand-painted ultras banner cloth (sanitized before rasterization). */
+    svg: z.string().min(16).max(24000),
+  }),
 ]);
 
 export type BannerArtwork = z.infer<typeof bannerArtworkSchema>;
@@ -118,7 +123,7 @@ export const proceduralBannerSchema = z.object({
   mount: z.enum(['rake', 'vertical', 'rail']).optional(),
   /** For vertical Manuela (8-26 m) or frontBanner/rail (1-5 m): height in metres and bottom offset above tread. */
   heightM: z.number().min(0.6).max(28).optional(),
-  bottomOffsetM: z.number().min(-1.5).max(8).optional(),
+  bottomOffsetM: z.number().min(-3.5).max(8).optional(),
   inFrontM: z.number().min(0.1).max(2.5).optional(),
   /** For dropBanner: clearance above treads (m) and front hang drop (m). */
   heldM: z.number().min(1.4).max(4.5).optional(),
@@ -365,6 +370,18 @@ export const tifoBlueprintSchema = z
         rest: z.number().min(0).max(120),
         playFrom: z.number().min(0).max(120).optional(),
         end: z.number().min(1).max(120),
+        chapters: z
+          .array(
+            z.object({
+              t: z.number().min(0).max(120),
+              title: z.object({
+                he: z.string().min(1).max(60),
+                en: z.string().min(1).max(60),
+              }),
+            }),
+          )
+          .max(8)
+          .optional(),
       })
       .optional(),
     elements: z.array(blueprintElementSchema).max(STUDIO_CAPS.maxElements),
