@@ -39,10 +39,14 @@ export function redmeanDistSq(
 }
 
 export interface QuantizeRleOptions {
-  /** Floyd-Steinberg error diffusion strength [0..1]. 0 = crisp nearest-color, ~0.38 = smooth photo cards without speckle. */
+  /** Floyd-Steinberg error diffusion strength [0..1]. 0 = crisp graphic posterization, ~0.18 = subtle shading. */
   ditherStrength?: number;
   /** Optional photo sub-rect [x0, y0, x1, y1] (exclusive x1/y1) so flanking background wings stay pure flat club color. */
   ditherRect?: readonly [number, number, number, number];
+  /** Remove isolated 1-seat speckle noise so real stadium cards form bold, readable clusters. */
+  despeckle?: boolean;
+  /** Pixels with alpha < 128 are forced directly to palette index 0 (club background). */
+  transparentToSlot0?: boolean;
 }
 
 /**
@@ -74,26 +78,30 @@ export function quantizePixelsToRleGrid(
     }
   }
 
-  const runs: [number, number][] = [];
-  let prevIdx = -1;
-  let runLen = 0;
+  const indices = new Uint8Array(width * height);
+  const startK = opts.transparentToSlot0 && rgb.length > 1 ? 1 : 0;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
+      if (opts.transparentToSlot0 && rgba[i * 4 + 3] < 128) {
+        indices[i] = 0;
+        continue;
+      }
       const r = buf ? Math.max(0, Math.min(255, buf[i * 3])) : rgba[i * 4];
       const g = buf ? Math.max(0, Math.min(255, buf[i * 3 + 1])) : rgba[i * 4 + 1];
       const b = buf ? Math.max(0, Math.min(255, buf[i * 3 + 2])) : rgba[i * 4 + 2];
 
-      let best = 0;
+      let best = startK;
       let bestDist = Infinity;
-      for (let k = 0; k < rgb.length; k++) {
+      for (let k = startK; k < rgb.length; k++) {
         const d = redmeanDistSq(r, g, b, rgb[k][0], rgb[k][1], rgb[k][2]);
         if (d < bestDist) {
           bestDist = d;
           best = k;
         }
       }
+      indices[i] = best;
 
       if (buf && x >= dx0 && x < dx1 && y >= dy0 && y < dy1) {
         const er = (r - rgb[best][0]) * dither;
@@ -101,6 +109,7 @@ export function quantizePixelsToRleGrid(
         const eb = (b - rgb[best][2]) * dither;
         const pushErr = (nx: number, ny: number, w: number) => {
           if (nx < dx0 || nx >= dx1 || ny < dy0 || ny >= dy1) return;
+          if (opts.transparentToSlot0 && rgba[(ny * width + nx) * 4 + 3] < 128) return;
           const o = (ny * width + nx) * 3;
           buf[o] += er * w;
           buf[o + 1] += eg * w;
@@ -111,14 +120,56 @@ export function quantizePixelsToRleGrid(
         pushErr(x, y + 1, 5 / 16);
         pushErr(x + 1, y + 1, 1 / 16);
       }
+    }
+  }
 
-      if (best === prevIdx) {
-        runLen++;
-      } else {
-        if (prevIdx >= 0) runs.push([prevIdx, runLen]);
-        prevIdx = best;
-        runLen = 1;
+  // Optional morphological despeckle: eliminate isolated 1-seat noise dots that hurt stadium readability
+  if (opts.despeckle) {
+    const src = new Uint8Array(indices);
+    const counts = new Uint8Array(16);
+    for (let y = Math.max(1, dy0); y < Math.min(height - 1, dy1); y++) {
+      for (let x = Math.max(1, dx0); x < Math.min(width - 1, dx1); x++) {
+        const i = y * width + x;
+        const cur = src[i];
+        // Keep if any 4-connected neighbor matches (preserves 1-seat thin eyes/smiles/lines!)
+        if (
+          src[i - 1] === cur ||
+          src[i + 1] === cur ||
+          src[i - width] === cur ||
+          src[i + width] === cur
+        ) {
+          continue;
+        }
+        counts.fill(0);
+        let bestC = cur;
+        let bestN = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nc = src[(y + dy) * width + (x + dx)];
+            const n = ++counts[nc];
+            if (n > bestN) {
+              bestN = n;
+              bestC = nc;
+            }
+          }
+        }
+        if (bestN >= 4) indices[i] = bestC;
       }
+    }
+  }
+
+  const runs: [number, number][] = [];
+  let prevIdx = -1;
+  let runLen = 0;
+  for (let i = 0; i < indices.length; i++) {
+    const cur = indices[i];
+    if (cur === prevIdx) {
+      runLen++;
+    } else {
+      if (prevIdx >= 0) runs.push([prevIdx, runLen]);
+      prevIdx = cur;
+      runLen = 1;
     }
   }
   if (prevIdx >= 0) runs.push([prevIdx, runLen]);
@@ -401,6 +452,10 @@ export function buildProceduralSeatDesign(
         const px = Math.min(g.width - 1, Math.floor(u * g.width));
         const py = Math.min(g.height - 1, Math.floor((1 - v) * g.height));
         const pIdx = rleDecoded![py * g.width + px];
+        // Authentic human crowd breathing room: ~6% bare supporters on background flanks,
+        // ~2.5% subtle organic gaps inside the artwork so the stand reads as real fans holding paper sheets.
+        const h = ((i * 2654435761) >>> 0) % 1000;
+        if (h < (pIdx === 0 ? 60 : 25)) continue;
         colorId = g.palette[pIdx] ?? g.palette[0];
         break;
       }

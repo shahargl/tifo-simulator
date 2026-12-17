@@ -1631,12 +1631,15 @@ export function StudioApp() {
               <div className="st-block">
                 <div className="st-block-title">פלטת צבעים</div>
                 <div className="st-palette">
-                  {blueprint.palette.map((p, idx) => (
-                    <label key={p.id} className="st-swatch">
-                      <input type="color" value={p.color} onChange={(e) => updatePaletteColor(idx, e.target.value)} />
-                      <span>{idx === 0 ? 'ראשי' : idx === 1 ? 'משני' : 'שלישי'}</span>
-                    </label>
-                  ))}
+                  {blueprint.palette
+                    .map((p, idx) => ({ p, idx }))
+                    .filter(({ p }) => !p.id.startsWith('mosaic_'))
+                    .map(({ p, idx }) => (
+                      <label key={p.id} className="st-swatch">
+                        <input type="color" value={p.color} onChange={(e) => updatePaletteColor(idx, e.target.value)} />
+                        <span>{idx === 0 ? 'ראשי' : idx === 1 ? 'משני' : 'שלישי'}</span>
+                      </label>
+                    ))}
                 </div>
               </div>
 

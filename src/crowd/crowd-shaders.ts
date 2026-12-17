@@ -310,6 +310,24 @@ const VERT_POSE = /* glsl */ `
     nrm = normalize(normal - dw * vec3(-1.0, 0.0, 0.0) * 0.8);
     #endif
   }
+  if (int(aPart + 0.5) == 9) {
+    // Organic human-held cardboard placards: slight two-hand bow + per-fan height, tilt, yaw & roll jitter
+    // so 12,000 cards read as real paper sheets held by real people instead of a flat plastic wall.
+    vec3 pivot = vec3(0., 2.04, 0.12);
+    vec3 q = p - pivot;
+    float cx = clamp(q.x / 0.245, -1., 1.);
+    q.z += (1. - cx * cx) * 0.024; // gentle paper bow
+    float h1 = fract(f2.z * 17.31);
+    float h2 = fract(f2.z * 43.17);
+    float h3 = fract(f2.z * 71.89);
+    float h4 = fract(f2.z * 113.53);
+    float h5 = fract(f2.z * 157.11);
+    mat3 jitter = rotY((h2 - 0.5) * 0.52) * rotZ((h3 - 0.5) * 0.30) * rotX((h1 - 0.5) * 0.44);
+    q = jitter * q;
+    nrm = jitter * nrm;
+    float bob = sin(t * 1.45 + ph) * 0.015;
+    p = q + pivot + vec3((h5 - 0.5) * 0.08, (h4 - 0.5) * 0.22 + bob, (h1 - 0.5) * 0.05);
+  }
   if (int(aPart + 0.5) == 10) { float x = aArmT * 2.0 - 1.0; p.y -= (1.0 - x * x) * 0.06; }
 
   #ifdef CROWD_DETAIL
@@ -449,7 +467,10 @@ const VERT_POSE = /* glsl */ `
       vec3 cPants = unpackColor(f0.w);
       vAlt.x = fract(sin(dot(cHair * 7. + cPants * 3. + vCol, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
     }
-  } else if (cPart == 9 || cPart == 10) {
+  } else if (cPart == 9) {
+    vCol = unpackColor(f3.w);
+    vAlt.x = fract(sin(f2.z * 91.7 + aFan * 12.9898) * 43758.5453);
+  } else if (cPart == 10) {
     vCol = unpackColor(f3.w);
   } else if (cPart == 11) {
     vCol = f0.x < 0. ? unpackLinear(f0.y) : unpackColor(f0.y);
@@ -570,6 +591,7 @@ const FRAG_COLOR = /* glsl */ `
     else col = (vUvC.x + (fh2 < .5 ? vUvC.y : 1. - vUvC.y)) > 1. ? A : B;
     col *= .74 + .3 * fh3 + .1 * sin(vUvC.x * 17. + fh * 40.);
   }
+  else if (part == 9) col *= 0.88 + 0.24 * vAlt.x;
   else if (part == 10) col = mod(floor(vArmT * 9.0), 2.0) < 0.5 ? vCol : vec3(0.85);
   else if (part == 11) {
     // face, drawn in the head's rest frame (front = +z)
@@ -720,8 +742,8 @@ export function createCrowdShaders(atlas: OutfitAtlas, tex: THREE.DataTexture) {
             .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${DISTANT_BRDF}`)
             .replace('#include <lights_fragment_end>', '#if NUM_SPOT_LIGHTS + NUM_POINT_LIGHTS > 2\nirradiance += iblIrradiance;\nreflectedLight.indirectSpecular += iblIrradiance * (RECIPROCAL_PI * 0.055);\n#endif\n#include <lights_fragment_end>');
           if (!detail) sh.fragmentShader=sh.fragmentShader
-            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (int(vPart + 0.5) == 8) roughnessFactor = 0.5;\n  if (int(vPart + 0.5) == 9) roughnessFactor = 0.62;')
-            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (int(vPart + 0.5) == 8) totalEmissiveRadiance += diffuseColor.rgb * uFlagGlow;\n  if (int(vPart + 0.5) == 9) totalEmissiveRadiance += diffuseColor.rgb * (uFlagGlow * 0.9);');
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (int(vPart + 0.5) == 8) roughnessFactor = 0.5;\n  if (int(vPart + 0.5) == 9) roughnessFactor = 0.78;')
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (int(vPart + 0.5) == 8) totalEmissiveRadiance += diffuseColor.rgb * uFlagGlow;\n  if (int(vPart + 0.5) == 9) totalEmissiveRadiance += diffuseColor.rgb * (uFlagGlow * 0.55);');
         } else if (detail) {
           sh.fragmentShader='varying vec2 vUvC; varying float vPart; uniform sampler2D uHairMap;\n'+sh.fragmentShader
             .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(int(vPart+.5)==5 && texture2D(uHairMap,vUvC).a<.39) discard;');

@@ -1,4 +1,8 @@
-import { stripLetterboxBounds } from '../tifo/primitives/manuela-artwork';
+import {
+  runNeuralBackgroundRemoval,
+  stripLetterboxBounds,
+  tightOpaqueBounds,
+} from '../tifo/primitives/manuela-artwork';
 import { type RleMosaicGrid, STUDIO_CAPS } from '../tifo/primitives/schema';
 import { quantizePixelsToRleGrid, redmeanDistSq } from '../tifo/primitives/seat-pattern';
 import { registerManagedBlobUrl, saveLocalImageBlob } from './drafts';
@@ -65,6 +69,65 @@ function toHex2(n: number): string {
 }
 
 /**
+ * Fast 3x3 edge-preserving bilateral filter (2 passes) inside the photo sub-rect.
+ * Smooths out film grain, noisy grass, and pixel chatter while keeping eyes, smiles,
+ * hairlines, and collars razor-sharp — just like a real hand-designed stadium card mosaic.
+ */
+export function bilateralSmoothRgba(
+  rgba: Uint8ClampedArray,
+  w: number,
+  h: number,
+  rect?: readonly [number, number, number, number],
+  passes = 2,
+  colorSigma = 34,
+): void {
+  const [x0, y0, x1, y1] = rect ?? [0, 0, w, h];
+  const inv2Sigma2 = 1 / (2 * colorSigma * colorSigma);
+  const tmp = new Uint8ClampedArray(rgba.length);
+  for (let pass = 0; pass < passes; pass++) {
+    tmp.set(rgba);
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const o = (y * w + x) * 4;
+        if (tmp[o + 3] < 128) continue;
+        const cr = tmp[o];
+        const cg = tmp[o + 1];
+        const cb = tmp[o + 2];
+        let sr = 0;
+        let sg = 0;
+        let sb = 0;
+        let sw = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = y + dy;
+          if (ny < y0 || ny >= y1) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            if (nx < x0 || nx >= x1) continue;
+            const no = (ny * w + nx) * 4;
+            if (tmp[no + 3] < 128) continue;
+            const dr = tmp[no] - cr;
+            const dg = tmp[no + 1] - cg;
+            const db = tmp[no + 2] - cb;
+            const spatial = dx === 0 && dy === 0 ? 1.0 : dx === 0 || dy === 0 ? 0.65 : 0.4;
+            const range = Math.exp(-(dr * dr + dg * dg + db * db) * inv2Sigma2);
+            const wt = spatial * range;
+            sr += tmp[no] * wt;
+            sg += tmp[no + 1] * wt;
+            sb += tmp[no + 2] * wt;
+            sw += wt;
+          }
+        }
+        if (sw > 0) {
+          rgba[o] = Math.round(sr / sw);
+          rgba[o + 1] = Math.round(sg / sw);
+          rgba[o + 2] = Math.round(sb / sw);
+        }
+      }
+    }
+  }
+}
+
+/**
  * Mild luminance unsharp mask + gentle S-curve inside the photo sub-rect so eyes, smiles,
  * hairlines, and clothing edges stay crisp and unmistakable at stadium-card resolution.
  */
@@ -73,13 +136,14 @@ export function sharpenPhotoMosaicPixels(
   w: number,
   h: number,
   rect?: readonly [number, number, number, number],
-  amount = 0.45,
+  amount = 0.25,
 ): void {
   const [x0, y0, x1, y1] = rect ?? [0, 0, w, h];
   const src = new Uint8ClampedArray(rgba);
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const o = (y * w + x) * 4;
+      if (src[o + 3] < 128) continue;
       let br = 0;
       let bg = 0;
       let bb = 0;
@@ -89,6 +153,7 @@ export function sharpenPhotoMosaicPixels(
         for (let dx = -1; dx <= 1; dx++) {
           const nx = Math.max(x0, Math.min(x1 - 1, x + dx));
           const no = (ny * w + nx) * 4;
+          if (src[no + 3] < 128) continue;
           const wt = dx === 0 && dy === 0 ? 4 : dx === 0 || dy === 0 ? 2 : 1;
           br += src[no] * wt;
           bg += src[no + 1] * wt;
@@ -96,6 +161,7 @@ export function sharpenPhotoMosaicPixels(
           cnt += wt;
         }
       }
+      if (cnt === 0) continue;
       br /= cnt;
       bg /= cnt;
       bb /= cnt;
@@ -104,9 +170,9 @@ export function sharpenPhotoMosaicPixels(
       let g = src[o + 1] + (src[o + 1] - bg) * amount;
       let b = src[o + 2] + (src[o + 2] - bb) * amount;
       // Gentle stadium floodlight contrast S-curve (preserve highlights & shadows)
-      r = 128 + (r - 128) * 1.08;
-      g = 128 + (g - 128) * 1.08;
-      b = 128 + (b - 128) * 1.08;
+      r = 128 + (r - 128) * 1.1;
+      g = 128 + (g - 128) * 1.1;
+      b = 128 + (b - 128) * 1.1;
       rgba[o] = Math.max(0, Math.min(255, Math.round(r)));
       rgba[o + 1] = Math.max(0, Math.min(255, Math.round(g)));
       rgba[o + 2] = Math.max(0, Math.min(255, Math.round(b)));
@@ -216,9 +282,12 @@ export function extractPhotoCardColors(
 }
 
 /**
- * Quantizes an uploaded photo into a high-resolution, true-aspect 15-color stadium card mosaic
- * (14 extracted photo card colors + club primary flanking wings) with perceptual redmean matching,
- * unsharp detail enhancement, and subtle Floyd-Steinberg error-diffusion dithering.
+ * Quantizes an uploaded photo into an authentic, high-impact stadium card mosaic:
+ * 1. Auto-strips phone screenshot letterbox bars.
+ * 2. Isolates the foreground subject via cached in-browser neural AI cutout (removing noisy grass/rooms/cabins)
+ *    and tightly auto-crops so faces & portraits are ~2x bigger against clean club-color stadium cards.
+ * 3. Applies edge-preserving bilateral smoothing + graphic 10-color perceptual posterization + despeckling
+ *    (no noisy salt-and-pepper dithering) so every feature reads crisply on real human-held cards.
  */
 export async function imageUrlToPhotoMosaic(
   blobUrl: string,
@@ -249,10 +318,49 @@ export async function imageUrlToPhotoMosaic(
   rawCtx.drawImage(img, 0, 0, rawW, rawH);
   const rawData = rawCtx.getImageData(0, 0, rawW, rawH).data;
   const [lx0, ly0, lx1, ly1] = stripLetterboxBounds(rawData, rawW, rawH);
-  const cropW = Math.max(1, lx1 - lx0 + 1);
-  const cropH = Math.max(1, ly1 - ly0 + 1);
+  let srcCv = rawCv;
+  let sx = lx0;
+  let sy = ly0;
+  let cropW = Math.max(1, lx1 - lx0 + 1);
+  let cropH = Math.max(1, ly1 - ly0 + 1);
 
-  // 2. Render letterbox-free photo onto high-res mosaic grid respecting the stand's real physical aspect ratio
+  // 2. Neural AI subject cutout (removes messy grass/cabins/walls) + tight subject crop
+  let hasTransparentCutout = false;
+  try {
+    const strippedCv = document.createElement('canvas');
+    strippedCv.width = cropW;
+    strippedCv.height = cropH;
+    strippedCv.getContext('2d')!.drawImage(rawCv, lx0, ly0, cropW, cropH, 0, 0, cropW, cropH);
+    const cutPx = await runNeuralBackgroundRemoval(blobUrl, strippedCv, cropW, cropH);
+    if (cutPx) {
+      let opaqueCount = 0;
+      for (let i = 3; i < cutPx.length; i += 4) if (cutPx[i] >= 128) opaqueCount++;
+      const frac = opaqueCount / (cropW * cropH);
+      // Only adopt cutout when a genuine foreground subject was isolated (8%..92% of frame)
+      if (frac >= 0.08 && frac <= 0.92) {
+        const cutCv = document.createElement('canvas');
+        cutCv.width = cropW;
+        cutCv.height = cropH;
+        const cctx = cutCv.getContext('2d')!;
+        const imgData = cctx.createImageData(cropW, cropH);
+        imgData.data.set(cutPx);
+        cctx.putImageData(imgData, 0, 0);
+        const [bx0, by0, bx1, by1] = tightOpaqueBounds(cutPx, cropW, cropH);
+        const padX = Math.round((bx1 - bx0 + 1) * 0.03);
+        const padY = Math.round((by1 - by0 + 1) * 0.03);
+        srcCv = cutCv;
+        sx = Math.max(0, bx0 - padX);
+        sy = Math.max(0, by0 - padY);
+        cropW = Math.min(cropW - sx, bx1 - bx0 + 1 + padX * 2);
+        cropH = Math.min(cropH - sy, by1 - by0 + 1 + padY * 2);
+        hasTransparentCutout = true;
+      }
+    }
+  } catch {
+    // Graceful fallback to full letterbox-free photo
+  }
+
+  // 3. Render onto native stand-resolution grid with transparent background (so slot 0 = clean club cards!)
   const w = Math.min(STUDIO_CAPS.maxRleGridWidth, Math.max(16, cols));
   const h = Math.min(STUDIO_CAPS.maxRleGridHeight, Math.max(12, rows));
   const cv = document.createElement('canvas');
@@ -261,18 +369,21 @@ export async function imageUrlToPhotoMosaic(
   const ctx = cv.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D unavailable');
   const clubBg = existingPalette[0]?.color ?? '#1c1a1d';
-  ctx.fillStyle = clubBg;
-  ctx.fillRect(0, 0, w, h);
+  if (hasTransparentCutout) {
+    ctx.clearRect(0, 0, w, h);
+  } else {
+    ctx.fillStyle = clubBg;
+    ctx.fillRect(0, 0, w, h);
+  }
 
-  // Physical stand visual aspect (~3.1 for full Bloomfield Gate 7-8) vs natural photo aspect
   const photoAspect = cropW / cropH;
   const physicalAspect = standVisualAspect ?? w / h;
   let dw = w;
   let dh = h;
   if (physicalAspect > photoAspect) {
     dh = h;
-    // Allow at most 1.16x gentle horizontal widening so portraits never get fat-faced
-    const widthFrac = Math.min(1, (photoAspect * 1.16) / physicalAspect);
+    // Allow at most 1.18x gentle horizontal widening so faces stay natural while maximizing seat width
+    const widthFrac = Math.min(1, (photoAspect * 1.18) / physicalAspect);
     dw = Math.max(16, Math.round(w * widthFrac));
   } else {
     dw = w;
@@ -285,15 +396,16 @@ export async function imageUrlToPhotoMosaic(
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(rawCv, lx0, ly0, cropW, cropH, ox, oy, dw, dh);
+  ctx.drawImage(srcCv, sx, sy, cropW, cropH, ox, oy, dw, dh);
   const pixels = ctx.getImageData(0, 0, w, h).data;
 
-  // 3. Mild detail sharpening ONLY inside the photo rect (keep club flanking wings razor flat)
-  sharpenPhotoMosaicPixels(pixels, w, h, photoRect, 0.25);
+  // 4. Edge-preserving bilateral smooth + gentle detail sharpening for clean iconic card blocks
+  bilateralSmoothRgba(pixels, w, h, photoRect, 2, 34);
+  sharpenPhotoMosaicPixels(pixels, w, h, photoRect, 0.28);
 
-  // 4. Extract up to 14 photo card colors from the photo rect + keep club primary background as slot 0 (15 total!)
+  // 5. Extract 9 crisp, high-contrast foreground card colors + club primary background as slot 0 (10 total)
   const baseKeep = existingPalette.filter((p) => !p.id.startsWith('mosaic_'));
-  const maxNew = Math.max(2, Math.min(14, STUDIO_CAPS.maxPaletteEntries - baseKeep.length));
+  const maxNew = Math.max(2, Math.min(9, STUDIO_CAPS.maxPaletteEntries - baseKeep.length));
   const photoHexes = extractPhotoCardColors(pixels, w, h, maxNew, photoRect);
   const mosaicEntries = photoHexes.slice(0, maxNew).map((color, idx) => ({
     id: `mosaic_${idx}`,
@@ -304,10 +416,12 @@ export async function imageUrlToPhotoMosaic(
   const mosaicPalette = [primaryEntry, ...mosaicEntries];
   const mergedPalette = [...baseKeep, ...mosaicEntries];
 
-  // 5. Perceptual redmean quantization with gentle 18% Floyd-Steinberg dithering confined to the photo rect
+  // 6. Crisp zero-dither graphic quantization + morphological despeckle (authentic stadium card mosaic!)
   const grid = quantizePixelsToRleGrid(pixels, w, h, mosaicPalette, {
-    ditherStrength: 0.18,
+    ditherStrength: 0,
     ditherRect: photoRect,
+    despeckle: true,
+    transparentToSlot0: hasTransparentCutout,
   });
   return { grid, mergedPalette };
 }

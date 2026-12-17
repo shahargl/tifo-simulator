@@ -639,7 +639,7 @@ function hasTransparentBorder(rgba: Uint8ClampedArray, w: number, h: number): bo
  * Handles arbitrary real-world photos (airplane cabins, grass, rooms, black shirts, multiple people)
  * cleanly without eating clothing or leaving busy backgrounds behind. Cached per image URL.
  */
-async function runNeuralBackgroundRemoval(
+export async function runNeuralBackgroundRemoval(
   cacheKey: string,
   workCv: HTMLCanvasElement,
   ww: number,
