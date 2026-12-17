@@ -42,6 +42,20 @@ export const studioToolSchemas = {
       .min(2)
       .max(6)
       .optional(),
+    showChapters: z
+      .array(
+        z.object({
+          t: z.number().min(0).max(120),
+          titleHe: z.string().min(1).max(60),
+          titleEn: z.string().min(1).max(60),
+        }),
+      )
+      .max(6)
+      .optional()
+      .describe(
+        'Optional multi-stage show timeline chapters (e.g. [{t:0, titleHe:"1. פסיפס + רצועת יציע", titleEn:"1. Mosaic & Strip"}, {t:5, titleHe:"2. הדלקת אבוקות!", titleEn:"2. Pyro Ignites!"}]) when a tifo reveals elements in timed stages!',
+      ),
+    showEndS: z.number().min(6).max(120).optional().describe('Total duration in seconds when showChapters is set (default 30)'),
   }),
   upsert_banner: z.object({
     id: z.string().min(1).max(40),
@@ -62,6 +76,17 @@ export const studioToolSchemas = {
     fontScale: z.number().min(0.5).max(1.5).optional(),
     crestLeft: clubCrestSchema.optional().describe('Built-in Israeli club SVG crest drawn on the left side of the banner'),
     crestRight: clubCrestSchema.optional().describe('Built-in Israeli club SVG crest drawn on the right side of the banner'),
+    svg: z
+      .string()
+      .max(12000)
+      .optional()
+      .describe('Optional flat-color geometric SVG rendered as hand-painted ultras cloth on this banner (ideal for custom balcony fascia strips with cutouts/panels!).'),
+    balconyFascia: z
+      .boolean()
+      .optional()
+      .describe('Set true on a frontBanner to drape it flush across an elevated two-tier stand concrete balcony parapet (automatically computed from live 3D geometry!).'),
+    from: z.number().min(0).max(120).optional().describe('Optional start time in seconds for timed multi-stage shows'),
+    to: z.number().min(0).max(120).optional().describe('Optional end time in seconds for timed multi-stage shows'),
     useAttachedImage: z.boolean().optional(),
     artStyle: z
       .enum(['handPainted', 'printed'])
@@ -97,7 +122,13 @@ export const studioToolSchemas = {
       .max(12000)
       .optional()
       .describe(
-        'REQUIRED when mode="vectorGraphic": clean, bold, front-facing flat-color SVG (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">...) using pure vivid 6-digit hex stadium card colors (e.g. club primary background rect + bold character/mascot/skull/Mickey Mouse/lion/crown/crest shapes with jet black #111111, cream #f2dda8, white #f4f1ea, pink #e06c9f, etc.). Use ONLY flat geometric primitives (<rect>, <circle>, <ellipse>, <path>, <polygon>) — NO gradients, NO blur, NO smoke, NO roof/pitch!',
+        'REQUIRED when mode="vectorGraphic": clean, bold, front-facing flat-color SVG (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">...) using pure vivid 6-digit hex stadium card colors faithfully reproducing the exact character, silhouette, borders, facial expression, and colors seen in the photo or requested by the user. Use ONLY flat geometric primitives (<rect>, <circle>, <ellipse>, <path>, <polygon>, <line>) — NO gradients, NO blur, NO smoke, NO roof/pitch!',
+      ),
+    includeBalconyStrip: z
+      .boolean()
+      .optional()
+      .describe(
+        'When mode="vectorGraphic" on any two-tier stand (Sammy Ofer, Teddy, Bloomfield East/West), set true whenever the graphic or painted cloth strip bridges the concrete balcony parapet between upper & lower tiers! The engine automatically slices the exact matching horizontal band of your SVG and drapes it flush across the concrete balcony fascia.',
       ),
     cropRect: z
       .tuple([z.number().min(0).max(0.95), z.number().min(0).max(0.95), z.number().min(0.05).max(1), z.number().min(0.05).max(1)])
@@ -119,7 +150,7 @@ export const studioToolSchemas = {
     pattern: pyroPatternSchema
       .default('front-line')
       .describe(
-        '2D spatial layout across the stand/tier: "edges", "left-edge", "right-edge", "front-line", "top-row", "perimeter", "scattered", "text" (with shapeText), or "points" (EXACT [u, v] hotspot coordinates paired with points — ideal for glowing flare eyes inside Mickey Mouse / a skull / a crown!)',
+        '2D spatial layout across the stand/tier: "edges", "left-edge", "right-edge", "front-line", "top-row", "perimeter", "scattered", "text" (with shapeText), or "points" (EXACT [u, v] hotspot coordinates paired with points — ideal for glowing flare eyes inside a character/skull/mascot!)',
       ),
     shapeText: z
       .string()
@@ -130,7 +161,7 @@ export const studioToolSchemas = {
       .array(z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]))
       .max(24)
       .optional()
-      .describe('REQUIRED when pattern="points": normalized [u, v] stand coordinates (u: 0=left..1=right, v: 0=bottom..1=top). Matches SVG viewBox 300×100 via u = svgX / 300, v = 1 - svgY / 100! Example for two glowing eyes: [[0.45, 0.56], [0.55, 0.56]].'),
+      .describe('REQUIRED when pattern="points": normalized [u, v] coordinates inside the targeted region (u: 0=left..1=right, v: 0=bottom..1=top). Matches SVG viewBox 300×100 via u = svgX / 300, v = 1 - svgY / 100!'),
     count: z.number().int().min(4).max(500).default(32),
     preset: z
       .enum(['handFlares', 'magnesiumFlares', 'strobes', 'pitchFlares', 'waveFlares'])
@@ -141,7 +172,9 @@ export const studioToolSchemas = {
     colorId: z
       .string()
       .default('primary')
-      .describe('Use "primary" (red/green/yellow club color) for marine flares ("handFlares"); use "white" ONLY for "strobes" or "magnesiumFlares"'),
+      .describe('Use "primary" (red/green/yellow club color) for marine flares ("handFlares"); use "white" ONLY for "strobes" or "magnesiumFlares"; or pass a 6-digit hex like "#ff2e00" when flare color differs from the stand primary color.'),
+    from: z.number().min(0).max(120).optional().describe('Optional ignition time in seconds for multi-stage reveals (e.g. 5 when tifo starts with strip/cards and ignites pyro 5s later)'),
+    to: z.number().min(0).max(120).optional().describe('Optional extinguish time in seconds'),
   }),
   upsert_fireworks: z.object({
     id: z.string().min(1).max(40),
@@ -257,9 +290,11 @@ You choreograph real 3D stadium tifos across ANY or ALL FOUR STANDS (north, east
        - First call \`remove_elements({ stand })\` on the target stand to clear any old starter banners/cards.
        - Keep the active stadium's authentic club colors (e.g. Maccabi Haifa GREEN \`#008c3c\` on Sammy Ofer — NEVER inject Hapoel red onto Sammy Ofer's card background!).
        - **Reconstruct the real tifo cleanly & unmistakably in 3D:**
-         - For **illustrated / character / mascot / figure card tifos** (like **Mickey Mouse**, a skull, devil, lion, trophy, shield, crown, fist — EITHER from a real matchday photo OR from a text prompt like "תעשה מיקי מאוס מפלקטים"!): ALWAYS use \`upsert_seat_pattern\` with **\`mode: 'vectorGraphic'\`** and draw a **bold, crisp, front-facing flat-color SVG (\`viewBox="0 0 300 100"\`)** using pure vivid stadium card colors (full-bleed club primary background \`<rect width="300" height="100" fill="#008c3c"/>\`, jet black \`#111111\` silhouettes/ears/outlines, warm cream \`#f3dfad\` face, pure white \`#f4f1ea\` highlights, pink \`#df6b9e\` tongue, etc.). Make the character HUGE and centered (spanning ~x:70..230, y:4..96) with unmistakable iconic geometry (e.g. for Mickey Mouse: two huge round black ears on the upper tier, black head circle, two-lobe cream forehead + wide cream cheeks, black oval nose, wide grinning black mouth with pink tongue, white/dark eyes!).
+         - For **illustrated / character / mascot / figure card tifos** (ANY character, skull, devil, lion, dragon, eagle, Mickey Mouse, trophy, shield, crown, fist — EITHER from an attached real matchday photo OR from a text prompt!): ALWAYS use \`upsert_seat_pattern\` with **\`mode: 'vectorGraphic'\`** and draw a **bold, crisp, front-facing flat-color SVG (\`viewBox="0 0 300 100"\`)** faithfully reproducing EVERY visual detail you observe in the image (exact character silhouette, exact border colors — e.g. jet-black borders & bottom edge vs thin white accent rim, exact facial expression such as angry furrowed brows / bold black X-eyes / open grin, and pure vivid club background colors).
+         - **Balcony Fascia Strip on Two-Tier Stands:** Whenever the photo (or full-stand character) spans across an upper/lower tier balcony parapet — especially when there is a painted cloth strip bridging the middle balcony gap — set **\`includeBalconyStrip: true\`** on \`upsert_seat_pattern\`! The 3D engine automatically slices the exact matching horizontal band of your SVG (\`viewBox\` derived live from that stadium's real tier geometry) and drapes it flush over the concrete balcony parapet so upper & lower tiers unite seamlessly with zero dark gap! (If the strip has a different custom graphic/text, use \`upsert_banner\` with \`kind: 'frontBanner'\`, \`balconyFascia: true\`, and \`svg\`.)
          - For **simple stripes, checkerboard, or bold text** tifos: use \`mode: 'text' / 'stripes' / 'checkerboard'\` + \`upsert_banner\`.
-         - **Place real 3D flares at the EXACT matching spots in the artwork!** When flares burn inside specific spots (e.g. **both glowing red eyes of Mickey Mouse** or a skull), call \`upsert_pyro\` with **\`pattern: 'points'\`**, **\`points: [[u1, v1], [u2, v2]]\`** computed directly from your SVG (\`u = svgX / 300\`, \`v = 1 - svgY / 100\`), \`count: 8\`–\`14\`, and \`colorId: '#ff2400'\` (burning orange-red marine flares even on a green stand! Remember \`handFlares\` already emit glowing smoke — do NOT add a separate \`upsert_smoke\` cloud on top of the face). Also match \`set_scene({ lighting: 'night' | 'day' })\`!
+         - **Place real 3D flares at the EXACT matching spots in the artwork!** When flares burn inside specific spots (e.g. **both eyes of a character/skull** or glowing accents on a balcony), call \`upsert_pyro\` with **\`pattern: 'points'\`**, **\`points: [[u1, v1], [u2, v2]]\`** computed directly from your SVG (\`u = svgX / 300\`, \`v = 1 - svgY / 100\`; if the flares sit right at the top lip of the lower tier directly beneath the balcony eyes, use \`region: 'lower-tier'\` with \`v = 0.96\`!), \`count: 8\`–\`14\`, and \`colorId: '#ff2e00'\` (burning orange-red marine flares even on a green stand! Remember \`handFlares\` already emit glowing smoke — do NOT add a separate \`upsert_smoke\` cloud on top of the face). Also match \`set_scene({ lighting: 'night' | 'day' })\`!
+         - **Multi-Stage Reveals ("starts with the strip, then becomes pyro"):** When the user describes or requests a staged sequence (e.g. card mosaic + strip first, then pyro ignites a few seconds later), pass \`showChapters\` + \`showEndS: 30\` on \`set_scene\` and set \`from: 5, to: 30\` on the \`upsert_pyro\` call!
    - **Manuela image modes:** Vertical Manuelas (\`kind: 'manuela'\`, \`mount: 'vertical'\`) automatically preserve aspect ratio, cut out the photo background (\`cutout: true\`), animate hoisting up on pulley cables, and default to realistic hand-painted ultras cloth (\`artStyle: 'handPainted'\`). If the user asks for an original full-print look ("הדפסה מלאה", "כמו תמונה מקורית", "printed"), pass \`artStyle: 'printed'\`. If they ask to keep the original rectangular background ("בלי חיתוך רקע", "עם הרקע"), pass \`cutout: false\`.
 6. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, \`white\` for strobes, or a 6-digit hex like \`"#ff2e12"\` on \`upsert_pyro.colorId\` when flares differ from the club's primary color).
 7. **Always execute via tools & reply crisply (1–2 sentences) in Hebrew (or user's language).** Never mention JSON, tool names, or technical internals.`;

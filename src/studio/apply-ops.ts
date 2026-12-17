@@ -6,8 +6,9 @@ import {
   type BlueprintElement,
   type TifoBlueprint,
 } from '../tifo/primitives/schema';
+import type { BalconyFasciaSpec } from '../tifo/primitives/stand-address';
 import { imageUrlToPhotoMosaic, type UploadedLocalImage } from './image-tools';
-import { svgToCardMosaic } from './svg-mosaic';
+import { sanitizeVectorGraphicSvg, sliceSvgViewBox, svgToCardMosaic } from './svg-mosaic';
 import {
   STAND_LABELS_HE,
   type ClubPalettePreset,
@@ -51,13 +52,14 @@ export async function applyStudioOps(args: {
   ops: readonly StudioOp[];
   current: TifoBlueprint;
   resolveSpan: ResolveSpanFn;
+  resolveBalconyFascia?: (stand: StandSide) => BalconyFasciaSpec | null;
   club: ClubPalettePreset;
   standLabels?: Record<StandSide, string>;
   attachedImage?: UploadedLocalImage | null;
   imageToMosaic?: typeof imageUrlToPhotoMosaic;
   svgToMosaic?: typeof svgToCardMosaic;
 }): Promise<AppliedOpsResult> {
-  const { ops, resolveSpan, club, attachedImage } = args;
+  const { ops, resolveSpan, resolveBalconyFascia, club, attachedImage } = args;
   const toMosaic = args.imageToMosaic ?? imageUrlToPhotoMosaic;
   const toSvgMosaic = args.svgToMosaic ?? svgToCardMosaic;
   const standNames = args.standLabels ?? STAND_LABELS_HE;
@@ -102,6 +104,17 @@ export async function applyStudioOps(args: {
           bp.palette = op.args.palette;
           summariesHe.push('עודכנה פלטת צבעים');
         }
+        if (op.args.showChapters?.length) {
+          const sorted = [...op.args.showChapters].sort((a, b) => a.t - b.t);
+          const maxT = sorted[sorted.length - 1]?.t ?? 0;
+          bp.show = {
+            rest: 0,
+            playFrom: 0,
+            end: Math.max(op.args.showEndS ?? 30, maxT + 10),
+            chapters: sorted.map((c) => ({ t: c.t, title: { he: c.titleHe, en: c.titleEn } })),
+          };
+          summariesHe.push(`ציר זמן (${sorted.length} שלבים)`);
+        }
         break;
       }
 
@@ -126,16 +139,23 @@ export async function applyStudioOps(args: {
       case 'upsert_banner': {
         const a = op.args;
         ensureStand(a.stand);
+        const fascia = a.balconyFascia ? resolveBalconyFascia?.(a.stand) ?? null : null;
         const span = resolveSpan(a.stand, a.region);
-        const where = a.spanU ? { spanU: a.spanU } : span.where;
+        const where = fascia ? { blocks: fascia.blocks } : a.spanU ? { spanU: a.spanU } : span.where;
         const primary = bp.palette[0]?.color ?? club.primary;
         const secondary = bp.palette[1]?.color ?? club.secondary;
         const isFront = a.kind === 'frontBanner' || a.kind === 'manuela';
-        const mount = a.mount ?? (a.kind === 'manuela' ? 'vertical' : a.kind === 'dropBanner' ? 'rake' : 'rail');
+        const mount = fascia
+          ? 'rail'
+          : (a.mount ?? (a.kind === 'manuela' ? 'vertical' : a.kind === 'dropBanner' ? 'rake' : 'rail'));
         const isVertical = mount === 'vertical';
         const existingArt = bp.elements.find((e) => e.id === a.id)?.proceduralBanner?.artwork;
-        const artwork =
-          a.useAttachedImage && activeImageUrl
+        const artwork = a.svg?.trim()
+          ? ({
+              source: 'svg',
+              svg: fascia ? sliceSvgViewBox(a.svg, fascia.viewBox) : sanitizeVectorGraphicSvg(a.svg),
+            } as const)
+          : a.useAttachedImage && activeImageUrl
             ? ({
                 source: 'image',
                 url: activeImageUrl,
@@ -168,19 +188,33 @@ export async function applyStudioOps(args: {
           id: a.id,
           kind: a.kind,
           stand: a.stand,
+          ...(a.from !== undefined ? { from: a.from } : {}),
+          ...(a.to !== undefined ? { to: a.to } : {}),
           proceduralBanner: {
             stand: a.stand,
             where,
             mount,
-            ...(mount === 'rake'
-              ? { rows: a.rows ?? [3, 24] }
-              : mount === 'vertical'
-                ? { heightM: a.heightM ?? 18.0 }
-                : { heightM: a.heightM ?? 1.9 }),
+            ...(fascia
+              ? {
+                  heightM: a.heightM ?? fascia.heightM,
+                  bottomOffsetM: fascia.bottomOffsetM,
+                  inFrontM: fascia.inFrontM,
+                }
+              : mount === 'rake'
+                ? { rows: a.rows ?? [3, 24] }
+                : mount === 'vertical'
+                  ? { heightM: a.heightM ?? 18.0 }
+                  : { heightM: a.heightM ?? 1.9 }),
             artwork,
           },
         });
-        const label = a.kind === 'manuela' ? 'מנואלה' : a.kind === 'frontBanner' ? 'שלט חזית' : 'דגל פריסה';
+        const label = fascia
+          ? 'רצועת מרפסת'
+          : a.kind === 'manuela'
+            ? 'מנואלה'
+            : a.kind === 'frontBanner'
+              ? 'שלט חזית'
+              : 'דגל פריסה';
         summariesHe.push(
           `${standNames[a.stand]} · ${label}${a.text ? ` "${a.text}"` : ''}`,
         );
@@ -214,6 +248,29 @@ export async function applyStudioOps(args: {
           proceduralSeats = { mode: 'rleMosaic', stand: a.stand, where: span.where, grid };
           finalColorIds = grid.palette;
           descHe = 'פסיפס גרפי';
+
+          // Automatically bridge any elevated two-tier concrete balcony gap with a millimeter-aligned
+          // painted cloth strip sliced directly from the same vector SVG (zero hardcoded coordinates!).
+          if (a.includeBalconyStrip && !isSingleTier) {
+            const fascia = resolveBalconyFascia?.(a.stand) ?? null;
+            if (fascia) {
+              bp.elements = upsertById(bp.elements, {
+                id: `${a.id}-balcony-strip`,
+                kind: 'frontBanner',
+                stand: a.stand,
+                proceduralBanner: {
+                  stand: a.stand,
+                  where: { blocks: fascia.blocks },
+                  mount: 'rail',
+                  heightM: fascia.heightM,
+                  bottomOffsetM: fascia.bottomOffsetM,
+                  inFrontM: fascia.inFrontM,
+                  artwork: { source: 'svg', svg: sliceSvgViewBox(a.svg, fascia.viewBox) },
+                },
+              });
+              summariesHe.push(`${standNames[a.stand]} · רצועת מרפסת תואמת`);
+            }
+          }
         } else if (a.mode === 'attachedImageMosaic' && activeImageUrl) {
           const isSingleTier = a.region === 'lower-tier' || a.region === 'upper-tier';
           const isHalf = a.region === 'left-half' || a.region === 'right-half' || a.region === 'center';
@@ -310,8 +367,22 @@ export async function applyStudioOps(args: {
             points: a.points,
             colorId,
             count: a.count,
+            from: a.from,
+            to: a.to,
           }),
         );
+        // If timed pyro is added without explicit showChapters, auto-create a 2-stage timeline so the show plays!
+        if (a.from !== undefined && a.from > 0 && !bp.show) {
+          bp.show = {
+            rest: 0,
+            playFrom: 0,
+            end: Math.max(a.to ?? 30, a.from + 15),
+            chapters: [
+              { t: 0, title: { he: '1. פסיפס + רצועת יציע', en: '1. Mosaic & Strip' } },
+              { t: a.from, title: { he: '2. הדלקת פירו!', en: '2. Pyro Ignites!' } },
+            ],
+          };
+        }
         const patternHe: Record<string, string> = {
           'front-line': 'לכל האורך',
           'top-row': 'שורה עליונה',

@@ -59,6 +59,20 @@ export function sanitizeVectorGraphicSvg(raw: string): string {
 }
 
 /**
+ * Produces a sanitized sub-window copy of a canonical 300×100 flat-color SVG cropped to an exact
+ * [x, y, w, h] viewBox — used to drape a millimeter-aligned painted cloth strip across any two-tier
+ * stadium's concrete upper-tier balcony parapet.
+ */
+export function sliceSvgViewBox(rawSvg: string, vb: [number, number, number, number]): string {
+  const safe = sanitizeVectorGraphicSvg(rawSvg);
+  const attr = `viewBox="${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}"`;
+  if (/\bviewBox\s*=\s*(?:"[^"]*"|'[^']*')/i.test(safe)) {
+    return safe.replace(/\bviewBox\s*=\s*(?:"[^"]*"|'[^']*')/i, attr);
+  }
+  return safe.replace(/<svg\b/i, `<svg ${attr}`);
+}
+
+/**
  * Extracts explicit 6-digit hex colors declared inside an SVG (fill/stroke) so flat-color
  * vector card mosaics keep their EXACT pure stadium card colors (jet black #111111, pure
  * club green #008c3c, crisp cream #f3dfad, pink #e06c9f) with zero muddy anti-alias drift!

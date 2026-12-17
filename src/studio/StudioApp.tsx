@@ -538,7 +538,7 @@ export function StudioApp() {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (isLocalDev && devApiKey) headers['x-openai-key'] = devApiKey;
         const attachedImageDataUrl = effectiveImg
-          ? await imageBlobUrlToVisionDataUrl(effectiveImg.blobUrl, 512)
+          ? await imageBlobUrlToVisionDataUrl(effectiveImg.blobUrl, 768)
           : null;
 
         const resp = await fetch(`${getApiBase()}/api/studio/chat`, {
@@ -593,6 +593,7 @@ export function StudioApp() {
             ops,
             current: blueprint,
             resolveSpan: ctrl.resolveSpan,
+            resolveBalconyFascia: ctrl.resolveBalconyFascia,
             club,
             standLabels,
             attachedImage: effectiveImg,

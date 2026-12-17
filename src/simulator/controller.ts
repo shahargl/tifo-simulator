@@ -26,6 +26,8 @@ import { stadiumGeometryVersion } from '../tifo/primitives/geometry-version';
 import type { TifoBlueprint } from '../tifo/primitives/schema';
 import type { TifoPlayer } from '../tifo/render';
 import {
+  type BalconyFasciaSpec,
+  computeBalconyFasciaSpec,
   extractStadiumAIContext,
   latOf,
   resolveSpanQuery,
@@ -69,6 +71,7 @@ export interface StadiumController {
   readonly cameras: readonly CameraPreset[];
   readonly stands: readonly StandSide[];
   resolveSpan(stand: StandSide, region?: SpanRegionQuery): ResolvedSpanAdvice;
+  resolveBalconyFascia(stand: StandSide): BalconyFasciaSpec | null;
   applyBlueprint(bp: TifoBlueprint, allowBlob?: boolean): Promise<CompileResult>;
   setLighting(mode: LightMode): void;
   focusStand(target: StandSide | 'aerial', instant?: boolean, gateId?: string): void;
@@ -726,6 +729,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     cameras,
     stands,
     resolveSpan: (stand, region = 'all') => resolveSpanQuery(store, vomitories, stand, region),
+    resolveBalconyFascia: (stand) => computeBalconyFasciaSpec(store, vomitories, stand),
     async applyBlueprint(bp, allowBlob = true) {
       const compiled = await compileBlueprint(bp, { spec, store, vomitories }, { textureCache: blueprintTextures, allowBlob });
       await match.applyLoadedTifo(compiled.loaded, true);

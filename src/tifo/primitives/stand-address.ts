@@ -668,6 +668,119 @@ export function samplePyroSeats(
   return out;
 }
 
+export interface BalconyFasciaSpec {
+  blocks: string[];
+  heightM: number;
+  bottomOffsetM: number;
+  inFrontM: number;
+  /** Exact [x, y, w, h] sub-window in canonical 300×100 stand SVG coordinates matching this fascia strip. */
+  viewBox: [number, number, number, number];
+}
+
+/**
+ * Derives the exact geometry & canonical SVG sub-window for an elevated upper-tier concrete balcony
+ * fascia banner on ANY two-tier stadium (e.g. Sammy Ofer, Teddy, Bloomfield East/West), returning null
+ * on single-tier stands. Zero hardcoded stadium block IDs!
+ */
+export function computeBalconyFasciaSpec(
+  store: SeatStore,
+  voms: readonly Vomitory[],
+  stand: StandSide,
+): BalconyFasciaSpec | null {
+  const all = resolveWhereSeats(store, voms, stand, {});
+  const lower = resolveWhereSeats(store, voms, stand, resolveSpanQuery(store, voms, stand, 'lower-tier').where);
+  const upper = resolveWhereSeats(store, voms, stand, resolveSpanQuery(store, voms, stand, 'upper-tier').where);
+  if (all.seats.length < 20 || lower.seats.length < 10 || upper.seats.length < 10) return null;
+
+  const f = standFrame(stand);
+  let allMinY = Infinity;
+  let allMaxY = -Infinity;
+  let allMinS = Infinity;
+  let allMaxS = -Infinity;
+  for (const i of all.seats) {
+    const y = store.position[i * 3 + 1];
+    const s = latOf(f, store.position, i * 3);
+    if (y < allMinY) allMinY = y;
+    if (y > allMaxY) allMaxY = y;
+    if (s < allMinS) allMinS = s;
+    if (s > allMaxS) allMaxS = s;
+  }
+
+  let lowerMaxY = -Infinity;
+  let lowerMinS = Infinity;
+  let lowerMaxS = -Infinity;
+  for (const i of lower.seats) {
+    const y = store.position[i * 3 + 1];
+    const s = latOf(f, store.position, i * 3);
+    if (y > lowerMaxY) lowerMaxY = y;
+    if (s < lowerMinS) lowerMinS = s;
+    if (s > lowerMaxS) lowerMaxS = s;
+  }
+
+  // Group upper-tier seats by section name and pick the main fascia blocks aligned with the lower tier
+  // (automatically excludes wrap-around bowl corners on curved stands like Sammy Ofer!)
+  const bySec = new Map<string, { minS: number; maxS: number; minY: number }>();
+  for (const i of upper.seats) {
+    const sec = store.sections[store.section[i]].name;
+    const s = latOf(f, store.position, i * 3);
+    const y = store.position[i * 3 + 1];
+    const cur = bySec.get(sec);
+    if (!cur) bySec.set(sec, { minS: s, maxS: s, minY: y });
+    else {
+      if (s < cur.minS) cur.minS = s;
+      if (s > cur.maxS) cur.maxS = s;
+      if (y < cur.minY) cur.minY = y;
+    }
+  }
+
+  const fasciaBlocks: string[] = [];
+  let stripMinS = Infinity;
+  let stripMaxS = -Infinity;
+  let upperMinY = Infinity;
+  for (const [sec, b] of bySec.entries()) {
+    const midS = (b.minS + b.maxS) * 0.5;
+    if (midS >= lowerMinS - 3.0 && midS <= lowerMaxS + 3.0) {
+      fasciaBlocks.push(sec);
+      if (b.minS < stripMinS) stripMinS = b.minS;
+      if (b.maxS > stripMaxS) stripMaxS = b.maxS;
+      if (b.minY < upperMinY) upperMinY = b.minY;
+    }
+  }
+  if (!fasciaBlocks.length) return null;
+
+  const gapM = upperMinY - lowerMaxY;
+  // Require a genuine elevated balcony fascia wall (>= 1.5m vertical drop between tiers)
+  if (gapM < 1.5) return null;
+
+  const heightM = Math.max(1.8, Math.min(3.4, Math.round((gapM - 0.1) * 20) / 20));
+  const bottomOffsetM = -Math.max(1.5, Math.min(3.3, Math.round((gapM - 0.3) * 20) / 20));
+  const stripBotY = upperMinY + bottomOffsetM;
+  const stripTopY = stripBotY + heightM;
+
+  const sSpan = Math.max(1, allMaxS - allMinS);
+  const ySpan = Math.max(1, allMaxY - allMinY);
+  const leftIsMinS = viewerLeftIsMinS(stand);
+  const uA = (stripMinS - allMinS) / sSpan;
+  const uB = (stripMaxS - allMinS) / sSpan;
+  const u0 = leftIsMinS ? uA : 1 - uB;
+  const u1 = leftIsMinS ? uB : 1 - uA;
+  const vBot = Math.max(0, Math.min(1, (stripBotY - allMinY) / ySpan));
+  const vTop = Math.max(0, Math.min(1, (stripTopY - allMinY) / ySpan));
+
+  const vbX = Math.round(u0 * 300 * 10) / 10;
+  const vbW = Math.max(10, Math.round((u1 - u0) * 300 * 10) / 10);
+  const vbY = Math.round((1 - vTop) * 100 * 10) / 10;
+  const vbH = Math.max(4, Math.round((vTop - vBot) * 100 * 10) / 10);
+
+  return {
+    blocks: fasciaBlocks.sort(),
+    heightM,
+    bottomOffsetM,
+    inFrontM: 2.15,
+    viewBox: [vbX, vbY, vbW, vbH],
+  };
+}
+
 export interface StadiumAIContext {
   stadiumId: string;
   name: { en: string; he: string };

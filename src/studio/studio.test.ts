@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TifoBlueprint } from '../tifo/primitives/schema';
 import { applyStudioOps } from './apply-ops';
-import { extractSvgHexColors, sanitizeVectorGraphicSvg } from './svg-mosaic';
+import { extractSvgHexColors, sanitizeVectorGraphicSvg, sliceSvgViewBox } from './svg-mosaic';
 import { clubPaletteFor, makeStarterPresets, type ResolveSpanFn } from './presets';
 import { decodeBlueprintFromHash, encodeBlueprintForHash, parseBlueprintJson } from './share-link';
 
@@ -532,4 +532,92 @@ test('sanitizeVectorGraphicSvg strips scripts/handlers and preserves pure geomet
   assert.ok(clean.includes('xmlns="http://www.w3.org/2000/svg"'));
   const hexes = extractSvgHexColors(clean);
   assert.deepEqual(hexes, ['#008c3c', '#111111', '#f3dfad', '#df6b9e']);
+  const sliced = sliceSvgViewBox(clean, [30.4, 42.5, 234, 15]);
+  assert.ok(sliced.includes('viewBox="30.4 42.5 234 15"'));
+});
+
+test('applyStudioOps dynamically generates balcony fascia strip & timed multi-stage show from any vectorGraphic SVG', async () => {
+  const club = clubPaletteFor('sammy-ofer');
+  const base: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'sammy-ofer',
+    stadiumGeometryVersion: 'test-geom-v1',
+    title: { he: 'תפאורה דינמית' },
+    lighting: 'night',
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: club.primary },
+      { id: 'secondary', color: club.secondary },
+      { id: 'accent', color: club.accent },
+    ],
+    elements: [],
+  };
+  const sampleSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect width="300" height="100" fill="#008c3c"/><circle cx="150" cy="50" r="35" fill="#111111"/></svg>';
+
+  const res = await applyStudioOps({
+    current: base,
+    club,
+    resolveSpan: () => ({
+      stand: 'north',
+      where: {},
+      rowRange: [1, 40],
+      entrancesInStand: [],
+      warnings: [],
+      descriptionHe: 'היציע',
+      seatCount: 9000,
+    }),
+    resolveBalconyFascia: () => ({
+      blocks: ['204', '205', '206', '207', '208', '209', '210', '211'],
+      heightM: 2.85,
+      bottomOffsetM: -2.65,
+      inFrontM: 2.15,
+      viewBox: [30.4, 42.5, 234, 15],
+    }),
+    svgToMosaic: async (_svg, palette) => ({
+      grid: { width: 4, height: 4, palette: ['primary', 'mosaic_0'], runs: [[0, 8], [1, 8]] },
+      mergedPalette: [...palette, { id: 'mosaic_0', color: '#111111' }],
+    }),
+    ops: [
+      {
+        name: 'upsert_seat_pattern',
+        args: {
+          id: 'cards-north',
+          kind: 'cards',
+          stand: 'north',
+          region: 'all',
+          mode: 'vectorGraphic',
+          svg: sampleSvg,
+          includeBalconyStrip: true,
+        },
+      },
+      {
+        name: 'upsert_pyro',
+        args: {
+          id: 'flares-eyes',
+          stand: 'north',
+          region: 'lower-tier',
+          pattern: 'points',
+          points: [[0.43, 0.96], [0.57, 0.96]],
+          count: 10,
+          preset: 'handFlares',
+          colorId: '#ff2e00',
+          from: 5,
+          to: 30,
+        },
+      },
+    ],
+  });
+
+  const strip = res.blueprint.elements.find((e) => e.id === 'cards-north-balcony-strip');
+  assert.ok(strip, 'Should automatically synthesize matching upper-tier balcony strip from SVG');
+  assert.equal(strip.proceduralBanner?.artwork.source, 'svg');
+  if (strip.proceduralBanner?.artwork.source === 'svg') {
+    assert.ok(strip.proceduralBanner.artwork.svg.includes('viewBox="30.4 42.5 234 15"'));
+  }
+  assert.ok(res.blueprint.show, 'Timed pyro (from: 5) should auto-create a 2-stage show timeline');
+  assert.equal(res.blueprint.show?.chapters?.length, 2);
+  const pyro = res.blueprint.elements.find((e) => e.id === 'flares-eyes');
+  assert.equal(pyro?.from, 5);
+  assert.deepEqual(pyro?.placement?.points, [[0.43, 0.96], [0.57, 0.96]]);
 });
