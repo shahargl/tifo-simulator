@@ -113,25 +113,39 @@ export async function applyStudioOps(args: {
         const primary = bp.palette[0]?.color ?? club.primary;
         const secondary = bp.palette[1]?.color ?? club.secondary;
         const isFront = a.kind === 'frontBanner' || a.kind === 'manuela';
+        const mount = a.mount ?? (a.kind === 'manuela' ? 'vertical' : a.kind === 'dropBanner' ? 'rake' : 'rail');
+        const isVertical = mount === 'vertical';
+        const existingArt = bp.elements.find((e) => e.id === a.id)?.proceduralBanner?.artwork;
         const artwork =
           a.useAttachedImage && attachedImage
-            ? ({ source: 'image', url: attachedImage.blobUrl, fit: 'cover' } as const)
-            : ({
-                source: 'text',
-                text: a.text || (isFront ? club.bannerTextHe : club.shortTextHe),
-                ...(a.subtitle ? { subtitle: a.subtitle } : {}),
-                textColor: a.textColor ?? (isFront ? secondary : primary),
-                backgroundColor: a.backgroundColor ?? (isFront ? primary : secondary),
-                ...(a.secondaryColor ? { secondaryColor: a.secondaryColor } : {}),
-                backgroundStyle: a.backgroundStyle ?? 'solid',
-                borderColor: a.borderColor ?? (isFront ? secondary : primary),
-                fontWeight: 'black',
-                fontScale: a.fontScale ?? 1,
-                ...(a.crestLeft ? { crestLeft: a.crestLeft } : {}),
-                ...(a.crestRight ? { crestRight: a.crestRight } : {}),
-              } as const);
+            ? ({
+                source: 'image',
+                url: attachedImage.blobUrl,
+                fit: isVertical ? 'contain' : 'cover',
+                style: a.artStyle ?? (isVertical ? 'handPainted' : 'printed'),
+                cutout: a.cutout ?? isVertical,
+              } as const)
+            : existingArt?.source === 'image' && !a.text && (a.artStyle !== undefined || a.cutout !== undefined)
+              ? ({
+                  ...existingArt,
+                  ...(a.artStyle !== undefined ? { style: a.artStyle } : {}),
+                  ...(a.cutout !== undefined ? { cutout: a.cutout } : {}),
+                } as const)
+              : ({
+                  source: 'text',
+                  text: a.text || (isFront ? club.bannerTextHe : club.shortTextHe),
+                  ...(a.subtitle ? { subtitle: a.subtitle } : {}),
+                  textColor: a.textColor ?? (isFront ? secondary : primary),
+                  backgroundColor: a.backgroundColor ?? (isFront ? primary : secondary),
+                  ...(a.secondaryColor ? { secondaryColor: a.secondaryColor } : {}),
+                  backgroundStyle: a.backgroundStyle ?? 'solid',
+                  borderColor: a.borderColor ?? (isFront ? secondary : primary),
+                  fontWeight: 'black',
+                  fontScale: a.fontScale ?? 1,
+                  ...(a.crestLeft ? { crestLeft: a.crestLeft } : {}),
+                  ...(a.crestRight ? { crestRight: a.crestRight } : {}),
+                } as const);
 
-        const mount = a.mount ?? (a.kind === 'manuela' ? 'vertical' : a.kind === 'dropBanner' ? 'rake' : 'rail');
         bp.elements = upsertById(bp.elements, {
           id: a.id,
           kind: a.kind,

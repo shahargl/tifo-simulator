@@ -22,6 +22,12 @@ export interface ShowWindow {
   to?: number;
 }
 
+export interface HoistAnimSpec {
+  durationS: number;
+  baseY: number;
+  heightM: number;
+}
+
 export interface LoadedTifo {
   dir: string;
   spec: TifoSpec;
@@ -30,8 +36,15 @@ export interface LoadedTifo {
   /** Every seat map, with when it is held up: a show of several displays changes flags between them. */
   seatMaps: { element: string; window: ShowWindow; seats: TifoSeatDesign }[];
   /** target: where the sheet moves to during the show (element moveTo), same vertices; window: when
-   * the sheet is up during the show */
-  banners: { mesh: TifoBannerMesh; texture: THREE.Texture; target?: TifoBannerMesh; move?: { from: number; to: number }; window: ShowWindow }[];
+   * the sheet is up during the show; hoist: pulley raise animation from front rail to full height */
+  banners: {
+    mesh: TifoBannerMesh;
+    texture: THREE.Texture;
+    target?: TifoBannerMesh;
+    move?: { from: number; to: number };
+    hoist?: HoistAnimSpec;
+    window: ShowWindow;
+  }[];
   pose: TifoPose | null;
   /** show.chapters[k].pose, loaded (null where a part names none) */
   chapterPoses: (TifoPose | null)[];
@@ -116,6 +129,10 @@ export interface TifoView {
   covered?(): string[];
   /** t: the animation clock. A tifo with a show also runs its own show clock off it. */
   update(t: number): void;
+  /** Re-trigger vertical Manuela hoist-up pulley animations from the bottom rail. */
+  replayHoist?(): void;
+  /** True while any vertical Manuela is mid-hoist so the renderer stays at full 60fps. */
+  isHoisting?(): boolean;
   /** Present when the tifo plays (tifo.json show). */
   player?: TifoPlayer;
   setNight(night: boolean): void;
@@ -244,9 +261,71 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
   const nightBannerGain = tifo.spec.render?.night?.bannerGain;
   const aoStandIns: [THREE.Mesh, THREE.Material][] = [];
   const moving: { g: THREE.BufferGeometry; a: Float32Array; b: Float32Array; sa: Float32Array; sb: Float32Array; clip: number; from: number; to: number; at: number }[] = [];
+  const hoisting: {
+    element: string;
+    g: THREE.BufferGeometry;
+    fullPos: Float32Array;
+    fullSup: Float32Array;
+    baseY: number;
+    heightM: number;
+    durationS: number;
+    elapsed: number;
+    done: boolean;
+    ropes?: { g: THREE.BufferGeometry; full: Float32Array };
+  }[] = [];
+  const applyHoistAt = (h: (typeof hoisting)[number], p: number) => {
+    const pos = h.g.getAttribute('position') as THREE.BufferAttribute;
+    const sup = h.g.getAttribute('aSupport') as THREE.BufferAttribute;
+    const P = pos.array as Float32Array;
+    const S = sup.array as Float32Array;
+    const drop = h.heightM * (1 - p);
+    const sway = Math.sin(p * Math.PI) * 0.14;
+    for (let v = 0; v < S.length; v++) {
+      const x = h.fullPos[3 * v];
+      const yFull = h.fullPos[3 * v + 1];
+      const z = h.fullPos[3 * v + 2];
+      const yCur = yFull - drop;
+      if (yCur <= h.baseY) {
+        P[3 * v] = x;
+        P[3 * v + 1] = h.baseY;
+        P[3 * v + 2] = z;
+        S[v] = 1;
+      } else {
+        const riseFrac = Math.min(1, (yCur - h.baseY) / Math.max(0.5, h.heightM));
+        P[3 * v] = x + sway * riseFrac;
+        P[3 * v + 1] = yCur;
+        P[3 * v + 2] = z;
+        // Bottom edge entering from rail stays slightly pinched until it clears the rail
+        S[v] = yCur < h.baseY + 0.65 ? Math.max(h.fullSup[v], 0.85) : h.fullSup[v];
+      }
+    }
+    pos.needsUpdate = true;
+    sup.needsUpdate = true;
+    h.g.computeVertexNormals();
+
+    if (h.ropes) {
+      const rPos = h.ropes.g.getAttribute('position') as THREE.BufferAttribute;
+      const R = rPos.array as Float32Array;
+      const segs = R.length / 6;
+      const railY = h.baseY + 0.35;
+      for (let s = 0; s < segs; s++) {
+        const i = s * 6;
+        // Start endpoint (attached to rising top bar of Manuela)
+        R[i] = h.ropes.full[i];
+        R[i + 1] = Math.max(railY, h.ropes.full[i + 1] - drop);
+        R[i + 2] = h.ropes.full[i + 2];
+        // End endpoint: for the last segment (horizontal top suspension bar) BOTH ends rise;
+        // for diagonal pulley cables, the far anchor stays fixed on the upper stand!
+        R[i + 3] = h.ropes.full[i + 3];
+        R[i + 4] = s === segs - 1 ? Math.max(railY, h.ropes.full[i + 4] - drop) : h.ropes.full[i + 4];
+        R[i + 5] = h.ropes.full[i + 5];
+      }
+      rPos.needsUpdate = true;
+    }
+  };
   const timed: { mesh: THREE.Mesh; window: ShowWindow }[] = []; // sheets up for part of a show
   const timedRopes: { obj: THREE.Object3D; window: ShowWindow }[] = [];
-  for (const { mesh, texture, target, move, window } of tifo.banners) {
+  for (const { mesh, texture, target, move, hoist, window } of tifo.banners) {
     const g = new THREE.BufferGeometry();
     const n = mesh.positions.length / 3;
     g.setAttribute('position', new THREE.Float32BufferAttribute(mesh.positions, 3));
@@ -265,9 +344,29 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
         clip: target.clipY ?? -Infinity, from: move.from, to: move.to, at: 0,
       });
     }
-    const front = mesh.kind === 'frontBanner' || mesh.kind === 'manuela';
-    // a front banner (a manuela) is tied along the railing: barely moves, no hanging folds
-    const cloth = makeCloth(texture, sheetAxes(mesh.positions, st), front ? { folds: 0.03, billow: 0.04, stripM: 1.5 } : {});
+    const isHoistedManuela = Boolean(hoist && hoist.durationS > 0 && hoist.heightM > 0.5);
+    if (isHoistedManuela && hoist) {
+      const entry: (typeof hoisting)[number] = {
+        element: mesh.element,
+        g,
+        fullPos: Float32Array.from(mesh.positions),
+        fullSup: Float32Array.from(mesh.support ?? new Array(n).fill(0)),
+        baseY: hoist.baseY,
+        heightM: hoist.heightM,
+        durationS: hoist.durationS,
+        elapsed: 0,
+        done: false,
+      };
+      hoisting.push(entry);
+    }
+    const front = mesh.kind === 'frontBanner' || (mesh.kind === 'manuela' && !isHoistedManuela);
+    // Rail banners are tied taut along the railing; tall vertical hoisted Manuelas carry soft floodlit fabric folds & breeze billow
+    const clothOpts = isHoistedManuela
+      ? { folds: 0.14, billow: 0.16, stripM: 1.6 }
+      : front
+        ? { folds: 0.03, billow: 0.04, stripM: 1.5 }
+        : {};
+    const cloth = makeCloth(texture, sheetAxes(mesh.positions, st), clothOpts);
     cloths.push(cloth);
     const b = new THREE.Mesh(g, cloth.material);
     b.name = `tifo-${mesh.element}`;
@@ -295,8 +394,14 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     lines.frustumCulled = false;
     lines.userData.cameraSolid = false;
     group.add(lines);
+    const linkedHoist = hoisting.find((h) => h.element === el.id);
+    if (linkedHoist) {
+      linkedHoist.ropes = { g, full: Float32Array.from(segs.flat()) };
+    }
     if (el.from !== undefined || el.to !== undefined) timedRopes.push({ obj: lines, window: { from: el.from, to: el.to } });
   }
+  // Start hoisting Manuelas gathered at the bottom rail so there is no full-height flash on frame 0
+  for (const h of hoisting) applyHoistAt(h, 0);
 
   // ── drapes: plain cloths hung over the front of vomitory portals, below the number plate ──
   // Portal geometry as render/podiums.ts builds it: an ordinary portal opens 2.6 m high at the mouth
@@ -518,6 +623,18 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
         pos.needsUpdate = sup.needsUpdate = true;
         m.g.computeVertexNormals();
       }
+      // Vertical Manuela pulley hoist-up animation (rises top-edge first from front rail to full height;
+      // capped dt step keeps the lift silky smooth even if frame 0 compiles shaders!)
+      for (const h of hoisting) {
+        if (h.done) continue;
+        h.elapsed += Math.min(0.05, dt);
+        const p = THREE.MathUtils.smootherstep(h.elapsed, 0, h.durationS);
+        applyHoistAt(h, p);
+        if (h.elapsed >= h.durationS) {
+          applyHoistAt(h, 1);
+          h.done = true;
+        }
+      }
       if (show) for (const { mesh, window } of timed) mesh.visible = within(window, showT);
       if (show) for (const { obj, window } of timedRopes) obj.visible = within(window, showT);
       const animationTime = show && cast.parts.length ? showT : t;
@@ -525,6 +642,14 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       bearers.update(animationTime,showT);
       effects.update(animationTime, showT);
     },
+    replayHoist: () => {
+      for (const h of hoisting) {
+        h.elapsed = 0;
+        h.done = false;
+        applyHoistAt(h, 0);
+      }
+    },
+    isHoisting: () => hoisting.some((h) => !h.done),
     setNight: (night) => {
       for (const c of cloths) {
         c.setNight(night);

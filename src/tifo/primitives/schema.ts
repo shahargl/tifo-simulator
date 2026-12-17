@@ -79,6 +79,10 @@ export const bannerArtworkSchema = z.discriminatedUnion('source', [
     url: z.string().min(1).max(1024),
     fit: z.enum(['cover', 'contain', 'stretch']).default('cover'),
     backgroundColor: hexColorSchema.optional(),
+    /** 'handPainted' renders realistic hand-painted ultras cloth (acrylic posterization + ink contours + sewn strips); 'printed' keeps crisp original print. */
+    style: z.enum(['handPainted', 'printed']).optional(),
+    /** Automatically remove flat/photo background around the main subject so vertical Manuelas hang as authentic cut-out cloth silhouettes. */
+    cutout: z.boolean().optional(),
   }),
   z.object({
     source: z.literal('text'),
@@ -118,6 +122,8 @@ export const proceduralBannerSchema = z.object({
   /** For dropBanner: clearance above treads (m) and front hang drop (m). */
   heldM: z.number().min(1.4).max(4.5).optional(),
   hangM: z.number().min(0).max(5).optional(),
+  /** For vertical hoisted Manuelas: pulley rise animation duration in seconds (0 disables). */
+  hoistDurationS: z.number().min(0).max(12).optional(),
   artwork: bannerArtworkSchema,
 });
 

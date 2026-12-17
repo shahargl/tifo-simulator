@@ -62,6 +62,14 @@ export const studioToolSchemas = {
     crestLeft: clubCrestSchema.optional().describe('Built-in Israeli club SVG crest drawn on the left side of the banner'),
     crestRight: clubCrestSchema.optional().describe('Built-in Israeli club SVG crest drawn on the right side of the banner'),
     useAttachedImage: z.boolean().optional(),
+    artStyle: z
+      .enum(['handPainted', 'printed'])
+      .optional()
+      .describe('Image artwork rendering mode: handPainted = realistic hand-painted ultras cloth (default for vertical Manuelas), printed = crisp original photo print'),
+    cutout: z
+      .boolean()
+      .optional()
+      .describe('Automatically cut out background around the main subject so vertical Manuelas hang as authentic cut-out cloth silhouettes (default true for vertical Manuelas)'),
     mount: z
       .enum(['vertical', 'rake', 'rail'])
       .optional()
@@ -216,6 +224,7 @@ You choreograph real 3D stadium tifos across ANY or ALL FOUR STANDS (north, east
 5. **Visual clarity — NEVER produce visual slop:**
    - NEVER place a giant \`dropBanner\` directly on top of a \`text\` card mosaic on the same stand/tier unless asked.
    - When the user attaches an image (\`hasAttachedImage: true\`), use \`useAttachedImage: true\` on \`upsert_banner\` OR \`mode: 'attachedImageMosaic'\` on \`upsert_seat_pattern\`.
+   - **Manuela image modes:** Vertical Manuelas (\`kind: 'manuela'\`, \`mount: 'vertical'\`) automatically preserve aspect ratio, cut out the photo background (\`cutout: true\`), animate hoisting up on pulley cables, and default to realistic hand-painted ultras cloth (\`artStyle: 'handPainted'\`). If the user asks for an original full-print look ("הדפסה מלאה", "כמו תמונה מקורית", "printed"), pass \`artStyle: 'printed'\`. If they ask to keep the original rectangular background ("בלי חיתוך רקע", "עם הרקע"), pass \`cutout: false\`.
 6. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, or \`white\` for blinding white strobes/magnesium).
 7. **Always execute via tools & reply crisply (1–2 sentences) in Hebrew (or user's language).** Never mention JSON, tool names, or technical internals.`;
 

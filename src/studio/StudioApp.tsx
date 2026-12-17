@@ -1049,6 +1049,43 @@ export function StudioApp() {
     [blueprint],
   );
 
+  const hasVerticalManuela = useMemo(
+    () =>
+      Boolean(
+        blueprint?.elements.some(
+          (e) =>
+            !e.hidden &&
+            e.proceduralBanner &&
+            (e.proceduralBanner.mount === 'vertical' ||
+              (e.kind === 'manuela' && (e.proceduralBanner.heightM ?? 0) >= 6)),
+        ),
+      ),
+    [blueprint],
+  );
+
+  const activeImageManuela = useMemo(
+    () =>
+      blueprint?.elements.find(
+        (e) =>
+          !e.hidden &&
+          e.proceduralBanner?.artwork.source === 'image' &&
+          (e.proceduralBanner.mount === 'vertical' ||
+            (e.kind === 'manuela' && (e.proceduralBanner.heightM ?? 0) >= 6)),
+      ) ?? null,
+    [blueprint],
+  );
+
+  const handleToggleManuelaStyle = useCallback(() => {
+    if (!activeImageManuela || !blueprint) return;
+    const next = structuredClone(blueprint);
+    const el = next.elements.find((e) => e.id === activeImageManuela.id);
+    if (el?.proceduralBanner?.artwork.source === 'image') {
+      const cur = el.proceduralBanner.artwork.style ?? 'handPainted';
+      el.proceduralBanner.artwork.style = cur === 'handPainted' ? 'printed' : 'handPainted';
+      void syncBlueprintTo3D(next, true);
+    }
+  }, [activeImageManuela, blueprint, syncBlueprintTo3D]);
+
   const handleToggleFireworks = useCallback(() => {
     if (!blueprint) return;
     const next = structuredClone(blueprint);
@@ -2079,22 +2116,32 @@ export function StudioApp() {
                               </label>
                               {(el.proceduralBanner.mount === 'vertical' ||
                                 (el.kind === 'manuela' && (el.proceduralBanner.heightM ?? 0) >= 6)) ? (
-                                <label className="st-field">
-                                  גובה מנואלה: {(el.proceduralBanner.heightM ?? 18.0).toFixed(1)} מ׳
-                                  <input
-                                    type="range"
-                                    min={80}
-                                    max={260}
-                                    value={Math.round((el.proceduralBanner.heightM ?? 18.0) * 10)}
-                                    onChange={(e) => {
-                                      const h = Number(e.target.value) / 10;
-                                      updateElement(el.id, (cur) => {
-                                        if (cur.proceduralBanner) cur.proceduralBanner.heightM = h;
-                                        return cur;
-                                      });
-                                    }}
-                                  />
-                                </label>
+                                <>
+                                  <label className="st-field">
+                                    גובה מנואלה: {(el.proceduralBanner.heightM ?? 18.0).toFixed(1)} מ׳
+                                    <input
+                                      type="range"
+                                      min={80}
+                                      max={260}
+                                      value={Math.round((el.proceduralBanner.heightM ?? 18.0) * 10)}
+                                      onChange={(e) => {
+                                        const h = Number(e.target.value) / 10;
+                                        updateElement(el.id, (cur) => {
+                                          if (cur.proceduralBanner) cur.proceduralBanner.heightM = h;
+                                          return cur;
+                                        });
+                                      }}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className="st-btn-ghost"
+                                    style={{ width: '100%', justifyContent: 'center' }}
+                                    onClick={() => controllerRef.current?.replayHoist()}
+                                  >
+                                    ⬆️ הרם מנואלה מחדש (אנימציית הרמה)
+                                  </button>
+                                </>
                               ) : (el.kind === 'frontBanner' || el.kind === 'manuela') && (
                                 <label className="st-field">
                                   גובה שלט: {(el.proceduralBanner.heightM ?? 1.9).toFixed(1)} מ׳
@@ -2113,6 +2160,55 @@ export function StudioApp() {
                                   />
                                 </label>
                               )}
+                              {el.proceduralBanner.artwork.source === 'image' && (() => {
+                                const isVert =
+                                  el.proceduralBanner.mount === 'vertical' ||
+                                  (el.kind === 'manuela' && (el.proceduralBanner.heightM ?? 0) >= 6);
+                                const curStyle = el.proceduralBanner.artwork.style ?? (isVert ? 'handPainted' : 'printed');
+                                const curCutout = el.proceduralBanner.artwork.cutout ?? isVert;
+                                return (
+                                  <>
+                                    <label className="st-field">
+                                      סגנון מנואלה / תמונה
+                                      <select
+                                        value={curStyle}
+                                        onChange={(e) => {
+                                          const style = e.target.value as 'handPainted' | 'printed';
+                                          updateElement(el.id, (cur) => {
+                                            if (cur.proceduralBanner?.artwork.source === 'image') {
+                                              cur.proceduralBanner.artwork.style = style;
+                                            }
+                                            return cur;
+                                          });
+                                        }}
+                                      >
+                                        <option value="handPainted">🎨 צבוע ביד (מנואלה אמיתית)</option>
+                                        <option value="printed">🖨️ הדפסה מלאה (מקורית)</option>
+                                      </select>
+                                    </label>
+                                    <label
+                                      className="st-field"
+                                      style={{ flexDirection: 'row', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={curCutout}
+                                        onChange={(e) => {
+                                          const checked = e.target.checked;
+                                          updateElement(el.id, (cur) => {
+                                            if (cur.proceduralBanner?.artwork.source === 'image') {
+                                              cur.proceduralBanner.artwork.cutout = checked;
+                                              cur.proceduralBanner.artwork.fit = checked || isVert ? 'contain' : 'cover';
+                                            }
+                                            return cur;
+                                          });
+                                        }}
+                                      />
+                                      <span>✂️ חתוך רקע אוטומטית (Cut-out)</span>
+                                    </label>
+                                  </>
+                                );
+                              })()}
                               <label className="st-upload-dashed">
                                 החלף בתמונה מותאמת
                                 <input
@@ -2124,7 +2220,18 @@ export function StudioApp() {
                                     if (!f) return;
                                     void prepareLocalImage(f).then((img) => {
                                       updateElement(el.id, (cur) => {
-                                        if (cur.proceduralBanner) cur.proceduralBanner.artwork = { source: 'image', url: img.blobUrl, fit: 'cover' };
+                                        if (cur.proceduralBanner) {
+                                          const isVert =
+                                            cur.proceduralBanner.mount === 'vertical' ||
+                                            (cur.kind === 'manuela' && (cur.proceduralBanner.heightM ?? 0) >= 6);
+                                          cur.proceduralBanner.artwork = {
+                                            source: 'image',
+                                            url: img.blobUrl,
+                                            fit: isVert ? 'contain' : 'cover',
+                                            style: isVert ? 'handPainted' : 'printed',
+                                            cutout: isVert,
+                                          };
+                                        }
                                         return cur;
                                       });
                                     });
@@ -2693,6 +2800,31 @@ export function StudioApp() {
               >
                 🎆 זיקוקים
               </button>
+              {hasVerticalManuela && (
+                <>
+                  <span className="st-brush-sep" />
+                  <button
+                    type="button"
+                    className="st-brush-btn"
+                    onClick={() => controllerRef.current?.replayHoist()}
+                    title="הפעל מחדש את אנימציית ההרמה של המנואלה על חבלים"
+                  >
+                    ⬆️ הרם מנואלה
+                  </button>
+                  {activeImageManuela?.proceduralBanner?.artwork.source === 'image' && (
+                    <button
+                      type="button"
+                      className={`st-brush-btn ${(activeImageManuela.proceduralBanner.artwork.style ?? 'handPainted') === 'handPainted' ? 'on' : ''}`}
+                      onClick={handleToggleManuelaStyle}
+                      title="החלף בין מנואלה צבועה ביד (אמיתית) להדפסה מלאה"
+                    >
+                      {(activeImageManuela.proceduralBanner.artwork.style ?? 'handPainted') === 'handPainted'
+                        ? '🎨 צבוע ביד'
+                        : '🖨️ הדפסה מלאה'}
+                    </button>
+                  )}
+                </>
+              )}
               {hasPaintedPyro && (
                 <>
                   <span className="st-brush-sep" />

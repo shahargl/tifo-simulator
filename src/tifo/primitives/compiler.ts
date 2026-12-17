@@ -7,6 +7,7 @@ import type { TifoBannerMesh } from '../types';
 import { type AssetPolicyOptions, assertAllowedTextureUrl } from './asset-policy';
 import { buildProceduralBannerMesh } from './banner-mesh';
 import { stadiumGeometryVersion } from './geometry-version';
+import { renderBannerImageTexture } from './manuela-artwork';
 import { type BannerArtwork, blueprintToTifoSpec, type ClubCrestId, type TifoBlueprint, tifoBlueprintSchema } from './schema';
 import { buildProceduralSeatDesign } from './seat-pattern';
 import { samplePyroSeats } from './stand-address';
@@ -509,19 +510,48 @@ export async function compileBlueprint(
     }
 
     const mesh: TifoBannerMesh = built.mesh;
+    const isVerticalManuela =
+      el.proceduralBanner.mount === 'vertical' ||
+      (el.kind === 'manuela' && (el.proceduralBanner.heightM ?? 0) >= 6);
     const aspect = (mesh.size?.widthM ?? 20) / Math.max(0.5, mesh.size?.lengthM ?? 4);
     let texture: THREE.Texture;
     if (opts.headless) {
       texture = dummyHeadlessTexture();
     } else if (el.proceduralBanner.artwork.source === 'image') {
-      texture = await loadAllowlistedTexture(el.proceduralBanner.artwork.url, opts);
+      const safeUrl = assertAllowedTextureUrl(el.proceduralBanner.artwork.url, opts);
+      try {
+        texture = await renderBannerImageTexture(
+          {
+            url: safeUrl,
+            fit: el.proceduralBanner.artwork.fit ?? (isVerticalManuela ? 'contain' : 'cover'),
+            backgroundColor: el.proceduralBanner.artwork.backgroundColor,
+            style: el.proceduralBanner.artwork.style ?? (isVerticalManuela ? 'handPainted' : 'printed'),
+            cutout: el.proceduralBanner.artwork.cutout ?? isVerticalManuela,
+          },
+          aspect,
+          isVerticalManuela,
+        );
+      } catch {
+        texture = await loadAllowlistedTexture(safeUrl, opts);
+      }
     } else {
       texture = await renderCanvasArtwork(el.proceduralBanner.artwork, aspect);
     }
 
+    const hoistDurationS = isVerticalManuela ? (el.proceduralBanner.hoistDurationS ?? 3.6) : 0;
+    const hoist =
+      isVerticalManuela && hoistDurationS > 0 && mesh.size
+        ? {
+            durationS: hoistDurationS,
+            baseY: mesh.size.bottomY,
+            heightM: mesh.size.lengthM,
+          }
+        : undefined;
+
     banners.push({
       mesh,
       texture,
+      ...(hoist ? { hoist } : {}),
       window: { from: el.from, to: el.to },
     });
   }

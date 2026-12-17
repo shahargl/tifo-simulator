@@ -77,6 +77,8 @@ export interface StadiumController {
   pickStandUAt(clientX: number, clientY: number, stand: StandSide): number | null;
   pickElementAt(clientX: number, clientY: number): string | null;
   setHighlightedElement(elementId: string | null): void;
+  /** Re-trigger vertical Manuela pulley hoist-up animation from the bottom rail. */
+  replayHoist(): void;
   captureSnapshot(mime?: 'image/webp' | 'image/png', quality?: number): string;
   dispose(): void;
 }
@@ -378,7 +380,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
       camera.near = near;
       camera.updateProjectionMatrix();
     }
-    const active = frames < 3 || !!fly;
+    const active = frames < 3 || !!fly || Boolean(match.tifoView?.isHoisting?.());
     const animated = match.crowdId !== 'none' || !!match.currentTifo;
     if (!drawFrame(now, sceneRevision + match.revision, animated, active)) return;
     if (seatPixels) seats.updateDetail(camera, canvas.height, seatPixels);
@@ -735,6 +737,10 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     pickStandUAt,
     pickElementAt,
     setHighlightedElement: renderHighlight,
+    replayHoist() {
+      match.tifoView?.replayHoist?.();
+      invalidate();
+    },
     captureSnapshot(mime = 'image/webp', quality = 0.9) {
       composer.render();
       try {

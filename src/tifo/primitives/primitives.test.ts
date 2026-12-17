@@ -9,6 +9,7 @@ import { isAllowedTextureUrl } from './asset-policy';
 import { buildProceduralBannerMesh } from './banner-mesh';
 import { compileBlueprint } from './compiler';
 import { stadiumGeometryVersion } from './geometry-version';
+import { applyHandPaintedTifoFilter, cutoutSubjectRgba, tightOpaqueBounds } from './manuela-artwork';
 import {
   createPyroPreset,
   createSmokePreset,
@@ -378,4 +379,127 @@ test('samplePyroSeats pattern="text" spells UH99 in centered distinct seats and 
   assert.equal(flaresEl?.placement?.handheld, true);
   assert.ok((flaresEl?.placement?.light ?? 9) <= 0.2, 'Text-formation flares must keep proxy light spill low so dark gaps between strokes stay razor sharp');
   assert.ok((smokeEl?.density ?? 1) <= 0.2, 'Text-formation auto smoke must stay light so UH99 stays razor sharp');
+});
+
+test('cutoutSubjectRgba removes flat wall + shadow background, keeps portrait foreground, and handPainted filter adds crisp ink contours', () => {
+  const w = 64;
+  const h = 64;
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      // Pale grey/beige studio wall with subtle shadow gradient on right half
+      const wall = x > 40 ? 172 : 208;
+      rgba[i] = wall;
+      rgba[i + 1] = wall - 4;
+      rgba[i + 2] = wall - 10;
+      rgba[i + 3] = 255;
+
+      // Dark-haired warm-skin portrait silhouette centered in frame
+      const dx = (x - 32) / 15;
+      const dy = (y - 34) / 22;
+      if (dx * dx + dy * dy <= 1) {
+        if (y < 24) {
+          // Dark hair cap
+          rgba[i] = 48;
+          rgba[i + 1] = 34;
+          rgba[i + 2] = 24;
+        } else {
+          // Skin tone
+          rgba[i] = 195;
+          rgba[i + 1] = 142;
+          rgba[i + 2] = 112;
+        }
+      }
+    }
+  }
+
+  const cut = cutoutSubjectRgba(rgba, w, h, { addClothBorder: false });
+  // Four corners must be fully transparent (wall removed)
+  assert.equal(cut[3], 0, 'top-left wall corner must be cut out');
+  assert.equal(cut[(w - 1) * 4 + 3], 0, 'top-right shaded wall corner must be cut out');
+  // Center of portrait must remain fully opaque
+  const centerIdx = (34 * w + 32) * 4;
+  assert.equal(cut[centerIdx + 3], 255, 'center of portrait must remain opaque');
+
+  // Tight bounds must shrink cleanly around the subject
+  const [minX, , maxX] = tightOpaqueBounds(cut, w, h);
+  const bw = maxX - minX + 1;
+  assert.ok(minX >= 10 && bw <= 38, `expected tight horizontal bounds, got minX=${minX}, maxX=${maxX}, bw=${bw}`);
+
+  // Hand-painted filter preserves transparency & darkens edge contours
+  const painted = applyHandPaintedTifoFilter(cut, w, h);
+  assert.equal(painted[3], 0, 'transparent background stays transparent after handPainted filter');
+  assert.equal(painted[centerIdx + 3], 255, 'opaque subject stays opaque after handPainted filter');
+
+  // Optional hand-cut cloth border expands slightly with opaque cloth rim around silhouette
+  const bordered = cutoutSubjectRgba(painted, w, h, { addClothBorder: true });
+  let cutOpaque = 0;
+  let borderedOpaque = 0;
+  for (let p = 0; p < w * h; p++) {
+    if (cut[p * 4 + 3] > 128) cutOpaque++;
+    if (bordered[p * 4 + 3] > 128) borderedOpaque++;
+  }
+  assert.ok(borderedOpaque > cutOpaque, 'cloth border must add a thin opaque rim around the cut-out silhouette');
+});
+
+test('compileBlueprint emits pulley hoist metadata on vertical Manuelas and omits it on rail frontBanners', async () => {
+  const { spec, store, vomitories } = loadRealStadium('bloomfield');
+  const bp: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    stadiumGeometryVersion: stadiumGeometryVersion(spec, store),
+    lighting: 'night',
+    title: { he: 'מנואלה מורמת' },
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: '#d3121f' },
+      { id: 'secondary', color: '#f2efe9' },
+    ],
+    elements: [
+      {
+        id: 'manuela-vertical',
+        kind: 'manuela',
+        stand: 'north',
+        proceduralBanner: {
+          stand: 'north',
+          mount: 'vertical',
+          heightM: 18,
+          hoistDurationS: 3.6,
+          artwork: {
+            source: 'image',
+            url: '/asset-library/test.png',
+            fit: 'contain',
+            style: 'handPainted',
+            cutout: true,
+          },
+        },
+      },
+      {
+        id: 'rail-front',
+        kind: 'frontBanner',
+        stand: 'north',
+        proceduralBanner: {
+          stand: 'north',
+          mount: 'rail',
+          heightM: 2,
+          artwork: {
+            source: 'text',
+            text: 'UH99',
+            textColor: '#ffffff',
+            backgroundColor: '#d3121f',
+            fontWeight: 'black',
+          },
+        },
+      },
+    ],
+  };
+
+  const compiled = await compileBlueprint(bp, { spec, store, vomitories }, { headless: true });
+  const manuelaBanner = compiled.loaded.banners.find((b) => b.mesh.element === 'manuela-vertical');
+  const railBanner = compiled.loaded.banners.find((b) => b.mesh.element === 'rail-front');
+  assert.ok(manuelaBanner?.hoist, 'Vertical Manuela must carry hoist animation metadata');
+  assert.equal(manuelaBanner?.hoist?.durationS, 3.6);
+  assert.ok((manuelaBanner?.hoist?.heightM ?? 0) >= 16, 'Vertical Manuela hoist height must match mesh height');
+  assert.equal(railBanner?.hoist, undefined, 'Rail frontBanner must NOT hoist vertically');
 });
