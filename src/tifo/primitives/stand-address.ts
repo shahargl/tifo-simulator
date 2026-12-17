@@ -274,7 +274,8 @@ export type PyroPattern =
   | 'right-edge'
   | 'perimeter'
   | 'scattered'
-  | 'text';
+  | 'text'
+  | 'points';
 
 /**
  * Single-stroke geometric vector font in normalized glyph coords [0..1] × [0..1] (y=0 bottom, y=1 top).
@@ -439,6 +440,7 @@ export function samplePyroSeats(
   pattern: PyroPattern,
   count: number,
   shapeText?: string,
+  targetPoints?: readonly [number, number][],
 ): string[] {
   const sel = resolveWhereSeats(store, voms, stand, where);
   if (!sel.seats.length || count <= 0) return [];
@@ -608,6 +610,39 @@ export function samplePyroSeats(
         }
       }
       // Sort left-to-right so proxy point lights distribute evenly across the letters
+      chosen.sort((a, b) => a.u - b.u || a.v - b.v);
+      picked = chosen.map((p) => p.idx);
+      break;
+    }
+    case 'points': {
+      const anchors = targetPoints?.length ? targetPoints : [[0.5, 0.5] as [number, number]];
+      const used = new Set<number>();
+      const chosen: Pt[] = [];
+      const perAnchor = Math.max(1, Math.round(count / anchors.length));
+      for (const [tu, tv] of anchors) {
+        const ranked = pts
+          .filter((p) => !used.has(p.idx))
+          .map((p) => {
+            const dx = (p.u - tu) * sSpan;
+            const dy = (p.v - tv) * ySpan;
+            return { p, d2: dx * dx + dy * dy };
+          })
+          .sort((a, b) => a.d2 - b.d2);
+        // Space flares by >= 1.2m around each hotspot so eye clusters glow naturally without stacking on one head
+        let added = 0;
+        for (const item of ranked) {
+          if (added >= perAnchor) break;
+          const tooClose = chosen.some((c) => {
+            const dx = (c.u - item.p.u) * sSpan;
+            const dy = (c.v - item.p.v) * ySpan;
+            return dx * dx + dy * dy < 1.2 * 1.2;
+          });
+          if (tooClose) continue;
+          used.add(item.p.idx);
+          chosen.push(item.p);
+          added++;
+        }
+      }
       chosen.sort((a, b) => a.u - b.u || a.v - b.v);
       picked = chosen.map((p) => p.idx);
       break;

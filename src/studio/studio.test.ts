@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TifoBlueprint } from '../tifo/primitives/schema';
 import { applyStudioOps } from './apply-ops';
+import { extractSvgHexColors, sanitizeVectorGraphicSvg } from './svg-mosaic';
 import { clubPaletteFor, makeStarterPresets, type ResolveSpanFn } from './presets';
 import { decodeBlueprintFromHash, encodeBlueprintForHash, parseBlueprintJson } from './share-link';
 
@@ -521,4 +522,14 @@ test('applyStudioOps forwards Vision cropRect/skipCutout and registers custom he
   assert.ok(res.blueprint.palette.some((p) => p.color === '#ff2e12'), 'Custom orange-red flare color must be registered in palette');
   const pyro = res.blueprint.elements.find((e) => e.id === 'flares-eyes');
   assert.equal(pyro?.colors?.[0], 'pyro_ff2e12');
+});
+
+test('sanitizeVectorGraphicSvg strips scripts/handlers and preserves pure geometric SVG card colors', () => {
+  const dirty = '```svg\n<svg viewBox="0 0 300 100"><script>alert(1)</script><rect width="300" height="100" fill="#008c3c" onclick="evil()"/><circle cx="150" cy="50" r="30" fill="#111111"/><ellipse cx="150" cy="56" rx="22" ry="18" fill="#f3dfad"/><ellipse cx="150" cy="70" rx="10" ry="5" fill="#df6b9e"/></svg>\n```';
+  const clean = sanitizeVectorGraphicSvg(dirty);
+  assert.equal(clean.includes('<script'), false);
+  assert.equal(clean.includes('onclick'), false);
+  assert.ok(clean.includes('xmlns="http://www.w3.org/2000/svg"'));
+  const hexes = extractSvgHexColors(clean);
+  assert.deepEqual(hexes, ['#008c3c', '#111111', '#f3dfad', '#df6b9e']);
 });

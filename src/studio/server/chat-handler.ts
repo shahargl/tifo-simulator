@@ -25,6 +25,7 @@ const pyroPatternSchema = z.enum([
   'perimeter',
   'scattered',
   'text',
+  'points',
 ]);
 
 export const studioToolSchemas = {
@@ -82,7 +83,7 @@ export const studioToolSchemas = {
     kind: z.enum(['cards', 'handFlags']),
     stand: standSchema,
     region: regionSchema.default('all'),
-    mode: z.enum(['solid', 'stripes', 'checkerboard', 'text', 'attachedImageMosaic']),
+    mode: z.enum(['solid', 'stripes', 'checkerboard', 'text', 'attachedImageMosaic', 'vectorGraphic']),
     colorIds: z.array(z.string()).min(1).max(6).optional(),
     orientation: z.enum(['vertical', 'horizontal']).optional(),
     stripes: z.number().int().min(2).max(24).optional(),
@@ -91,16 +92,23 @@ export const studioToolSchemas = {
     text: z.string().max(24).optional(),
     fgColorId: z.string().optional(),
     bgColorId: z.string().optional(),
+    svg: z
+      .string()
+      .max(12000)
+      .optional()
+      .describe(
+        'REQUIRED when mode="vectorGraphic": clean, bold, front-facing flat-color SVG (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100">...) using pure vivid 6-digit hex stadium card colors (e.g. club primary background rect + bold character/mascot/skull/Mickey Mouse/lion/crown/crest shapes with jet black #111111, cream #f2dda8, white #f4f1ea, pink #e06c9f, etc.). Use ONLY flat geometric primitives (<rect>, <circle>, <ellipse>, <path>, <polygon>) — NO gradients, NO blur, NO smoke, NO roof/pitch!',
+      ),
     cropRect: z
       .tuple([z.number().min(0).max(0.95), z.number().min(0).max(0.95), z.number().min(0.05).max(1), z.number().min(0.05).max(1)])
       .optional()
       .describe(
-        'Normalized [x0, y0, x1, y1] sub-crop when mode="attachedImageMosaic" from a REAL STADIUM TIFO PHOTO: tightly crop ONLY the stand card choreography, strictly EXCLUDING stadium roof above and LED ad boards / grass pitch / goal / foreground heads below!',
+        'Optional normalized [x0, y0, x1, y1] sub-crop when mode="attachedImageMosaic".',
       ),
     skipCutout: z
       .boolean()
       .optional()
-      .describe('Set true when using cropRect on a real stadium crowd tifo photo so neural human cutout is skipped; leave false/omitted for portraits/logos.'),
+      .describe('Optional flag to skip neural cutout on attachedImageMosaic.'),
   }),
   upsert_pyro: z.object({
     id: z.string().min(1).max(40),
@@ -111,13 +119,18 @@ export const studioToolSchemas = {
     pattern: pyroPatternSchema
       .default('front-line')
       .describe(
-        '2D spatial layout across the stand/tier: "edges" (vertical curtains on BOTH left & right edges), "left-edge", "right-edge", "front-line" (full width front edge), "top-row" (full width top row above banners), "perimeter" (all 4 sides framing the stand), "scattered" (2D scatter across entire stand/tier), "text" (spell out letters/numbers/word in flares or strobes — MUST pair with shapeText!)',
+        '2D spatial layout across the stand/tier: "edges", "left-edge", "right-edge", "front-line", "top-row", "perimeter", "scattered", "text" (with shapeText), or "points" (EXACT [u, v] hotspot coordinates paired with points — ideal for glowing flare eyes inside Mickey Mouse / a skull / a crown!)',
       ),
     shapeText: z
       .string()
       .max(18)
       .optional()
       .describe('REQUIRED when pattern="text": exact short text/code/number to spell with flares or strobes in the center of the stand (e.g. "UH99", "1923", "הפועל", "5", "1913")'),
+    points: z
+      .array(z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]))
+      .max(24)
+      .optional()
+      .describe('REQUIRED when pattern="points": normalized [u, v] stand coordinates (u: 0=left..1=right, v: 0=bottom..1=top). Matches SVG viewBox 300×100 via u = svgX / 300, v = 1 - svgY / 100! Example for two glowing eyes: [[0.45, 0.56], [0.55, 0.56]].'),
     count: z.number().int().min(4).max(500).default(32),
     preset: z
       .enum(['handFlares', 'magnesiumFlares', 'strobes', 'pitchFlares', 'waveFlares'])
@@ -239,14 +252,14 @@ You choreograph real 3D stadium tifos across ANY or ALL FOUR STANDS (north, east
      - **Case A — Direct artwork / portrait / logo / photo of people or objects** (e.g. kids hugging, club logo, illustration, character):
        - For a banner/Manuela: call \`upsert_banner\` with \`useAttachedImage: true\`.
        - For seat cards/flags ("תשנה את התמונה ממנואלה לפלקטים על שער 7", "שהפלקטים יראו את התמונה"): call \`upsert_seat_pattern\` with \`mode: 'attachedImageMosaic'\` (leave \`cropRect\` unset and \`skipCutout: false\` so AI subject cutout isolates the portrait cleanly against the club's primary color!), remove the old Manuela if moving it, and call \`focus_camera\`.
-     - **Case B — A MATCHDAY PHOTOGRAPH OF A REAL STADIUM TIFO** (shows a real stadium roof, floodlights, grass pitch, goal, LED ad boards, and a stand full of fans performing a choreography):
-       - **CRITICAL: NEVER paste the stadium roof, grass pitch, goal, LED ad boards, or foreground spectators onto the seats!**
+     - **Case B — A MATCHDAY PHOTOGRAPH OF A REAL STADIUM TIFO** (shows a real stadium roof, floodlights, grass pitch, goal, LED ad boards, perspective angle, smoke haze, and fans performing a choreography — e.g. Maccabi Haifa's Mickey Mouse with glowing red flare eyes, a skull, a lion, a devil, a giant jersey, etc.):
+       - **CRITICAL: NEVER pixel-map a hazy, perspective-skewed, smoke-covered matchday photograph onto the seats with \`attachedImageMosaic\`!** A side-angle smoky photo always washes out black/green cards into muddy olive grey and paints flare smoke onto the cardboard.
        - First call \`remove_elements({ stand })\` on the target stand to clear any old starter banners/cards.
-       - Keep the active stadium's authentic club colors (e.g. Maccabi Haifa GREEN on Sammy Ofer — NEVER inject Hapoel red onto Sammy Ofer unless the flares themselves are red!).
-       - **Reconstruct the real tifo accurately in 3D:**
-         - If the real tifo features an illustrated figure/skull/character on cards: call \`upsert_seat_pattern\` with \`mode: 'attachedImageMosaic'\`, set \`cropRect: [x0, y0, x1, y1]\` tightly framing **ONLY the stand's card mosaic** (strictly excluding roof above and LED boards + pitch below!), and set \`skipCutout: true\`.
-         - If the real tifo is simple stripes, checkerboard, or bold text + banners: rebuild it **purely procedurally** (\`mode: 'text' / 'stripes' / 'checkerboard'\` + \`upsert_banner\`) so it's razor-sharp.
-         - **ALSO recreate every real 3D pyro & atmospheric element visible in the photo!** If you see glowing orange/red flares burning inside the center/eyes of the mosaic or along the front rail, call \`upsert_pyro\` (you can pass a hex color like \`"#ff2e12"\` for burning orange-red flares even on a green Maccabi Haifa stand! Remember \`handFlares\` already emit their own glowing smoke plumes — do NOT stack a heavy \`upsert_smoke\` layer on top of a card mosaic unless thick smoke bombs are explicitly requested) and match the real photo's \`set_scene({ lighting: 'night' | 'day' })\`!
+       - Keep the active stadium's authentic club colors (e.g. Maccabi Haifa GREEN \`#008c3c\` on Sammy Ofer — NEVER inject Hapoel red onto Sammy Ofer's card background!).
+       - **Reconstruct the real tifo cleanly & unmistakably in 3D:**
+         - For **illustrated / character / mascot / figure card tifos** (like **Mickey Mouse**, a skull, devil, lion, trophy, shield, crown, fist — EITHER from a real matchday photo OR from a text prompt like "תעשה מיקי מאוס מפלקטים"!): ALWAYS use \`upsert_seat_pattern\` with **\`mode: 'vectorGraphic'\`** and draw a **bold, crisp, front-facing flat-color SVG (\`viewBox="0 0 300 100"\`)** using pure vivid stadium card colors (full-bleed club primary background \`<rect width="300" height="100" fill="#008c3c"/>\`, jet black \`#111111\` silhouettes/ears/outlines, warm cream \`#f3dfad\` face, pure white \`#f4f1ea\` highlights, pink \`#df6b9e\` tongue, etc.). Make the character HUGE and centered (spanning ~x:70..230, y:4..96) with unmistakable iconic geometry (e.g. for Mickey Mouse: two huge round black ears on the upper tier, black head circle, two-lobe cream forehead + wide cream cheeks, black oval nose, wide grinning black mouth with pink tongue, white/dark eyes!).
+         - For **simple stripes, checkerboard, or bold text** tifos: use \`mode: 'text' / 'stripes' / 'checkerboard'\` + \`upsert_banner\`.
+         - **Place real 3D flares at the EXACT matching spots in the artwork!** When flares burn inside specific spots (e.g. **both glowing red eyes of Mickey Mouse** or a skull), call \`upsert_pyro\` with **\`pattern: 'points'\`**, **\`points: [[u1, v1], [u2, v2]]\`** computed directly from your SVG (\`u = svgX / 300\`, \`v = 1 - svgY / 100\`), \`count: 8\`–\`14\`, and \`colorId: '#ff2400'\` (burning orange-red marine flares even on a green stand! Remember \`handFlares\` already emit glowing smoke — do NOT add a separate \`upsert_smoke\` cloud on top of the face). Also match \`set_scene({ lighting: 'night' | 'day' })\`!
    - **Manuela image modes:** Vertical Manuelas (\`kind: 'manuela'\`, \`mount: 'vertical'\`) automatically preserve aspect ratio, cut out the photo background (\`cutout: true\`), animate hoisting up on pulley cables, and default to realistic hand-painted ultras cloth (\`artStyle: 'handPainted'\`). If the user asks for an original full-print look ("הדפסה מלאה", "כמו תמונה מקורית", "printed"), pass \`artStyle: 'printed'\`. If they ask to keep the original rectangular background ("בלי חיתוך רקע", "עם הרקע"), pass \`cutout: false\`.
 6. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, \`white\` for strobes, or a 6-digit hex like \`"#ff2e12"\` on \`upsert_pyro.colorId\` when flares differ from the club's primary color).
 7. **Always execute via tools & reply crisply (1–2 sentences) in Hebrew (or user's language).** Never mention JSON, tool names, or technical internals.`;

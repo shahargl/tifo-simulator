@@ -7,6 +7,7 @@ import {
   type TifoBlueprint,
 } from '../tifo/primitives/schema';
 import { imageUrlToPhotoMosaic, type UploadedLocalImage } from './image-tools';
+import { svgToCardMosaic } from './svg-mosaic';
 import {
   STAND_LABELS_HE,
   type ClubPalettePreset,
@@ -54,9 +55,11 @@ export async function applyStudioOps(args: {
   standLabels?: Record<StandSide, string>;
   attachedImage?: UploadedLocalImage | null;
   imageToMosaic?: typeof imageUrlToPhotoMosaic;
+  svgToMosaic?: typeof svgToCardMosaic;
 }): Promise<AppliedOpsResult> {
   const { ops, resolveSpan, club, attachedImage } = args;
   const toMosaic = args.imageToMosaic ?? imageUrlToPhotoMosaic;
+  const toSvgMosaic = args.svgToMosaic ?? svgToCardMosaic;
   const standNames = args.standLabels ?? STAND_LABELS_HE;
   const bp: TifoBlueprint = structuredClone(args.current);
   const summariesHe: string[] = [];
@@ -201,7 +204,17 @@ export async function applyStudioOps(args: {
         let proceduralSeats: NonNullable<BlueprintElement['proceduralSeats']>;
         let descHe: string;
         let finalColorIds = colorIds;
-        if (a.mode === 'attachedImageMosaic' && activeImageUrl) {
+        if (a.mode === 'vectorGraphic' && a.svg?.trim()) {
+          const isSingleTier = a.region === 'lower-tier' || a.region === 'upper-tier';
+          const isHalf = a.region === 'left-half' || a.region === 'right-half' || a.region === 'center';
+          const cols = isSingleTier ? 296 : isHalf ? 160 : 296;
+          const rows = isSingleTier ? 40 : 72;
+          const { grid, mergedPalette } = await toSvgMosaic(a.svg, bp.palette, cols, rows);
+          bp.palette = mergedPalette;
+          proceduralSeats = { mode: 'rleMosaic', stand: a.stand, where: span.where, grid };
+          finalColorIds = grid.palette;
+          descHe = 'פסיפס גרפי';
+        } else if (a.mode === 'attachedImageMosaic' && activeImageUrl) {
           const isSingleTier = a.region === 'lower-tier' || a.region === 'upper-tier';
           const isHalf = a.region === 'left-half' || a.region === 'right-half' || a.region === 'center';
           const cols = isSingleTier ? 296 : isHalf ? 160 : 296;
@@ -294,6 +307,7 @@ export async function applyStudioOps(args: {
             where: span.where,
             pattern: a.pattern,
             shapeText: a.shapeText,
+            points: a.points,
             colorId,
             count: a.count,
           }),
@@ -307,6 +321,7 @@ export async function applyStudioOps(args: {
           perimeter: 'בהיקף',
           scattered: 'מפוזרים',
           text: a.shapeText?.trim() ? `בצורת "${a.shapeText.trim()}"` : 'בצורת כיתוב',
+          points: 'במוקדים מדויקים',
         };
         const kindHe =
           a.preset === 'strobes'

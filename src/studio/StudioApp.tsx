@@ -61,6 +61,7 @@ const PYRO_PATTERN_LABELS_HE: Record<PyroPatternId, string> = {
   perimeter: 'מסביב לכל היציע (היקף)',
   scattered: 'מפוזרים בכל היציע',
   text: 'בצורת כיתוב / טקסט (לדוגמה UH99)',
+  points: 'מוקדים מדויקים (עיניים / נקודות)',
 };
 
 interface ChatMessage {

@@ -383,6 +383,7 @@ export async function compileBlueprint(
         pattern,
         el.placement.count ?? 24,
         el.placement.shapeText,
+        el.placement.points,
       );
       if (seats.length > 0) {
         specEl.placement.seats = seats;
@@ -450,6 +451,7 @@ export async function compileBlueprint(
     if (el.placement.strobe || el.colors?.[0] === 'white') continue;
     if (coveredLitBy.has(el.id)) continue;
     const isTextShape = el.placement.pattern === 'text';
+    const isPointHotspot = el.placement.pattern === 'points';
     const stand = el.stand ?? bp.stands[0];
     autoSmokeEls.push({
       id: `__flare-smoke-${el.id}`,
@@ -458,10 +460,10 @@ export async function compileBlueprint(
       stand,
       colors: ['__flare-smoke-pale'],
       region: el.placement.blocks?.length ? { blocks: el.placement.blocks } : {},
-      density: isTextShape ? 0.08 : 0.30,
-      scale: isTextShape ? 0.78 : 1.25,
-      riseM: isTextShape ? 3.8 : 5.8,
-      glowRadiusM: isTextShape ? 2.0 : 3.4,
+      density: isTextShape ? 0.08 : isPointHotspot ? 0.14 : 0.30,
+      scale: isTextShape ? 0.78 : isPointHotspot ? 0.95 : 1.25,
+      riseM: isTextShape ? 3.8 : isPointHotspot ? 4.4 : 5.8,
+      glowRadiusM: isTextShape ? 2.0 : isPointHotspot ? 2.6 : 3.4,
       wind: [0.05, 0.12, -0.32],
       emitters: 0,
       litBy: [el.id],

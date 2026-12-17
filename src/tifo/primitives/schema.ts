@@ -39,6 +39,7 @@ export const pyroPatternSchema = z.enum([
   'perimeter',
   'scattered',
   'text',
+  'points',
 ]);
 
 const hexColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i, 'Expected 6-digit hex color');
@@ -243,6 +244,7 @@ export const blueprintElementSchema = z.object({
       seats: z.array(z.string().min(3).max(40)).max(STUDIO_CAPS.maxFlaresPerElement).optional(),
       pattern: pyroPatternSchema.optional(),
       shapeText: z.string().max(18).optional(),
+      points: z.array(z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)])).max(24).optional(),
       heldM: z.number().min(0.2).max(4.5).optional(),
       forwardM: z.number().min(0).max(12).optional(),
       sizeM: z.number().min(0.4).max(5.0).optional(),
@@ -418,7 +420,7 @@ export function toTifoElement(el: BlueprintElement): TifoElement {
     ...(el.span ? { span: el.span } : {}),
     ...(el.strip ? { strip: el.strip } : {}),
     ...(el.cover ? { cover: el.cover } : {}),
-    ...(el.placement ? { placement: (() => { const { pattern: _p, spanU: _u, shapeText: _t, ...rest } = el.placement; return rest; })() } : {}),
+    ...(el.placement ? { placement: (() => { const { pattern: _p, spanU: _u, shapeText: _t, points: _pts, ...rest } = el.placement; return rest; })() } : {}),
     ...(el.region ? { region: (() => { const { spanU: _u, ...rest } = el.region; return rest; })() } : {}),
     ...(el.hug !== undefined ? { hug: el.hug } : {}),
     ...(el.density !== undefined ? { density: el.density } : {}),
@@ -487,6 +489,7 @@ export function createPyroPreset(opts: {
   seats?: string[];
   pattern?: PyroPatternId;
   shapeText?: string;
+  points?: [number, number][];
   colorId?: string;
   from?: number;
   to?: number;
@@ -497,10 +500,11 @@ export function createPyroPreset(opts: {
   const row = opts.row ?? 1;
   const baseWhere = opts.where ?? {};
   const shapeText = opts.shapeText?.trim() ? opts.shapeText.trim().slice(0, 18) : undefined;
+  const points = opts.points?.length ? opts.points.slice(0, 24) : undefined;
   const seatPlacement = opts.seats?.length
     ? { seats: opts.seats.slice(0, STUDIO_CAPS.maxFlaresPerElement) }
     : opts.pattern
-      ? { pattern: opts.pattern, count, ...(shapeText ? { shapeText } : {}) }
+      ? { pattern: opts.pattern, count, ...(shapeText ? { shapeText } : {}), ...(points ? { points } : {}) }
       : { row, count };
   const timing = { ...(opts.from !== undefined ? { from: opts.from } : {}), ...(opts.to !== undefined ? { to: opts.to } : {}) };
 
