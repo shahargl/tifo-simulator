@@ -20,6 +20,7 @@ import type { createReplay } from './replay';
 
 interface MatchOptions {
   spec: StadiumSpec;
+  allCrowds?: StadiumSpec['crowds'];
   tenant?: TenantSpec;
   venue: Venue;
   signage?: ReturnType<NonNullable<Venue['signage']>>;
@@ -64,8 +65,9 @@ export function createMatch(options: MatchOptions) {
   let night = false;
 
   // The menu and a selection can request the same profile during boot.
+  const availableCrowds = options.allCrowds ?? spec.crowds;
   function getProfile(id: string) {
-    const entry = spec.crowds?.find(c => c.id === id);
+    const entry = availableCrowds?.find(c => c.id === id);
     if (!entry) throw new Error(`no crowd profile ${id}`);
     const cached = profiles.get(id);
     if (cached) return cached;
@@ -111,7 +113,7 @@ export function createMatch(options: MatchOptions) {
     seats.setHidden(i => standing[i] === 1);
   }
 
-  const crowdFor = (want?: string) => spec.crowds?.find(c => c.id === want)?.id
+  const crowdFor = (want?: string) => availableCrowds?.find(c => c.id === want)?.id
     ?? spec.crowds?.find(c => c.id === tenant?.crowd)?.id ?? spec.crowds?.[0]?.id;
 
   async function applyCrowd(id: string, pin = true, deferCast = false) {

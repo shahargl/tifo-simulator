@@ -25,6 +25,7 @@ const PEAK_TIME = {
   '2025-26-r03-vs-beitar': 16,
   '2025-26-tfarku-otam': 28,
   '2026-27-gate5-acab-rebuild': 12,
+  '2026-27-r04-away-maccabi-tel-aviv': 12.6,
   '2026-27-r09-vs-maccabi-haifa': 8,
   '2026-27-teddy-hapoel-away': 4.4,
 };

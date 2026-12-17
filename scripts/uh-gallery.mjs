@@ -215,6 +215,7 @@ async function fetchAlbum(input, outDirArg, download) {
   let titleHe = '';
   let descriptionHe = '';
   const photos = [];
+  const seenUrls = new Set();
   let pageUrl = albumUrl;
   const visited = new Set();
 
@@ -224,10 +225,15 @@ async function fetchAlbum(input, outDirArg, download) {
     const parsed = parseAlbumPage(html);
     if (!titleHe && parsed.titleHe) titleHe = parsed.titleHe;
     if (!descriptionHe && parsed.descriptionHe) descriptionHe = parsed.descriptionHe;
+    let addedOnPage = 0;
     for (const p of parsed.photos) {
+      const key = p.resizeUrl.split('?')[0];
+      if (seenUrls.has(key)) continue;
+      seenUrls.add(key);
       photos.push({ ...p, index: photos.length + 1 });
+      addedOnPage++;
     }
-    pageUrl = parsed.nextUrl;
+    pageUrl = addedOnPage > 0 ? parsed.nextUrl : null;
   }
 
   const meta = parseMatchFromSlugAndMeta(slug, titleHe, descriptionHe);

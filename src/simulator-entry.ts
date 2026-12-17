@@ -329,7 +329,7 @@ async function main() {
     setExposure: stage.setExposureScale,
   });
   const match = createMatch({
-    spec, tenant, venue, signage, stage, seats, store, vomitories, anchors: capoAnchors, leaders,
+    spec, allCrowds: fullSpec.crowds, tenant, venue, signage, stage, seats, store, vomitories, anchors: capoAnchors, leaders,
     stairMarks, crowd, atlas: wardrobe.atlas, prints, replay, initialDisplay, queueLink,
     loadProfile: file => load<CrowdProfile>(`${base}/${file}`),
     showScore: m => scoreboard.show(m ?? (isDefaultTenant ? undefined : { home: tenant!.club })),
