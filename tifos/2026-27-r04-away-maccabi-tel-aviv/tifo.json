@@ -34,10 +34,13 @@
  "render": {
   "smoke": "volume",
   "srgbFlags": true,
-  "terraceFlags": true,
+  "terraceFlags": false,
   "emptyBlocks": [
+   "209",
+   "310",
    "311",
-   "318"
+   "318",
+   "319"
   ],
   "night": {
    "exposure": 0.92,
@@ -121,7 +124,7 @@
   {
    "id": "dress-gate45",
    "kind": "supporterDress",
-   "description": "Packed Hapoel Tel Aviv away-derby crowd filling Gate 4–5 (blocks 312–317 and 214–216) in red, white and black between the two security buffers against Maccabi Tel Aviv's yellow-and-blue stadium.",
+   "description": "Packed Hapoel Tel Aviv away-derby crowd filling Gate 4–5 (blocks 312–317 and 214–217) in red, white and black between the two symmetrical security buffers against Maccabi Tel Aviv's yellow-and-blue stadium.",
    "dress": {
     "fill": true,
     "area": {
@@ -134,7 +137,8 @@
       "317",
       "214",
       "215",
-      "216"
+      "216",
+      "217"
      ]
     },
     "bucket": {
@@ -142,12 +146,15 @@
      "share": 0.04
     },
     "shirts": [
-     { "outfit": "hapoel-home", "weight": 0.30 },
-     { "outfit": "red-tee", "weight": 0.28 },
-     { "outfit": "hapoel-ultras-hoodie", "weight": 0.14, "dark": true },
-     { "outfit": "red-hoodie", "weight": 0.10 },
-     { "outfit": "white-tee", "weight": 0.10 },
-     { "outfit": "black-tee", "weight": 0.08, "dark": true }
+     { "outfit": "club-fc-home-2021-22", "weight": 0.20 },
+     { "outfit": "uh-against-the-scum-red", "weight": 0.16 },
+     { "outfit": "red-tee", "weight": 0.18 },
+     { "outfit": "uh-shop-ultras-99-striped", "weight": 0.10 },
+     { "outfit": "uh-red-army-star", "weight": 0.08 },
+     { "outfit": "red-hoodie", "weight": 0.08 },
+     { "outfit": "white-tee", "weight": 0.08 },
+     { "outfit": "uh-ten-years-black", "weight": 0.06, "dark": true },
+     { "outfit": "black-tee", "weight": 0.06, "dark": true }
     ]
    },
    "colors": [
@@ -158,16 +165,34 @@
    "status": "observed"
   },
   {
+   "id": "tarp-310",
+   "kind": "seatCover",
+   "description": "Slate blue-grey security tarpaulin covering the outer west separation buffer (הפרדה, block 310) beside Maccabi fans in Gate 2.",
+   "cover": {
+    "blocks": [
+     "310"
+    ],
+    "liftM": 0.45,
+    "strips": [
+     { "seats": [220, 233], "color": "#4a5665", "roughness": 0.78 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
    "id": "tarp-311",
    "kind": "seatCover",
-   "description": "Dark charcoal security tarpaulin covering the empty west separation buffer (הפרדה, block 311) between Gate 4 and Maccabi fans in Gate 2.",
+   "description": "Slate blue-grey security tarpaulin covering the inner west separation buffer (הפרדה, block 311) between Gate 4 and Gate 2.",
    "cover": {
     "blocks": [
      "311"
     ],
-    "liftM": 0.5,
+    "liftM": 0.45,
     "strips": [
-     { "seats": [1, 400], "color": "#26282c", "roughness": 0.85 }
+     { "seats": [1, 12], "color": "#4a5665", "roughness": 0.78 }
     ]
    },
    "colors": [
@@ -178,14 +203,32 @@
   {
    "id": "tarp-318",
    "kind": "seatCover",
-   "description": "Dark charcoal security tarpaulin covering the empty east separation buffer (הפרדה, block 318) between Gate 5 and Maccabi fans in Gate 7.",
+   "description": "Slate blue-grey security tarpaulin covering the main east separation buffer (הפרדה, block 318) between Gate 5 and Maccabi fans in Gate 7.",
    "cover": {
     "blocks": [
      "318"
     ],
-    "liftM": 0.5,
+    "liftM": 0.45,
     "strips": [
-     { "seats": [1, 400], "color": "#26282c", "roughness": 0.85 }
+     { "seats": [220, 245], "color": "#4a5665", "roughness": 0.78 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "tarp-319",
+   "kind": "seatCover",
+   "description": "Slate blue-grey security tarpaulin covering the outer east corner buffer (הפרדה, block 319) beside Gate 7.",
+   "cover": {
+    "blocks": [
+     "319"
+    ],
+    "liftM": 0.45,
+    "strips": [
+     { "seats": [11, 16], "color": "#4a5665", "roughness": 0.78 }
     ]
    },
    "colors": [
@@ -196,12 +239,11 @@
   {
    "id": "flags",
    "kind": "handFlags",
-   "description": "Sea of red (~70%) and white (~26%) hand flags waving across Gate 4–5 behind the front banner.",
+   "description": "Dense sea of red (~58%) and white (~38%) terrace hand flags waving across Gate 4–5 behind the front banner.",
    "seatMap": "design/seats.json",
    "colors": [
     "red",
-    "white",
-    "dark"
+    "white"
    ],
    "status": "estimated"
   },
