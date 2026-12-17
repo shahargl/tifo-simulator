@@ -71,6 +71,8 @@ export interface TifoElement {
   /** Clothing worn by the people already present in this part of the ground. */
   dress?: {
     area: CrowdZone['match'];
+    /** Also populate seats that were vacant in the base crowd profile (e.g. away-derby sector override). */
+    fill?: boolean;
     /** Opt into loose standing groups; pitch-space z at viewer left and right (metres). */
     terraceZ?: [number, number];
     bucket: { color: string; share: number };
@@ -267,6 +269,8 @@ export interface TifoSpec {
     /** Hand flags are drawn as a checkerboard: two palette ids, squares across and along the cloth. The seat map's colour says which colour takes the corner square. `shirts` maps a palette id to a wardrobe outfit: that block's fans mostly (`shirtShare` %, default 80) wear it, so blocks of one colour read from afar. `holdShare` (%, default all) is how many fans hold a flag; above `upperT` (normalised height within the stand, 0..1) it is `holdShareUpper`: the upper tiers wave far fewer. */
     /** Blocks (seat-map section names) that keep the crowd's own fans through the display instead of joining it: the visiting end. */
     keepBlocks?: string[];
+    /** Blocks forced vacant (present: false) for match-specific security separation buffers (הפרדה). */
+    emptyBlocks?: string[];
     flagPattern?: { colors: [string, string]; cols: number; rows: number; shirts?: Record<string, string>; shirtShare?: number; holdShare?: number; upperT?: number; holdShareUpper?: number;
       /** Stands whose blocks are solid squares of one colour: `blockColors` (block name → palette id) where read, else the seat map's; `blockShirtShare` % of a block wear it (default 92), `blockHoldShare` % hold a flag (25; `blockHoldShareUpper` above `upperT`, 15). */
       blockStands?: StandSide[]; blockColors?: Record<string, string>; /** seats (inBlocks entries: `name@lo-hi` rows) that wear the other of `colors` than their block: a tier of two row bands. */ blockInvert?: string[]; blockShirtShare?: number; blockHoldShare?: number; blockHoldShareUpper?: number };

@@ -34,16 +34,37 @@
  "render": {
   "smoke": "volume",
   "srgbFlags": true,
+  "terraceFlags": true,
+  "emptyBlocks": [
+   "311",
+   "318"
+  ],
   "night": {
    "exposure": 0.92,
    "bannerGain": 1.25
   }
  },
  "show": {
-  "rest": 12.5,
+  "rest": 0,
   "playFrom": 0,
   "end": 22,
-  "note": "Opens at peak inferno + fireworks (12.5 s). Play starts at 0 s with the pre-pyro red/white hand-flag sea behind 'בעל הבית השתגע', ignites flares across Gate 4–5 from 3 s, builds the volumetric red & west-white smoke wall, and launches golden/red aerial shells overhead from 9.5 s."
+  "chapters": [
+   {
+    "t": 0,
+    "title": {
+     "he": "דגלים ומנואלה",
+     "en": "Flags & Banner"
+    }
+   },
+   {
+    "t": 5,
+    "title": {
+     "he": "פירוטכניקה וזיקוקים",
+     "en": "Pyro & Fireworks"
+    }
+   }
+  ],
+  "note": "Opens clean at 0 s on the full red/white terrace flag sea behind 'בעל הבית השתגע' with symmetrical west/east separation buffers. Press Play (or jump to chapter 2) to ignite the flares, volumetric red & west-white smoke wall, and golden/red aerial fireworks."
  },
  "palette": [
   {
@@ -100,11 +121,11 @@
   {
    "id": "dress-gate45",
    "kind": "supporterDress",
-   "description": "Packed Hapoel Tel Aviv away-derby crowd filling Gate 4–5 (blocks 311–317 and 214–216) in red, white and black against Maccabi Tel Aviv's yellow-and-blue stadium.",
+   "description": "Packed Hapoel Tel Aviv away-derby crowd filling Gate 4–5 (blocks 312–317 and 214–216) in red, white and black between the two security buffers against Maccabi Tel Aviv's yellow-and-blue stadium.",
    "dress": {
+    "fill": true,
     "area": {
      "blocks": [
-      "311",
       "312",
       "313",
       "314",
@@ -137,9 +158,27 @@
    "status": "observed"
   },
   {
+   "id": "tarp-311",
+   "kind": "seatCover",
+   "description": "Dark charcoal security tarpaulin covering the empty west separation buffer (הפרדה, block 311) between Gate 4 and Maccabi fans in Gate 2.",
+   "cover": {
+    "blocks": [
+     "311"
+    ],
+    "liftM": 0.5,
+    "strips": [
+     { "seats": [1, 400], "color": "#26282c", "roughness": 0.85 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
    "id": "tarp-318",
    "kind": "seatCover",
-   "description": "Dark charcoal security tarpaulin covering the empty buffer block 318 separating Gate 5 from Maccabi fans in Gate 7.",
+   "description": "Dark charcoal security tarpaulin covering the empty east separation buffer (הפרדה, block 318) between Gate 5 and Maccabi fans in Gate 7.",
    "cover": {
     "blocks": [
      "318"
@@ -188,11 +227,11 @@
    "kind": "pyro",
    "description": "Dense wall of crimson-red hand flares burning immediately behind the top hem of 'בעל הבית השתגע' across the entire length of Gate 4–5.",
    "placement": {
-    "row": 11,
+    "row": 13,
     "fromEntrance": "42",
     "toEntrance": "47",
     "count": 36,
-    "heldM": 2.3,
+    "heldM": 2.5,
     "sizeM": 1.85,
     "light": 1.35,
     "bloom": 0.25
@@ -200,7 +239,7 @@
    "colors": [
     "flare"
    ],
-   "from": 3.0,
+   "from": 5.0,
    "status": "observed"
   },
   {
@@ -208,7 +247,7 @@
    "kind": "pyro",
    "description": "Second tier of red hand flares burning across the middle of Gate 4–5, lighting the towering smoke wall crimson from inside.",
    "placement": {
-    "row": 19,
+    "row": 20,
     "fromEntrance": "42",
     "toEntrance": "47",
     "count": 26,
@@ -220,7 +259,7 @@
    "colors": [
     "flare"
    ],
-   "from": 4.8,
+   "from": 6.2,
    "status": "observed"
   },
   {
@@ -232,9 +271,9 @@
      "312",
      "313"
     ],
-    "row": 13,
+    "row": 14,
     "count": 9,
-    "heldM": 2.2,
+    "heldM": 2.3,
     "sizeM": 2.2,
     "light": 1.25,
     "bloom": 0.65
@@ -242,7 +281,7 @@
    "colors": [
     "flare-white"
    ],
-   "from": 5.5,
+   "from": 6.5,
    "status": "observed"
   },
   {
@@ -251,8 +290,8 @@
    "description": "Colossal volumetric smoke wall rising 25 m over Gate 4–5 and glowing deep fiery red from the dozens of flares underneath.",
    "region": {
     "rows": [
-     9,
-     26
+     10,
+     27
     ],
     "fromEntrance": "42",
     "toEntrance": "47"
@@ -275,7 +314,7 @@
    "colors": [
     "smoke-red"
    ],
-   "from": 3.5,
+   "from": 5.3,
    "status": "observed"
   },
   {
@@ -284,7 +323,6 @@
    "description": "Dense white smoke plume pouring up the west corner beneath the scoreboard beside the crimson cloud.",
    "region": {
     "blocks": [
-     "311",
      "312",
      "313"
     ],
@@ -310,7 +348,7 @@
    "colors": [
     "smoke-white"
    ],
-   "from": 5.2,
+   "from": 6.4,
    "status": "observed"
   },
   {

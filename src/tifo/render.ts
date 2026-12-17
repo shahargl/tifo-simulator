@@ -204,6 +204,7 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
       : flagRoles.map((_, idx) => idx);
   // blocks that keep their own crowd through the display (render.keepBlocks: the visiting fans)
   const keepList = tifo.spec.render?.keepBlocks ?? [];
+  const emptyList = tifo.spec.render?.emptyBlocks ?? [];
   const srgbFlag = tifo.spec.render?.srgbFlags;
   const dress=tifo.spec.elements.find(e=>e.kind==='supporterDress')?.dress;
   const print=tifo.spec.elements.find(e=>e.handPrint)?.handPrint;
@@ -227,6 +228,9 @@ export function buildTifo(store: SeatStore, tifo: LoadedTifo, vomitories: Vomito
     };
     const activeBearers = bearers.active(showT);
     const result = fans.map((f): Fan => {
+      if (emptyList.length && inBlocks(emptyList, store, f.seat)) {
+        return f.present ? { ...f, present: false, prop: 'none' } : f;
+      }
       if (!stands.has(store.stand[f.seat])) return f;
       if (keepList.length && inBlocks(keepList, store, f.seat)) return f;
       // Clothing displays describe only their occupied sector, not a fully standing end.
