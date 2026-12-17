@@ -207,7 +207,10 @@ export async function applyStudioOps(args: {
           const cols = isSingleTier ? 296 : isHalf ? 160 : 296;
           const rows = isSingleTier ? 40 : 72;
           const aspect = isSingleTier ? 5.2 : isHalf ? 1.6 : 3.1;
-          const { grid, mergedPalette } = await toMosaic(activeImageUrl, bp.palette, cols, rows, aspect);
+          const { grid, mergedPalette } = await toMosaic(activeImageUrl, bp.palette, cols, rows, aspect, {
+            cropRect: a.cropRect,
+            skipCutout: a.skipCutout,
+          });
           bp.palette = mergedPalette;
           proceduralSeats = { mode: 'rleMosaic', stand: a.stand, where: span.where, grid };
           finalColorIds = grid.palette;
@@ -269,7 +272,19 @@ export async function applyStudioOps(args: {
         const a = op.args;
         ensureStand(a.stand);
         const span = resolveSpan(a.stand, a.region);
-        const colorId = a.preset === 'strobes' || a.preset === 'magnesiumFlares' ? 'white' : a.colorId;
+        let colorId = a.preset === 'strobes' || a.preset === 'magnesiumFlares' ? 'white' : a.colorId;
+        // Support custom hex flare colors (e.g. orange-red flares inside a green Maccabi Haifa tifo!)
+        if (/^#[0-9a-f]{6}$/i.test(colorId)) {
+          const hex = colorId.toLowerCase();
+          const existing = bp.palette.find((p) => p.color.toLowerCase() === hex);
+          if (existing) {
+            colorId = existing.id;
+          } else {
+            const customId = `pyro_${hex.slice(1)}`;
+            bp.palette = [...bp.palette.filter((p) => p.id !== customId), { id: customId, color: hex, note: 'צבע אבוקות' }];
+            colorId = customId;
+          }
+        }
         bp.elements = upsertById(
           bp.elements,
           createPyroPreset({

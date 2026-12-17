@@ -433,3 +433,92 @@ test('applyStudioOps converts an existing Manuela image into a photo card mosaic
   assert.ok(res.blueprint.palette.some((p) => p.id === 'mosaic_0'), 'Must merge photo mosaic colors into blueprint palette');
   assert.ok(res.summariesHe.some((s) => s.includes('פסיפס תמונה')), `Expected פסיפס תמונה badge, got: ${res.summariesHe.join(', ')}`);
 });
+
+test('applyStudioOps forwards Vision cropRect/skipCutout and registers custom hex flare colors on Sammy Ofer', async () => {
+  const haifa = clubPaletteFor('sammy-ofer', undefined);
+  const start = makeStarterPresets('sammy-ofer', undefined)
+    .find((p) => p.id === 'clean-canvas')!
+    .build({
+      stadium: 'sammy-ofer',
+      geometryVersion: 'test-geo',
+      stand: 'north',
+      availableStands: ['north', 'east', 'south', 'west'],
+      resolveSpan: (_st, reg) => ({
+        stand: 'north',
+        region: reg,
+        where: { blocks: ['N1', 'N2'] },
+        seatCount: 4000,
+        rowRange: [1, 30] as [number, number],
+        entrancesInStand: ['N1', 'N2'],
+        warnings: [],
+      }),
+    });
+
+  let receivedOpts: { cropRect?: readonly [number, number, number, number]; skipCutout?: boolean } | undefined;
+  const res = await applyStudioOps({
+    current: start,
+    club: haifa,
+    resolveSpan: (_st, reg) => ({
+      stand: 'north',
+      region: reg,
+      where: { blocks: ['N1', 'N2'] },
+      seatCount: 4000,
+      rowRange: [1, 30] as [number, number],
+      entrancesInStand: ['N1', 'N2'],
+      warnings: [],
+    }),
+    attachedImage: {
+      id: 'img-haifa',
+      name: 'haifa-skull.png',
+      blobUrl: 'blob:http://localhost/haifa-skull',
+      width: 1024,
+      height: 768,
+      sizeBytes: 120_000,
+    },
+    imageToMosaic: async (_url, palette, _c, _r, _a, opts) => {
+      receivedOpts = opts;
+      return {
+        grid: {
+          width: 4,
+          height: 4,
+          palette: ['primary', 'mosaic_0'],
+          runs: [[0, 8], [1, 8]],
+        },
+        mergedPalette: [...palette, { id: 'mosaic_0', color: '#1b1d1b' }],
+      };
+    },
+    ops: [
+      {
+        name: 'upsert_seat_pattern',
+        args: {
+          id: 'cards-north',
+          kind: 'cards',
+          stand: 'north',
+          region: 'all',
+          mode: 'attachedImageMosaic',
+          cropRect: [0.05, 0.24, 0.85, 0.72],
+          skipCutout: true,
+        },
+      },
+      {
+        name: 'upsert_pyro',
+        args: {
+          id: 'flares-eyes',
+          stand: 'north',
+          region: 'center',
+          pattern: 'scattered',
+          count: 28,
+          preset: 'handFlares',
+          colorId: '#ff2e12',
+        },
+      },
+    ],
+  });
+
+  assert.deepEqual(receivedOpts?.cropRect, [0.05, 0.24, 0.85, 0.72]);
+  assert.equal(receivedOpts?.skipCutout, true);
+  assert.equal(res.blueprint.palette[0].color, '#008c3c', 'Sammy Ofer primary must remain Maccabi Haifa green');
+  assert.ok(res.blueprint.palette.some((p) => p.color === '#ff2e12'), 'Custom orange-red flare color must be registered in palette');
+  const pyro = res.blueprint.elements.find((e) => e.id === 'flares-eyes');
+  assert.equal(pyro?.colors?.[0], 'pyro_ff2e12');
+});

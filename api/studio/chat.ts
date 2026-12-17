@@ -2,7 +2,7 @@ import { handleStudioChat, type StudioChatRequest } from '../../src/studio/serve
 
 export const maxDuration = 45;
 
-const MAX_BODY_BYTES = 64 * 1024;
+const MAX_BODY_BYTES = 512 * 1024;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 2000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -102,7 +102,7 @@ export async function POST(req: Request): Promise<Response> {
   try {
     const rawText = await req.text();
     if (rawText.length > MAX_BODY_BYTES) {
-      return Response.json({ error: 'Payload too large (max 64KB)' }, { status: 413, headers });
+      return Response.json({ error: 'Payload too large (max 512KB)' }, { status: 413, headers });
     }
     const body = JSON.parse(rawText) as StudioChatRequest;
     if (!Array.isArray(body?.messages) || body.messages.length === 0) {

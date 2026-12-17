@@ -17,7 +17,12 @@ import {
 import type { SpanRegionQuery } from '../tifo/primitives/stand-address';
 import { applyStudioOps } from './apply-ops';
 import { loadDraft, revokeUnusedBlobUrls, saveDraft } from './drafts';
-import { imageUrlToPhotoMosaic, prepareLocalImage, type UploadedLocalImage } from './image-tools';
+import {
+  imageBlobUrlToVisionDataUrl,
+  imageUrlToPhotoMosaic,
+  prepareLocalImage,
+  type UploadedLocalImage,
+} from './image-tools';
 import { decodeBlueprintFromHash, encodeBlueprintForHash, parseBlueprintJson } from './share-link';
 import {
   clubPaletteFor,
@@ -487,26 +492,26 @@ export function StudioApp() {
     }
   }, [keyDraft]);
 
-  // Real OpenAI GPT AI Director call via /api/studio/chat
+  // Real OpenAI GPT AI Director call via /api/studio/chat (with GPT-4o Vision for attached/pasted images!)
   const handleSendPrompt = useCallback(
-    async (rawText?: string) => {
+    async (rawText?: string, overrideImage?: UploadedLocalImage) => {
       const prompt = (rawText ?? inputText).trim();
       const ctrl = controllerRef.current;
-      if ((!prompt && !pendingImage) || !ctrl || !blueprint || busy) return;
+      const incomingImg = overrideImage ?? pendingImage;
+      if ((!prompt && !incomingImg) || !ctrl || !blueprint || busy) return;
 
-      const userText = prompt || `הלבש את "${pendingImage?.name}" על ${standLabels[activeStand]}`;
+      const userText = prompt || `הלבש את "${incomingImg?.name}" על ${standLabels[activeStand]}`;
       const userMsg: ChatMessage = {
         id: `u-${Date.now()}`,
         role: 'user',
         text: userText,
-        ...(pendingImage ? { imagePreview: { name: pendingImage.name, blobUrl: pendingImage.blobUrl } } : {}),
+        ...(incomingImg ? { imagePreview: { name: incomingImg.name, blobUrl: incomingImg.blobUrl } } : {}),
       };
       const nextHistory = [...messages, userMsg];
       setMessages(nextHistory);
       setInputText('');
-      const img = pendingImage;
-      if (img) lastImageRef.current = img;
-      const effectiveImg = img ?? lastImageRef.current;
+      if (incomingImg) lastImageRef.current = incomingImg;
+      const effectiveImg = incomingImg ?? lastImageRef.current;
       const hasBlueprintImage = blueprint.elements.some((e) => e.proceduralBanner?.artwork.source === 'image');
       setPendingImage(null);
       setBusy(true);
@@ -514,6 +519,9 @@ export function StudioApp() {
       try {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (isLocalDev && devApiKey) headers['x-openai-key'] = devApiKey;
+        const attachedImageDataUrl = effectiveImg
+          ? await imageBlobUrlToVisionDataUrl(effectiveImg.blobUrl, 512)
+          : null;
 
         const resp = await fetch(`${getApiBase()}/api/studio/chat`, {
           method: 'POST',
@@ -527,6 +535,7 @@ export function StudioApp() {
             activeStand,
             activeTier,
             hasAttachedImage: Boolean(effectiveImg || hasBlueprintImage),
+            ...(attachedImageDataUrl ? { attachedImageDataUrl } : {}),
           }),
         });
 
@@ -612,6 +621,36 @@ export function StudioApp() {
     }
   }, []);
 
+  // Global Ctrl+V / Cmd+V image paste: attach directly to chat when typing/on AI tab, or open quick placement modal elsewhere
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (!ready) return;
+      const items = e.clipboardData?.items;
+      if (!items?.length) return;
+      let imageFile: File | null = null;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          imageFile = item.getAsFile();
+          if (imageFile) break;
+        }
+      }
+      if (!imageFile) return;
+      e.preventDefault();
+      const target = e.target as HTMLElement | null;
+      const inComposer = Boolean(target?.closest('.st-composer'));
+      const inOtherInput = !inComposer && Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'));
+      if (inOtherInput) return;
+      const attachToChat = inComposer || activeTab === 'ai';
+      const namedFile =
+        imageFile.name && imageFile.name !== 'image.png'
+          ? imageFile
+          : new File([imageFile], `pasted-${Date.now().toString(36)}.png`, { type: imageFile.type || 'image/png' });
+      void handleFileChosen(namedFile, !attachToChat);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [ready, activeTab, handleFileChosen]);
+
   const applyDroppedImageAs = useCallback(
     async (mode: 'dropBanner' | 'frontBanner' | 'mosaic') => {
       const ctrl = controllerRef.current;
@@ -623,7 +662,14 @@ export function StudioApp() {
       if (mode === 'mosaic') {
         const { grid, mergedPalette } = await imageUrlToPhotoMosaic(dropModalImg.blobUrl, next.palette, 296, 72, 3.1);
         next.palette = mergedPalette;
-        next.elements = next.elements.filter((e) => !(e.stand === activeStand && (e.kind === 'cards' || e.kind === 'handFlags')));
+        // Clear old cards/flags AND blocking dropBanners/manuelas on this stand so the new card mosaic is unobstructed
+        next.elements = next.elements.filter(
+          (e) =>
+            !(
+              e.stand === activeStand &&
+              (e.kind === 'cards' || e.kind === 'handFlags' || e.kind === 'dropBanner' || e.kind === 'manuela')
+            ),
+        );
         const el: BlueprintElement = {
           id: `mosaic-${activeStand}-${Date.now().toString(36)}`,
           kind: 'cards',
@@ -673,6 +719,8 @@ export function StudioApp() {
     setCtxMenu(null);
     setBrushTool('orbit');
     setPendingImage(null);
+    lastImageRef.current = null;
+    setMessages([]);
     setStadiumId(nextStadium);
     setTenantId(nextTenant);
   }, []);
@@ -1603,7 +1651,7 @@ export function StudioApp() {
                 <button
                   type="button"
                   className="st-attach"
-                  title="צרף לוגו או תמונה"
+                  title="צרף לוגו או תמונה (או הדבק ישירות עם Ctrl+V)"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={!ready}
                 >
@@ -1614,7 +1662,7 @@ export function StudioApp() {
                   className="st-input"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  placeholder="תאר תפאורה לכל יציע או לכל 4 היציעים…"
+                  placeholder="תאר תפאורה, או הדבק תמונה עם Ctrl+V…"
                   disabled={!ready || busy}
                 />
                 <button type="submit" className="st-send" disabled={!ready || busy || (!inputText.trim() && !pendingImage)}>
@@ -1633,7 +1681,7 @@ export function StudioApp() {
                 <div className="st-palette">
                   {blueprint.palette
                     .map((p, idx) => ({ p, idx }))
-                    .filter(({ p }) => !p.id.startsWith('mosaic_'))
+                    .filter(({ p }) => !p.id.startsWith('mosaic_') && !p.id.startsWith('pyro_'))
                     .map(({ p, idx }) => (
                       <label key={p.id} className="st-swatch">
                         <input type="color" value={p.color} onChange={(e) => updatePaletteColor(idx, e.target.value)} />
@@ -2989,7 +3037,21 @@ export function StudioApp() {
               <img src={dropModalImg.blobUrl} alt={dropModalImg.name} />
             </div>
             <div className="st-modal-btns">
-              <button type="button" className="st-btn st-btn-primary" onClick={() => void applyDroppedImageAs('dropBanner')}>
+              <button
+                type="button"
+                className="st-btn st-btn-primary"
+                onClick={() => {
+                  const chosen = dropModalImg;
+                  setDropModalImg(null);
+                  setActiveTab('ai');
+                  if (chosen) {
+                    void handleSendPrompt(`שחזר את התפאורה שבתמונה על ${standLabels[activeStand]}`, chosen);
+                  }
+                }}
+              >
+                🤖 שחזר תפאורה עם AI
+              </button>
+              <button type="button" className="st-btn st-btn-ghost" onClick={() => void applyDroppedImageAs('dropBanner')}>
                 דגל פריסה תלת־ממדי
               </button>
               <button type="button" className="st-btn st-btn-ghost" onClick={() => void applyDroppedImageAs('frontBanner')}>

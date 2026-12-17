@@ -282,8 +282,46 @@ export function extractPhotoCardColors(
 }
 
 /**
+ * Encodes a local uploaded/pasted image blob URL into a compact JPEG data URL (<= 512px)
+ * so the AI Director (GPT-4o Vision) can actually see the image and distinguish direct
+ * portraits/logos from reference matchday photos of real stadium tifos.
+ */
+export async function imageBlobUrlToVisionDataUrl(blobUrl: string, maxDim = 512): Promise<string | null> {
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = 'anonymous';
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Vision thumbnail load failed'));
+      el.src = blobUrl;
+    });
+    const nw = Math.max(1, img.naturalWidth || img.width);
+    const nh = Math.max(1, img.naturalHeight || img.height);
+    const scale = Math.min(1, maxDim / Math.max(nw, nh));
+    const w = Math.max(1, Math.round(nw * scale));
+    const h = Math.max(1, Math.round(nh * scale));
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, w, h);
+    return cv.toDataURL('image/jpeg', 0.82);
+  } catch {
+    return null;
+  }
+}
+
+export interface PhotoMosaicOptions {
+  /** Optional normalized [x0, y0, x1, y1] sub-crop inside the image (e.g. isolating a real stadium stand from roof/pitch/LED boards). */
+  cropRect?: readonly [number, number, number, number];
+  /** Skip neural foreground portrait cutout (use when mapping a pre-cropped stadium stand tifo or full-bleed pattern). */
+  skipCutout?: boolean;
+}
+
+/**
  * Quantizes an uploaded photo into an authentic, high-impact stadium card mosaic:
- * 1. Auto-strips phone screenshot letterbox bars.
+ * 1. Auto-strips phone screenshot letterbox bars (and applies optional AI Vision cropRect).
  * 2. Isolates the foreground subject via cached in-browser neural AI cutout (removing noisy grass/rooms/cabins)
  *    and tightly auto-crops so faces & portraits are ~2x bigger against clean club-color stadium cards.
  * 3. Applies edge-preserving bilateral smoothing + graphic 10-color perceptual posterization + despeckling
@@ -295,6 +333,7 @@ export async function imageUrlToPhotoMosaic(
   cols = 296,
   rows = 72,
   standVisualAspect?: number,
+  opts?: PhotoMosaicOptions,
 ): Promise<{ grid: RleMosaicGrid; mergedPalette: { id: string; color: string; note?: string }[] }> {
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
@@ -324,40 +363,56 @@ export async function imageUrlToPhotoMosaic(
   let cropW = Math.max(1, lx1 - lx0 + 1);
   let cropH = Math.max(1, ly1 - ly0 + 1);
 
+  // 1b. Apply optional AI Vision cropRect (e.g. isolating ONLY the stand display inside a real matchday tifo photo)
+  if (opts?.cropRect) {
+    const [cx0, cy0, cx1, cy1] = opts.cropRect;
+    const rx0 = Math.max(0, Math.min(0.95, Math.min(cx0, cx1)));
+    const ry0 = Math.max(0, Math.min(0.95, Math.min(cy0, cy1)));
+    const rx1 = Math.max(rx0 + 0.05, Math.min(1, Math.max(cx0, cx1)));
+    const ry1 = Math.max(ry0 + 0.05, Math.min(1, Math.max(cy0, cy1)));
+    sx = Math.round(lx0 + cropW * rx0);
+    sy = Math.round(ly0 + cropH * ry0);
+    cropW = Math.max(8, Math.round(cropW * (rx1 - rx0)));
+    cropH = Math.max(8, Math.round(cropH * (ry1 - ry0)));
+  }
+
   // 2. Neural AI subject cutout (removes messy grass/cabins/walls) + tight subject crop
   let hasTransparentCutout = false;
-  try {
-    const strippedCv = document.createElement('canvas');
-    strippedCv.width = cropW;
-    strippedCv.height = cropH;
-    strippedCv.getContext('2d')!.drawImage(rawCv, lx0, ly0, cropW, cropH, 0, 0, cropW, cropH);
-    const cutPx = await runNeuralBackgroundRemoval(blobUrl, strippedCv, cropW, cropH);
-    if (cutPx) {
-      let opaqueCount = 0;
-      for (let i = 3; i < cutPx.length; i += 4) if (cutPx[i] >= 128) opaqueCount++;
-      const frac = opaqueCount / (cropW * cropH);
-      // Only adopt cutout when a genuine foreground subject was isolated (8%..92% of frame)
-      if (frac >= 0.08 && frac <= 0.92) {
-        const cutCv = document.createElement('canvas');
-        cutCv.width = cropW;
-        cutCv.height = cropH;
-        const cctx = cutCv.getContext('2d')!;
-        const imgData = cctx.createImageData(cropW, cropH);
-        imgData.data.set(cutPx);
-        cctx.putImageData(imgData, 0, 0);
-        const [bx0, by0, bx1, by1] = tightOpaqueBounds(cutPx, cropW, cropH);
-        const padX = Math.round((bx1 - bx0 + 1) * 0.03);
-        const padY = Math.round((by1 - by0 + 1) * 0.03);
-        srcCv = cutCv;
-        sx = Math.max(0, bx0 - padX);
-        sy = Math.max(0, by0 - padY);
-        cropW = Math.min(cropW - sx, bx1 - bx0 + 1 + padX * 2);
-        cropH = Math.min(cropH - sy, by1 - by0 + 1 + padY * 2);
-        hasTransparentCutout = true;
+  if (!opts?.skipCutout) {
+    try {
+      const strippedCv = document.createElement('canvas');
+      strippedCv.width = cropW;
+      strippedCv.height = cropH;
+      strippedCv.getContext('2d')!.drawImage(rawCv, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+      const cacheKey = opts?.cropRect ? `${blobUrl}#${opts.cropRect.join(',')}` : blobUrl;
+      const cutPx = await runNeuralBackgroundRemoval(cacheKey, strippedCv, cropW, cropH);
+      if (cutPx) {
+        let opaqueCount = 0;
+        for (let i = 3; i < cutPx.length; i += 4) if (cutPx[i] >= 128) opaqueCount++;
+        const frac = opaqueCount / (cropW * cropH);
+        // Only adopt cutout when a genuine foreground subject was isolated (8%..92% of frame)
+        if (frac >= 0.08 && frac <= 0.92) {
+          const cutCv = document.createElement('canvas');
+          cutCv.width = cropW;
+          cutCv.height = cropH;
+          const cctx = cutCv.getContext('2d')!;
+          const imgData = cctx.createImageData(cropW, cropH);
+          imgData.data.set(cutPx);
+          cctx.putImageData(imgData, 0, 0);
+          const [bx0, by0, bx1, by1] = tightOpaqueBounds(cutPx, cropW, cropH);
+          const padX = Math.round((bx1 - bx0 + 1) * 0.03);
+          const padY = Math.round((by1 - by0 + 1) * 0.03);
+          srcCv = cutCv;
+          sx = Math.max(0, bx0 - padX);
+          sy = Math.max(0, by0 - padY);
+          cropW = Math.min(cropW - sx, bx1 - bx0 + 1 + padX * 2);
+          cropH = Math.min(cropH - sy, by1 - by0 + 1 + padY * 2);
+          hasTransparentCutout = true;
+        }
       }
+    } catch {
+      // Graceful fallback to full letterbox-free photo
     }
-  } catch {
-    // Graceful fallback to full letterbox-free photo
   }
 
   // 3. Render onto native stand-resolution grid with transparent background (so slot 0 = clean club cards!)
@@ -382,8 +437,9 @@ export async function imageUrlToPhotoMosaic(
   let dh = h;
   if (physicalAspect > photoAspect) {
     dh = h;
-    // Allow at most 1.18x gentle horizontal widening so faces stay natural while maximizing seat width
-    const widthFrac = Math.min(1, (photoAspect * 1.18) / physicalAspect);
+    // Allow wider fit when mapping an explicit cropped stadium stand tifo; keep tight 1.18x for portraits
+    const maxStretch = opts?.cropRect && opts?.skipCutout ? 1.45 : 1.18;
+    const widthFrac = Math.min(1, (photoAspect * maxStretch) / physicalAspect);
     dw = Math.max(16, Math.round(w * widthFrac));
   } else {
     dw = w;

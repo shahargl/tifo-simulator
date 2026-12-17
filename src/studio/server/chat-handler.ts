@@ -91,6 +91,16 @@ export const studioToolSchemas = {
     text: z.string().max(24).optional(),
     fgColorId: z.string().optional(),
     bgColorId: z.string().optional(),
+    cropRect: z
+      .tuple([z.number().min(0).max(0.95), z.number().min(0).max(0.95), z.number().min(0.05).max(1), z.number().min(0.05).max(1)])
+      .optional()
+      .describe(
+        'Normalized [x0, y0, x1, y1] sub-crop when mode="attachedImageMosaic" from a REAL STADIUM TIFO PHOTO: tightly crop ONLY the stand card choreography, strictly EXCLUDING stadium roof above and LED ad boards / grass pitch / goal / foreground heads below!',
+      ),
+    skipCutout: z
+      .boolean()
+      .optional()
+      .describe('Set true when using cropRect on a real stadium crowd tifo photo so neural human cutout is skipped; leave false/omitted for portraits/logos.'),
   }),
   upsert_pyro: z.object({
     id: z.string().min(1).max(40),
@@ -176,6 +186,8 @@ export interface StudioChatRequest {
   activeStand: 'north' | 'east' | 'south' | 'west';
   activeTier?: 'all' | 'upper-tier' | 'lower-tier';
   hasAttachedImage?: boolean;
+  /** Optional compact JPEG/PNG/WebP data URL (<= 512px) so GPT-4o Vision can inspect the uploaded/pasted image directly. */
+  attachedImageDataUrl?: string;
 }
 
 export interface StudioChatResponse {
@@ -221,13 +233,22 @@ You choreograph real 3D stadium tifos across ANY or ALL FOUR STANDS (north, east
    - When the user says **"שער 7-8 עליון" / "7-8 עליון" / "המפלס העליון"**, set \`stand: 'east'\`, \`region: 'upper-tier'\`, and use a tier-scoped ID (e.g. \`flares-east-upper\`, \`cards-east-upper\`, \`smoke-east-upper\`) so it NEVER overwrites \`7-8 תחתון\`!
    - When the user says **"שער 7-8 תחתון" / "7-8 תחתון" / "המפלס התחתון"**, set \`stand: 'east'\`, \`region: 'lower-tier'\`, and use a tier-scoped ID (e.g. \`flares-east-lower\`, \`cards-east-lower\`).
    - When the user names a stand WITHOUT saying "עליון" or "תחתון" (e.g. "על שער 7", "על שער 7-8", "ב־2-13"), ALWAYS use \`region: 'all'\` (especially for card mosaics / image mosaics so the whole stand shows the full picture!). Only default to \`activeTier\` when the user didn't name a specific stand.
-5. **Visual clarity & Image Reuse — NEVER produce visual slop:**
-   - NEVER place a giant \`dropBanner\` directly on top of a \`text\` card mosaic on the same stand/tier unless asked.
-   - When \`hasAttachedImage: true\` (either newly attached OR previously uploaded in this session / on an existing Manuela):
-     - To place the photo on a banner/Manuela: use \`useAttachedImage: true\` on \`upsert_banner\`.
-     - To show the photo on seat cards/flags ("תשנה את התמונה ממנואלה לפלקטים על שער 7", "שהפלקטים יראו את התמונה", "שים את התמונה בפלקטים"): ALWAYS call \`upsert_seat_pattern\` with \`mode: 'attachedImageMosaic'\` (NEVER \`mode: 'solid'\`!), and if the user asked to change/move it from a Manuela, also call \`remove_elements\` for the old Manuela ID AND \`focus_camera\` on the target stand!
+5. **Visual clarity, Vision Inspection & Image Reuse — NEVER produce visual slop:**
+   - NEVER place a giant \`dropBanner\` directly on top of a \`text\` or image card mosaic on the same stand/tier unless asked (and clear old blocking banners with \`remove_elements({ stand })\` before applying a full-stand card mosaic!).
+   - **When an image is attached, YOU CAN SEE IT directly via Vision — classify it FIRST:**
+     - **Case A — Direct artwork / portrait / logo / photo of people or objects** (e.g. kids hugging, club logo, illustration, character):
+       - For a banner/Manuela: call \`upsert_banner\` with \`useAttachedImage: true\`.
+       - For seat cards/flags ("תשנה את התמונה ממנואלה לפלקטים על שער 7", "שהפלקטים יראו את התמונה"): call \`upsert_seat_pattern\` with \`mode: 'attachedImageMosaic'\` (leave \`cropRect\` unset and \`skipCutout: false\` so AI subject cutout isolates the portrait cleanly against the club's primary color!), remove the old Manuela if moving it, and call \`focus_camera\`.
+     - **Case B — A MATCHDAY PHOTOGRAPH OF A REAL STADIUM TIFO** (shows a real stadium roof, floodlights, grass pitch, goal, LED ad boards, and a stand full of fans performing a choreography):
+       - **CRITICAL: NEVER paste the stadium roof, grass pitch, goal, LED ad boards, or foreground spectators onto the seats!**
+       - First call \`remove_elements({ stand })\` on the target stand to clear any old starter banners/cards.
+       - Keep the active stadium's authentic club colors (e.g. Maccabi Haifa GREEN on Sammy Ofer — NEVER inject Hapoel red onto Sammy Ofer unless the flares themselves are red!).
+       - **Reconstruct the real tifo accurately in 3D:**
+         - If the real tifo features an illustrated figure/skull/character on cards: call \`upsert_seat_pattern\` with \`mode: 'attachedImageMosaic'\`, set \`cropRect: [x0, y0, x1, y1]\` tightly framing **ONLY the stand's card mosaic** (strictly excluding roof above and LED boards + pitch below!), and set \`skipCutout: true\`.
+         - If the real tifo is simple stripes, checkerboard, or bold text + banners: rebuild it **purely procedurally** (\`mode: 'text' / 'stripes' / 'checkerboard'\` + \`upsert_banner\`) so it's razor-sharp.
+         - **ALSO recreate every real 3D pyro & atmospheric element visible in the photo!** If you see glowing orange/red flares burning inside the center/eyes of the mosaic or along the front rail, call \`upsert_pyro\` (you can pass a hex color like \`"#ff2e12"\` for burning orange-red flares even on a green Maccabi Haifa stand! Remember \`handFlares\` already emit their own glowing smoke plumes — do NOT stack a heavy \`upsert_smoke\` layer on top of a card mosaic unless thick smoke bombs are explicitly requested) and match the real photo's \`set_scene({ lighting: 'night' | 'day' })\`!
    - **Manuela image modes:** Vertical Manuelas (\`kind: 'manuela'\`, \`mount: 'vertical'\`) automatically preserve aspect ratio, cut out the photo background (\`cutout: true\`), animate hoisting up on pulley cables, and default to realistic hand-painted ultras cloth (\`artStyle: 'handPainted'\`). If the user asks for an original full-print look ("הדפסה מלאה", "כמו תמונה מקורית", "printed"), pass \`artStyle: 'printed'\`. If they ask to keep the original rectangular background ("בלי חיתוך רקע", "עם הרקע"), pass \`cutout: false\`.
-6. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, or \`white\` for blinding white strobes/magnesium).
+6. **Palette IDs:** Reference valid palette IDs (\`primary\`, \`secondary\`, \`accent\`, \`white\` for strobes, or a 6-digit hex like \`"#ff2e12"\` on \`upsert_pyro.colorId\` when flares differ from the club's primary color).
 7. **Always execute via tools & reply crisply (1–2 sentences) in Hebrew (or user's language).** Never mention JSON, tool names, or technical internals.`;
 
 export async function handleStudioChat(
@@ -250,10 +271,31 @@ export async function handleStudioChat(
     0,
   ).slice(0, 14000);
 
+  const rawMessages = body.messages.slice(-12);
+  const validDataUrl =
+    typeof body.attachedImageDataUrl === 'string' &&
+    body.attachedImageDataUrl.length <= 450_000 &&
+    /^data:image\/(jpeg|png|webp);base64,/.test(body.attachedImageDataUrl)
+      ? body.attachedImageDataUrl
+      : null;
+
+  const modelMessages = rawMessages.map((m, idx) => {
+    if (validDataUrl && idx === rawMessages.length - 1 && m.role === 'user') {
+      return {
+        role: 'user' as const,
+        content: [
+          { type: 'text' as const, text: m.content },
+          { type: 'image' as const, image: validDataUrl },
+        ],
+      };
+    }
+    return m;
+  });
+
   const result = await generateText({
     model: openai(modelId),
     system: `${SYSTEM_PROMPT}\n\n### Live Stadium & Blueprint State\n${contextBlock}`,
-    messages: body.messages.slice(-12),
+    messages: modelMessages,
     tools: {
       set_scene: tool({
         description: 'Update global lighting (day/golden/night), title, or color palette',
