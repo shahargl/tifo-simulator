@@ -1623,7 +1623,7 @@ export function StudioApp() {
                 <div ref={chatEndRef} />
               </div>
 
-              {messages.length <= 1 && (
+              {messages.length <= 1 && !inputText.trim() && !pendingImage && (
                 <div className="st-examples">
                   {examplePrompts.map((ex) => (
                     <button
