@@ -542,6 +542,12 @@ export function StudioApp() {
           return;
         }
 
+        if (resp.status === 405 && !getApiBase()) {
+          throw new Error(
+            'במאי ה־AI דורש שרת Backend (בגרסה הסטטית ב־GitHub Pages יש להגדיר את המשתנה VITE_STUDIO_API_BASE לכתובת שרת Vercel). בינתיים עריכת השכבות, צביעת אבוקות ופלאשים ושיתוף קישורים עובדים מלא!',
+          );
+        }
+
         if (!resp.ok) {
           throw new Error(data.error || `שגיאת שרת (${resp.status})`);
         }
@@ -2355,7 +2361,7 @@ export function StudioApp() {
                                     <input
                                       type="range"
                                       min={4}
-                                      max={120}
+                                      max={STUDIO_CAPS.maxFlaresPerElement}
                                       value={el.placement?.count ?? 24}
                                       onChange={(e) => {
                                         const count = Number(e.target.value);

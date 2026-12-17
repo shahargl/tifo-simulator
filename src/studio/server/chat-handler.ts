@@ -100,7 +100,7 @@ export const studioToolSchemas = {
       .max(18)
       .optional()
       .describe('REQUIRED when pattern="text": exact short text/code/number to spell with flares or strobes in the center of the stand (e.g. "UH99", "1923", "הפועל", "5", "1913")'),
-    count: z.number().int().min(4).max(120).default(32),
+    count: z.number().int().min(4).max(500).default(32),
     preset: z
       .enum(['handFlares', 'magnesiumFlares', 'strobes', 'pitchFlares', 'waveFlares'])
       .default('handFlares')

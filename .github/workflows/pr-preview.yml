@@ -50,6 +50,7 @@ jobs:
         run: npx vite build
         env:
           BASE_PATH: /pr/${{ github.event.pull_request.number }}/
+          VITE_STUDIO_API_BASE: ${{ vars.VITE_STUDIO_API_BASE }}
 
       - name: Update gh-pages preview directory
         shell: bash

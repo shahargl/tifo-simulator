@@ -415,14 +415,20 @@ export async function compileBlueprint(
         // Marine / boat distress flares: rich saturated colored flame (FLARE_FS) — never white strobe shader!
         // When spelling text (e.g. "UH99"), use bright white-hot fiery cores + vivid red halo with
         // minimal proxy light spill so the dark crowd inside/between letters keeps razor-sharp contrast!
+        // For huge crowd pyro (>120 flares, e.g. 500 flares), gently scale down per-flare glare/light
+        // so additive sprites stay rich fiery crimson instead of clipping to pure white.
+        const nFlares = specEl.placement.seats.length;
+        const denseK = nFlares > 120 ? Math.max(0.55, Math.sqrt(120 / nFlares)) : 1;
         specEl.placement.handheld = false;
         specEl.placement.sizeM = isTextShape
           ? 2.45
-          : Math.max(2.2, Math.min(3.4, specEl.placement.sizeM ?? 2.55));
+          : Math.max(1.75, Math.min(3.4, (specEl.placement.sizeM ?? 2.55) * (0.35 + 0.65 * denseK)));
         specEl.placement.bloom = isTextShape
           ? 0.58
-          : Math.max(0.3, Math.min(0.55, specEl.placement.bloom ?? 0.42));
-        specEl.placement.light = isTextShape ? 0.08 : Math.max(1.2, specEl.placement.light ?? 1.45);
+          : Math.max(0.22, Math.min(0.55, (specEl.placement.bloom ?? 0.42) * denseK));
+        specEl.placement.light = isTextShape
+          ? 0.08
+          : Math.max(0.55, (specEl.placement.light ?? 1.45) * denseK);
       }
     }
   }

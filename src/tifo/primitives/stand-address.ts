@@ -628,9 +628,12 @@ export function samplePyroSeats(
       break;
     }
     case 'scattered':
-    default:
-      picked = pickScattered(pts, count);
+    default: {
+      const sc = pickScattered(pts, count);
+      const uByIdx = new Map(pts.map((p) => [p.idx, p.u]));
+      picked = sc.sort((a, b) => (uByIdx.get(a) ?? 0) - (uByIdx.get(b) ?? 0));
       break;
+    }
   }
 
   const seen = new Set<string>();

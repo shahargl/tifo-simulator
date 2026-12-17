@@ -1,14 +1,13 @@
 import { handleStudioChat, type StudioChatRequest } from '../../src/studio/server/chat-handler';
 
-export const config = {
-  maxDuration: 45,
-};
+export const maxDuration = 45;
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 2000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 20;
+const DEFAULT_ALLOWED_ORIGINS = ['https://tifo.shahar.blog'];
 
 const ipHits = new Map<string, number[]>();
 
@@ -19,6 +18,7 @@ function isAllowedOrigin(origin: string | null, reqUrl: string): string | null {
     const reqOrigin = new URL(reqUrl).origin;
     if (parsed.origin === reqOrigin) return parsed.origin;
     if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return parsed.origin;
+    if (DEFAULT_ALLOWED_ORIGINS.includes(parsed.origin)) return parsed.origin;
     const configured = (process.env.STUDIO_ALLOWED_ORIGINS ?? '')
       .split(',')
       .map((s) => s.trim())
@@ -65,20 +65,20 @@ function checkRateLimit(ip: string, now = Date.now()): { ok: true } | { ok: fals
   return { ok: true };
 }
 
-export default async function handler(req: Request): Promise<Response> {
+export async function OPTIONS(req: Request): Promise<Response> {
+  const origin = req.headers.get('origin');
+  const allowedOrigin = isAllowedOrigin(origin, req.url);
+  if (origin && !allowedOrigin) {
+    return new Response(null, { status: 403 });
+  }
+  return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin) });
+}
+
+export async function POST(req: Request): Promise<Response> {
   const origin = req.headers.get('origin');
   const allowedOrigin = isAllowedOrigin(origin, req.url);
   const headers = corsHeaders(allowedOrigin);
 
-  if (req.method === 'OPTIONS') {
-    if (origin && !allowedOrigin) {
-      return new Response(null, { status: 403 });
-    }
-    return new Response(null, { status: 204, headers });
-  }
-  if (req.method !== 'POST') {
-    return Response.json({ error: 'Method not allowed' }, { status: 405, headers });
-  }
   if (origin && !allowedOrigin) {
     return Response.json({ error: 'Origin not allowed' }, { status: 403 });
   }
