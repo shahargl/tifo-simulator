@@ -47,23 +47,6 @@ function interp1d(xs: number[], ys: number[], x: number): number {
   return ys[lo] + (ys[hi] - ys[lo]) * t;
 }
 
-function chaikin(pts: [number, number][], iterations: number): [number, number][] {
-  let cur = pts;
-  for (let it = 0; it < iterations; it++) {
-    if (cur.length < 3) break;
-    const next: [number, number][] = [cur[0]];
-    for (let i = 0; i < cur.length - 1; i++) {
-      const [ax, ay] = cur[i];
-      const [bx, by] = cur[i + 1];
-      next.push([0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by]);
-      next.push([0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by]);
-    }
-    next.push(cur[cur.length - 1]);
-    cur = next;
-  }
-  return cur;
-}
-
 function buildQuadGridMesh(opts: {
   elementId: string;
   kind: 'dropBanner' | 'frontBanner' | 'manuela';
@@ -109,7 +92,10 @@ function buildQuadGridMesh(opts: {
     }
   }
 
-  // Wind every quad so its normal faces the pitch center (0, 0, 0) — cloth.ts draws artwork on the front face.
+  // Wind every quad so its normal faces the viewer on the pitch (cloth.ts draws artwork on the front face).
+  // For sloped overhead dropBanners, bias the viewer vector upward (+35 m) so shallow rakes always face UP & pitchward
+  // rather than flipping downward into the seats.
+  const viewY = kind === 'dropBanner' ? 35 : 0;
   const indices: number[] = [];
   for (let j = 0; j < nt - 1; j++) {
     for (let i = 0; i < ns - 1; i++) {
@@ -124,8 +110,7 @@ function buildQuadGridMesh(opts: {
       const nx = by * dz - bz * dy;
       const ny = bz * dx - bx * dz;
       const nz = bx * dy - by * dx;
-      // Vector from vertex a to pitch center (0, 0, 0) is (-ax, -ay, -az)
-      const dot = nx * -ax + ny * -ay + nz * -az;
+      const dot = nx * -ax + ny * (viewY - ay) + nz * -az;
       if (dot >= 0) {
         indices.push(a, b, c, a, c, d);
       } else {
@@ -443,58 +428,53 @@ function buildDropSheet(
   s1: number,
   warnings: string[],
 ): ProceduralBannerResult {
-  const heldM = cfg.heldM ?? 3.15;
-  const hangM = cfg.hangM ?? 1.2;
+  // Standing fans hold an overhead pull-up banner cleanly above raised hands & waving flags (~2.55 m above treads).
+  const heldM = cfg.heldM ?? 2.55;
+  const hangM = cfg.hangM ?? 0.65;
 
-  const depths: number[] = [];
-  const heights: number[] = [];
+  // If the selection mixes a small lower-tier sliver (e.g. Bloomfield front boxes 214-216 behind the goal)
+  // with the main upper terrace (311-318), drape over the main contiguous tier so the bottom hem forms
+  // one clean curved arc instead of dipping down in the center.
+  let activeSeats = seats;
+  const blockCounts = new Map<string, { seats: number[]; maxY: number; minY: number }>();
   for (const i of seats) {
-    depths.push(depthOf(f, store.position, i * 3));
-    heights.push(store.position[i * 3 + 1]);
-  }
-  const sortedD = [...depths].sort((a, b) => a - b);
-  const d0 = sortedD[Math.floor(sortedD.length * 0.01)];
-  const d1 = sortedD[Math.min(sortedD.length - 1, Math.floor(sortedD.length * 0.99))];
-
-  if (d1 - d0 < 1.2) {
-    return {
-      mesh: null,
-      warnings: [...warnings, `Drop banner "${elementId}" needs multiple rows of depth (got ${(d1 - d0).toFixed(2)} m)`],
-    };
-  }
-
-  const cell = 0.5;
-  const nBins = Math.max(4, Math.ceil((d1 - d0) / cell) + 1);
-  const binD: number[] = [];
-  const rawY: number[] = [];
-  for (let b = 0; b < nBins; b++) {
-    const lo = d0 + b * cell - cell * 0.5;
-    const hi = d0 + (b + 1) * cell + cell * 0.5;
-    const ys: number[] = [];
-    for (let k = 0; k < depths.length; k++) {
-      if (depths[k] >= lo && depths[k] <= hi) ys.push(heights[k]);
+    const bName = store.sections[store.section[i]].name;
+    const y = store.position[i * 3 + 1];
+    let entry = blockCounts.get(bName);
+    if (!entry) {
+      entry = { seats: [], maxY: -Infinity, minY: Infinity };
+      blockCounts.set(bName, entry);
     }
-    if (ys.length) {
-      ys.sort((a, b2) => a - b2);
-      binD.push(d0 + b * cell);
-      // 95th percentile covers curved-corner seats cleanly without fan heads poking through
-      rawY.push(ys[Math.min(ys.length - 1, Math.floor(ys.length * 0.95))]);
+    entry.seats.push(i);
+    if (y > entry.maxY) entry.maxY = y;
+    if (y < entry.minY) entry.minY = y;
+  }
+  if (blockCounts.size >= 3) {
+    const allMaxY = Math.max(...[...blockCounts.values()].map((b) => b.maxY));
+    const lowTier: number[] = [];
+    const mainTier: number[] = [];
+    for (const b of blockCounts.values()) {
+      if (b.maxY < allMaxY - 3.2) lowTier.push(...b.seats);
+      else mainTier.push(...b.seats);
+    }
+    if (lowTier.length > 0 && mainTier.length >= seats.length * 0.65) {
+      activeSeats = mainTier;
     }
   }
 
-  if (binD.length < 2) {
-    return { mesh: null, warnings: [...warnings, `Drop banner "${elementId}" could not compute rake profile`] };
-  }
+  // Sample per lateral column so curved bowls (Bloomfield north/south, Sammy Ofer, Teddy) follow the TRUE
+  // sloped 3D stand rake instead of collapsing corner depth onto center depth into a flat horizontal ceiling!
+  const colCount = Math.max(8, Math.min(48, Math.ceil((s1 - s0) / 1.8)));
+  const colW = (s1 - s0) / colCount;
+  const nR = 10; // normalized depth samples per column from front (0) to back (1)
 
-  // Monotone non-decreasing upper envelope + heldM clearance above treads
-  const need: number[] = [];
-  let runningMax = -Infinity;
-  for (let i = 0; i < rawY.length; i++) {
-    runningMax = Math.max(runningMax, rawY[i]);
-    need.push(runningMax + heldM);
-  }
+  const colS: number[] = [];
+  const colD: number[][] = [];
+  const colY: number[][] = [];
+  const colLen: number[] = [];
 
-  // Clear capo platforms overlapping the banner's lateral span
+  // Precompute capo platform clearance boxes in (s, d, topY)
+  const capoBoxes: { sMin: number; sMax: number; dMin: number; dMax: number; topY: number }[] = [];
   for (const plat of spec.structures.capoPlatforms ?? []) {
     if (plat.stand !== cfg.stand) continue;
     const ends = voms.filter((v) => v.stand === cfg.stand && plat.between.includes(v.entrance));
@@ -503,56 +483,136 @@ function buildDropSheet(
     const halfW = plat.width / 2 + 0.6;
     if (ps + halfW < s0 || ps - halfW > s1) continue;
     const pd = (depthOf(f, ends[0].mouth, 0) + depthOf(f, ends[1].mouth, 0)) / 2 - plat.frontOffset;
-    const topY = Math.max(ends[0].floorY, ends[1].floorY) + plat.deckAboveGangway + plat.railHeight + 0.45;
-    for (let i = 0; i < binD.length; i++) {
-      if (Math.abs(binD[i] - pd) <= plat.depth + 1.0) {
-        need[i] = Math.max(need[i], topY);
-      }
+    const topY = Math.max(ends[0].floorY, ends[1].floorY) + plat.deckAboveGangway + plat.railHeight + 0.35;
+    capoBoxes.push({ sMin: ps - halfW, sMax: ps + halfW, dMin: pd - plat.depth - 0.8, dMax: pd + plat.depth + 0.8, topY });
+  }
+
+  for (let c = 0; c < colCount; c++) {
+    const sc = s0 + (c + 0.5) * colW;
+    const lo = sc - colW * 0.75;
+    const hi = sc + colW * 0.75;
+    const pts: { d: number; y: number }[] = [];
+    for (const i of activeSeats) {
+      const sv = latOf(f, store.position, i * 3);
+      if (sv < lo || sv > hi) continue;
+      pts.push({ d: depthOf(f, store.position, i * 3), y: store.position[i * 3 + 1] });
     }
+    if (pts.length < 3) continue;
+    pts.sort((a, b) => a.d - b.d);
+    const d0 = pts[Math.floor(pts.length * 0.02)].d;
+    const d1 = pts[Math.min(pts.length - 1, Math.floor(pts.length * 0.98))].d;
+    if (d1 - d0 < 1.0) continue;
+
+    // Sample nR monotone heights along this column's actual depth [d0, d1]
+    const ds: number[] = [];
+    const ys: number[] = [];
+    const stepD = (d1 - d0) / (nR - 1);
+    let runY = -Infinity;
+    for (let r = 0; r < nR; r++) {
+      const dr = d0 + r * stepD;
+      const bandLo = dr - Math.max(0.6, stepD * 0.65);
+      const bandHi = dr + Math.max(0.6, stepD * 0.65);
+      const localYs: number[] = [];
+      for (const p of pts) {
+        if (p.d >= bandLo && p.d <= bandHi) localYs.push(p.y);
+      }
+      let yBase: number;
+      if (localYs.length) {
+        localYs.sort((a, b) => a - b);
+        // 80th percentile clears fans' heads cleanly without being skewed by adjacent upper-tier overhangs
+        yBase = localYs[Math.min(localYs.length - 1, Math.floor(localYs.length * 0.8))];
+      } else {
+        // Interpolate linearly from nearest known seat depth
+        const frac = r / (nR - 1);
+        yBase = pts[0].y + (pts[pts.length - 1].y - pts[0].y) * frac;
+      }
+      let yNeed = yBase + heldM;
+      for (const box of capoBoxes) {
+        if (sc >= box.sMin && sc <= box.sMax && dr >= box.dMin && dr <= box.dMax) {
+          yNeed = Math.max(yNeed, box.topY);
+        }
+      }
+      runY = Math.max(runY, yNeed);
+      ds.push(dr);
+      ys.push(runY);
+    }
+
+    // Smooth column profile while respecting upper-envelope clearance
+    let smY = [...ys];
+    for (let it = 0; it < 4; it++) {
+      const next = smooth1d(smY, 1.2);
+      smY = next.map((v, idx) => Math.max(v, ys[idx]));
+    }
+    let arcLen = 0;
+    for (let r = 1; r < nR; r++) {
+      arcLen += Math.hypot(ds[r] - ds[r - 1], smY[r] - smY[r - 1]);
+    }
+    colS.push(sc);
+    colD.push(ds);
+    colY.push(smY);
+    colLen.push(arcLen);
   }
 
-  // Upper-envelope smooth (never dips below `need`)
-  let prof = [...need];
-  for (let iter = 0; iter < 8; iter++) {
-    const sm = smooth1d(prof, 1.5);
-    prof = sm.map((v, idx) => Math.max(v, need[idx]));
+  if (colS.length < 2) {
+    return {
+      mesh: null,
+      warnings: [...warnings, `Drop banner "${elementId}" needs multiple rows of depth across the stand`],
+    };
   }
 
-  const pts: [number, number][] = [];
-  if (hangM > 0.05) {
-    pts.push([d0 - 0.35, Math.max(0.4, prof[0] - hangM)]);
-    pts.push([d0 - 0.25, prof[0] - hangM * 0.35]);
-  }
-  for (let i = 0; i < binD.length; i++) pts.push([binD[i], prof[i]]);
+  // Smooth d(s, r) and y(s, r) laterally across columns so the sheet drapes as one continuous taut cloth over curved stands
+  const smoothDGrid: number[][] = Array.from({ length: nR }, (_, r) =>
+    smooth1d(colD.map((col) => col[r]), 2.2),
+  );
+  const smoothYGrid: number[][] = Array.from({ length: nR }, (_, r) => {
+    const rawRow = colY.map((col) => col[r]);
+    const sm = smooth1d(rawRow, 2.2);
+    return sm.map((v, idx) => Math.max(v, rawRow[idx] - 0.1));
+  });
 
-  const curve = chaikin(pts, 3);
-  const arc: number[] = [0];
-  for (let i = 1; i < curve.length; i++) {
-    const dd = curve[i][0] - curve[i - 1][0];
-    const dy = curve[i][1] - curve[i - 1][1];
-    arc.push(arc[i - 1] + Math.hypot(dd, dy));
-  }
-  const totalLen = arc[arc.length - 1];
-  const cd = curve.map((p) => p[0]);
-  const cy = curve.map((p) => p[1]);
-  const hangArc = hangM > 0.05 ? hangM : 0;
+  const medianLen = median(colLen);
+  const hangFrac = hangM > 0.05 ? Math.min(0.14, hangM / Math.max(1.5, medianLen + hangM)) : 0;
+  const totalLen = Math.max(1.2, medianLen + (hangM > 0.05 ? hangM : 0));
+  const clampedS0 = Math.max(s0, colS[0] - colW * 0.5);
+  const clampedS1 = Math.min(s1, colS[colS.length - 1] + colW * 0.5);
+
+  const sampleCol = (s: number, rIdx: number): [number, number] => [
+    interp1d(colS, smoothDGrid[rIdx], s),
+    interp1d(colS, smoothYGrid[rIdx], s),
+  ];
 
   const mesh = buildQuadGridMesh({
     elementId,
     kind: 'dropBanner',
     stand: cfg.stand,
-    s0,
-    s1,
+    s0: clampedS0,
+    s1: clampedS1,
     t0: 0,
     t1: totalLen,
     stepM: 0.45,
     pointAt: (s, t) => {
-      const d = interp1d(arc, cd, t);
-      const y = interp1d(arc, cy, t);
-      return toWorld(f, d, y, s);
+      const tf = t / totalLen;
+      if (hangFrac > 0 && tf < hangFrac) {
+        const hf = tf / hangFrac; // 0 = bottom lip, 1 = front rake edge
+        const [dFront, yFront] = sampleCol(s, 0);
+        const d = dFront - 0.25 * (1 - hf);
+        const y = Math.max(0.4, yFront - hangM * (1 - hf));
+        return toWorld(f, d, y, s);
+      }
+      const rf = hangFrac > 0 ? (tf - hangFrac) / (1 - hangFrac) : tf;
+      const rPos = Math.max(0, Math.min(1, rf)) * (nR - 1);
+      const r0 = Math.min(nR - 2, Math.floor(rPos));
+      const frac = rPos - r0;
+      const [dA, yA] = sampleCol(s, r0);
+      const [dB, yB] = sampleCol(s, r0 + 1);
+      return toWorld(f, dA + (dB - dA) * frac, yA + (yB - yA) * frac, s);
     },
-    // Fans hold the sheet over the rake (past the loose front hang)
-    supportAt: (_s, t) => (t <= hangArc ? 0 : t >= totalLen - 0.6 ? 0.95 : 0.85),
+    // Fans hold the sheet across the rake (with soft front lip & slight ripple)
+    supportAt: (_s, t) => {
+      const tf = t / totalLen;
+      if (hangFrac > 0 && tf <= hangFrac) return 0;
+      return tf >= 0.94 ? 0.95 : 0.85;
+    },
   });
 
   return { mesh, warnings };

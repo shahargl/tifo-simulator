@@ -87,7 +87,9 @@ test('procedural frontBanner and dropBanner on half of Bloomfield Gates 4-5 have
     assert.ok(m.uvs.every((v) => v >= -1e-6 && v <= 1 + 1e-6), `${label} UVs must stay in [0,1]`);
     assert.ok((m.support ?? []).some((s) => s > 0.8), `${label} should mark held edge support > 0.8`);
 
-    // Every single triangle normal must face the pitch center (0, 0, 0)
+    // Every single triangle normal must face the viewer on the pitch (and for sloped dropBanners,
+    // face UP & pitchward toward the broadcast camera rather than downward into the concrete seats).
+    const viewY = label === 'dropBanner' ? 35 : 0;
     for (let t = 0; t < m.indices.length; t += 3) {
       const a = m.indices[t], b = m.indices[t + 1], c = m.indices[t + 2];
       const ax = m.positions[a * 3], ay = m.positions[a * 3 + 1], az = m.positions[a * 3 + 2];
@@ -96,8 +98,11 @@ test('procedural frontBanner and dropBanner on half of Bloomfield Gates 4-5 have
       const nx = aby * acz - abz * acy;
       const ny = abz * acx - abx * acz;
       const nz = abx * acy - aby * acx;
-      const dot = nx * -ax + ny * -ay + nz * -az;
-      assert.ok(dot >= -1e-4, `${label} triangle ${t / 3} normal should face pitch (dot=${dot})`);
+      const dot = nx * -ax + ny * (viewY - ay) + nz * -az;
+      assert.ok(dot >= -1e-4, `${label} triangle ${t / 3} normal should face pitch/viewer (dot=${dot})`);
+      if (label === 'dropBanner') {
+        assert.ok(ny >= -1e-4, `dropBanner triangle ${t / 3} normal must not point downward (ny=${ny})`);
+      }
     }
   }
 });
