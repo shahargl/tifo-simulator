@@ -24,6 +24,7 @@ const pyroPatternSchema = z.enum([
   'right-edge',
   'perimeter',
   'scattered',
+  'text',
 ]);
 
 export const studioToolSchemas = {
@@ -92,8 +93,13 @@ export const studioToolSchemas = {
     pattern: pyroPatternSchema
       .default('front-line')
       .describe(
-        '2D spatial layout across the stand/tier: "edges" (vertical curtains on BOTH left & right edges), "left-edge", "right-edge", "front-line" (full width front edge), "top-row" (full width top row above banners), "perimeter" (all 4 sides framing the stand), "scattered" (2D scatter across entire stand/tier)',
+        '2D spatial layout across the stand/tier: "edges" (vertical curtains on BOTH left & right edges), "left-edge", "right-edge", "front-line" (full width front edge), "top-row" (full width top row above banners), "perimeter" (all 4 sides framing the stand), "scattered" (2D scatter across entire stand/tier), "text" (spell out letters/numbers/word in flares or strobes — MUST pair with shapeText!)',
       ),
+    shapeText: z
+      .string()
+      .max(18)
+      .optional()
+      .describe('REQUIRED when pattern="text": exact short text/code/number to spell with flares or strobes in the center of the stand (e.g. "UH99", "1923", "הפועל", "5", "1913")'),
     count: z.number().int().min(4).max(120).default(32),
     preset: z
       .enum(['handFlares', 'magnesiumFlares', 'strobes', 'pitchFlares', 'waveFlares'])
@@ -201,6 +207,7 @@ You choreograph real 3D stadium tifos across ANY or ALL FOUR STANDS (north, east
      - "בקצוות" → \`pattern: 'edges'\` | "בקצה שמאל/ימין" → \`'left-edge'\` / \`'right-edge'\`
      - "לכל אורך היציע / בשורה הראשונה" → \`'front-line'\` (or \`'top-row'\` above a dropBanner)
      - "מסביב / בהיקף" → \`'perimeter'\` | "מפוזר / בכל היציע / 100 אבוקות" → \`'scattered'\`
+     - **Text / Letter / Number Formation ("בצורה של UH99", "אבוקות בצורת 1923", "פלאשים בצורת הפועל"):** ALWAYS call \`upsert_pyro\` with \`pattern: 'text'\`, \`shapeText: 'UH99'\` (the exact requested string!), \`region: 'all'\` (unless user specifies upper/lower tier), and \`count: 90\`–\`120\` (keep the existing pyro \`id\` if updating existing flares!). **NEVER claim in your reply that flares form text or a shape unless you actually passed \`pattern: 'text'\` and \`shapeText\` in the tool call.**
 4. **Independent Upper & Lower Tiers (e.g. שער 7-8 עליון vs שער 7-8 תחתון!):**
    - Two-tier stands (Bloomfield **שער 7-8** = \`east\`, **שער 2-13** = \`west\`, plus all 4 stands on Sammy Ofer & Teddy) have **independent** \`region: 'upper-tier'\` (**עליון**) and \`region: 'lower-tier'\` (**תחתון**)!
    - When the user says **"שער 7-8 עליון" / "7-8 עליון" / "המפלס העליון"**, set \`stand: 'east'\`, \`region: 'upper-tier'\`, and use a tier-scoped ID (e.g. \`flares-east-upper\`, \`cards-east-upper\`, \`smoke-east-upper\`) so it NEVER overwrites \`7-8 תחתון\`!
@@ -262,7 +269,7 @@ export async function handleStudioChat(
         },
       }),
       upsert_pyro: tool({
-        description: 'Add or update flares or white camera-flash strobes across any 2D pattern (edges, front-line, top-row, perimeter, scattered) on any stand',
+        description: 'Add or update flares or white camera-flash strobes across any 2D pattern (edges, front-line, top-row, perimeter, scattered, or text shape via pattern="text" + shapeText) on any stand',
         inputSchema: studioToolSchemas.upsert_pyro,
         execute: async (args) => {
           ops.push({ name: 'upsert_pyro', args });

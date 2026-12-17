@@ -323,3 +323,59 @@ test('seat text layout splits multi-word Hebrew phrases into 2 balanced lines an
   assert.equal(tiers.length, 2, `Expected 2 tier bands on Sammy Ofer North, got ${tiers.length}`);
   assert.ok(tiers[0].vLo > tiers[1].vHi, 'Upper tier must sit cleanly above the concourse gap');
 });
+
+test('samplePyroSeats pattern="text" spells UH99 in centered distinct seats and compiles crisply', async () => {
+  const { spec, store, vomitories } = loadRealStadium('bloomfield');
+  const allNorth = resolveSpanQuery(store, vomitories, 'north', 'all');
+
+  const uh99Seats = samplePyroSeats(store, vomitories, 'north', allNorth.where, 'text', 100, 'UH99');
+  assert.equal(uh99Seats.length, 100, `Expected 100 seats forming UH99, got ${uh99Seats.length}`);
+  assert.equal(new Set(uh99Seats).size, 100, 'Every text-formation flare must land on a unique seat');
+
+  // Verify flares stay inside the centered text band (not plastered onto the outer wings or very top/bottom edge)
+  const seatIdToIdx = new Map<string, number>();
+  for (let i = 0; i < store.count; i++) {
+    seatIdToIdx.set(`${store.sections[store.section[i]].name}-${store.row[i]}-${store.seat[i]}`, i);
+  }
+  const sel = resolveWhereSeats(store, vomitories, 'north', allNorth.where);
+  const ySpan = Math.max(1, sel.maxY - sel.minY);
+  let minV = 1;
+  let maxV = 0;
+  for (const sid of uh99Seats) {
+    const idx = seatIdToIdx.get(sid);
+    assert.ok(idx !== undefined);
+    const v = (store.position[idx * 3 + 1] - sel.minY) / ySpan;
+    if (v < minV) minV = v;
+    if (v > maxV) maxV = v;
+  }
+  assert.ok(minV >= 0.04 && maxV <= 0.96, `Expected UH99 cleanly inside main bowl, got v=[${minV.toFixed(2)}, ${maxV.toFixed(2)}]`);
+
+  // Verify compiler produces bold crisp marine flares + low proxy light spill + subtle smoke for text legibility
+  const bp: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    stadiumGeometryVersion: stadiumGeometryVersion(spec, store),
+    lighting: 'night',
+    title: { he: 'UH99 באבוקות' },
+    stands: ['north'],
+    palette: [{ id: 'primary', color: '#d3121f' }],
+    elements: [
+      createPyroPreset({
+        id: 'flares-uh99',
+        preset: 'handFlares',
+        stand: 'north',
+        pattern: 'text',
+        shapeText: 'UH99',
+        count: 100,
+        colorId: 'primary',
+      }),
+    ],
+  };
+  const compiled = await compileBlueprint(bp, { spec, store, vomitories }, { headless: true });
+  const flaresEl = compiled.loaded.spec.elements.find((e) => e.id === 'flares-uh99');
+  const smokeEl = compiled.loaded.spec.elements.find((e) => e.id === '__flare-smoke-flares-uh99');
+  assert.equal(flaresEl?.placement?.seats?.length, 100);
+  assert.equal(flaresEl?.placement?.handheld, false);
+  assert.ok((flaresEl?.placement?.light ?? 9) <= 0.15, 'Text-formation flares must keep proxy light spill low so dark gaps between strokes stay razor sharp');
+  assert.ok((smokeEl?.density ?? 1) <= 0.2, 'Text-formation auto smoke must stay light so UH99 stays razor sharp');
+});

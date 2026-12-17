@@ -38,6 +38,7 @@ export const pyroPatternSchema = z.enum([
   'right-edge',
   'perimeter',
   'scattered',
+  'text',
 ]);
 
 const hexColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i, 'Expected 6-digit hex color');
@@ -235,6 +236,7 @@ export const blueprintElementSchema = z.object({
       count: z.number().int().min(1).max(STUDIO_CAPS.maxFlaresPerElement).optional(),
       seats: z.array(z.string().min(3).max(40)).max(STUDIO_CAPS.maxFlaresPerElement).optional(),
       pattern: pyroPatternSchema.optional(),
+      shapeText: z.string().max(18).optional(),
       heldM: z.number().min(0.2).max(4.5).optional(),
       forwardM: z.number().min(0).max(12).optional(),
       sizeM: z.number().min(0.4).max(5.0).optional(),
@@ -410,7 +412,7 @@ export function toTifoElement(el: BlueprintElement): TifoElement {
     ...(el.span ? { span: el.span } : {}),
     ...(el.strip ? { strip: el.strip } : {}),
     ...(el.cover ? { cover: el.cover } : {}),
-    ...(el.placement ? { placement: (() => { const { pattern: _p, spanU: _u, ...rest } = el.placement; return rest; })() } : {}),
+    ...(el.placement ? { placement: (() => { const { pattern: _p, spanU: _u, shapeText: _t, ...rest } = el.placement; return rest; })() } : {}),
     ...(el.region ? { region: (() => { const { spanU: _u, ...rest } = el.region; return rest; })() } : {}),
     ...(el.hug !== undefined ? { hug: el.hug } : {}),
     ...(el.density !== undefined ? { density: el.density } : {}),
@@ -478,6 +480,7 @@ export function createPyroPreset(opts: {
   count?: number;
   seats?: string[];
   pattern?: PyroPatternId;
+  shapeText?: string;
   colorId?: string;
   from?: number;
   to?: number;
@@ -487,10 +490,11 @@ export function createPyroPreset(opts: {
     : Math.min(STUDIO_CAPS.maxFlaresPerElement, Math.max(1, opts.count ?? 24));
   const row = opts.row ?? 1;
   const baseWhere = opts.where ?? {};
+  const shapeText = opts.shapeText?.trim() ? opts.shapeText.trim().slice(0, 18) : undefined;
   const seatPlacement = opts.seats?.length
     ? { seats: opts.seats.slice(0, STUDIO_CAPS.maxFlaresPerElement) }
     : opts.pattern
-      ? { pattern: opts.pattern, count }
+      ? { pattern: opts.pattern, count, ...(shapeText ? { shapeText } : {}) }
       : { row, count };
   const timing = { ...(opts.from !== undefined ? { from: opts.from } : {}), ...(opts.to !== undefined ? { to: opts.to } : {}) };
 

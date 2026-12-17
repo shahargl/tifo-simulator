@@ -55,6 +55,7 @@ const PYRO_PATTERN_LABELS_HE: Record<PyroPatternId, string> = {
   'right-edge': 'קצה ימין בלבד',
   perimeter: 'מסביב לכל היציע (היקף)',
   scattered: 'מפוזרים בכל היציע',
+  text: 'בצורת כיתוב / טקסט (לדוגמה UH99)',
 };
 
 interface ChatMessage {
@@ -2254,6 +2255,7 @@ export function StudioApp() {
                                               stand: cur.stand ?? activeStand,
                                               where: prevBlocks?.length ? { blocks: prevBlocks } : undefined,
                                               pattern: cur.placement?.pattern ?? (preset === 'strobes' ? 'edges' : 'front-line'),
+                                              shapeText: cur.placement?.shapeText,
                                               count: cur.placement?.count ?? 32,
                                               colorId: preset === 'strobes' || preset === 'magnesiumFlares' ? 'white' : 'primary',
                                             });
@@ -2279,6 +2281,9 @@ export function StudioApp() {
                                               toEntrance: undefined,
                                               spanU: undefined,
                                               pattern,
+                                              ...(pattern === 'text' && !cur.placement?.shapeText
+                                                ? { shapeText: 'UH99' }
+                                                : {}),
                                             };
                                             return cur;
                                           });
@@ -2292,6 +2297,28 @@ export function StudioApp() {
                                       </select>
                                     </label>
                                   </div>
+                                  {el.placement?.pattern === 'text' && (
+                                    <label className="st-field">
+                                      כיתוב באבוקות / פלאשים (לדוגמה UH99, 1923, הפועל)
+                                      <input
+                                        type="text"
+                                        maxLength={18}
+                                        dir="auto"
+                                        placeholder="UH99"
+                                        value={el.placement?.shapeText ?? ''}
+                                        onChange={(e) =>
+                                          updateElement(el.id, (cur) => {
+                                            cur.placement = {
+                                              ...(cur.placement ?? {}),
+                                              pattern: 'text',
+                                              shapeText: e.target.value,
+                                            };
+                                            return cur;
+                                          })
+                                        }
+                                      />
+                                    </label>
+                                  )}
                                   <label className="st-field">
                                     מפלס / אזור ביציע
                                     <select

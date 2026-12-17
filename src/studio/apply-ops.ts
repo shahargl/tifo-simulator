@@ -241,6 +241,7 @@ export async function applyStudioOps(args: {
             stand: a.stand,
             where: span.where,
             pattern: a.pattern,
+            shapeText: a.shapeText,
             colorId,
             count: a.count,
           }),
@@ -253,6 +254,7 @@ export async function applyStudioOps(args: {
           'right-edge': 'קצה ימין',
           perimeter: 'בהיקף',
           scattered: 'מפוזרים',
+          text: a.shapeText?.trim() ? `בצורת "${a.shapeText.trim()}"` : 'בצורת כיתוב',
         };
         const kindHe =
           a.preset === 'strobes'

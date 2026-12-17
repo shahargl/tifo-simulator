@@ -378,6 +378,7 @@ export async function compileBlueprint(
         },
         pattern,
         el.placement.count ?? 24,
+        el.placement.shapeText,
       );
       if (seats.length > 0) {
         specEl.placement.seats = seats;
@@ -388,25 +389,40 @@ export async function compileBlueprint(
 
     if (!specEl.placement.forwardM && specEl.placement.seats?.length) {
       const isStrobe = Boolean(specEl.placement.strobe);
+      const isTextShape = el.placement.pattern === 'text';
       const isMagnesium = !isStrobe && (el.colors?.[0] === 'white' || el.placement.handheld === true);
       if (isStrobe) {
         // White camera/magnesium strobes: crisp blinking white handheld flashes, zero colored smoke blanket
         specEl.placement.handheld = true;
-        specEl.placement.sizeM = Math.max(2.6, Math.min(3.4, specEl.placement.sizeM ?? 3.1));
-        specEl.placement.bloom = Math.min(0.75, specEl.placement.bloom ?? 0.55);
+        specEl.placement.sizeM = isTextShape
+          ? 2.25
+          : Math.max(2.6, Math.min(3.4, specEl.placement.sizeM ?? 3.1));
+        specEl.placement.bloom = isTextShape ? 0.42 : Math.min(0.75, specEl.placement.bloom ?? 0.55);
+        if (isTextShape && specEl.placement.strobe) {
+          // Higher duty cycle keeps text-formation strobes unmistakably readable at every instant
+          specEl.placement.strobe = { ...specEl.placement.strobe, duty: 0.72 };
+        }
         for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
       } else if (isMagnesium) {
         // Continuous white magnesium torches
         specEl.placement.handheld = true;
-        specEl.placement.sizeM = Math.max(2.4, Math.min(3.2, specEl.placement.sizeM ?? 2.8));
-        specEl.placement.bloom = Math.max(0.72, specEl.placement.bloom ?? 0.85);
+        specEl.placement.sizeM = isTextShape
+          ? 1.95
+          : Math.max(2.4, Math.min(3.2, specEl.placement.sizeM ?? 2.8));
+        specEl.placement.bloom = isTextShape ? 0.45 : Math.max(0.72, specEl.placement.bloom ?? 0.85);
         for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
       } else {
         // Marine / boat distress flares: rich saturated colored flame (FLARE_FS) — never white strobe shader!
+        // When spelling text (e.g. "UH99"), use bright white-hot fiery cores + vivid red halo with
+        // minimal proxy light spill so the dark crowd inside/between letters keeps razor-sharp contrast!
         specEl.placement.handheld = false;
-        specEl.placement.sizeM = Math.max(2.2, Math.min(3.4, specEl.placement.sizeM ?? 2.55));
-        specEl.placement.bloom = Math.max(0.3, Math.min(0.55, specEl.placement.bloom ?? 0.42));
-        specEl.placement.light = Math.max(1.2, specEl.placement.light ?? 1.45);
+        specEl.placement.sizeM = isTextShape
+          ? 2.45
+          : Math.max(2.2, Math.min(3.4, specEl.placement.sizeM ?? 2.55));
+        specEl.placement.bloom = isTextShape
+          ? 0.58
+          : Math.max(0.3, Math.min(0.55, specEl.placement.bloom ?? 0.42));
+        specEl.placement.light = isTextShape ? 0.08 : Math.max(1.2, specEl.placement.light ?? 1.45);
       }
     }
   }
@@ -424,6 +440,7 @@ export async function compileBlueprint(
     if (el.kind !== 'pyro' || !el.placement) continue;
     if (el.placement.strobe || el.colors?.[0] === 'white' || el.placement.handheld === true) continue;
     if (coveredLitBy.has(el.id)) continue;
+    const isTextShape = el.placement.pattern === 'text';
     const stand = el.stand ?? bp.stands[0];
     autoSmokeEls.push({
       id: `__flare-smoke-${el.id}`,
@@ -432,10 +449,10 @@ export async function compileBlueprint(
       stand,
       colors: [el.colors?.[0] ?? 'primary'],
       region: el.placement.blocks?.length ? { blocks: el.placement.blocks } : {},
-      density: 0.36,
-      scale: 0.95,
-      riseM: 8.5,
-      glowRadiusM: 5.8,
+      density: isTextShape ? 0.09 : 0.36,
+      scale: isTextShape ? 0.65 : 0.95,
+      riseM: isTextShape ? 5.5 : 8.5,
+      glowRadiusM: isTextShape ? 1.8 : 5.8,
       emitters: 0,
       litBy: [el.id],
     });

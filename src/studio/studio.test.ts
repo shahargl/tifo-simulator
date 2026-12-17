@@ -291,3 +291,61 @@ test('upper-tier and lower-tier on Gate 7-8 coexist independently with distinct 
   assert.equal(lowerSmoke.emitters, 16);
   assert.deepEqual(lowerSmoke.region?.blocks, ['319', '320', '321', '322']);
 });
+
+test('applyStudioOps supports pyro text formation (e.g. UH99 in center of Gate 4-5)', async () => {
+  const club = clubPaletteFor('bloomfield', 'hapoel');
+  const base: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    tenant: 'hapoel',
+    stadiumGeometryVersion: 'test-geom-v1',
+    title: { he: 'UH99 באבוקות' },
+    lighting: 'night',
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: club.primary },
+      { id: 'secondary', color: club.secondary },
+      { id: 'accent', color: club.accent },
+    ],
+    elements: [],
+  };
+  const res = await applyStudioOps({
+    current: base,
+    club,
+    resolveSpan: (stand) => ({
+      stand,
+      where: {},
+      seatCount: 4000,
+      rowRange: [1, 30],
+      blocks: ['313', '314', '315', '316'],
+      entrancesInStand: ['4', '5'],
+      warnings: [],
+    }),
+    standLabels: { north: 'שער 4-5', east: 'שער 7-8', south: 'שער 10-11', west: 'שער 2-13' },
+    ops: [
+      {
+        name: 'upsert_pyro',
+        args: {
+          id: 'flares-north',
+          stand: 'north',
+          region: 'all',
+          pattern: 'text',
+          shapeText: 'UH99',
+          count: 100,
+          preset: 'handFlares',
+          colorId: 'primary',
+        },
+      },
+    ],
+  });
+
+  const el = res.blueprint.elements.find((e) => e.id === 'flares-north');
+  assert.ok(el);
+  assert.equal(el.placement?.pattern, 'text');
+  assert.equal(el.placement?.shapeText, 'UH99');
+  assert.equal(el.placement?.count, 100);
+  assert.ok(
+    res.summariesHe[0]?.includes('בצורת "UH99"'),
+    `Expected Hebrew badge to show text formation, got: ${res.summariesHe[0]}`,
+  );
+});
