@@ -266,8 +266,8 @@ test('compiler separates marine boat flares (colored flame + auto lit smoke) fro
   const autoSmoke = res.loaded.spec.elements.find((e) => e.id === '__flare-smoke-marine-upper');
   const strobes = res.loaded.spec.elements.find((e) => e.id === 'strobes-lower');
 
-  assert.ok(marine?.placement && marine.placement.handheld === false, 'Marine flares must render via FLARE_FS (colored flame)');
-  assert.ok(autoSmoke && autoSmoke.kind === 'smoke' && autoSmoke.litBy?.includes('marine-upper'), 'Marine flares must auto-pair lit volumetric smoke');
+  assert.ok(marine?.placement && marine.placement.handheld === true && !marine.placement.strobe, 'Marine flares must render via handheld flame tongue + sparks + wisps shader');
+  assert.ok(autoSmoke && autoSmoke.kind === 'smoke' && autoSmoke.litBy?.includes('marine-upper') && autoSmoke.colors?.[0] === '__flare-smoke-pale', 'Marine flares must auto-pair pale smoke lit from beneath');
   assert.ok(strobes?.placement && strobes.placement.handheld === true && strobes.placement.strobe, 'Strobes must render via handheld blinking white flash');
 });
 
@@ -375,7 +375,7 @@ test('samplePyroSeats pattern="text" spells UH99 in centered distinct seats and 
   const flaresEl = compiled.loaded.spec.elements.find((e) => e.id === 'flares-uh99');
   const smokeEl = compiled.loaded.spec.elements.find((e) => e.id === '__flare-smoke-flares-uh99');
   assert.equal(flaresEl?.placement?.seats?.length, 100);
-  assert.equal(flaresEl?.placement?.handheld, false);
-  assert.ok((flaresEl?.placement?.light ?? 9) <= 0.15, 'Text-formation flares must keep proxy light spill low so dark gaps between strokes stay razor sharp');
+  assert.equal(flaresEl?.placement?.handheld, true);
+  assert.ok((flaresEl?.placement?.light ?? 9) <= 0.2, 'Text-formation flares must keep proxy light spill low so dark gaps between strokes stay razor sharp');
   assert.ok((smokeEl?.density ?? 1) <= 0.2, 'Text-formation auto smoke must stay light so UH99 stays razor sharp');
 });

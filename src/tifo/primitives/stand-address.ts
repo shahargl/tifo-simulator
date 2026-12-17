@@ -276,152 +276,154 @@ export type PyroPattern =
   | 'scattered'
   | 'text';
 
-const BITMAP_FONT_5X7: Record<string, readonly string[]> = {
-  '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
-  '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
-  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
-  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
-  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
-  '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
-  '6': ['01110', '10000', '11110', '10001', '10001', '10001', '01110'],
-  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
-  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
-  '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
-  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
-  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
-  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
-  D: ['11100', '10010', '10001', '10001', '10001', '10010', '11100'],
-  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
-  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
-  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
-  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
-  I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
-  J: ['00111', '00010', '00010', '00010', '10010', '10010', '01100'],
-  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
-  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
-  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
-  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
-  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
-  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
-  Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
-  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
-  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
-  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
-  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
-  V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
-  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
-  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
-  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
-  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
-  '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
-  '!': ['00100', '00100', '00100', '00100', '00100', '00000', '00100'],
-  ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
+/**
+ * Single-stroke geometric vector font in normalized glyph coords [0..1] × [0..1] (y=0 bottom, y=1 top).
+ * Each character is a list of straight polyline segments [x0, y0, x1, y1] designed specifically for
+ * stadium pyro/light formations: crisp athletic block shapes with wide-open loops so letters like
+ * U, H, 9, 9, 1923, הפועל read unmistakably across real curved seating bowls from the pitch camera.
+ */
+type StrokeSeg = readonly [number, number, number, number];
+const VECTOR_STROKES: Record<string, readonly StrokeSeg[]> = {
+  '0': [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]],
+  '1': [[0.2, 0.8, 0.55, 1], [0.55, 1, 0.55, 0], [0.15, 0, 0.95, 0]],
+  '2': [[0, 1, 1, 1], [1, 1, 1, 0.52], [1, 0.52, 0, 0.52], [0, 0.52, 0, 0], [0, 0, 1, 0]],
+  '3': [[0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0], [0.15, 0.52, 1, 0.52]],
+  '4': [[0, 1, 0, 0.45], [0, 0.45, 1, 0.45], [0.85, 1, 0.85, 0]],
+  '5': [[1, 1, 0, 1], [0, 1, 0, 0.52], [0, 0.52, 1, 0.52], [1, 0.52, 1, 0], [1, 0, 0, 0]],
+  '6': [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 0.5], [1, 0.5, 0, 0.5]],
+  '7': [[0, 1, 1, 1], [1, 1, 0.35, 0]],
+  '8': [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0], [0, 0.5, 1, 0.5]],
+  '9': [[0, 1, 1, 1], [0, 1, 0, 0.52], [0, 0.52, 1, 0.52], [1, 1, 1, 0], [1, 0, 0, 0]],
+  A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.18, 0.38, 0.82, 0.38]],
+  B: [[0, 0, 0, 1], [0, 1, 0.85, 1], [0.85, 1, 0.85, 0.52], [0, 0.52, 1, 0.52], [1, 0.52, 1, 0], [1, 0, 0, 0]],
+  C: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]],
+  D: [[0, 0, 0, 1], [0, 1, 0.72, 1], [0.72, 1, 1, 0.72], [1, 0.72, 1, 0.28], [1, 0.28, 0.72, 0], [0.72, 0, 0, 0]],
+  E: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0.5, 0.8, 0.5]],
+  F: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0.52, 0.8, 0.52]],
+  G: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 0.48], [1, 0.48, 0.48, 0.48]],
+  H: [[0, 0, 0, 1], [1, 0, 1, 1], [0, 0.5, 1, 0.5]],
+  I: [[0.15, 1, 0.85, 1], [0.5, 1, 0.5, 0], [0.15, 0, 0.85, 0]],
+  J: [[0.2, 1, 1, 1], [0.85, 1, 0.85, 0], [0.85, 0, 0, 0], [0, 0, 0, 0.35]],
+  K: [[0, 0, 0, 1], [1, 1, 0, 0.5], [0, 0.5, 1, 0]],
+  L: [[0, 1, 0, 0], [0, 0, 1, 0]],
+  M: [[0, 0, 0, 1], [0, 1, 0.5, 0.42], [0.5, 0.42, 1, 1], [1, 1, 1, 0]],
+  N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]],
+  O: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]],
+  P: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.52], [1, 0.52, 0, 0.52]],
+  Q: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0], [0.6, 0.35, 1.08, -0.08]],
+  R: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.52], [1, 0.52, 0, 0.52], [0.45, 0.52, 1, 0]],
+  S: [[1, 1, 0, 1], [0, 1, 0, 0.52], [0, 0.52, 1, 0.52], [1, 0.52, 1, 0], [1, 0, 0, 0]],
+  T: [[0, 1, 1, 1], [0.5, 1, 0.5, 0]],
+  U: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1]],
+  V: [[0, 1, 0.5, 0], [0.5, 0, 1, 1]],
+  W: [[0, 1, 0.22, 0], [0.22, 0, 0.5, 0.58], [0.5, 0.58, 0.78, 0], [0.78, 0, 1, 1]],
+  X: [[0, 1, 1, 0], [0, 0, 1, 1]],
+  Y: [[0, 1, 0.5, 0.48], [1, 1, 0.5, 0.48], [0.5, 0.48, 0.5, 0]],
+  Z: [[0, 1, 1, 1], [1, 1, 0, 0], [0, 0, 1, 0]],
+  '-': [[0.1, 0.5, 0.9, 0.5]],
+  '+': [[0.1, 0.5, 0.9, 0.5], [0.5, 0.1, 0.5, 0.9]],
+  '!': [[0.5, 1, 0.5, 0.28], [0.5, 0.1, 0.5, 0]],
+  ' ': [],
+  // Clean geometric Hebrew block letters (RTL handled in layout)
+  א: [[0, 1, 1, 0], [0.95, 1, 0.6, 0.55], [0.4, 0.45, 0.05, 0]],
+  ב: [[0.05, 1, 0.85, 1], [0.85, 1, 0.85, 0], [0, 0, 1, 0]],
+  ג: [[0.1, 1, 0.85, 1], [0.85, 1, 0.85, 0], [0.85, 0.35, 0.1, 0]],
+  ד: [[0, 1, 1, 1], [0.8, 1, 0.8, 0]],
+  ה: [[0, 1, 1, 1], [1, 1, 1, 0], [0, 0.62, 0, 0]],
+  ו: [[0.3, 1, 0.65, 1], [0.65, 1, 0.65, 0]],
+  ז: [[0.1, 1, 0.9, 1], [0.5, 1, 0.5, 0]],
+  ח: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0]],
+  ט: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0.55, 1], [0.55, 1, 0.55, 0.65]],
+  י: [[0.35, 1, 0.7, 1], [0.7, 1, 0.7, 0.55]],
+  כ: [[0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]],
+  ך: [[0, 1, 1, 1], [1, 1, 1, -0.15]],
+  ל: [[0.2, 1.15, 0.2, 0.72], [0.2, 0.72, 1, 0.72], [1, 0.72, 0.25, 0]],
+  מ: [[0.2, 1, 1, 1], [1, 1, 1, 0], [0.2, 1, 0, 0], [0.3, 0, 1, 0]],
+  ם: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]],
+  נ: [[0.25, 1, 0.85, 1], [0.85, 1, 0.85, 0], [0.85, 0, 0.1, 0]],
+  ן: [[0.45, 1, 0.65, 1], [0.65, 1, 0.65, -0.15]],
+  ס: [[0, 1, 1, 1], [1, 1, 1, 0.2], [1, 0.2, 0.5, 0], [0.5, 0, 0, 0.2], [0, 0.2, 0, 1]],
+  ע: [[0, 1, 0.25, 0.15], [1, 1, 0.75, 0], [0, 0, 1, 0]],
+  פ: [[0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0.5], [0, 0.5, 0.45, 0.5]],
+  ף: [[0, 1, 1, 1], [1, 1, 1, -0.15], [0, 1, 0, 0.55], [0, 0.55, 0.45, 0.55]],
+  צ: [[0, 1, 0.85, 0.3], [1, 1, 0.7, 0.5], [0.85, 0.3, 0.85, 0], [0, 0, 0.95, 0]],
+  ץ: [[0.1, 1, 0.6, 0.45], [0.95, 1, 0.6, 0.45], [0.6, 0.45, 0.6, -0.15]],
+  ק: [[0, 1, 1, 1], [1, 1, 1, 0.3], [0, 0.68, 0, -0.15]],
+  ר: [[0, 1, 1, 1], [1, 1, 1, 0]],
+  ש: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 1], [0.5, 1, 0.5, 0]],
+  ת: [[0.1, 1, 1, 1], [1, 1, 1, 0], [0.1, 1, 0.1, 0], [0.1, 0, -0.05, 0]],
 };
 
 /**
- * Rasterize a short word/code (e.g. "UH99", "1923", "הפועל") onto a crisp W×H boolean mask
- * spanning generously across the stand with sleek strokes and wide letter spacing so glowing
- * flares read unmistakably from the pitch camera without bleeding into one blob.
+ * Sample exact uniform arc-length points along geometric vector letter strokes (e.g. "UH99", "1923", "הפועל")
+ * in normalized [0..1] × [0..1] box coordinates so every bar of every letter forms a laser-straight,
+ * unbroken chain of burning flares with wide open loops and clean inter-character dark gaps.
  */
-function rasterizePyroTextMask(rawText: string, W: number, H: number): Uint8Array {
+function sampleVectorTextPoints(
+  rawText: string,
+  count: number,
+  boxWidthM: number,
+  boxHeightM: number,
+): Array<{ nu: number; nv: number }> {
   const text = rawText.trim().slice(0, 18);
-  const mask = new Uint8Array(W * H);
-  if (!text) return mask;
+  if (!text || count <= 0) return [];
+  const hasHebrew = /[\u0590-\u05ff]/.test(text);
+  const chars = (hasHebrew ? [...text].reverse() : [...text.toUpperCase()]).map(
+    (ch) => VECTOR_STROKES[ch] ?? VECTOR_STROKES[ch.toUpperCase()] ?? [],
+  );
+  const nChars = chars.length;
+  if (!nChars) return [];
 
-  // Browser path: crisp Canvas 2D typography supporting Hebrew RTL + Latin + digits
-  if (typeof document !== 'undefined') {
-    const cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
-    const ctx = cv.getContext('2d');
-    if (ctx) {
-      const hasHebrew = /[\u0590-\u05ff]/.test(text);
-      const maxW = W * 0.88;
-      const maxH = H * 0.92;
-      let fontSize = Math.round(maxH);
-      // Use clean 400 regular weight so flares align tightly along each letter's exact centerline stroke
-      const fontSpec = (sz: number) => `400 ${sz}px "Heebo", "Arial", sans-serif`;
+  // Keep true athletic letter proportions (~0.66 W:H) with generous 0.45 inter-letter spacing!
+  const charGap = 0.45;
+  const totalUnitW = nChars + Math.max(0, nChars - 1) * charGap;
+  const desiredCharW = boxHeightM * 0.66;
+  const maxCharW = boxWidthM / Math.max(1, totalUnitW);
+  const charW = Math.min(desiredCharW, maxCharW);
+  const charH = Math.min(boxHeightM, charW / 0.52);
+  const drawW = totalUnitW * charW;
+  const drawH = charH;
+  const oxM = (boxWidthM - drawW) / 2;
+  const oyM = (boxHeightM - drawH) / 2;
 
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      // Visual left-to-right array of characters (reverse Hebrew so we can add explicit wide tracking!)
-      const visualChars = hasHebrew ? [...text].reverse() : [...text];
-      const baseGapRatio = hasHebrew ? 0.18 : 0.24;
-
-      const measureChars = (sz: number, gapRatio: number) => {
-        ctx.font = fontSpec(sz);
-        const gap = sz * gapRatio;
-        let w = 0;
-        for (let i = 0; i < visualChars.length; i++) {
-          w += ctx.measureText(visualChars[i]).width + (i > 0 ? gap : 0);
-        }
-        return w;
-      };
-
-      while (fontSize > 16 && measureChars(fontSize, baseGapRatio) > maxW) fontSize -= 2;
-      ctx.font = fontSpec(fontSize);
-
-      // Expand inter-character tracking on wide stands so short codes like "UH99" or "1923"
-      // breathe across ~72% of the stand width with generous dark crowd between every letter!
-      let gap = fontSize * baseGapRatio;
-      if (visualChars.length > 1) {
-        let rawCharW = 0;
-        for (const ch of visualChars) rawCharW += ctx.measureText(ch).width;
-        const desiredW = Math.min(maxW, Math.max(rawCharW + gap * (visualChars.length - 1), W * 0.72));
-        const maxGap = fontSize * 0.72;
-        gap = Math.min(maxGap, Math.max(gap, (desiredW - rawCharW) / (visualChars.length - 1)));
-      }
-
-      let totalW = 0;
-      for (let i = 0; i < visualChars.length; i++) {
-        totalW += ctx.measureText(visualChars[i]).width + (i > 0 ? gap : 0);
-      }
-
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'left';
-      let x = (W - totalW) / 2;
-      for (const ch of visualChars) {
-        ctx.fillText(ch, x, H * 0.5);
-        x += ctx.measureText(ch).width + gap;
-      }
-
-      const data = ctx.getImageData(0, 0, W, H).data;
-      for (let i = 0; i < W * H; i++) {
-        if (data[i * 4 + 3] > 160) mask[i] = 1;
-      }
-      return mask;
+  // Collect all metric segments across all characters
+  type MetricSeg = { x0: number; y0: number; x1: number; y1: number; len: number };
+  const segs: MetricSeg[] = [];
+  let totalLen = 0;
+  for (let ci = 0; ci < nChars; ci++) {
+    const baseX = oxM + ci * (1 + charGap) * charW;
+    for (const [sx0, sy0, sx1, sy1] of chars[ci]) {
+      const x0 = baseX + sx0 * charW;
+      const y0 = oyM + sy0 * drawH;
+      const x1 = baseX + sx1 * charW;
+      const y1 = oyM + sy1 * drawH;
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      if (len < 1e-4) continue;
+      segs.push({ x0, y0, x1, y1, len });
+      totalLen += len;
     }
   }
+  if (!segs.length || totalLen <= 0) return [];
 
-  // Headless Node fallback: deterministic 5×7 pixel font for Latin/digits (e.g. "UH99", "1923")
-  const chars = [...text.toUpperCase()].map((c) => BITMAP_FONT_5X7[c] ?? BITMAP_FONT_5X7[' ']);
-  const glyphW = 5;
-  const glyphH = 7;
-  const gap = 3;
-  const totalCols = chars.length * glyphW + Math.max(0, chars.length - 1) * gap;
-  const scale = Math.max(1, Math.min((W * 0.8) / Math.max(1, totalCols), (H * 0.82) / glyphH));
-  const drawW = totalCols * scale;
-  const drawH = glyphH * scale;
-  const ox = (W - drawW) / 2;
-  const oy = (H - drawH) / 2;
-
-  for (let ci = 0; ci < chars.length; ci++) {
-    const g = chars[ci];
-    const colBase = ci * (glyphW + gap);
-    for (let r = 0; r < glyphH; r++) {
-      for (let c = 0; c < glyphW; c++) {
-        if (g[r][c] !== '1') continue;
-        const x0 = Math.max(0, Math.floor(ox + (colBase + c) * scale));
-        const x1 = Math.min(W, Math.ceil(ox + (colBase + c + 1) * scale));
-        const y0 = Math.max(0, Math.floor(oy + r * scale));
-        const y1 = Math.min(H, Math.ceil(oy + (r + 1) * scale));
-        for (let y = y0; y < y1; y++) {
-          for (let x = x0; x < x1; x++) mask[y * W + x] = 1;
-        }
-      }
+  // Allocate exact sample points along every stroke proportional to arc length
+  const out: Array<{ nu: number; nv: number }> = [];
+  const step = totalLen / count;
+  let carry = step * 0.5;
+  for (const s of segs) {
+    let d = carry;
+    while (d <= s.len + 1e-6 && out.length < count) {
+      const t = Math.min(1, Math.max(0, d / s.len));
+      const mx = s.x0 + (s.x1 - s.x0) * t;
+      const my = s.y0 + (s.y1 - s.y0) * t;
+      out.push({
+        nu: Math.min(1, Math.max(0, mx / Math.max(1e-3, boxWidthM))),
+        nv: Math.min(1, Math.max(0, my / Math.max(1e-3, boxHeightM))),
+      });
+      d += step;
     }
+    carry = d - s.len;
   }
-  return mask;
+  return out;
 }
 
 /**
@@ -562,67 +564,50 @@ export function samplePyroSeats(
     }
     case 'text': {
       const label = (shapeText ?? '').trim() || 'ULTRAS';
-      // Use robust seat-distribution percentiles so corner wing outlier rows (e.g. Bloomfield's
-      // 11-seat corner towers at y=18.75m when 95% of Gate 4-5 tops out at y=14.5m) NEVER push
-      // the top half of the letters into empty air above the stand!
+      // Keep text dead-center on the flat front-facing main seating bowl (avoiding curved side corner
+      // wings AND lower-tier vomitory tunnels!) using robust seat percentiles.
       const sortedU = pts.map((p) => p.u).sort((a, b) => a - b);
       const sortedV = pts.map((p) => p.v).sort((a, b) => a - b);
-      const pct = (arr: number[], q: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.floor(q * (arr.length - 1))))];
-      const uLo = pct(sortedU, 0.12);
-      const uHi = pct(sortedU, 0.88);
-      // Span nearly the full seating bowl height (p08..p95) so letters tower 10-12m tall across the stand!
-      const vLo = pct(sortedV, 0.08);
-      const vHi = pct(sortedV, 0.95);
+      const pct = (arr: number[], q: number) =>
+        arr[Math.min(arr.length - 1, Math.max(0, Math.floor(q * (arr.length - 1))))];
+      const uLo = pct(sortedU, 0.19);
+      const uHi = pct(sortedU, 0.81);
+      // Continuous unbroken main bowl above vomitory openings up to the top row
+      const vLo = pct(sortedV, 0.25);
+      const vHi = pct(sortedV, 0.93);
       const bandWidthM = sSpan * Math.max(0.1, uHi - uLo);
       const bandHeightM = ySpan * Math.max(0.1, vHi - vLo);
-      const aspect = Math.max(1.8, Math.min(4.8, bandWidthM / Math.max(1, bandHeightM)));
-      const maskH = 96;
-      const maskW = Math.round(maskH * aspect);
-      const mask = rasterizePyroTextMask(label, maskW, maskH);
-      const onGlyph = pts.filter((p) => {
-        if (p.u < uLo || p.u > uHi || p.v < vLo || p.v > vHi) return false;
-        const nu = (p.u - uLo) / Math.max(1e-4, uHi - uLo);
-        const nv = (p.v - vLo) / Math.max(1e-4, vHi - vLo);
-        const px = Math.min(maskW - 1, Math.max(0, Math.floor(nu * maskW)));
-        const py = Math.min(maskH - 1, Math.max(0, Math.floor((1 - nv) * maskH)));
-        return mask[py * maskW + px] === 1;
-      });
-      if (!onGlyph.length) {
+
+      const strokePts = sampleVectorTextPoints(label, count, bandWidthM, bandHeightM);
+      if (!strokePts.length) {
         picked = pickScattered(pts, count);
         break;
       }
-      // Greedy farthest-point sampling in true aspect-scaled 2D space distributes flares evenly
-      // along EVERY stroke of every letter (zero clumps, zero gaps).
-      const target = Math.min(count, onGlyph.length);
-      const chosen: Pt[] = [onGlyph[0]];
-      const minD2 = new Float32Array(onGlyph.length);
-      for (let i = 0; i < onGlyph.length; i++) {
-        const du = (onGlyph[i].u - chosen[0].u) * aspect;
-        const dv = onGlyph[i].v - chosen[0].v;
-        minD2[i] = du * du + dv * dv;
-      }
-      for (let k = 1; k < target; k++) {
-        let bestIdx = 0;
-        let bestDist = -1;
-        for (let i = 0; i < onGlyph.length; i++) {
-          if (minD2[i] > bestDist) {
-            bestDist = minD2[i];
-            bestIdx = i;
+
+      // Snap every uniform arc-length stroke sample to the nearest unused real seat in true metric space!
+      const used = new Set<number>();
+      const chosen: Pt[] = [];
+      for (const sp of strokePts) {
+        const tu = uLo + sp.nu * (uHi - uLo);
+        const tv = vLo + sp.nv * (vHi - vLo);
+        let best: Pt | null = null;
+        let bestD2 = Infinity;
+        for (const p of pts) {
+          if (used.has(p.idx)) continue;
+          const dx = (p.u - tu) * sSpan;
+          const dy = (p.v - tv) * ySpan;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            best = p;
           }
         }
-        const nextPt = onGlyph[bestIdx];
-        chosen.push(nextPt);
-        minD2[bestIdx] = -1;
-        for (let i = 0; i < onGlyph.length; i++) {
-          if (minD2[i] <= 0) continue;
-          const du = (onGlyph[i].u - nextPt.u) * aspect;
-          const dv = onGlyph[i].v - nextPt.v;
-          const d2 = du * du + dv * dv;
-          if (d2 < minD2[i]) minD2[i] = d2;
+        if (best) {
+          used.add(best.idx);
+          chosen.push(best);
         }
       }
-      // Sort left-to-right so effects.ts's proxy point lights spread evenly across the letters
-      // instead of all 4 averaging onto the dead center of the stand!
+      // Sort left-to-right so proxy point lights distribute evenly across the letters
       chosen.sort((a, b) => a.u - b.u || a.v - b.v);
       picked = chosen.map((p) => p.idx);
       break;

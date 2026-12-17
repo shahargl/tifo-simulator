@@ -2243,7 +2243,7 @@ export function StudioApp() {
                                             ? 'strobes'
                                             : el.placement?.forwardM
                                               ? 'pitchFlares'
-                                              : el.colors?.[0] === 'white' || el.placement?.handheld === true
+                                              : el.colors?.[0] === 'white'
                                                 ? 'magnesiumFlares'
                                                 : 'handFlares'
                                         }

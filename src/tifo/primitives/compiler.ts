@@ -349,9 +349,12 @@ export async function compileBlueprint(
   }
   tifoSpec.stands = [...standSet];
 
-  // Guarantee built-in 'white' palette color exists whenever strobes / flares / smoke reference it
+  // Guarantee built-in 'white' and natural pale flare smoke palette entries exist
   if (!tifoSpec.palette.some((p) => p.id === 'white')) {
     tifoSpec.palette.push({ id: 'white', color: '#ffffff', note: 'לבן בוהק (פלאשים/מגנזיום)' });
+  }
+  if (!tifoSpec.palette.some((p) => p.id === '__flare-smoke-pale')) {
+    tifoSpec.palette.push({ id: '__flare-smoke-pale', color: '#dfd2d4', note: 'עשן אבוקות בהיר מואר מלמטה' });
   }
 
   // Resolve 2D pyro spatial patterns (edges, front-line, top-row, perimeter, scattered) into exact seatIds
@@ -390,7 +393,7 @@ export async function compileBlueprint(
     if (!specEl.placement.forwardM && specEl.placement.seats?.length) {
       const isStrobe = Boolean(specEl.placement.strobe);
       const isTextShape = el.placement.pattern === 'text';
-      const isMagnesium = !isStrobe && (el.colors?.[0] === 'white' || el.placement.handheld === true);
+      const isMagnesium = !isStrobe && el.colors?.[0] === 'white';
       if (isStrobe) {
         // White camera/magnesium strobes: crisp blinking white handheld flashes, zero colored smoke blanket
         specEl.placement.handheld = true;
@@ -412,29 +415,28 @@ export async function compileBlueprint(
         specEl.placement.bloom = isTextShape ? 0.45 : Math.max(0.72, specEl.placement.bloom ?? 0.85);
         for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
       } else {
-        // Marine / boat distress flares: rich saturated colored flame (FLARE_FS) — never white strobe shader!
-        // When spelling text (e.g. "UH99"), use bright white-hot fiery cores + vivid red halo with
-        // minimal proxy light spill so the dark crowd inside/between letters keeps razor-sharp contrast!
-        // For huge crowd pyro (>120 flares, e.g. 500 flares), gently scale down per-flare glare/light
-        // so additive sprites stay rich fiery crimson instead of clipping to pure white.
+        // Real marine / boat distress flares (bengalos): raised 3D fan hands holding flickering
+        // jagged club-colored flame tongues + spitting sparks + individual rising under-lit smoke wisps!
         const nFlares = specEl.placement.seats.length;
-        const denseK = nFlares > 120 ? Math.max(0.55, Math.sqrt(120 / nFlares)) : 1;
-        specEl.placement.handheld = false;
+        const denseK = nFlares > 120 ? Math.max(0.58, Math.sqrt(120 / nFlares)) : 1;
+        specEl.placement.handheld = true;
         specEl.placement.sizeM = isTextShape
-          ? 2.45
-          : Math.max(1.75, Math.min(3.4, (specEl.placement.sizeM ?? 2.55) * (0.35 + 0.65 * denseK)));
+          ? 2.05
+          : Math.max(1.85, Math.min(2.75, 2.35 * (0.4 + 0.6 * denseK)));
         specEl.placement.bloom = isTextShape
-          ? 0.58
-          : Math.max(0.22, Math.min(0.55, (specEl.placement.bloom ?? 0.42) * denseK));
+          ? 0.48
+          : Math.max(0.36, Math.min(0.78, 0.68 * denseK));
         specEl.placement.light = isTextShape
-          ? 0.08
-          : Math.max(0.55, (specEl.placement.light ?? 1.45) * denseK);
+          ? 0.14
+          : Math.max(0.35, 0.78 * denseK);
+        for (const sid of specEl.placement.seats) pyroSeatIds.add(sid);
       }
     }
   }
 
-  // Auto-pair lit volumetric flare smoke for marine boat flares that aren't already referenced by a manual smoke layer,
-  // so burning boat flares emit unmistakable colored lit smoke plumes (distinct from clean white strobes).
+  // Auto-pair realistic billowing pale smoke lit intensely from below by each marine flare layer
+  // (like real stadium bengalo smoke — fiery colored glow at the base fading into smoky haze above,
+  // never a solid neon stripe in the sky).
   const coveredLitBy = new Set<string>();
   for (const se of tifoSpec.elements) {
     if (se.kind === 'smoke' && se.litBy) {
@@ -444,7 +446,7 @@ export async function compileBlueprint(
   const autoSmokeEls: typeof tifoSpec.elements = [];
   for (const el of activeElements) {
     if (el.kind !== 'pyro' || !el.placement) continue;
-    if (el.placement.strobe || el.colors?.[0] === 'white' || el.placement.handheld === true) continue;
+    if (el.placement.strobe || el.colors?.[0] === 'white') continue;
     if (coveredLitBy.has(el.id)) continue;
     const isTextShape = el.placement.pattern === 'text';
     const stand = el.stand ?? bp.stands[0];
@@ -453,12 +455,13 @@ export async function compileBlueprint(
       kind: 'smoke',
       status: 'designed',
       stand,
-      colors: [el.colors?.[0] ?? 'primary'],
+      colors: ['__flare-smoke-pale'],
       region: el.placement.blocks?.length ? { blocks: el.placement.blocks } : {},
-      density: isTextShape ? 0.09 : 0.36,
-      scale: isTextShape ? 0.65 : 0.95,
-      riseM: isTextShape ? 5.5 : 8.5,
-      glowRadiusM: isTextShape ? 1.8 : 5.8,
+      density: isTextShape ? 0.08 : 0.30,
+      scale: isTextShape ? 0.78 : 1.25,
+      riseM: isTextShape ? 3.8 : 5.8,
+      glowRadiusM: isTextShape ? 2.0 : 3.4,
+      wind: [0.05, 0.12, -0.32],
       emitters: 0,
       litBy: [el.id],
     });
