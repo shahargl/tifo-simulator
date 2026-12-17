@@ -17,7 +17,7 @@ import {
 import type { SpanRegionQuery } from '../tifo/primitives/stand-address';
 import { applyStudioOps } from './apply-ops';
 import { loadDraft, revokeUnusedBlobUrls, saveDraft } from './drafts';
-import { imageUrlToRleMosaic, prepareLocalImage, type UploadedLocalImage } from './image-tools';
+import { imageUrlToPhotoMosaic, prepareLocalImage, type UploadedLocalImage } from './image-tools';
 import { decodeBlueprintFromHash, encodeBlueprintForHash, parseBlueprintJson } from './share-link';
 import {
   clubPaletteFor,
@@ -138,6 +138,7 @@ export function StudioApp() {
   const lastPaintMsRef = useRef(0);
   const lastHoverMsRef = useRef(0);
   const blueprintRef = useRef<TifoBlueprint | null>(null);
+  const lastImageRef = useRef<UploadedLocalImage | null>(null);
 
   const [blueprint, setBlueprint] = useState<TifoBlueprint | null>(null);
   const [undoStack, setUndoStack] = useState<TifoBlueprint[]>([]);
@@ -254,6 +255,9 @@ export function StudioApp() {
         // Only persist once the drag/burst settles (no newer pending blueprint queued)
         if (!pendingBpRef.current) {
           const liveBlobs = new Set<string>();
+          if (lastImageRef.current?.blobUrl.startsWith('blob:')) {
+            liveBlobs.add(lastImageRef.current.blobUrl);
+          }
           for (const el of next.elements) {
             if (el.proceduralBanner?.artwork.source === 'image' && el.proceduralBanner.artwork.url.startsWith('blob:')) {
               liveBlobs.add(el.proceduralBanner.artwork.url);
@@ -501,6 +505,9 @@ export function StudioApp() {
       setMessages(nextHistory);
       setInputText('');
       const img = pendingImage;
+      if (img) lastImageRef.current = img;
+      const effectiveImg = img ?? lastImageRef.current;
+      const hasBlueprintImage = blueprint.elements.some((e) => e.proceduralBanner?.artwork.source === 'image');
       setPendingImage(null);
       setBusy(true);
 
@@ -519,7 +526,7 @@ export function StudioApp() {
             aiContext: ctrl.aiContext,
             activeStand,
             activeTier,
-            hasAttachedImage: Boolean(img),
+            hasAttachedImage: Boolean(effectiveImg || hasBlueprintImage),
           }),
         });
 
@@ -561,7 +568,7 @@ export function StudioApp() {
             resolveSpan: ctrl.resolveSpan,
             club,
             standLabels,
-            attachedImage: img,
+            attachedImage: effectiveImg,
           });
           badges = applied.summariesHe;
           if (applied.focusTarget) handleFocus(applied.focusTarget);
@@ -597,6 +604,7 @@ export function StudioApp() {
   const handleFileChosen = useCallback(async (file: File, openModal: boolean) => {
     try {
       const prepared = await prepareLocalImage(file);
+      lastImageRef.current = prepared;
       if (openModal) setDropModalImg(prepared);
       else setPendingImage(prepared);
     } catch (err) {
@@ -613,13 +621,14 @@ export function StudioApp() {
       if (!next.stands.includes(activeStand)) next.stands.push(activeStand);
 
       if (mode === 'mosaic') {
-        const grid = await imageUrlToRleMosaic(dropModalImg.blobUrl, next.palette, 64, 28);
+        const { grid, mergedPalette } = await imageUrlToPhotoMosaic(dropModalImg.blobUrl, next.palette, 96, 44);
+        next.palette = mergedPalette;
         next.elements = next.elements.filter((e) => !(e.stand === activeStand && (e.kind === 'cards' || e.kind === 'handFlags')));
         const el: BlueprintElement = {
           id: `mosaic-${activeStand}-${Date.now().toString(36)}`,
           kind: 'cards',
           stand: activeStand,
-          colors: next.palette.map((p) => p.id),
+          colors: grid.palette,
           proceduralSeats: { mode: 'rleMosaic', stand: activeStand, where: span.where, grid },
         };
         next.elements.push(el);
@@ -2230,6 +2239,7 @@ export function StudioApp() {
                                     const f = e.target.files?.[0];
                                     if (!f) return;
                                     void prepareLocalImage(f).then((img) => {
+                                      lastImageRef.current = img;
                                       updateElement(el.id, (cur) => {
                                         if (cur.proceduralBanner) {
                                           const isVert =
@@ -2330,12 +2340,24 @@ export function StudioApp() {
                                     const f = e.target.files?.[0];
                                     if (!f) return;
                                     void prepareLocalImage(f)
-                                      .then((img) => imageUrlToRleMosaic(img.blobUrl, blueprint.palette, 64, 28))
-                                      .then((grid) => {
-                                        updateElement(el.id, (cur) => {
-                                          cur.proceduralSeats = { mode: 'rleMosaic', stand: cur.stand ?? activeStand, where: cur.proceduralSeats?.where, grid };
-                                          return cur;
-                                        });
+                                      .then((img) => {
+                                        lastImageRef.current = img;
+                                        return imageUrlToPhotoMosaic(img.blobUrl, blueprint.palette, 96, 44);
+                                      })
+                                      .then(({ grid, mergedPalette }) => {
+                                        const next = structuredClone(blueprint);
+                                        next.palette = mergedPalette;
+                                        const cur = next.elements.find((item) => item.id === el.id);
+                                        if (cur) {
+                                          cur.colors = grid.palette;
+                                          cur.proceduralSeats = {
+                                            mode: 'rleMosaic',
+                                            stand: cur.stand ?? activeStand,
+                                            where: cur.proceduralSeats?.where,
+                                            grid,
+                                          };
+                                        }
+                                        void syncBlueprintTo3D(next, true);
                                       });
                                     e.target.value = '';
                                   }}

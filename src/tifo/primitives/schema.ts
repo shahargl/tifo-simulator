@@ -199,7 +199,7 @@ export const blueprintElementSchema = z.object({
   label: z.string().max(80).optional(),
   hidden: z.boolean().optional(),
   stand: standSideSchema.optional(),
-  colors: z.array(z.string().min(1).max(32)).max(6).optional(),
+  colors: z.array(z.string().min(1).max(32)).max(8).optional(),
   text: z.string().max(120).optional(),
   slogan: z.string().max(120).optional(),
   with: slugIdSchema.optional(),

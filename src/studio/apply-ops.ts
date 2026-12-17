@@ -6,7 +6,7 @@ import {
   type BlueprintElement,
   type TifoBlueprint,
 } from '../tifo/primitives/schema';
-import { imageUrlToRleMosaic, type UploadedLocalImage } from './image-tools';
+import { imageUrlToPhotoMosaic, type UploadedLocalImage } from './image-tools';
 import {
   STAND_LABELS_HE,
   type ClubPalettePreset,
@@ -53,12 +53,27 @@ export async function applyStudioOps(args: {
   club: ClubPalettePreset;
   standLabels?: Record<StandSide, string>;
   attachedImage?: UploadedLocalImage | null;
+  imageToMosaic?: typeof imageUrlToPhotoMosaic;
 }): Promise<AppliedOpsResult> {
   const { ops, resolveSpan, club, attachedImage } = args;
+  const toMosaic = args.imageToMosaic ?? imageUrlToPhotoMosaic;
   const standNames = args.standLabels ?? STAND_LABELS_HE;
   const bp: TifoBlueprint = structuredClone(args.current);
   const summariesHe: string[] = [];
   let focusTarget: StandSide | 'aerial' | undefined;
+
+  // Snapshot any existing image banner/Manuela URL BEFORE ops execute so a follow-up prompt like
+  // "תשנה את התמונה ממנואלה לפלקטים על שער 7" (which emits remove_elements + upsert_seat_pattern)
+  // still has the exact image URL even when the user didn't re-attach the file!
+  let fallbackImageUrl: string | null = null;
+  for (let i = bp.elements.length - 1; i >= 0; i--) {
+    const art = bp.elements[i].proceduralBanner?.artwork;
+    if (art?.source === 'image' && art.url) {
+      fallbackImageUrl = art.url;
+      break;
+    }
+  }
+  const activeImageUrl = attachedImage?.blobUrl ?? fallbackImageUrl;
 
   const ensureStand = (s: StandSide) => {
     if (!bp.stands.includes(s)) bp.stands.push(s);
@@ -117,10 +132,10 @@ export async function applyStudioOps(args: {
         const isVertical = mount === 'vertical';
         const existingArt = bp.elements.find((e) => e.id === a.id)?.proceduralBanner?.artwork;
         const artwork =
-          a.useAttachedImage && attachedImage
+          a.useAttachedImage && activeImageUrl
             ? ({
                 source: 'image',
-                url: attachedImage.blobUrl,
+                url: activeImageUrl,
                 fit: isVertical ? 'contain' : 'cover',
                 style: a.artStyle ?? (isVertical ? 'handPainted' : 'printed'),
                 cutout: a.cutout ?? isVertical,
@@ -185,9 +200,12 @@ export async function applyStudioOps(args: {
 
         let proceduralSeats: NonNullable<BlueprintElement['proceduralSeats']>;
         let descHe: string;
-        if (a.mode === 'attachedImageMosaic' && attachedImage) {
-          const grid = await imageUrlToRleMosaic(attachedImage.blobUrl, bp.palette, 64, 28);
+        let finalColorIds = colorIds;
+        if (a.mode === 'attachedImageMosaic' && activeImageUrl) {
+          const { grid, mergedPalette } = await toMosaic(activeImageUrl, bp.palette, 96, 44);
+          bp.palette = mergedPalette;
           proceduralSeats = { mode: 'rleMosaic', stand: a.stand, where: span.where, grid };
+          finalColorIds = grid.palette;
           descHe = 'פסיפס תמונה';
         } else if (a.mode === 'text') {
           const txt = a.text || club.yearText;
@@ -234,7 +252,7 @@ export async function applyStudioOps(args: {
           id: a.id,
           kind: a.kind,
           stand: a.stand,
-          colors: colorIds,
+          colors: finalColorIds,
           proceduralSeats,
         });
         const kindHe = a.kind === 'handFlags' ? 'דגלונים' : 'פלקטים';

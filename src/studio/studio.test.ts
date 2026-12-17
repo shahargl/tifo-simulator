@@ -349,3 +349,87 @@ test('applyStudioOps supports pyro text formation (e.g. UH99 in center of Gate 4
     `Expected Hebrew badge to show text formation, got: ${res.summariesHe[0]}`,
   );
 });
+
+test('applyStudioOps converts an existing Manuela image into a photo card mosaic on Gate 7-8 even without re-attaching', async () => {
+  const club = clubPaletteFor('bloomfield', 'hapoel');
+  const base: TifoBlueprint = {
+    schemaVersion: 1,
+    stadium: 'bloomfield',
+    tenant: 'hapoel',
+    stadiumGeometryVersion: 'test-geom-v1',
+    title: { he: 'מנואלה לתמונה בפלקטים' },
+    lighting: 'night',
+    stands: ['north'],
+    palette: [
+      { id: 'primary', color: club.primary },
+      { id: 'secondary', color: club.secondary },
+      { id: 'accent', color: club.accent },
+    ],
+    elements: [
+      {
+        id: 'manuela-north',
+        kind: 'manuela',
+        stand: 'north',
+        proceduralBanner: {
+          stand: 'north',
+          mount: 'vertical',
+          heightM: 18,
+          artwork: { source: 'image', url: 'blob:http://localhost/manuela-photo', fit: 'contain', style: 'handPainted', cutout: true },
+        },
+      },
+    ],
+  };
+
+  let capturedUrl = '';
+  const res = await applyStudioOps({
+    current: base,
+    club,
+    resolveSpan: (stand) => ({
+      stand,
+      region: 'all',
+      where: {},
+      seatCount: 6000,
+      rowRange: [1, 32],
+      entrancesInStand: ['7', '8'],
+      warnings: [],
+    }),
+    standLabels: { north: 'שער 4-5', east: 'שער 7-8', south: 'שער 10-11', west: 'שער 2-13' },
+    attachedImage: null,
+    imageToMosaic: async (url, palette) => {
+      capturedUrl = url;
+      return {
+        grid: {
+          width: 4,
+          height: 4,
+          palette: ['primary', 'mosaic_0', 'mosaic_1'],
+          runs: [[0, 4], [1, 6], [2, 6]],
+        },
+        mergedPalette: [
+          ...palette,
+          { id: 'mosaic_0', color: '#e5b899' },
+          { id: 'mosaic_1', color: '#3b281c' },
+        ],
+      };
+    },
+    ops: [
+      { name: 'remove_elements', args: { ids: ['manuela-north'] } },
+      {
+        name: 'upsert_seat_pattern',
+        args: {
+          id: 'cards-east',
+          kind: 'cards',
+          stand: 'east',
+          region: 'all',
+          mode: 'attachedImageMosaic',
+        },
+      },
+    ],
+  });
+
+  assert.equal(capturedUrl, 'blob:http://localhost/manuela-photo', 'Must reuse Manuela image URL even after remove_elements runs first');
+  assert.equal(res.blueprint.elements.some((e) => e.id === 'manuela-north'), false);
+  const cards = res.blueprint.elements.find((e) => e.id === 'cards-east');
+  assert.ok(cards?.proceduralSeats?.mode === 'rleMosaic', 'Must produce rleMosaic, NOT solid color fallback');
+  assert.ok(res.blueprint.palette.some((p) => p.id === 'mosaic_0'), 'Must merge photo mosaic colors into blueprint palette');
+  assert.ok(res.summariesHe.some((s) => s.includes('פסיפס תמונה')), `Expected פסיפס תמונה badge, got: ${res.summariesHe.join(', ')}`);
+});
