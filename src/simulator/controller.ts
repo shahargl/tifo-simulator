@@ -52,6 +52,7 @@ export interface MountControllerOptions {
   stadium: string;
   tenant?: string;
   lighting?: LightMode;
+  deferInitialCast?: boolean;
   onProgress?: (pct: number, label: string) => void;
 }
 
@@ -176,7 +177,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
   for (const e of roof?.emissives ?? []) stage.registerEmissive(e.material, e.day, e.night, e.golden);
 
-  const scoreboard = createScoreboard(venue.clubScreens ? undefined : spec.name.en);
+  const scoreboard = createScoreboard(venue.clubScreens ? undefined : spec.name.en, tenant?.club);
   for (const s of st.screens) {
     const m = s.material as THREE.MeshStandardMaterial;
     m.emissiveMap = scoreboard.texture;
@@ -228,7 +229,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     replay: noOpReplay,
     initialDisplay: '',
     loadProfile: (file) => loadJson<CrowdProfile>(`${base}/${file}`),
-    showScore: (m) => scoreboard.show(m),
+    showScore: (m) => scoreboard.show(m && (m.home || m.away) ? { home: m.home ?? tenant?.club, away: m.away } : null),
     setAbsent(ids) {
       if (!ids?.length) return seats.setHidden(() => false);
       const want = new Set(ids);
@@ -352,7 +353,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
   setLighting(lightMode);
   const defaultCrowdId = spec.crowds?.[0]?.id;
   if (defaultCrowdId) {
-    await match.applyCrowd(defaultCrowdId);
+    await match.applyCrowd(defaultCrowdId, false, Boolean(opts.deferInitialCast));
   }
 
   const stands = (Object.keys(spec.stands) as StandSide[]).filter((s) => Boolean(spec.stands[s]));
@@ -379,46 +380,56 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
   canvas.addEventListener('webglcontextrestored', invalidate);
 
   let disposed = false;
+  let loopStarted = false;
   let frames = 0;
 
-  renderer.setAnimationLoop((now) => {
-    if (disposed) return;
-    timer.update();
-    if (frames >= 3 && document.hidden) return;
-    const dt = timer.getDelta();
-    if (fly) {
-      fly.t = Math.min(1, fly.t + dt / 1.15);
-      const k = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
-      camera.position.lerpVectors(fly.from, fly.to, k);
-      controls.target.lerpVectors(fly.tf, fly.tt, k);
-      camera.fov = fly.f0 + (fly.f1 - fly.f0) * k;
-      camera.updateProjectionMatrix();
-      if (fly.t >= 1) fly = null;
-    } else {
-      stage.keyNav(dt);
-    }
-    controls.update();
-    stage.clampView(fly !== null, dt);
+  function startRenderLoop() {
+    if (loopStarted || disposed) return;
+    loopStarted = true;
+    renderer.setAnimationLoop((now) => {
+      if (disposed) return;
+      timer.update();
+      if (frames >= 3 && document.hidden) return;
+      const dt = timer.getDelta();
+      if (fly) {
+        fly.t = Math.min(1, fly.t + dt / 1.15);
+        const k = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
+        camera.position.lerpVectors(fly.from, fly.to, k);
+        controls.target.lerpVectors(fly.tf, fly.tt, k);
+        camera.fov = fly.f0 + (fly.f1 - fly.f0) * k;
+        camera.updateProjectionMatrix();
+        if (fly.t >= 1) fly = null;
+      } else {
+        stage.keyNav(dt);
+      }
+      controls.update();
+      stage.clampView(fly !== null, dt);
 
-    const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.3, 6);
-    if (Math.abs(near - camera.near) > 0.05) {
-      camera.near = near;
-      camera.updateProjectionMatrix();
-    }
-    const active =
-      frames < 3 ||
-      !!fly ||
-      Boolean(match.tifoView?.isHoisting?.()) ||
-      Boolean(match.tifoView?.player?.playing());
-    const animated = match.crowdId !== 'none' || !!match.currentTifo;
-    if (!drawFrame(now, sceneRevision + match.revision, animated, active)) return;
-    if (seatPixels) seats.updateDetail(camera, canvas.height, seatPixels);
-    match.update(timer.getElapsed(), false, canvas);
-    composer.render();
-    frames++;
-  });
+      const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.3, 6);
+      if (Math.abs(near - camera.near) > 0.05) {
+        camera.near = near;
+        camera.updateProjectionMatrix();
+      }
+      const active =
+        frames < 3 ||
+        !!fly ||
+        Boolean(match.tifoView?.isHoisting?.()) ||
+        Boolean(match.tifoView?.player?.playing());
+      const animated = match.crowdId !== 'none' || !!match.currentTifo;
+      if (!drawFrame(now, sceneRevision + match.revision, animated, active)) return;
+      if (seatPixels) seats.updateDetail(camera, canvas.height, seatPixels);
+      match.update(timer.getElapsed(), false, canvas);
+      composer.render();
+      frames++;
+    });
+  }
 
-  report(100, 'מוכן!');
+  if (opts.deferInitialCast) {
+    report(85, 'מכין את התפאורה…');
+  } else {
+    startRenderLoop();
+    report(100, 'מוכן!');
+  }
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -810,6 +821,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
       if (bp.lighting !== lightMode) setLighting(bp.lighting);
       if (bp.show) match.tifoView?.player?.play();
       sceneRevision++;
+      startRenderLoop();
       return compiled;
     },
     setLighting,
@@ -874,6 +886,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
           }
         }
       });
+      stage.disposeStage();
       composer.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

@@ -129,7 +129,7 @@ async function main() {
   stage.registerEmissive(st.boards.material, 0.55, 1.6);
   for (const g of podiums.glazing) stage.registerEmissive(g, 0.05, 1.1);
   for (const e of roof?.emissives ?? []) stage.registerEmissive(e.material, e.day, e.night, e.golden);
-  const scoreboard = createScoreboard(venue.clubScreens ? undefined : spec.name.en);
+  const scoreboard = createScoreboard(venue.clubScreens ? undefined : spec.name.en, tenant?.club);
   for (const s of st.screens) {
     const m = s.material as THREE.MeshStandardMaterial;
     m.emissiveMap = scoreboard.texture;

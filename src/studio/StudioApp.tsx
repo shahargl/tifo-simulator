@@ -359,6 +359,7 @@ export function StudioApp() {
           stadium: stadiumId,
           tenant: tenantId,
           lighting: 'night',
+          deferInitialCast: true,
           onProgress: (pct, label) => {
             if (!cancelled) {
               setLoadPct(pct);
@@ -439,6 +440,10 @@ export function StudioApp() {
         setCameraFocus(initialCam);
         ctrl.focusStand(initialCam, true);
 
+        if (!cancelled) {
+          setLoadPct(92);
+          setLoadLabel('מרכיב את התפאורה…');
+        }
         const compiled = await ctrl.applyBlueprint(initialBp, true);
         if (cancelled) return;
         setBlueprint(initialBp);
@@ -452,6 +457,8 @@ export function StudioApp() {
             text: `${ctrl.spec.name.he} מוכן ב־360° (${ctrl.stands.map((s) => labels[s]).join(' · ')}). תאר את התפאורה שבראש שלך, לחץ על יציע במפה כדי להתמקד בו, או צבע אבוקות ופלאשים ישירות על היציע.`,
           },
         ]);
+        setLoadPct(100);
+        setLoadLabel('מוכן!');
         setReady(true);
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err));
@@ -2745,6 +2752,7 @@ export function StudioApp() {
           }}
         >
           <canvas
+            key={`${stadiumId}:${tenantId ?? ''}`}
             ref={canvasRef}
             className="st-canvas"
             onPointerDown={(e) => {

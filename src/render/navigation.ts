@@ -263,15 +263,24 @@ export function createNavigation(camera: THREE.PerspectiveCamera, canvas: HTMLCa
   // Keyboard: arrows orbit / tilt (look around, spectating), +/− zoom, smooth while held.
   // (OrbitControls' own key handling pans.)
   const held = new Set<string>();
-  window.addEventListener('keydown', (e) => {
+  const onKeyDown = (e: KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '=', '+', '-', '_'].includes(e.key)) {
       held.add(e.key);
       e.preventDefault();
     }
-  });
-  window.addEventListener('keyup', (e) => held.delete(e.key));
-  window.addEventListener('blur', () => held.clear());
+  };
+  const onKeyUp = (e: KeyboardEvent) => { held.delete(e.key); };
+  const onBlur = () => { held.clear(); };
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  const disposeNavigation = () => {
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onBlur);
+    held.clear();
+  };
   const sph = new THREE.Spherical();
   function keyNav(dt: number) {
     if (!held.size) return;
@@ -340,5 +349,5 @@ export function createNavigation(camera: THREE.PerspectiveCamera, canvas: HTMLCa
     },
   };
 
-  return { controls, clampView, resetNav, setNavMode, nav, look, keyNav, setCameraBounds, dial };
+  return { controls, clampView, resetNav, setNavMode, nav, look, keyNav, setCameraBounds, dial, disposeNavigation };
 }
