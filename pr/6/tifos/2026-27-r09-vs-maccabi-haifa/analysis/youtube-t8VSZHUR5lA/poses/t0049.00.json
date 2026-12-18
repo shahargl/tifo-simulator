@@ -1,0 +1,156 @@
+{
+ "frame": "t0049.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Part 3 (the flare show, 0:30-1:06): a second, wider camera, fixed through the shot (the goal stays put from 0:33 to 1:04). Pixel positions read off 4-8x zoomed grids; 3D in the pitch frame. Goal post centrelines z=\u00b13.72, crossbar centre 2.50 m; the left post is behind the referee, so its top is read where the crossbar ends. North screen LED face corners as in the earlier poses.",
+ "points": [
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    942.0,
+    802.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ],
+   "weight": 0.5,
+   "note": "where the crossbar ends; the post is hidden"
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    1088.5,
+    801.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    1088.5,
+    848.5
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    3.72
+   ]
+  },
+  {
+   "id": "screen-N-top-left",
+   "px": [
+    235.5,
+    487.0
+   ],
+   "xyz": [
+    78.61,
+    22.775,
+    -50.31
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-bottom-left",
+   "px": [
+    230.5,
+    595.0
+   ],
+   "xyz": [
+    78.61,
+    16.025,
+    -50.31
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-top-right",
+   "px": [
+    425.0,
+    492.5
+   ],
+   "xyz": [
+    81.49,
+    22.775,
+    -38.67
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-bottom-right",
+   "px": [
+    422.0,
+    593.5
+   ],
+   "xyz": [
+    81.49,
+    16.025,
+    -38.67
+   ],
+   "weight": 0.5
+  }
+ ],
+ "lines": [
+  {
+   "id": "halfway-line",
+   "px": [
+    [
+     5,
+     989
+    ],
+    [
+     1910,
+     949
+    ]
+   ],
+   "xyz": [
+    [
+     0,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  }
+ ],
+ "solution": {
+  "rmsPx": 0.91,
+  "focalPx": 2094.7,
+  "vfovDeg": 28.912,
+  "position": [
+   -55.62,
+   6.26,
+   -0.06
+  ],
+  "forward": [
+   0.99571,
+   0.08976,
+   -0.02257
+  ],
+  "up": [
+   -0.08919,
+   0.99569,
+   0.02527
+  ],
+  "errorsPx": {
+   "goal-N-left-top": 1.1,
+   "goal-N-right-top": 1.5,
+   "goal-N-right-base": 0.8,
+   "screen-N-top-left": 4.4,
+   "screen-N-bottom-left": 2.0,
+   "screen-N-top-right": 2.1,
+   "screen-N-bottom-right": 1.6
+  }
+ }
+}

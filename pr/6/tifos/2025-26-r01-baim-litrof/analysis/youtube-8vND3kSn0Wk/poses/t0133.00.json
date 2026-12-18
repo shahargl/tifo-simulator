@@ -1,0 +1,328 @@
+{
+ "frame": "t0133.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Shot 2: the high wide view from the south half, looking north at the whole Gate 4-5 tifo. Pixel positions read off 3-4x zoomed grids; 3D in the pitch frame. The goal line is straight across the frame from the NW to the NE corner flag; goal-area and penalty-box corners are where their side lines meet it.",
+ "points": [
+  {
+   "id": "corner-NW",
+   "px": [
+    37.0,
+    612.0
+   ],
+   "xyz": [
+    52.5,
+    0,
+    -34
+   ]
+  },
+  {
+   "id": "corner-NE",
+   "px": [
+    1637.0,
+    578.0
+   ],
+   "xyz": [
+    52.5,
+    0,
+    34
+   ]
+  },
+  {
+   "id": "halfway-W",
+   "px": [
+    115.0,
+    960.0
+   ],
+   "xyz": [
+    0,
+    0,
+    -34
+   ]
+  },
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    775.0,
+    531.7
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    948.3,
+    531.7
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    773.3,
+    596.5
+   ],
+   "xyz": [
+    52.5,
+    0,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    948.3,
+    592.3
+   ],
+   "xyz": [
+    52.5,
+    0,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-area-back-left",
+   "px": [
+    645.0,
+    599.2
+   ],
+   "xyz": [
+    52.5,
+    0,
+    -9.16
+   ]
+  },
+  {
+   "id": "goal-area-back-right",
+   "px": [
+    1071.7,
+    590.0
+   ],
+   "xyz": [
+    52.5,
+    0,
+    9.16
+   ]
+  },
+  {
+   "id": "goal-area-front-left",
+   "px": [
+    666.7,
+    626.7
+   ],
+   "xyz": [
+    47.0,
+    0,
+    -9.16
+   ]
+  },
+  {
+   "id": "goal-area-front-right",
+   "px": [
+    1100.0,
+    615.0
+   ],
+   "xyz": [
+    47.0,
+    0,
+    9.16
+   ]
+  },
+  {
+   "id": "box-back-left",
+   "px": [
+    381.0,
+    604.7
+   ],
+   "xyz": [
+    52.5,
+    0,
+    -20.16
+   ]
+  },
+  {
+   "id": "box-back-right",
+   "px": [
+    1322.0,
+    584.7
+   ],
+   "xyz": [
+    52.5,
+    0,
+    20.16
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "halfway-line",
+   "px": [
+    [
+     118.3,
+     960.0
+    ],
+    [
+     1920.0,
+     895.0
+    ]
+   ],
+   "xyz": [
+    [
+     0,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  },
+  {
+   "id": "touchline-W",
+   "px": [
+    [
+     36.0,
+     612.5
+    ],
+    [
+     113.3,
+     960.0
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     -34
+    ]
+   ]
+  },
+  {
+   "id": "touchline-E",
+   "px": [
+    [
+     1637.5,
+     578.8
+    ],
+    [
+     1765.0,
+     657.5
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  },
+  {
+   "id": "box-side-left",
+   "px": [
+    [
+     382.5,
+     607.5
+    ],
+    [
+     415.0,
+     667.5
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     -20.16
+    ],
+    [
+     36,
+     0,
+     -20.16
+    ]
+   ]
+  },
+  {
+   "id": "box-side-right",
+   "px": [
+    [
+     1322.5,
+     584.0
+    ],
+    [
+     1427.5,
+     665.0
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     20.16
+    ],
+    [
+     36,
+     0,
+     20.16
+    ]
+   ]
+  }
+ ],
+ "solution": {
+  "rmsPx": 1.49,
+  "focalPx": 5403.1,
+  "vfovDeg": 11.415,
+  "position": [
+   -165.01,
+   46.3,
+   -43.12
+  ],
+  "forward": [
+   0.95852,
+   -0.19425,
+   0.2086
+  ],
+  "up": [
+   0.19461,
+   0.9807,
+   0.01898
+  ],
+  "errorsPx": {
+   "corner-NW": 1.6,
+   "corner-NE": 4.5,
+   "halfway-W": 1.6,
+   "goal-N-left-top": 5.3,
+   "goal-N-right-top": 1.9,
+   "goal-N-left-base": 0.9,
+   "goal-N-right-base": 1.1,
+   "goal-area-back-left": 1.2,
+   "goal-area-back-right": 1.7,
+   "goal-area-front-left": 2.0,
+   "goal-area-front-right": 3.9,
+   "box-back-left": 1.7,
+   "box-back-right": 2.2
+  }
+ }
+}

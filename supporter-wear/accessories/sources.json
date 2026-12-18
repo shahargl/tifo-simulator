@@ -1,0 +1,58 @@
+{
+  "texture": "wear.jpg",
+  "size": [
+    1024,
+    512
+  ],
+  "generator": "tools/asset-library/build_accessory_wear.py",
+  "items": [
+    {
+      "id": "uh-archive-2007-2008-uhta-beanie",
+      "source": "asset-sources/web/ultras/hat/uh-archive-2007-2008-uhta-beanie/front-and-detail.jpg",
+      "atlasRect": [
+        0,
+        0,
+        1024,
+        256
+      ],
+      "usage": "Actual enlarged shield and red rib knit; full cylindrical hat wrap, front at U=.5.",
+      "sourcePage": "https://www.ultrashapoel.com/store.html",
+      "imageUrl": "https://www.ultrashapoel.com/images/store/wool_hat.jpg",
+      "credit": "Ultras Hapoel · original supporters’ merchandise archive; individual photographer not named.",
+      "rights": "No reuse license stated in the historical archive. Offline reference only; rights not cleared.",
+      "sha256": "94aa5c7c395ce3da569c7dbd29ee4a1f323dd40757c81fd2ac745cabd8e6fa52"
+    },
+    {
+      "id": "uh-shop-graffiti",
+      "source": "asset-sources/web/ultras/scarf/uh-shop-graffiti/both-faces.jpg",
+      "atlasRect": [
+        0,
+        256,
+        1024,
+        128
+      ],
+      "usage": "Lower ULTRAS HAPOEL brick-and-graffiti face; wrapped continuously over neck and tails.",
+      "sourcePage": "https://www.store.ultrashapoel.com/product-page/צעיף-דק-גרפיטי",
+      "imageUrl": "https://static.wixstatic.com/media/bbef5f_9e9a54bddb1e442da9fb36787116e8f8~mv2.jpg",
+      "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+      "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+      "sha256": "eba3dfedf538f4a299708b4040df47dc5a18304b33202ac1b2bf4338347386f7"
+    },
+    {
+      "id": "uh-shop-no-money",
+      "source": "asset-sources/web/ultras/scarf/uh-shop-no-money/both-faces.png",
+      "atlasRect": [
+        0,
+        384,
+        1024,
+        128
+      ],
+      "usage": "Upper Hebrew lyric and illustrated supporter face; fringe represented by mesh tassels.",
+      "sourcePage": "https://www.store.ultrashapoel.com/product-page/צעיף-אין-לי-גרוש",
+      "imageUrl": "https://static.wixstatic.com/media/bbef5f_39ddfe147aaa4251a4b6b1e3d3f1ae66~mv2.png",
+      "credit": "Ultras Hapoel Shop; individual photographer/designer not named.",
+      "rights": "Shop terms reserve rights and require prior written consent; no reuse license supplied. Contact: shopultrashapoel@gmail.com.",
+      "sha256": "d1b7ad07983336f47b43db7171bcf8ddc678251d5ea36e427aeaa41e91147987"
+    }
+  ]
+}

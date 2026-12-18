@@ -1,0 +1,26 @@
+{
+  "frame": "illustrative-southwest",
+  "size": [
+    1280,
+    720
+  ],
+  "note": "Wide reconstruction of the two December phone pans, using the front tunnel, rear fascia, white covers and landing as landmarks. Not a surveyed position or a single video frame.",
+  "solution": {
+    "position": [
+      -29,
+      9.4,
+      -36.8
+    ],
+    "forward": [
+      -0.983,
+      -0.003,
+      -0.183
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "vfovDeg": 39
+  }
+}

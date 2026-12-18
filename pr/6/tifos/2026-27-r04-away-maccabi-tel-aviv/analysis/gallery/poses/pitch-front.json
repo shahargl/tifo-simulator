@@ -1,0 +1,26 @@
+{
+ "frame": "IMG_8749-2.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Elevated frontal camera facing Gate 4–5 across the pitch, framing the monumental 'בעל הבית השתגע' front banner, the red flare inferno, the volumetric red-lit & west-white smoke clouds, and the aerial fireworks bursting overhead (matching 01.jpg and 02.jpg from the Ultras Hapoel gallery).",
+ "solution": {
+  "vfovDeg": 42,
+  "position": [
+   -46.0,
+   14.5,
+   -1.0
+  ],
+  "forward": [
+   0.99993,
+   0.00862,
+   -0.00862
+  ],
+  "up": [
+   -0.00862,
+   0.99996,
+   0.0
+  ]
+ }
+}

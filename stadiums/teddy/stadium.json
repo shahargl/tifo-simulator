@@ -1,0 +1,98 @@
+{
+  "specVersion":"0.1","id":"teddy","name":{"en":"Teddy Stadium","he":"אצטדיון טדי"},
+  "status":{"describes":"Malha, Jerusalem — four covered stands, December 2026 Beitar ticket-map revision","asOf":"2026-12-15"},
+  "location":{"lat":31.7511418,"lon":35.1908372,"address":{"en":"1 Derech Agudat Sport Beitar","he":"דרך אגודת ספורט בית״ר 1"},"city":"Jerusalem","country":"IL","timezone":"Asia/Jerusalem"},
+  "frame":{"plusX":"north goal end","plusZ":"east touchline","plusXBearingDeg":12.09},
+  "nightLighting":{
+    "hemisphere":1.05,
+    "haze":{"color":"#68636a","density":0.007},
+    "wash":{"south":{"angleDeg":53.73134328358209,"penumbra":0.55,"intensity":6700}}
+  },
+  "views":[
+    {"id":"aerial","label":"Aerial · Teddy Stadium","pos":[-160,122,175],"target":[0,8,0]},
+    {"id":"tv","label":"TV · West Stand","pos":[0,18,-62],"target":[0,0,8],"fov":43,"nav":"interior"},
+    {"id":"north","label":"From the North Stand","pos":[70,10,5],"target":[-33,6,-5],"fov":57,"nav":"interior"},
+    {"id":"south","label":"From the South Stand","pos":[-72,12,4],"target":[30,6,0],"fov":58,"nav":"interior"},
+    {"id":"east","label":"From the East Stand","pos":[2,15,59],"target":[0,7,-37],"fov":50,"nav":"interior"},
+    {"id":"pitch","label":"Centre circle · southwest visiting sector","pos":[0,1.8,0],"target":[-69,12,-49],"fov":52,"nav":"interior"},
+    {"id":"outside","label":"Malha · outside the ground","pos":[-180,27,-150],"target":[-35,12,-25],"fov":48},
+    {"id":"top","label":"Plan · Teddy Stadium","pos":[0,300,0.01],"target":[0,0,0],"fov":40}
+  ],
+  "stands":{
+    "north":{"name":{"en":"North Stand","he":"היציע הצפוני"},"short":"North","role":"1999 end; includes the northwest and northeast curves."},
+    "south":{"name":{"en":"South Stand","he":"היציע הדרומי"},"short":"South","role":"2013 single-tier end; southwest visiting sector on 14 December 2026."},
+    "east":{"name":{"en":"East Stand","he":"היציע המזרחי"},"short":"East","role":"Main Beitar singing stand; Hapoel Jerusalem also use the east at home."},
+    "west":{"name":{"en":"West Stand","he":"היציע המערבי"},"short":"West","role":"Main stand with hospitality boxes, press and benches."}
+  },
+  "facts":{"capacity":31733,"opened":"1992-01","rebuilt":"1999 north end; 2013 south end; south roof completed 2020","owner":"Jerusalem Municipality","operator":"Ariel Municipal Company","tenants":[{"club":"Beitar Jerusalem","homeEnd":"east","ultras":"La Familia"},{"club":"Hapoel Jerusalem","homeEnd":"east"}]},
+  "pitch":{"length":105,"width":68,"grass":{"length":115.1,"width":75.4},"surface":"grass","mowing":{"pattern":"transverse-stripes","stripes":16},"lineWidth":0.12},
+  "seatPlan":{"source":"vivenu","file":"derived/seatplan.json","build":"node stadiums/teddy/build.mjs",
+    "calibration":{"unitsPerBackgroundPx":10,"goalLinesPx":[475.5,1124],"touchLinesPx":[554,993],"flipX":true,"flipZ":true},
+    "rowNumbering":"Ticket labels except the estimated visiting block 3, numbered 1–43 from the pitch. East/west main blocks generally 3–17 and 21–42; north generally 3–16 and 24–41; south 1–43 with no tier break. Boxes restart at 1; accessible rows A/B.",
+    "seatNumbering":"Printed map labels except block 3, numbered from block 2 toward the west, skipping aisles and openings. 37 printed block-row-seat labels are duplicated at distinct map positions.",
+    "vomitories":{"minGap":3.5,"maxGap":8,"minRows":3,"tierStartRows":[1,3,21,24]},
+    "standOfGate":{"4":"west","5":"west","6":"west","7":"west","8":"west","9":"west","11":"north","12":"north","13":"north","14":"north","15":"north","16":"north","17":"north","18":"east","19":"east","20":"east","21":"east","2":"south","3":"south","22":"south","23":"south"}
+  },
+  "profiles":{"stands":{
+    "north":[{"rows":[3,16],"y0":1.55,"riser":0.39},{"rows":[24,41],"y0":10.2,"riser":0.52}],
+    "south":[{"rows":[1,43],"y0":1.45,"riser":0.42}],
+    "west":[{"rows":[3,17],"y0":1.55,"riser":0.39},{"rows":[21,42],"y0":9,"riser":0.51}],
+    "east":[{"rows":[3,17],"y0":1.55,"riser":0.39},{"rows":[21,43],"y0":9,"riser":0.51}]
+  },"sectionOverrides":[{"sections":["BOX1","BOX3","BOX4","BOX5","BOX6","BOX7","BOX8"],"rows":[1,2],"y0":21.4,"riser":0.38,"note":"West rear hospitality deck, not front-row elevation."}]},
+  "gates":[
+    {"id":"north","stand":"north","entrances":"6–12","blocks":["11","12","13","14","15","16","17"],"planGates":["11","12","13","14","15","16","17"],"seats":8000,"use":"North end including corners; allocation changes with fixture."},
+    {"id":"east","stand":"east","entrances":"13–16","blocks":["18","19","20","21"],"planGates":["18","19","20","21"],"seats":7500,"use":"Home support along east touchline."},
+    {"id":"south","stand":"south","entrances":"17–28","blocks":["22","23","2","3"],"planGates":["22","23","2","3"],"seats":9200,"use":"Largest continuous tier; visiting allocation can occupy only the southwest sector."},
+    {"id":"west","stand":"west","entrances":"1–5 plus hospitality and press","blocks":["5","6","7","8","9","GOLD","עיתונאים","BOX1","BOX3","BOX4","BOX5","BOX6","BOX7","BOX8"],"planGates":["4","5","6","7","8","9"],"seats":7000,"use":"West sideline including media, silver, gold and hospitality."}
+  ],
+  "crowds":[{"id":"hapoel-away","file":"crowds/hapoel-away.json"}],
+  "seating":{"seatSize":{"width":0.43,"backHeight":0.39,"depth":0.4},"palette":[{"id":"blue","name":"Stadium blue","hex":"#2865ae"},{"id":"royal","name":"Royal blue","hex":"#23599b"}],"pattern":{"type":"stochastic-gradient","seed":1991,"stops":[{"t":0,"weights":{"blue":85,"royal":15}},{"t":1,"weights":{"blue":85,"royal":15}}]}},
+  "envelope":{"outline":[[96.2,-47.1],[97,41.5],[92.5,53.8],[84.6,65],[74.3,71.8],[61.8,76.4],[-69.5,74.5],[-80.1,66.5],[-87.3,55.9],[-90.9,45.1],[-94.1,31.7],[-95,-45],[-90.9,-57.3],[-85.9,-66],[-77.7,-72.4],[-66.6,-75.7],[69.4,-75.2],[77.8,-71.1],[85.7,-65.6],[91.6,-58.2]],
+    "outlineSource":"OpenStreetMap way 990706290, pitch-centred OSM frame","soffitHeight":7,"soffitInset":2,"girdleHeight":{"ends":13,"sides":14,"zigzag":0},"crownHeight":{"ends":20.5,"sides":21.5},"crownClearance":0.8,"colonnade":{"spacing":8,"diameter":0.9,"inset":3},"balcony":{"height":5,"depth":2.5},"groundFloorInset":4,"colors":{"skin":"#9dabad","soffit":"#abb5b7","columns":"#abbcc1","glazing":"#364952","interior":"#33312f"}},
+  "structures":{"pylons":[],"arches":[],"canopies":[
+    {"id":"east-roof","side":"east","x":[-69,69],"z":[40,75],"height":[25.5,23.5],"depth":1.8},
+    {"id":"west-roof","side":"west","x":[-69,69],"z":[-40,-75],"height":[25.5,24],"depth":1.8},
+    {"id":"north-front","side":"north","x":[69,81],"z":[-69,69],"height":[25.5,25.5],"depth":1.8},
+    {"id":"north-back","side":"north","x":[81,89],"z":[-60,60],"height":[25.5,25.5],"depth":1.8},
+    {"id":"north-eaves","side":"north","x":[89,96],"z":[-47,47],"height":[25.5,25.5],"depth":1.8},
+    {"id":"south-front","side":"south","x":[-81,-69],"z":[-69,69],"height":[25.5,25.5],"depth":1.6,"color":"#4a4340"},
+    {"id":"south-back","side":"south","x":[-89,-81],"z":[-59,59],"height":[25.5,25.5],"depth":1.6,"color":"#4a4340"},
+    {"id":"south-eaves","side":"south","x":[-95,-89],"z":[-44,44],"height":[25.5,25.5],"depth":1.6,"color":"#4a4340"}
+    ],"supporterFences":[],
+    "screens":[{"id":"north-screen","at":[69,22,0],"facing":[-1,0],"width":10.3,"height":5.8},{"id":"south-screen","at":[-69,22,0],"facing":[1,0],"width":10.3,"height":5.8}],
+    "boards":{"height":0.9,"offset":3.3,"words":["TEDDY STADIUM","JERUSALEM","אצטדיון טדי"]},
+    "dugouts":[{"centreX":-11,"length":10,"z":-38},{"centreX":11,"length":10,"z":-38}],"goals":{"width":7.32,"height":2.44,"depth":2.1}},
+  "fanZones":[{"id":"southwest-visitors","name":"Hapoel Tel Aviv visitors · 14 Dec 2026","gate":"south","blocks":["3"],"color":"#d62029","note":"Block 3 is the southwest section labelled southern visitors in this match map. The actual buffer and occupied seats are not known."}],
+  "references":{"sources":[
+    {"id":"club","title":"Beitar Jerusalem — Teddy Stadium, capacity, stands, opening and support","url":"https://www.beitarfc.co.il/אצטדיון-טדי/","retrieved":"2026-12-15"},
+    {"id":"operator","title":"Ariel Municipal Company — Teddy Stadium; rounded capacity 31,700","url":"https://www.ariel-jer.org.il/teddy","retrieved":"2026-12-15"},
+    {"id":"venue","title":"Teddy Stadium — pitch, gates, stands and seat replacement","url":"https://he.wikipedia.org/wiki/אצטדיון_טדי","retrieved":"2026-12-15","license":"CC BY-SA 4.0"},
+    {"id":"roof","title":"StadiumDB — completed roof over all four stands, June 2020","url":"https://stadiumdb.com/news/2020/06/jerusalem_teddy_stadiums_impressive_new_illumination","retrieved":"2026-12-15"},
+    {"id":"osm","title":"OpenStreetMap — stadium perimeter (pitch way 36273995) and surroundings","url":"https://www.openstreetmap.org/way/990706290","retrieved":"2026-12-15","license":"ODbL 1.0"},
+    {"id":"tickets","title":"Leaan/vivenu — Beitar Jerusalem v Hapoel Tel Aviv, 14 December 2026; public ticket-map revision","url":"https://tickets.leaan.net/event/--rj1f4h","retrieved":"2026-12-15"},
+    {"id":"match","title":"ONE match report — visiting support in southwest, 14 December 2026","url":"https://www.one.co.il/Article/541712.html","retrieved":"2026-12-15"},
+    {"id":"october","title":"Leaan — Hapoel Jerusalem v Hapoel Tel Aviv; unnumbered north, 24 October 2026","url":"https://tickets.leaan.net/event/--cbxrhu","retrieved":"2026-12-15"},
+    {"id":"january","title":"Leaan — Beitar Jerusalem v Hapoel Tel Aviv; north, 1 January 2026","url":"https://tickets.leaan.net/event/--yo0od5","retrieved":"2026-12-15"}
+  ],"photos":[]},
+  "provenance":{
+    "/status":{"status":"derived","sources":["tickets","roof"]},
+    "/location":{"status":"derived","sources":["osm","tickets"]},
+    "/frame":{"status":"derived","sources":["osm"]},
+    "/stands":{"status":"verified","sources":["club","venue","match"]},
+    "/facts":{"status":"verified","sources":["club","operator","venue","roof"]},
+    "/pitch":{"status":"verified","sources":["venue"]},
+    "/pitch/grass":{"status":"derived","sources":["osm"]},
+    "/pitch/mowing":{"status":"assumed","note":"Stripe pattern varies by fixture."},
+    "/pitch/lineWidth":{"status":"assumed","note":"Standard marking width, not measured here."},
+    "/seatPlan":{"status":"derived","sources":["tickets"],"note":"Real ticket entries; section gate conflicts normalized. Pixel calibration and fit described in README."},
+    "/seatPlan/rowNumbering":{"status":"estimated","sources":["tickets"],"note":"Block 3 reconstructed from user-supplied video_2026-12-15_11-11-18 and -21; extent, stair and opening dimensions are visual estimates, not survey data."},
+    "/seatPlan/calibration":{"status":"derived","sources":["tickets","osm"],"note":"Scanned edges of pitch artwork; physical seat coordinates are estimates constrained by the footprint."},
+    "/profiles":{"status":"estimated","sources":["tickets","venue"],"note":"Tier breaks from actual row ranges. No dimensioned riser or hospitality-deck elevations."},
+    "/gates":{"status":"estimated","sources":["club","venue","tickets"],"note":"Published stand totals are rounded; blocks from official plan. Do not equate entrances with gates."},
+    "/seating":{"status":"estimated","sources":["venue"],"note":"Uniform blue is documented; colour shades and seat dimensions are approximate."},
+    "/envelope":{"status":"estimated","sources":["roof","operator"],"note":"Generic facade, spacing and heights; not an architectural elevation."},
+    "/envelope/outline":{"status":"derived","sources":["osm"]},
+    "/structures":{"status":"estimated","sources":["roof","venue","operator"],"note":"Four-sided roof approximated by panels. Roof heights, spans, end screens and dugouts not surveyed."},
+    "/fanZones":{"status":"derived","sources":["tickets","match"],"note":"Match-specific; not all 2,562 seats were necessarily sold or occupied by away supporters."}
+  }
+}

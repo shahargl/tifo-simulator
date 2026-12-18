@@ -1,0 +1,157 @@
+{
+ "id": "hapoel-away",
+ "name": {
+  "en": "Beitar home · Hapoel visiting",
+  "he": "בית״ר מארחת · הפועל תל אביב בחוץ"
+ },
+ "description": "Match-specific colour distribution at Teddy. Occupancy, wardrobe shares and the western cutoff in the south stand are illustrative, not ticket or attendance data.",
+ "people": {
+  "skin": [
+   0.03,
+   0.65
+  ],
+  "skinDark": 0.08,
+  "hair": {
+   "short": 0.65,
+   "long": 0.22,
+   "bald": 0.13
+  },
+  "hairColors": {
+   "black": 0.5,
+   "darkBrown": 0.32,
+   "brown": 0.12,
+   "grey": 0.06
+  },
+  "beard": 0.31,
+  "hat": 0.06,
+  "hatColors": {
+   "black": 1
+  },
+  "pants": {
+   "darkJeans": 0.38,
+   "black": 0.41,
+   "jeans": 0.21
+  },
+  "height": {
+   "mean": 1.73,
+   "sd": 0.07
+  }
+ },
+ "base": {
+  "occupancy": 0.83,
+  "stance": {
+   "stand": 0.32,
+   "sit": 0.68
+  },
+  "outfits": {
+   "yellow-tee": 0.3,
+   "black-tee": 0.4,
+   "casual-jacket": 0.3
+  },
+  "pose": {
+   "rest": 0.85,
+   "phone": 0.08,
+   "fist": 0.07
+  },
+  "motion": {
+   "sway": 0.45,
+   "still": 0.37,
+   "clap": 0.18
+  },
+  "energy": [
+   0.2,
+   0.7
+  ]
+ },
+ "zones": [
+  {
+   "note": "East stand (blocks 18-21): Beitar's singing end. Mostly black, with a minority of yellow. Estimated shares, not a count.",
+   "match": {
+    "stands": [
+     "east"
+    ]
+   },
+   "occupancy": 0.95,
+   "stance": {
+    "stand": 0.75,
+    "sit": 0.25
+   },
+   "outfits": {
+    "black-tee": 0.58,
+    "casual-jacket": 0.28,
+    "yellow-tee": 0.14
+   },
+   "motion": {
+    "sway": 0.4,
+    "clap": 0.3,
+    "bounce": 0.2,
+    "still": 0.1
+   },
+   "energy": [
+    0.45,
+    0.9
+   ]
+  },
+  {
+   "note": "Two white sheets over the neighboring seats and exposed blue rows beside the visitors in both pans.",
+   "match": {
+    "blocks": [
+     "2#207-257"
+    ]
+   },
+   "occupancy": 0
+  },
+  {
+   "note": "Corner side: the first seats of west block 5 next to section 3 are held empty too.",
+   "match": {
+    "blocks": [
+     "5#1-6"
+    ]
+   },
+   "occupancy": 0.05
+  },
+  {
+   "match": {
+    "blocks": [
+     "5#7-12"
+    ]
+   },
+   "occupancy": 0.45
+  }
+ ],
+ "away": {
+  "note": "The December 14 ticket map marks southwest section 3 as the south visiting section. Occupancy and individual supporter positions are estimates.",
+  "match": {
+   "stands": [
+    "south"
+   ],
+   "blocks": [
+    "3"
+   ]
+  },
+  "occupancy": 0.97,
+  "stance": {
+   "stand": 1
+  },
+  "outfits": {
+   "red-tee": 0.55,
+   "red-hoodie": 0.32,
+   "casual-jacket": 0.13
+  },
+  "pose": {
+   "rest": 0.39,
+   "armsUp": 0.35,
+   "fist": 0.26
+  },
+  "motion": {
+   "jump": 0.35,
+   "bounce": 0.35,
+   "clap": 0.15,
+   "pump": 0.15
+  },
+  "energy": [
+   0.6,
+   1
+  ]
+ }
+}

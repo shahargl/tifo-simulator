@@ -1,0 +1,151 @@
+{
+ "frame": "t0009.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Shot 0: pitch-level camera off the south half, looking north at the whole Gate 4-5 display. Pixel positions read off 4-10x zoomed grids; 3D in the pitch frame. Goal post centrelines z=\u00b13.72, crossbar centre 2.50 m. Focal length borrowed from t0160 (same camera position, same zoom: the goal spans the same pixels); on its own this frame only fixes a line of camera positions.",
+ "points": [
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    848.0,
+    731.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    1125.0,
+    724.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    1126.0,
+    816.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    848.0,
+    823.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    -3.72
+   ],
+   "weight": 0.5,
+   "note": "hidden by a ball kid; from the right post's height and the crossbar's tilt"
+  }
+ ],
+ "lines": [
+  {
+   "id": "box-N-front",
+   "px": [
+    [
+     20,
+     1062
+    ],
+    [
+     1820,
+     1011
+    ]
+   ],
+   "xyz": [
+    [
+     36,
+     0,
+     -20.16
+    ],
+    [
+     36,
+     0,
+     20.16
+    ]
+   ],
+   "note": "penalty-box front edge, a straight line across the whole frame (ridge-traced); its ends are outside the frame, so it is used as an infinite line"
+  }
+ ],
+ "unidentified": [
+  {
+   "px": [
+    [
+     1480,
+     1011
+    ],
+    [
+     1660,
+     994
+    ],
+    [
+     1920,
+     975
+    ]
+   ],
+   "note": "a second painted line that branches off the box edge at x\u22481387 and rises to the right; matches no standard marking (not the D, not the box side): left out"
+  },
+  {
+   "ids": [
+    "44",
+    "45"
+   ],
+   "px": [
+    [
+     697,
+     672.5
+    ],
+    [
+     1158.5,
+     664.5
+    ]
+   ],
+   "note": "white digits '44' and '45' in windows of the grill: painted on the artwork (the ultras' entrance numbers), not the stadium's plates: as plates they would sit ~140 px lower than the model's plates. Not landmarks."
+  }
+ ],
+ "solution": {
+  "rmsPx": 0.61,
+  "focalPx": 4516.2,
+  "vfovDeg": 13.637,
+  "position": [
+   -62.37,
+   36.53,
+   -9.46
+  ],
+  "forward": [
+   0.96725,
+   -0.24292,
+   0.07364
+  ],
+  "up": [
+   0.24208,
+   0.97004,
+   0.0202
+  ],
+  "errorsPx": {
+   "goal-N-left-top": 1.0,
+   "goal-N-right-top": 1.7,
+   "goal-N-right-base": 1.3,
+   "goal-N-left-base": 1.3
+  }
+ },
+ "focalFrom": "t0160.00.json"
+}

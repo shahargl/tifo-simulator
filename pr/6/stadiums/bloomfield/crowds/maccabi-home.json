@@ -1,0 +1,261 @@
+{
+ "id": "maccabi-home",
+ "name": {
+  "en": "Maccabi Tel Aviv home match",
+  "he": "משחק בית של מכבי תל אביב"
+ },
+ "description": "A Maccabi Tel Aviv home match at Bloomfield. The whole bowl in Maccabi's yellow and blue; Gate 10–11 (the south stand, Maccabi Fanatics) all standing, singing and moving, the rest of the bowl mostly seated. Evidence: the owner's photos (a yellow-and-blue stadium; block checkerboards of yellow and blue on the long stands; yellow-and-blue checkered hand flags waved at the south end). ALL SHARES ARE ESTIMATES, to be tuned against match footage. NOT modelled: the block-by-block yellow/blue checkerboard (zones can name blocks, but which block is which colour is not known from the photos, so every seat draws from one yellow/blue mix) and the checkered hand flags (a profile cannot assign props; a tifo does that). No Hapoel merchandise, no capo-platform rules and no stair crowd here, and the visiting end is Hapoel Jerusalem's (the `away` rule, block 316 with the front rows under it and the first rows of 317, then an empty security gap up to Gate 7: solved from a broadcast frame).",
+ "people": {
+  "skin": [
+   0.02,
+   0.42
+  ],
+  "skinDark": 0.05,
+  "hair": {
+   "short": 0.68,
+   "bald": 0.12,
+   "long": 0.2
+  },
+  "hairColors": {
+   "black": 0.42,
+   "darkBrown": 0.3,
+   "brown": 0.14,
+   "lightBrown": 0.05,
+   "blond": 0.03,
+   "ginger": 0.01,
+   "grey": 0.05
+  },
+  "beard": 0.32,
+  "hat": 0.06,
+  "hatColors": {
+   "black": 0.6,
+   "white": 0.4
+  },
+  "pants": {
+   "jeans": 0.35,
+   "darkJeans": 0.25,
+   "black": 0.25,
+   "grey": 0.1,
+   "khaki": 0.05
+  },
+  "height": {
+   "mean": 1.74,
+   "sd": 0.075
+  }
+ },
+ "base": {
+  "occupancy": 0.88,
+  "stance": {
+   "sit": 0.85,
+   "stand": 0.15
+  },
+  "outfits": {
+   "maccabi-ta-home": 0.26,
+   "maccabi-ta-stripes": 0.12,
+   "maccabi-ta-away": 0.1,
+   "maccabi-ta-hoodie": 0.06,
+   "yellow-tee": 0.16,
+   "blue-tee": 0.12,
+   "white-tee": 0.05,
+   "black-tee": 0.04,
+   "track-jacket-dark": 0.05,
+   "casual-jacket": 0.04
+  },
+  "motion": {
+   "still": 0.45,
+   "sway": 0.35,
+   "clap": 0.2
+  },
+  "pose": {
+   "rest": 0.92,
+   "phone": 0.08
+  },
+  "energy": [
+   0.3,
+   0.8
+  ]
+ },
+ "zones": [
+  {
+   "note": "Gate 10–11 behind the south goal: Maccabi's organised end. Everybody stands, sings and moves. Estimated shares.",
+   "match": {
+    "stands": [
+     "south"
+    ]
+   },
+   "occupancy": 0.97,
+   "stance": {
+    "stand": 1
+   },
+   "outfits": {
+    "maccabi-ta-home": 0.3,
+    "maccabi-ta-stripes": 0.15,
+    "maccabi-ta-hoodie": 0.16,
+    "maccabi-ta-away": 0.08,
+    "yellow-tee": 0.16,
+    "blue-tee": 0.08,
+    "black-tee": 0.04,
+    "track-jacket-dark": 0.03
+   },
+   "motion": {
+    "jump": 0.3,
+    "bounce": 0.3,
+    "clap": 0.2,
+    "pump": 0.2
+   },
+   "pose": {
+    "rest": 0.75,
+    "fist": 0.1,
+    "armsUp": 0.15
+   },
+   "energy": [
+    0.6,
+    1
+   ]
+  },
+  {
+   "note": "The organised core (stadium.json fanZones: maccabi-fanatics). Estimated.",
+   "match": {
+    "blocks": [
+     "236",
+     "336",
+     "337",
+     "338",
+     "339"
+    ]
+   },
+   "motion": {
+    "jump": 0.5,
+    "bounce": 0.3,
+    "pump": 0.2
+   },
+   "energy": [
+    0.8,
+    1
+   ]
+  },
+  {
+   "note": "Gate 1 hospitality (Gold, Platinum, boxes) and press: seated, fewer team colours.",
+   "match": {
+    "blocks": [
+     "204",
+     "205",
+     "206",
+     "VIP A",
+     "VIP B",
+     "Premium BOX 1",
+     "Premium BOX 2",
+     "Premium BOX 3",
+     "Premium BOX 4",
+     "Premium BOX 5",
+     "Premium BOX 6",
+     "Premium BOX 7",
+     "Premium BOX 8",
+     "Premium BOX 9",
+     "Premium BOX 10"
+    ]
+   },
+   "stance": {
+    "sit": 1
+   },
+   "outfits": {
+    "casual-jacket": 0.36,
+    "track-jacket-dark": 0.14,
+    "white-tee": 0.14,
+    "black-tee": 0.12,
+    "maccabi-ta-home": 0.12,
+    "maccabi-ta-away": 0.08,
+    "grey-hoodie": 0.04
+   },
+   "motion": {
+    "still": 0.6,
+    "sway": 0.4
+   },
+   "energy": [
+    0.2,
+    0.5
+   ]
+  },
+  {
+   "match": {
+    "blocks": [
+     "MEDIA"
+    ]
+   },
+   "occupancy": 0.35,
+   "stance": {
+    "sit": 1
+   },
+   "outfits": {
+    "casual-jacket": 0.6,
+    "black-tee": 0.4
+   },
+   "motion": {
+    "still": 1
+   },
+   "pose": {
+    "rest": 0.7,
+    "phone": 0.3
+   }
+  },
+  {
+   "note": "The security gap beside the visitors, between Gate 5 and Gate 7: block 318 and the seats of 317 from number 195 up, which lie under the black and white tarpaulin (seats 195-211) or bare beyond it. Empty in the 12 Dec 2026 broadcast (frame 81:50: the strips and the dark seats right of them). Solved with the camera of that frame: the seat numbers where the red crowd ends.",
+   "match": {
+    "blocks": [
+     "318",
+     "317#195-999"
+    ]
+   },
+   "occupancy": 0
+  }
+ ],
+ "away": {
+  "note": "Hapoel Jerusalem at Maccabi's 12 Dec 2026 home match: block 316 (Gate 5's west end), the front rows under it (216, 217) and the first seats of 317 (numbers up to 194, a column that runs up the stand: the red crowd's edge in the 81:50 broadcast frame, against the black tarpaulin strip). SOLVED by projecting every seat into that frame's camera (tifos/2026-27-maccabi-stitched-into-memory/analysis/stills/poses/t0004.00.json). Seats above about row 20 of 316 are out of frame and assumed red.",
+  "match": {
+   "blocks": [
+    "316",
+    "216",
+    "217",
+    "317#1-194"
+   ]
+  },
+  "occupancy": 0.85,
+  "stance": {
+   "stand": 0.85,
+   "sit": 0.15
+  },
+  "outfits": {
+   "black-tee": 0.4,
+   "white-tee": 0.25,
+   "casual-jacket": 0.25,
+   "blue-tee": 0.1
+  },
+  "motion": {
+   "jump": 0.25,
+   "bounce": 0.3,
+   "clap": 0.25,
+   "pump": 0.2
+  },
+  "pose": {
+   "rest": 0.85,
+   "fist": 0.15
+  },
+  "energy": [
+   0.5,
+   0.95
+  ],
+  "clubs": {
+   "Hapoel Jerusalem": {
+    "note": "Red and black. Section and turnout estimated from the drone stills and the broadcast.",
+    "occupancy": 0.9,
+    "outfits": {
+     "red-tee": 0.5,
+     "black-tee": 0.3,
+     "red-hoodie": 0.1,
+     "casual-jacket": 0.05,
+     "white-tee": 0.05
+    }
+   }
+  }
+ }
+}

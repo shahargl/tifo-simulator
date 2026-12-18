@@ -1,0 +1,131 @@
+{
+  "specVersion": "0.2",
+  "id": "2026-27-teddy-hapoel-away",
+  "stadium": "teddy",
+  "crowd": "hapoel-away",
+  "stands": [
+    "south"
+  ],
+  "analysis": {
+    "poses": [
+      "analysis/estimated-view/poses/southwest.json"
+    ]
+  },
+  "render": {
+    "night": {
+      "exposure": 1.55
+    }
+  },
+  "title": {
+    "en": "Hapoel away · White hats & red flags",
+    "he": "הפועל בחוץ · כובעים לבנים ודגלים אדומים"
+  },
+  "match": {
+    "home": "Beitar Jerusalem",
+    "away": "Hapoel Tel Aviv",
+    "date": "2026-12-14",
+    "competition": "Ligat Ha'Al 2026/27"
+  },
+  "summary": "White bucket hats over red tops, then two-handed prints concentrated at the back and front left.",
+  "show": {
+    "rest": 0,
+    "end": 13.2,
+    "chapters": [
+      {"t": 0, "title": {"en": "White hats", "he": "כובעים לבנים"}},
+      {"t": 4.4, "title": {"en": "Red flags", "he": "דגלים אדומים"}}
+    ],
+    "note": "The recordings show the two states separately. The lift between them is an illustrative transition, not a measured cue."
+  },
+  "palette": [
+    {
+      "id": "white",
+      "color": "#f5f4ef"
+    },
+    {
+      "id": "red",
+      "color": "#cf1535"
+    },
+    {
+      "id": "dark",
+      "color": "#292a30"
+    }
+  ],
+  "elements": [
+    {
+      "id": "dress",
+      "kind": "supporterDress",
+      "status": "observed",
+      "description": "The 11:11:18 pan shows loose groups in white buckets and glossy or matte red tops. More dark coats and uncovered heads near the rail, with smaller pockets higher up. Shares are estimates, not a count.",
+      "dress": {
+        "area": {
+          "stands": [
+            "south"
+          ],
+          "blocks": [
+            "3"
+          ]
+        },
+        "terraceZ": [-32, -69],
+        "bucket": {
+          "color": "#f5f4ef",
+          "share": 0.93
+        },
+        "shirts": [
+          {
+            "outfit": "red-hoodie",
+            "weight": 60,
+            "glossy": true
+          },
+          {
+            "outfit": "red-tee",
+            "weight": 13
+          },
+          {
+            "outfit": "hapoel-away",
+            "weight": 1
+          },
+          {
+            "outfit": "hapoel-home",
+            "weight": 5
+          },
+          {
+            "outfit": "red-hoodie",
+            "weight": 6
+          },
+          {
+            "outfit": "casual-jacket",
+            "weight": 8,
+            "dark": true
+          },
+          {
+            "outfit": "black-tee",
+            "weight": 7,
+            "dark": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "prints",
+      "kind": "handFlags",
+      "status": "observed",
+      "description": "The 11:11:21 pan shows overlapping prints across the upper rows and a second concentration at the front left and centre. Lighter groups continue between the entrances and along the west side. The horned face and Hapoel emblem were isolated from individual flags; distribution, size and motion are estimates.",
+      "handPrint": {
+        "sheet": "design/flag-prints.png",
+        "raise": [1.6, 4.4],
+        "share": 0.32,
+        "fillRadiusM": 1.8,
+        "bands": [
+          [0.00, 1.00, 0.86, 0.34],
+          [0.15, 1.00, 0.70, 0.38],
+          [0.32, 0.58, 0.48, 0.44],
+          [0.43, 0.46, 0.41, 0.42],
+          [0.55, 0.70, 0.55, 0.50],
+          [0.69, 0.92, 0.86, 0.81],
+          [0.87, 0.82, 0.90, 0.87],
+          [1.00, 0.59, 0.68, 0.61]
+        ]
+      }
+    }
+  ]
+}

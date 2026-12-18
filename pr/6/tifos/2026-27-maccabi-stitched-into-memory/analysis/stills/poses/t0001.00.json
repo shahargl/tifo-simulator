@@ -1,0 +1,192 @@
+{
+ "frame": "t0001.00.jpg",
+ "size": [
+  526,
+  395
+ ],
+ "note": "Still 39 of the owner's set (2026-12-13): a drone high over the north end looking south at the whole south stand while the grandparents sheet is up. 526x395. Pitch landmarks read off 8x crops with a pixel grid: the goal's posts (centreline 3.72 m, crossbar 2.50 m), the six-yard box's four corners and the penalty box's two side lines. Image left is east (+z). (Stills are named t<n>.00.jpg so the video tools read them as frames; the number is the still, not a time.)",
+ "points": [
+  {
+   "id": "goal-S-east-top",
+   "px": [
+    220.5,
+    328.5
+   ],
+   "xyz": [
+    -52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-S-west-top",
+   "px": [
+    259.5,
+    328.5
+   ],
+   "xyz": [
+    -52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-S-east-base",
+   "px": [
+    220.5,
+    337.5
+   ],
+   "xyz": [
+    -52.5,
+    0.0,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-S-west-base",
+   "px": [
+    259.5,
+    338.0
+   ],
+   "xyz": [
+    -52.5,
+    0.0,
+    -3.72
+   ]
+  },
+  {
+   "id": "six-east-near",
+   "px": [
+    190.0,
+    360.0
+   ],
+   "xyz": [
+    -47.0,
+    0.0,
+    9.16
+   ]
+  },
+  {
+   "id": "six-west-near",
+   "px": [
+    289.5,
+    360.5
+   ],
+   "xyz": [
+    -47.0,
+    0.0,
+    -9.16
+   ]
+  },
+  {
+   "id": "six-east-far",
+   "px": [
+    190.0,
+    339.5
+   ],
+   "xyz": [
+    -52.5,
+    0.0,
+    9.16
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "six-west-far",
+   "px": [
+    289.0,
+    339.5
+   ],
+   "xyz": [
+    -52.5,
+    0.0,
+    -9.16
+   ],
+   "weight": 0.5
+  }
+ ],
+ "lines": [
+  {
+   "id": "pen-east-side",
+   "px": [
+    [
+     130.3,
+     340
+    ],
+    [
+     122.5,
+     390
+    ]
+   ],
+   "xyz": [
+    [
+     -52.5,
+     0,
+     20.16
+    ],
+    [
+     -36.0,
+     0,
+     20.16
+    ]
+   ],
+   "note": "penalty box side line, image left"
+  },
+  {
+   "id": "pen-west-side",
+   "px": [
+    [
+     349.3,
+     340
+    ],
+    [
+     352.5,
+     390
+    ]
+   ],
+   "xyz": [
+    [
+     -52.5,
+     0,
+     -20.16
+    ],
+    [
+     -36.0,
+     0,
+     -20.16
+    ]
+   ],
+   "note": "penalty box side line, image right"
+  }
+ ],
+ "solution": {
+  "rmsPx": 0.48,
+  "focalPx": 1033.8,
+  "vfovDeg": 21.63,
+  "position": [
+   83.42,
+   137.07,
+   -6.66
+  ],
+  "forward": [
+   -0.79357,
+   -0.60833,
+   0.01346
+  ],
+  "up": [
+   -0.6083,
+   0.79368,
+   0.00676
+  ],
+  "errorsPx": {
+   "goal-S-east-top": 1.0,
+   "goal-S-west-top": 0.6,
+   "goal-S-east-base": 0.9,
+   "goal-S-west-base": 0.7,
+   "six-east-near": 1.6,
+   "six-west-near": 0.2,
+   "six-east-far": 1.7,
+   "six-west-far": 0.9
+  }
+ }
+}

@@ -1,0 +1,1912 @@
+{
+  "specVersion": "0.2",
+  "id": "2026-27-gate5-acab-rebuild",
+  "title": {
+    "he": "ACAB · שער 5",
+    "en": "ACAB · Gate 5"
+  },
+  "stadium": "bloomfield",
+  "stands": [
+    "north"
+  ],
+  "palette": [
+    {
+      "id": "dark",
+      "color": "#1c1a1d",
+      "note": "Unassigned crowd, not cloth. The native replay uses the first unclassified palette entry as the no-flag fallback."
+    },
+    {
+      "id": "red",
+      "color": "#ad0f1c",
+      "observed": "#8a2a36",
+      "note": "hand flags and the red cloths; in the video the field reads dark red (#40,#20,#30 to #98,#38,#48) under the floodlights, hence the loose red rule in video_field.py"
+    },
+    {
+      "id": "white",
+      "color": "#ffffff",
+      "observed": "#b8b3b0",
+      "note": "white flags and the white cloths"
+    },
+    {
+      "id": "flare-white",
+      "color": "#ffa28a",
+      "observed": "#ffffff",
+      "note": "the frame of pyro along the diagonals and the top row: hot white cores with an orange halo (read from the video at 6 s: separate dots about 1/25 of the line apart, orange smoke streaming off them)"
+    },
+    {
+      "id": "flare-red",
+      "color": "#ff3b1c",
+      "observed": "#ff9a8a",
+      "note": "a few red hand flares inside the block"
+    },
+    {
+      "id": "flare-amber",
+      "color": "#ffc895",
+      "note": "The sustained center lights read warm cream through the neutral late cloud, not as saturated red fog."
+    },
+    {
+      "id": "smoke-pink",
+      "color": "#e6a99c",
+      "observed": "#d9a08e",
+      "note": "the smoke of the first minute: white-pink, lit orange by the flares along the edges"
+    },
+    {
+      "id": "smoke-red",
+      "color": "#b3122e",
+      "observed": "#c8323a",
+      "note": "a red smoke pot at the top of the block, seen from about 0:05 to 0:25"
+    },
+    {
+      "id": "smoke-white",
+      "color": "#e4e2df",
+      "observed": "#dfe2ea",
+      "note": "white smoke bombs at the top-left corner, from about 0:28 and again from 0:57; cool white-blue under the floodlights"
+    },
+    {
+      "id": "smoke-grey",
+      "color": "#9d9a9e",
+      "observed": "#8c8890",
+      "note": "the heavy cloud over the block after the first minute"
+    },
+    {
+      "id": "flash-white",
+      "color": "#ffffff",
+      "note": "The inner handheld pyro reads white at peak brightness in the footage. The replay separates the small bright tip from the softer light in its smoke."
+    }
+  ],
+  "analysis": {
+    "flatSheets": [
+      {
+        "element": "banners",
+        "artwork": "analysis/redraw/acab.png",
+        "widthM": 37.0,
+        "heightM": 6.6,
+        "stand": "north",
+        "centreS": -1.1,
+        "bottomY": 2.5,
+        "inFrontM": 0.4,
+        "texelM": 0.02,
+        "kind": "dropBanner",
+        "depthFromRow": {
+          "row": 1,
+          "inFrontM": -0.55
+        }
+      },
+      {
+        "element": "strip",
+        "artwork": "analysis/redraw/strip.png",
+        "widthM": 37.0,
+        "heightM": 1.5,
+        "stand": "north",
+        "centreS": -1.1,
+        "bottomY": 1.0,
+        "texelM": 0.02,
+        "kind": "manuela",
+        "heldTopM": 0,
+        "depthFromFence": {
+          "id": "gate45-front-fence",
+          "inFrontM": 0.4
+        }
+      }
+    ],
+    "rectFields": [
+      {
+        "element": "flags-acab",
+        "grid": "analysis/video-xt6nPXB1yB9K_DzD/field.json",
+        "trace": "analysis/video-xt6nPXB1yB9K_DzD/flag-trace.json",
+        "evidence": "analysis/video-xt6nPXB1yB9K_DzD/flag-colour-samples.json",
+        "builder": "tools/tifo/gate5_flags.py",
+        "seatMap": "design/seats.json",
+        "stand": "north",
+        "blocks": [
+          "214",
+          "215",
+          "216",
+          "217",
+          "311",
+          "312",
+          "313",
+          "314",
+          "315",
+          "316",
+          "317",
+          "318"
+        ],
+        "rows": [
+          1,
+          null
+        ]
+      }
+    ],
+    "poses": [
+      "analysis/estimated-view/poses/t0000.00.json"
+    ],
+    "openIssues": [
+      "The source venue is not Bloomfield. The original upper-tier pockets were fitted to blocks 311–318; the extensions around the flanks and lower blocks 214–217 are staged. The video camera matches landmarks in the reviewer's simulator image, not the phone's optical camera.",
+      "The flags' colours are read from a heavily compressed phone video with a moving camera (red reads dark and purple, white reads grey under the floodlights).",
+      "The block's real rows and width are unknown; the video's own banners, about a sixth of the block's width each, fix the scale only roughly."
+    ]
+  },
+  "elements": [
+    {
+      "id": "flags-acab",
+      "kind": "handFlags",
+      "description": "Both tiers and the flanks wave red and white. Red pockets flank a white sweep descending from the upper left toward the banners; a second white pocket breaks at the right tunnel. Staggered groups of holders leave bare crowd and open aisles.",
+      "colors": [
+        "red",
+        "white"
+      ],
+      "seatMap": "design/seats.json",
+      "status": "estimated",
+      "provisional": true,
+      "note": "The original holders follow cloth folds in the opening, fitted to the back row and tops of the five banners. For Bloomfield, neighboring seats carry the measured pocket colors, continued over the lower tier and around the curved ends where the footage does not reach. Only native tickets carry flags; other hands remain free. The added coverage is an adaptation, not another source count.",
+      "size": {
+        "widthM": 2.0,
+        "heightM": 1.65,
+        "stickM": 2.2
+      }
+    },
+    {
+      "id": "banners",
+      "kind": "dropBanner",
+      "description": "Five cloths side by side along the front of the block, each about 7 x 6.6 m: A (white on red), C (red on white), the Hapoel crest on red, A (red on white), B (white on red). The video's grounds alternate red and white the same way and its second cloth hangs partly behind the first.",
+      "anchor": {
+        "note": "Along the supporter fence in front of Gate 4-5, centred on the capo platform, the bottom 2.5 m above the pitch."
+      },
+      "artwork": "design/banners.png",
+      "mesh": "design/banners.mesh.json",
+      "colors": [
+        "red",
+        "white"
+      ],
+      "status": "estimated",
+      "provisional": true,
+      "sizeNote": "Redrawn (scripts/draw-acab.mjs) from the video's layout, not extracted. The size is an estimate: five cloths fill the width of the three blocks (37 m) as the video's cloths fill its block, and about 6.6 m is the height at which they stand as far up the stand as in the video (to 0.55 of its height). The crest is the repo's own Hapoel red crest flag, where the video has the other club's.",
+      "note": "The five letter panels follow the first-row curve behind the lower manuela."
+    },
+    {
+      "id": "strip",
+      "kind": "manuela",
+      "text": "ULTRAS HAPOEL",
+      "slogan": "ULTRAS HAPOEL",
+      "with": "banners",
+      "description": "A 37 × 1.5 m red cloth below the five panels, with narrow white hems and ULTRAS HAPOEL centered in white. It follows the pitch-facing side of the Gate 4–5 supporter fence, behind the goal and in front of the first row.",
+      "span": {
+        "note": "The whole width of the three blocks."
+      },
+      "artwork": "design/strip.png",
+      "mesh": "design/strip.mesh.json",
+      "covers": [
+        "north-long-wordmark",
+        "north-100-anti",
+        "north-ussishkin",
+        "north-yaldei-hasatan",
+        "capo-twin-crest",
+        "capo-crossed-arms"
+      ],
+      "colors": [
+        "red",
+        "white"
+      ],
+      "status": "estimated",
+      "provisional": true,
+      "note": "Redrawn, not extracted. The text is a stand-in for the other club's group name; the clubs' own cloths on this stretch of the fence are down while it is up."
+    },
+    {
+      "id": "flares-left",
+      "kind": "pyro",
+      "description": "A line of raised hands follows the left diagonal down the aisle. Initially only a few groups are lit; by the rest view overlapping spill and smoke define the edge.",
+      "placement": {
+        "handheld": true,
+        "bearerMarks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "sizeM": 2.2,
+        "bloom": 0.78,
+        "light": 0.5,
+        "points": [
+          {
+            "x": 69.254,
+            "y": 18.038,
+            "z": -54.504,
+            "from": -1.6
+          },
+          {
+            "x": 68.213,
+            "y": 17.09,
+            "z": -53.589,
+            "from": 0.074
+          },
+          {
+            "x": 67.07,
+            "y": 16.115,
+            "z": -52.706,
+            "from": 0.157
+          },
+          {
+            "x": 66.184,
+            "y": 15.247,
+            "z": -51.8,
+            "from": -2.8
+          },
+          {
+            "x": 65.424,
+            "y": 14.433,
+            "z": -50.886,
+            "from": 0.181
+          },
+          {
+            "x": 64.506,
+            "y": 13.566,
+            "z": -50.014,
+            "from": 0.123
+          },
+          {
+            "x": 63.411,
+            "y": 12.641,
+            "z": -49.192,
+            "from": -2.0
+          },
+          {
+            "x": 62.552,
+            "y": 11.805,
+            "z": -48.348,
+            "from": 0.148
+          },
+          {
+            "x": 61.904,
+            "y": 11.047,
+            "z": -47.481,
+            "from": 0.23
+          },
+          {
+            "x": 61.228,
+            "y": 10.281,
+            "z": -46.633,
+            "from": 0.172
+          },
+          {
+            "x": 60.353,
+            "y": 9.425,
+            "z": -45.868,
+            "from": 0.254
+          },
+          {
+            "x": 59.508,
+            "y": 8.581,
+            "z": -45.116,
+            "from": 0.197
+          },
+          {
+            "x": 59.408,
+            "y": 7.764,
+            "z": -44.503,
+            "from": 0.279
+          },
+          {
+            "x": 59.308,
+            "y": 6.947,
+            "z": -43.89,
+            "from": 0.221
+          },
+          {
+            "x": 58.823,
+            "y": 6.163,
+            "z": -43.167,
+            "from": 0.303
+          },
+          {
+            "x": 58.179,
+            "y": 5.397,
+            "z": -42.407,
+            "from": 0.246
+          },
+          {
+            "x": 56.568,
+            "y": 4.689,
+            "z": -41.441,
+            "from": 0.328
+          }
+        ]
+      },
+      "colors": [
+        "flare-white"
+      ],
+      "from": 0.0,
+      "status": "estimated",
+      "provisional": true,
+      "to": 66.0
+    },
+    {
+      "id": "flares-right",
+      "kind": "pyro",
+      "description": "A line of handheld lights rounds the right bend. Individual white tips stay distinct inside the warm smoke along the edge.",
+      "placement": {
+        "handheld": true,
+        "bearerMarks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "sizeM": 2.2,
+        "bloom": 0.78,
+        "light": 0.5,
+        "points": [
+          {
+            "x": 56.367,
+            "y": 3.982,
+            "z": 37.588,
+            "from": 0.175
+          },
+          {
+            "x": 57.539,
+            "y": 4.863,
+            "z": 38.699,
+            "from": 0.119
+          },
+          {
+            "x": 58.681,
+            "y": 5.762,
+            "z": 39.813,
+            "from": 0.204
+          },
+          {
+            "x": 59.74,
+            "y": 6.679,
+            "z": 40.907,
+            "from": 0.149
+          },
+          {
+            "x": 60.819,
+            "y": 7.613,
+            "z": 42.022,
+            "from": -3.2
+          },
+          {
+            "x": 61.919,
+            "y": 8.565,
+            "z": 43.158,
+            "from": 0.178
+          },
+          {
+            "x": 63.039,
+            "y": 9.529,
+            "z": 44.325,
+            "from": 0.263
+          },
+          {
+            "x": 64.19,
+            "y": 10.521,
+            "z": 45.503,
+            "from": 0.207
+          },
+          {
+            "x": 65.438,
+            "y": 11.602,
+            "z": 46.602,
+            "from": 0.292
+          },
+          {
+            "x": 66.761,
+            "y": 12.622,
+            "z": 47.17,
+            "from": 0.237
+          },
+          {
+            "x": 68.17,
+            "y": 13.565,
+            "z": 47.081,
+            "from": 0.321
+          },
+          {
+            "x": 69.67,
+            "y": 14.556,
+            "z": 47.055,
+            "from": -2.0
+          },
+          {
+            "x": 71.256,
+            "y": 15.595,
+            "z": 47.084,
+            "from": 0.351
+          },
+          {
+            "x": 72.979,
+            "y": 16.592,
+            "z": 47.072,
+            "from": 0.295
+          }
+        ]
+      },
+      "colors": [
+        "flare-white"
+      ],
+      "from": 0,
+      "status": "estimated",
+      "provisional": true,
+      "to": 61.5
+    },
+    {
+      "id": "flares-top",
+      "kind": "pyro",
+      "description": "A close-spaced run of handheld lights crowns the flag field. There are small gaps between groups, but the smoke from neighboring hands overlaps across the back row.",
+      "placement": {
+        "handheld": true,
+        "bearerMarks": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21,
+          23,
+          24,
+          26,
+          27,
+          29,
+          31,
+          32,
+          33,
+          34,
+          35,
+          37,
+          39,
+          40,
+          42,
+          43,
+          45,
+          46,
+          47,
+          48,
+          50,
+          51,
+          53,
+          55,
+          56,
+          57,
+          58,
+          59,
+          61,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          71,
+          72,
+          74,
+          75,
+          76,
+          77,
+          79,
+          80,
+          82,
+          83,
+          85,
+          86,
+          87
+        ],
+        "points": [
+          {
+            "x": 70.18,
+            "y": 18.95,
+            "z": -55.45,
+            "from": -1.6
+          },
+          {
+            "x": 70.399,
+            "y": 18.585,
+            "z": -54.494,
+            "from": -0.93
+          },
+          {
+            "x": 70.642,
+            "y": 18.234,
+            "z": -53.536,
+            "from": 0.044
+          },
+          {
+            "x": 70.895,
+            "y": 17.884,
+            "z": -52.573,
+            "from": 0.117
+          },
+          {
+            "x": 71.267,
+            "y": 17.6,
+            "z": -51.627,
+            "from": 0.049
+          },
+          {
+            "x": 72.151,
+            "y": 17.6,
+            "z": -50.762,
+            "from": 0.121
+          },
+          {
+            "x": 73.049,
+            "y": 17.6,
+            "z": -49.883,
+            "from": 0.053
+          },
+          {
+            "x": 73.961,
+            "y": 17.6,
+            "z": -48.991,
+            "from": -2.4
+          },
+          {
+            "x": 74.887,
+            "y": 17.6,
+            "z": -48.085,
+            "from": -1.21
+          },
+          {
+            "x": 75.827,
+            "y": 17.6,
+            "z": -47.165,
+            "from": -3.2
+          },
+          {
+            "x": 76.782,
+            "y": 17.6,
+            "z": -46.231,
+            "from": 0.062
+          },
+          {
+            "x": 77.753,
+            "y": 17.6,
+            "z": -45.282,
+            "from": -2.05
+          },
+          {
+            "x": 78.738,
+            "y": 17.6,
+            "z": -44.318,
+            "from": -2.4
+          },
+          {
+            "x": 78.931,
+            "y": 17.529,
+            "z": -43.179,
+            "from": 0.138
+          },
+          {
+            "x": 78.945,
+            "y": 17.442,
+            "z": -42.001,
+            "from": 0.071
+          },
+          {
+            "x": 78.958,
+            "y": 17.356,
+            "z": -40.821,
+            "from": 0.143
+          },
+          {
+            "x": 78.972,
+            "y": 17.269,
+            "z": -39.639,
+            "from": 0.075
+          },
+          {
+            "x": 78.985,
+            "y": 17.181,
+            "z": -38.456,
+            "from": -2.4
+          },
+          {
+            "x": 79.174,
+            "y": 17.15,
+            "z": -37.296,
+            "from": -0.65
+          },
+          {
+            "x": 79.455,
+            "y": 17.15,
+            "z": -36.143,
+            "from": 0.151
+          },
+          {
+            "x": 79.745,
+            "y": 17.15,
+            "z": -34.985,
+            "from": 0.084
+          },
+          {
+            "x": 80.037,
+            "y": 17.15,
+            "z": -33.82,
+            "from": 0.156
+          },
+          {
+            "x": 80.328,
+            "y": 17.15,
+            "z": -32.649,
+            "from": 0.088
+          },
+          {
+            "x": 80.628,
+            "y": 17.15,
+            "z": -31.471,
+            "from": 0.16
+          },
+          {
+            "x": 80.924,
+            "y": 17.15,
+            "z": -30.287,
+            "from": 0.092
+          },
+          {
+            "x": 81.211,
+            "y": 17.15,
+            "z": -29.094,
+            "from": 0.165
+          },
+          {
+            "x": 81.5,
+            "y": 17.15,
+            "z": -27.895,
+            "from": -2.0
+          },
+          {
+            "x": 81.802,
+            "y": 17.15,
+            "z": -26.691,
+            "from": -1.49
+          },
+          {
+            "x": 82.063,
+            "y": 17.15,
+            "z": -25.476,
+            "from": 0.101
+          },
+          {
+            "x": 82.283,
+            "y": 17.15,
+            "z": -24.253,
+            "from": 0.173
+          },
+          {
+            "x": 82.505,
+            "y": 17.15,
+            "z": -23.024,
+            "from": 0.106
+          },
+          {
+            "x": 82.712,
+            "y": 17.15,
+            "z": -21.788,
+            "from": 0.178
+          },
+          {
+            "x": 82.863,
+            "y": 17.15,
+            "z": -20.546,
+            "from": 0.11
+          },
+          {
+            "x": 83.007,
+            "y": 17.15,
+            "z": -19.299,
+            "from": -1.49
+          },
+          {
+            "x": 83.159,
+            "y": 17.15,
+            "z": -18.047,
+            "from": -3.2
+          },
+          {
+            "x": 83.302,
+            "y": 17.15,
+            "z": -16.792,
+            "from": 0.186
+          },
+          {
+            "x": 83.457,
+            "y": 17.15,
+            "z": -15.531,
+            "from": 0.119
+          },
+          {
+            "x": 83.58,
+            "y": 17.15,
+            "z": -14.267,
+            "from": 0.191
+          },
+          {
+            "x": 83.714,
+            "y": 17.15,
+            "z": -12.999,
+            "from": 0.123
+          },
+          {
+            "x": 83.84,
+            "y": 17.15,
+            "z": -11.726,
+            "from": 0.195
+          },
+          {
+            "x": 83.979,
+            "y": 17.15,
+            "z": -10.449,
+            "from": 0.127
+          },
+          {
+            "x": 84.165,
+            "y": 17.15,
+            "z": -9.166,
+            "from": 0.2
+          },
+          {
+            "x": 84.351,
+            "y": 17.15,
+            "z": -7.877,
+            "from": 0.132
+          },
+          {
+            "x": 84.53,
+            "y": 17.15,
+            "z": -6.584,
+            "from": 0.204
+          },
+          {
+            "x": 84.53,
+            "y": 17.15,
+            "z": -5.298,
+            "from": 0.136
+          },
+          {
+            "x": 84.53,
+            "y": 17.15,
+            "z": -4.012,
+            "from": 0.208
+          },
+          {
+            "x": 84.519,
+            "y": 17.15,
+            "z": -2.724,
+            "from": -2.0
+          },
+          {
+            "x": 84.46,
+            "y": 17.15,
+            "z": -1.439,
+            "from": -2.05
+          },
+          {
+            "x": 84.4,
+            "y": 17.15,
+            "z": -0.154,
+            "from": -2.8
+          },
+          {
+            "x": 84.35,
+            "y": 17.15,
+            "z": 1.133,
+            "from": 0.217
+          },
+          {
+            "x": 84.35,
+            "y": 17.15,
+            "z": 2.427,
+            "from": 0.149
+          },
+          {
+            "x": 84.35,
+            "y": 17.15,
+            "z": 3.723,
+            "from": 0.221
+          },
+          {
+            "x": 84.334,
+            "y": 17.15,
+            "z": 5.019,
+            "from": 0.154
+          },
+          {
+            "x": 84.253,
+            "y": 17.15,
+            "z": 6.306,
+            "from": 0.226
+          },
+          {
+            "x": 84.172,
+            "y": 17.15,
+            "z": 7.593,
+            "from": 0.158
+          },
+          {
+            "x": 84.091,
+            "y": 17.15,
+            "z": 8.881,
+            "from": 0.23
+          },
+          {
+            "x": 83.964,
+            "y": 17.15,
+            "z": 10.161,
+            "from": 0.162
+          },
+          {
+            "x": 83.834,
+            "y": 17.15,
+            "z": 11.439,
+            "from": -1.49
+          },
+          {
+            "x": 83.705,
+            "y": 17.15,
+            "z": 12.718,
+            "from": -2.8
+          },
+          {
+            "x": 83.576,
+            "y": 17.15,
+            "z": 13.996,
+            "from": 0.239
+          },
+          {
+            "x": 83.451,
+            "y": 17.15,
+            "z": 15.273,
+            "from": 0.171
+          },
+          {
+            "x": 83.316,
+            "y": 17.15,
+            "z": 16.549,
+            "from": 0.243
+          },
+          {
+            "x": 83.187,
+            "y": 17.15,
+            "z": 17.825,
+            "from": 0.175
+          },
+          {
+            "x": 83.059,
+            "y": 17.15,
+            "z": 19.101,
+            "from": 0.248
+          },
+          {
+            "x": 82.899,
+            "y": 17.15,
+            "z": 20.368,
+            "from": 0.18
+          },
+          {
+            "x": 82.627,
+            "y": 17.15,
+            "z": 21.604,
+            "from": -1.6
+          },
+          {
+            "x": 82.357,
+            "y": 17.15,
+            "z": 22.837,
+            "from": -0.65
+          },
+          {
+            "x": 82.086,
+            "y": 17.15,
+            "z": 24.067,
+            "from": 0.256
+          },
+          {
+            "x": 81.831,
+            "y": 17.15,
+            "z": 25.299,
+            "from": -2.8
+          },
+          {
+            "x": 81.575,
+            "y": 17.15,
+            "z": 26.527,
+            "from": 0.261
+          },
+          {
+            "x": 81.329,
+            "y": 17.15,
+            "z": 27.755,
+            "from": 0.193
+          },
+          {
+            "x": 81.074,
+            "y": 17.15,
+            "z": 28.978,
+            "from": 0.265
+          },
+          {
+            "x": 80.83,
+            "y": 17.15,
+            "z": 30.202,
+            "from": 0.197
+          },
+          {
+            "x": 80.561,
+            "y": 17.15,
+            "z": 31.414,
+            "from": 0.269
+          },
+          {
+            "x": 80.314,
+            "y": 17.15,
+            "z": 32.631,
+            "from": 0.202
+          },
+          {
+            "x": 80.061,
+            "y": 17.15,
+            "z": 33.843,
+            "from": -1.49
+          },
+          {
+            "x": 79.815,
+            "y": 17.15,
+            "z": 35.054,
+            "from": -2.0
+          },
+          {
+            "x": 79.506,
+            "y": 17.15,
+            "z": 36.239,
+            "from": 0.278
+          },
+          {
+            "x": 78.675,
+            "y": 17.15,
+            "z": 37.216,
+            "from": 0.21
+          },
+          {
+            "x": 77.853,
+            "y": 17.15,
+            "z": 38.183,
+            "from": -0.93
+          },
+          {
+            "x": 77.217,
+            "y": 17.202,
+            "z": 39.209,
+            "from": -1.6
+          },
+          {
+            "x": 76.92,
+            "y": 17.352,
+            "z": 40.359,
+            "from": 0.287
+          },
+          {
+            "x": 76.625,
+            "y": 17.502,
+            "z": 41.505,
+            "from": 0.219
+          },
+          {
+            "x": 76.299,
+            "y": 17.6,
+            "z": 42.639,
+            "from": 0.291
+          },
+          {
+            "x": 75.914,
+            "y": 17.6,
+            "z": 43.749,
+            "from": 0.223
+          },
+          {
+            "x": 75.531,
+            "y": 17.6,
+            "z": 44.854,
+            "from": -0.93
+          },
+          {
+            "x": 75.15,
+            "y": 17.6,
+            "z": 45.954,
+            "from": -2.0
+          },
+          {
+            "x": 74.77,
+            "y": 17.6,
+            "z": 47.05,
+            "from": 0.3
+          }
+        ],
+        "sizeM": 2.8,
+        "bloom": 0.84,
+        "light": 0.61
+      },
+      "colors": [
+        "flare-white"
+      ],
+      "from": 0,
+      "status": "estimated",
+      "provisional": true,
+      "to": 62.0
+    },
+    {
+      "id": "flares-field",
+      "kind": "pyro",
+      "description": "Sustained handheld flares among the waving flags. The center groups join over roughly 2.5 seconds from 0:08; each source feeds the field smoke. The added bearer positions are staged for Bloomfield.",
+      "placement": {
+        "handheld": true,
+        "seats": [
+          "312-33-40",
+          "315-28-143",
+          "315-23-135",
+          "314-18-113",
+          "312-20-37",
+          "317-28-211",
+          "312-24-26",
+          "317-27-194",
+          "313-28-78",
+          "314-15-107",
+          "316-21-170",
+          "316-14-169",
+          "314-22-119",
+          "316-22-165",
+          "314-24-119",
+          "313-23-73",
+          "312-31-35",
+          "313-23-76",
+          "315-30-159",
+          "313-27-71",
+          "316-30-184",
+          "316-27-178",
+          "314-22-123",
+          "315-20-134",
+          "313-14-79", "315-26-135", "316-22-181", "314-18-119", "317-30-191",
+          "314-30-108", "315-14-151", "316-18-162", "313-22-85", "317-26-190",
+          "316-30-177", "314-14-105", "315-22-134", "317-18-192", "313-26-86",
+          "315-30-136", "316-14-181", "314-26-121", "313-18-83", "317-22-191",
+          "314-22-105", "315-18-151", "316-26-164", "317-14-195", "313-30-88",
+          "314-14-119", "315-26-150", "316-30-164", "314-18-104", "316-14-166",
+          "315-22-150", "314-30-124", "316-18-180", "315-14-136", "314-26-107",
+          "315-18-134", "316-26-179", "314-22-120", "315-30-151", "316-22-164"
+        ],
+        "heldM": 2.4,
+        "sizeM": 2.6,
+        "spreadS": 2.35,
+        "burnS": 55.8,
+        "bloom": 0.4,
+        "light": 0.26
+      },
+      "colors": [
+        "flare-amber"
+      ],
+      "from": 8.0,
+      "status": "estimated",
+      "provisional": true,
+      "to": 72.0
+    },
+    {
+      "id": "flashes",
+      "kind": "pyro",
+      "description": "Supporters hold pulsing white pyro among the flags. From 0–16 s the pulses follow detections in the opening footage; after that their timing is procedural. Each visible tip follows its assigned spectator’s raised hand. The seat assignments are estimates, not identifications of people in the video.",
+      "placement": {
+        "handheld": true,
+        "seats": [
+          "314-18-110",
+          "315-15-153",
+          "312-9-30",
+          "313-12-77",
+          "313-18-75",
+          "317-12-199",
+          "314-27-120",
+          "317-15-210",
+          "313-12-82",
+          "314-21-126",
+          "317-18-203",
+          "315-18-135",
+          "313-27-64",
+          "315-9-153",
+          "317-27-213",
+          "317-21-196",
+          "314-27-125",
+          "315-30-138",
+          "315-12-139",
+          "318-15-222",
+          "315-30-153",
+          "316-30-188",
+          "317-12-209",
+          "318-21-223",
+          "315-24-155",
+          "312-18-35",
+          "313-24-85",
+          "314-24-102",
+          "312-15-26",
+          "313-30-87",
+          "315-15-133",
+          "315-24-135",
+          "316-24-167",
+          "314-27-105",
+          "316-27-168",
+          "313-24-65",
+          "317-21-206",
+          "313-30-62",
+          "312-21-22",
+          "312-27-26",
+          "312-15-21",
+          "318-30-229",
+          "314-21-106",
+          "317-30-213",
+          "316-27-183",
+          "314-9-113",
+          "312-21-27",
+          "315-30-133",
+          "315-27-142",
+          "311-27-8",
+          "313-27-69",
+          "317-24-211",
+          "313-30-72",
+          "313-24-60",
+          "318-21-238",
+          "316-21-176",
+          "314-24-122",
+          "312-27-21",
+          "318-24-233",
+          "318-18-230",
+          "316-18-164",
+          "314-30-127",
+          "315-15-143",
+          "317-24-216",
+          "312-33-43",
+          "311-21-8",
+          "316-30-183",
+          "317-9-204",
+          "312-33-53",
+          "315-30-148",
+          "313-9-70",
+          "314-9-123",
+          "317-9-199",
+          "318-18-235",
+          "312-24-34",
+          "315-27-152",
+          "314-15-117",
+          "316-27-173",
+          "316-21-166",
+          "312-33-21",
+          "316-21-171",
+          "312-18-20",
+          "312-27-51",
+          "316-30-178",
+          "315-15-148",
+          "313-21-80",
+          "316-15-172",
+          "312-15-36",
+          "317-12-194",
+          "318-33-234",
+          "318-27-225",
+          "317-27-203",
+          "318-9-227",
+          "313-9-65",
+          "313-18-85",
+          "312-21-37",
+          "313-18-70",
+          "314-18-115",
+          "312-27-36",
+          "317-24-196",
+          "315-12-144",
+          "312-30-23",
+          "316-18-174",
+          "315-27-132",
+          "314-27-115",
+          "313-15-82",
+          "313-24-75",
+          "314-12-124",
+          "311-30-5",
+          "314-9-118",
+          "315-15-138",
+          "313-21-60",
+          "316-12-180",
+          "312-30-53",
+          "314-24-107",
+          "311-33-7",
+          "312-24-39",
+          "313-9-80",
+          "313-27-79",
+          "311-36-5",
+          "314-27-110",
+          "313-12-67",
+          "313-15-67",
+          "317-9-209",
+          "315-9-148",
+          "314-18-120",
+          "318-18-225",
+          "318-27-235",
+          "316-30-163",
+          "314-12-109",
+          "316-18-179",
+          "315-27-137",
+          "314-30-112",
+          "318-33-229",
+          "318-24-223",
+          "312-30-48",
+          "315-21-149",
+          "316-9-175",
+          "316-15-187",
+          "316-9-180",
+          "316-21-181",
+          "315-9-143",
+          "312-12-27",
+          "316-18-169",
+          "315-27-147",
+          "317-27-193",
+          "316-24-186",
+          "314-21-101",
+          "315-18-145",
+          "318-12-227",
+          "314-12-119",
+          "317-27-208",
+          "313-27-74",
+          "316-30-168",
+          "313-21-75",
+          "313-18-65",
+          "317-21-216",
+          "317-27-198",
+          "317-30-193",
+          "313-30-67",
+          "318-21-233",
+          "315-18-140",
+          "313-30-82",
+          "317-24-201",
+          "316-15-177",
+          "315-30-143",
+          "313-30-77",
+          "313-27-84",
+          "316-24-176",
+          "317-21-201",
+          "316-27-188",
+          "317-30-218",
+          "314-15-102",
+          "317-21-191",
+          "317-18-198",
+          "317-30-203",
+          "312-33-33",
+          "313-21-65",
+          "312-27-31",
+          "316-9-185",
+          "315-24-140",
+          "313-18-80",
+          "317-15-205",
+          "313-12-72",
+          "316-18-184",
+          "314-27-100",
+          "315-9-138",
+          "314-30-107",
+          "316-24-181",
+          "314-30-102",
+          "313-24-70",
+          "312-36-22",
+          "314-15-112",
+          "316-15-182",
+          "318-21-228",
+          "318-27-220",
+          "316-15-162",
+          "314-18-105",
+          "312-33-48",
+          "315-30-158",
+          "314-30-117",
+          "312-30-38",
+          "312-30-33",
+          "312-27-46",
+          "313-15-72",
+          "316-21-161",
+          "315-21-134",
+          "317-30-198",
+          "316-27-178",
+          "312-21-32",
+          "314-12-114",
+          "317-15-195",
+          "317-12-204",
+          "314-15-107",
+          "316-21-186",
+          "312-21-42",
+          "318-24-228",
+          "318-15-227",
+          "315-18-155",
+          "318-24-238",
+          "318-9-232",
+          "315-27-157",
+          "314-21-121",
+          "314-15-122",
+          "318-30-224",
+          "318-27-230",
+          "314-24-112",
+          "317-18-213",
+          "315-21-154",
+          "317-24-206",
+          "314-21-111",
+          "314-9-108",
+          "312-18-25",
+          "311-39-7",
+          "312-33-38",
+          "315-12-149",
+          "315-21-144",
+          "312-15-31",
+          "316-30-173",
+          "311-15-8",
+          "313-15-62",
+          "311-30-10",
+          "316-12-165",
+          "313-24-80",
+          "318-24-243",
+          "316-9-170",
+          "318-15-232",
+          "314-24-117",
+          "314-21-116",
+          "316-27-163",
+          "316-12-170",
+          "313-21-70",
+          "312-30-28",
+          "313-15-77",
+          "314-18-125",
+          "316-24-162",
+          "311-24-11",
+          "311-36-10",
+          "316-24-172",
+          "312-18-40",
+          "318-12-232",
+          "316-12-175",
+          "313-9-75",
+          "315-24-130",
+          "315-24-145",
+          "315-21-139",
+          "312-12-32",
+          "313-21-85",
+          "317-15-200",
+          "316-15-167",
+          "312-18-30",
+          "318-33-224",
+          "312-30-43",
+          "317-30-208",
+          "317-24-191",
+          "312-24-44",
+          "318-30-234",
+          "315-18-150",
+          "315-24-150",
+          "317-18-193",
+          "312-33-58",
+          "317-21-211",
+          "314-30-122",
+          "312-24-29",
+          "312-27-41",
+          "317-18-208",
+          "312-24-24"
+        ],
+        "heldM": 2.4,
+        "sizeM": 3.4,
+        "spreadS": 3.0,
+        "strobe": {
+          "track": "design/flash-track.json",
+          "periodS": [
+            0.4,
+            1.2
+          ],
+          "duty": 0.14
+        }
+      },
+      "colors": [
+        "flash-white"
+      ],
+      "from": 2.1,
+      "status": "estimated",
+      "provisional": true,
+      "to": 72.0
+    },
+    {
+      "id": "flashes-interior-estimated",
+      "kind": "pyro",
+      "description": "Additional handheld flashes trade across the middle rows, leaving space around the banners and perimeter. This denser choreography is a Bloomfield staging estimate, not extra detections from the video. The separate flashes element retains the measured opening.",
+      "status": "estimated",
+      "provisional": true,
+      "from": 1.85,
+      "to": 72,
+      "colors": ["flash-white"],
+      "placement": {
+        "handheld": true,
+        "seats": [
+          "312-24-27", "317-21-217", "314-24-101", "317-21-192", "316-20-173", "314-26-127", "317-22-201", "317-23-193",
+          "317-25-201", "317-15-192", "313-9-82", "318-25-230", "316-21-184", "312-22-28", "314-20-116", "315-29-145",
+          "317-13-205", "315-22-156", "313-15-71", "316-22-161", "312-11-33", "317-23-210", "314-20-109", "316-21-169",
+          "314-22-104", "315-26-151", "314-27-107", "313-23-86", "313-7-70", "318-14-222", "318-20-225", "312-27-44",
+          "316-25-179", "312-29-32", "312-17-33", "316-24-163", "314-20-122", "313-16-81", "316-24-171", "313-16-75",
+          "313-22-76", "313-25-77", "317-16-214", "318-7-226", "315-18-131", "314-23-115", "315-26-142", "317-13-204",
+          "312-23-38", "313-18-69", "312-22-38", "312-22-33", "317-12-210", "317-25-215", "313-11-71", "317-20-209",
+          "313-25-79", "316-26-183", "313-14-61", "318-21-231", "312-8-31", "313-9-76", "318-24-221", "313-7-81",
+          "317-10-197", "313-7-76", "315-19-141", "318-26-236", "313-25-69", "312-15-35", "312-25-25", "312-21-44",
+          "315-20-147", "313-22-65", "313-22-84", "312-13-36", "317-12-195", "312-26-50", "318-22-236", "315-26-132",
+          "312-29-29", "318-8-226", "313-10-65", "315-30-144", "318-16-229", "312-12-28", "317-7-198", "316-23-189",
+          "317-8-209", "315-26-143", "317-7-205", "314-16-102", "318-29-234", "313-7-64", "318-10-227", "317-7-211",
+          "312-17-25", "312-29-44", "317-26-191", "317-7-195", "318-8-228", "316-18-178", "314-22-112", "316-21-165",
+          "317-19-201", "317-14-208", "314-24-108", "317-16-195", "315-24-156", "318-24-229", "313-24-86", "316-23-188",
+          "317-25-199", "312-12-30", "312-15-25", "312-22-27", "313-23-70", "313-20-80", "316-27-164", "312-28-30",
+          "312-25-36", "314-26-116", "315-24-142", "314-22-103", "313-17-80", "317-19-211", "312-20-38", "316-26-170",
+          "313-16-73", "317-15-204", "313-9-68", "313-14-83", "315-22-131", "316-24-174", "312-19-29", "313-22-73",
+          "314-21-108", "317-9-203", "312-27-45", "314-27-124", "317-11-207", "315-20-149", "318-28-234", "318-22-226",
+          "317-26-207", "317-18-214", "315-22-135", "318-14-224", "312-26-32", "312-16-39", "318-19-231", "315-21-148",
+          "313-24-82", "313-24-62", "318-26-220", "317-15-211", "313-15-61", "313-26-60", "316-26-188", "314-25-104",
+          "312-28-26", "313-7-80", "312-7-30", "317-22-197", "313-22-86", "313-21-62", "316-22-160", "317-27-211",
+          "313-8-77", "315-26-134", "318-15-229", "313-8-70", "317-23-217", "314-18-122", "317-7-196", "315-26-144",
+          "313-9-74", "317-11-212", "317-9-195", "318-21-235", "317-7-204", "313-11-80", "318-10-225", "313-10-64",
+          "318-10-229", "312-15-39", "312-25-26", "314-17-101", "312-22-46", "312-28-38", "318-29-231", "317-7-209",
+          "318-7-227", "316-21-189", "317-23-190", "318-7-228", "312-17-24", "312-13-28", "316-20-172", "314-18-116",
+          "317-14-192", "316-22-187", "315-27-154", "313-24-84", "318-27-231", "313-25-76", "317-23-198", "317-16-209",
+          "316-20-167", "312-25-38", "317-20-202", "316-25-161", "312-21-28", "317-20-212", "314-27-113", "313-20-78",
+          "314-21-102", "316-27-165", "317-14-197", "312-25-45", "313-17-78", "313-19-75", "314-22-108", "313-9-67",
+          "314-27-116", "312-16-26", "315-22-151", "312-28-33", "315-21-136", "315-28-144", "312-13-32", "318-25-225",
+          "318-18-227", "315-18-143", "313-25-63", "313-25-82", "313-13-63", "317-9-200", "318-15-224", "312-22-35",
+          "312-28-25", "312-16-35", "314-25-127", "317-25-206", "317-19-198", "313-14-67", "316-24-184", "314-27-103",
+          "315-22-132", "317-24-207", "313-19-83", "313-21-67", "316-26-175", "317-9-208", "313-8-69", "312-25-30",
+          "312-8-30", "313-17-82", "318-20-229", "314-20-120", "318-25-234", "317-17-215", "312-22-45", "317-27-217",
+          "318-13-227", "315-28-147", "315-25-130", "313-7-74", "313-23-60", "317-10-212", "313-9-77", "317-11-195",
+          "318-9-225", "318-11-227", "317-18-212", "316-23-163", "313-11-82", "318-20-233", "312-14-37", "312-26-26",
+          "313-11-64", "317-7-200", "317-7-208", "318-30-231", "312-29-43", "317-22-190", "313-8-81", "317-27-190",
+          "312-21-45", "316-19-175", "313-28-72", "314-21-114", "313-26-89", "316-24-161", "317-20-206", "317-23-192",
+          "317-22-205", "314-23-110", "315-26-157", "317-17-197", "317-13-200", "317-17-212", "314-21-104", "312-26-34",
+          "316-25-168", "316-20-184", "318-25-231", "312-21-29", "312-26-44", "316-20-169", "314-20-106", "315-20-139",
+          "314-25-120", "312-9-32", "318-23-223", "313-26-81", "318-16-225", "313-24-66", "317-25-200", "315-19-147",
+          "312-29-28", "313-11-67", "316-26-186", "313-13-64", "317-10-198", "313-15-70", "318-19-226", "313-13-74",
+          "314-26-103", "312-21-33", "316-24-175", "314-23-124", "315-22-157", "312-17-27", "313-19-78", "317-11-208",
+          "312-16-38", "317-14-213", "313-13-79", "315-18-132", "312-7-29", "313-22-68", "315-26-137", "312-27-29",
+          "317-20-192", "313-22-87", "317-24-214", "313-21-71", "315-26-147", "318-18-232", "318-23-234", "315-24-133",
+          "313-8-67", "313-8-78", "312-22-42", "313-12-79", "312-25-49", "314-21-123", "312-28-35", "317-22-215",
+          "317-26-217", "317-9-196", "317-8-210", "316-23-161", "318-16-230", "318-11-226", "318-12-225", "313-10-82",
+          "312-13-37", "317-7-203", "313-12-65", "317-7-207", "318-21-234", "313-7-78", "317-25-190", "318-29-232",
+          "312-29-45", "312-27-25", "313-22-60", "314-22-117", "313-23-72", "316-23-178", "317-14-194", "314-25-106",
+          "316-27-167", "317-17-199", "316-22-172", "313-25-86", "317-19-209", "315-24-157", "312-28-43", "316-23-187",
+          "313-27-78", "318-25-233", "318-25-226", "317-22-200", "314-21-105", "314-26-117", "315-22-140", "312-23-41",
+          "318-17-222", "313-23-65", "316-24-188", "316-25-162", "314-21-100", "315-22-148", "312-21-35", "313-13-72",
+          "317-17-209", "318-22-221", "313-14-72", "317-12-197", "317-26-203", "314-26-123", "316-27-174", "317-22-196",
+          "313-21-84", "315-19-134", "313-18-63", "313-15-64", "317-26-196", "313-16-82", "314-27-102", "313-20-69",
+          "315-28-145", "312-17-40", "317-10-205", "318-23-235", "317-13-213", "313-10-66", "312-10-31", "315-23-154",
+          "312-14-27", "318-19-227", "315-23-132", "313-18-81", "312-21-25", "312-28-28", "313-8-66", "315-27-143",
+          "312-23-31", "317-27-214", "313-9-79", "317-21-215", "312-20-42", "312-28-36", "318-17-228", "312-23-48",
+          "314-22-124", "317-25-217", "316-22-162", "317-11-211", "318-11-229", "313-8-73", "317-8-195", "313-12-64",
+          "313-7-79", "313-10-81", "318-22-235", "318-11-225", "317-7-199", "317-27-191", "314-21-112", "316-20-175",
+          "313-23-74", "315-25-152", "313-28-88", "316-19-170", "317-22-212", "318-28-228", "314-23-108", "313-25-85",
+          "318-26-223", "316-20-181", "312-26-35", "316-25-169", "317-17-192", "318-15-223", "314-22-109", "313-23-63",
+          "315-22-137", "316-24-187", "317-16-202", "314-25-117", "317-19-202", "312-27-43", "313-16-74", "317-12-198",
+          "313-13-67", "315-21-146", "313-21-66", "317-21-194", "317-17-206", "316-25-163", "316-25-176", "312-20-30",
+          "317-24-202", "314-24-125", "317-25-195", "314-23-100", "313-21-73", "313-15-84", "313-17-67", "317-11-210",
+          "314-18-101", "312-15-28", "315-18-152", "312-16-37", "317-14-214", "315-26-131", "313-21-78", "315-24-148",
+          "318-25-235", "318-21-230", "315-21-131", "312-10-29", "315-25-142", "313-20-82", "312-26-30", "313-7-66",
+          "317-25-207", "318-21-222", "313-11-72", "312-22-25", "312-20-40", "318-16-232", "313-12-78", "314-21-124",
+          "313-25-60", "312-28-31", "317-25-216", "318-12-228", "316-23-160", "317-8-211", "313-7-72", "317-11-196",
+          "312-28-27", "317-22-214", "313-9-64", "313-8-80", "317-7-201", "314-19-117", "316-22-174", "313-26-87",
+          "318-23-231", "316-22-167", "313-26-73", "314-24-111", "316-25-167", "313-27-81", "314-21-107", "313-26-62",
+          "312-28-41", "316-25-182", "317-20-207", "315-26-154", "317-14-196", "315-23-137", "317-16-201", "317-11-202",
+          "318-16-226", "317-20-197", "316-24-173", "316-22-183", "313-13-66", "317-19-196", "315-20-145", "317-26-201",
+          "313-16-77", "313-19-74", "312-20-33", "314-20-104", "317-26-195", "316-26-162", "318-27-224", "313-16-62",
+          "314-25-121", "317-13-206", "317-14-212", "312-13-33", "313-22-63", "314-26-101", "317-8-206", "314-23-112",
+          "318-19-229", "315-27-146", "312-11-32", "312-25-41", "315-26-138", "313-16-86", "315-22-155", "315-27-131",
+          "317-25-212", "313-20-76", "318-22-220", "312-17-28", "312-24-30", "313-21-87", "313-12-70", "312-18-37",
+          "318-23-236", "312-20-26", "318-14-229", "313-10-73", "314-22-126", "315-20-133", "313-25-61", "313-7-68",
+          "316-21-162", "317-27-216", "312-28-34", "318-12-230", "313-7-71", "317-9-211", "317-10-195", "316-20-177",
+          "318-27-233", "314-27-112", "313-26-63", "314-18-107", "313-23-85", "316-19-164", "314-20-118", "315-19-136",
+          "312-28-42", "313-26-79", "316-26-187", "317-8-203", "313-25-71", "317-14-202", "317-22-202", "313-13-71",
+          "316-26-173", "316-25-165", "317-21-210", "317-23-201", "316-22-182", "313-15-74", "313-17-64", "317-22-194",
+          "315-24-154", "317-16-193", "318-26-221", "317-15-209", "312-14-34", "317-10-208", "317-25-193", "313-21-74",
+          "318-22-228", "314-28-114", "315-23-148", "314-25-123", "314-23-102", "312-19-32", "315-26-130", "315-22-152",
+          "312-26-43", "313-20-67", "317-16-211", "314-20-105", "315-25-147", "318-13-223", "317-24-208", "315-25-135",
+          "318-20-224", "312-16-29", "313-19-77", "316-26-161", "313-14-82", "312-19-36", "313-11-70", "312-26-31",
+          "312-9-33", "318-16-228", "312-22-30", "318-26-237", "313-11-76", "314-21-120", "312-26-49", "315-21-130",
+          "316-23-162", "313-21-88", "317-24-217", "313-8-65", "313-8-74", "312-29-31", "318-10-228", "318-28-231",
+          "316-22-176", "313-25-88", "314-22-107", "316-21-167", "313-26-82", "314-21-117", "312-26-37", "313-24-72",
+          "317-10-202", "317-18-202", "315-21-135", "313-14-71", "314-26-111", "316-25-183", "317-21-212", "313-15-80",
+          "317-23-204", "316-21-185", "313-26-67", "317-14-205", "316-27-176", "318-26-224", "315-25-157", "313-13-61",
+          "316-27-172", "317-23-197", "315-21-145", "318-22-229", "314-23-125", "313-22-70", "314-26-115", "315-27-134",
+          "315-21-153", "317-17-204", "312-15-32", "317-14-191", "313-18-62", "312-23-45", "314-25-101", "317-18-191",
+          "315-27-145", "312-17-30", "318-17-223", "317-24-213", "314-18-103", "317-12-205", "313-13-82", "318-18-223",
+          "313-18-77", "312-18-28", "317-15-213", "315-27-136", "312-27-35", "312-18-34", "313-9-71", "318-14-228",
+          "316-26-160", "312-23-47", "314-18-124", "313-10-78", "312-11-30", "312-20-25", "313-22-88", "315-20-135",
+          "317-23-215", "316-22-163", "313-8-76", "313-8-71", "318-9-226", "316-18-165", "316-21-175", "313-25-78",
+          "312-25-33", "314-26-110", "317-20-198", "315-20-140", "316-24-182", "318-28-232", "313-26-72", "316-19-182",
+          "317-14-210", "313-14-78", "317-11-199", "317-27-205", "314-18-117", "318-27-223", "313-19-73", "315-19-145",
+          "313-27-66", "315-24-153", "314-20-108", "316-25-175", "317-24-197", "313-13-65", "314-26-114", "318-18-228",
+          "317-17-196", "312-14-35", "313-25-87", "312-26-42", "317-13-203", "313-13-69", "315-25-134", "317-20-194",
+          "312-16-33", "315-19-149", "317-23-211", "314-26-126", "317-19-205", "317-12-208", "313-17-84", "312-20-34",
+          "315-26-145", "313-21-76", "316-26-167", "314-26-104", "317-17-216", "313-18-64", "318-17-225", "312-18-38",
+          "312-27-34", "318-21-224", "312-24-47", "314-20-121", "315-25-136", "313-10-72", "316-27-162", "312-12-33",
+          "313-10-77", "312-20-27", "318-15-231", "315-21-132", "313-20-81", "316-21-163", "317-23-216", "318-12-229",
+          "313-7-75", "314-22-100", "313-7-67", "316-22-178", "316-22-171", "313-25-84", "312-26-41", "314-23-106",
+          "313-25-75", "317-19-199", "316-23-182", "317-24-203", "313-14-74", "315-19-142", "318-27-227", "316-25-187",
+          "313-25-66", "313-20-70", "314-20-115", "313-15-66", "315-20-144", "317-17-210", "314-19-110", "318-24-236",
+          "318-19-230", "312-25-46", "312-17-37", "317-16-196", "315-26-156", "315-27-135", "313-17-68", "317-27-195",
+          "316-24-179", "317-20-196", "314-23-118", "313-25-89", "317-25-214", "317-21-213", "317-9-197", "312-14-28",
+          "314-24-120", "317-10-209", "316-24-165", "314-26-105", "317-16-204", "315-22-154", "315-28-146", "312-21-36",
+          "317-13-212", "313-16-85", "313-22-79", "313-21-63", "312-25-28", "318-21-221", "314-19-122", "313-10-70",
+          "318-16-224", "312-22-43", "315-27-140", "318-17-231", "316-27-161", "313-10-75", "312-25-48"
+        ],
+        "sizeM": 3.2,
+        "bloom": 0.26,
+        "light": 0,
+        "strobe": {
+          "track": "design/interior-estimated-track.json",
+          "periodS": [0.7, 1.4],
+          "duty": 0.2
+        }
+      }
+    },
+    {
+      "id": "smoke-edges",
+      "kind": "smoke",
+      "description": "Pink-white smoke rising from the three lines of flares, lit orange by them: it collects along the aisles from about 0:03, clouds the left side by 0:12 and drifts toward the left (the viewer's left) and up.",
+      "region": {
+        "rows": [
+          7,
+          33
+        ],
+        "blocks": [
+          "311",
+          "312",
+          "313",
+          "314",
+          "315",
+          "316",
+          "317",
+          "318"
+        ]
+      },
+      "colors": [
+        "smoke-pink"
+      ],
+      "density": 0.29,
+      "emitters": 0,
+      "riseM": 3.3,
+      "scale": 1.55,
+      "from": 0,
+      "alreadyLit": true,
+      "status": "estimated",
+      "provisional": true,
+      "litBy": [
+        "flares-left",
+        "flares-right",
+        "flares-top"
+      ],
+      "glowRadiusM": 2.2,
+      "wind": [
+        0.0,
+        0.1,
+        -0.35
+      ]
+    },
+    {
+      "id": "smoke-field",
+      "kind": "smoke",
+      "description": "The smoke of the hand flares inside the block: it dims the flags from about 0:10 and fills the block by 0:20.",
+      "region": {
+        "rows": [
+          12,
+          33
+        ],
+        "blocks": [
+          "311",
+          "312",
+          "313",
+          "314",
+          "315",
+          "316",
+          "317",
+          "318"
+        ]
+      },
+      "colors": [
+        "smoke-grey"
+      ],
+      "density": 0.46,
+      "emitters": 0,
+      "riseM": 4.8,
+      "scale": 1.85,
+      "hug": 0.27,
+      "from": 8.0,
+      "status": "estimated",
+      "provisional": true,
+      "litBy": [
+        "flares-field"
+      ],
+      "glowRadiusM": 1.5,
+      "wind": [
+        -0.62,
+        0.06,
+        -0.34
+      ]
+    },
+    {
+      "id": "smoke-red",
+      "kind": "smoke",
+      "description": "A red smoke pot near the top of the middle block: a red plume from about 0:05 that blooms over the next 20 s.",
+      "region": {
+        "rows": [
+          27,
+          33
+        ],
+        "blocks": [
+          "314",
+          "315",
+          "316"
+        ]
+      },
+      "colors": [
+        "smoke-red"
+      ],
+      "density": 0.18,
+      "emitters": 2,
+      "riseM": 5,
+      "scale": 2.0,
+      "from": 5.0,
+      "status": "estimated",
+      "provisional": true,
+      "to": 25.0,
+      "wind": [
+        0.0,
+        0.1,
+        -0.2
+      ]
+    },
+    {
+      "id": "smoke-white-1",
+      "kind": "smoke",
+      "description": "White smoke bombs at the top-left corner of the block, the cool white plume that rises above the cloud from about 0:28.",
+      "region": {
+        "rows": [
+          27,
+          33
+        ],
+        "blocks": [
+          "311",
+          "312",
+          "313"
+        ]
+      },
+      "colors": [
+        "smoke-white"
+      ],
+      "density": 0.55,
+      "emitters": 2,
+      "riseM": 9,
+      "scale": 2.4,
+      "from": 28.0,
+      "status": "estimated",
+      "provisional": true,
+      "wind": [
+        0.0,
+        0.1,
+        -0.3
+      ]
+    },
+    {
+      "id": "smoke-white-2",
+      "kind": "smoke",
+      "description": "More white smoke at the left: a larger plume from about 0:57 that spreads across the left of the block and hangs there to the end.",
+      "region": {
+        "rows": [
+          20,
+          33
+        ],
+        "blocks": [
+          "312",
+          "313",
+          "314"
+        ]
+      },
+      "colors": [
+        "smoke-white"
+      ],
+      "density": 0.6,
+      "emitters": 4,
+      "riseM": 10,
+      "scale": 2.8,
+      "from": 57.0,
+      "status": "estimated",
+      "provisional": true,
+      "hug": 0.3,
+      "wind": [
+        0.0,
+        0.1,
+        -0.3
+      ]
+    },
+    {
+      "id": "smoke-cloud",
+      "kind": "smoke",
+      "description": "The cloud that builds over the whole block from about 0:30 and, once the flares go out at about 1:02, hangs over it grey to the end: the banners are the last thing left in the picture.",
+      "region": {
+        "rows": [
+          7,
+          33
+        ],
+        "blocks": [
+          "311",
+          "312",
+          "313",
+          "314",
+          "315",
+          "316",
+          "317",
+          "318"
+        ]
+      },
+      "colors": [
+        "smoke-grey"
+      ],
+      "density": 0.1,
+      "emitters": 6,
+      "riseM": 6,
+      "scale": 2.6,
+      "from": 30.0,
+      "status": "estimated",
+      "provisional": true,
+      "wind": [
+        0.0,
+        0.05,
+        -0.2
+      ]
+    }
+  ],
+  "titleNote": "The lettering of the display it copies (ACAB, the club's crest between the C and the A, and a strip below naming the group), in Hapoel's red and white. The tifo is a rebuild of ANOTHER club's display for Gate 5, not something Ultras Hapoel did.",
+  "by": "Rebuilt for Gate 5 from a supplied video of a visiting end at another stadium",
+  "match": {
+    "competition": "Hypothetical: another club's display rebuilt at Bloomfield",
+    "home": "Hapoel Tel Aviv",
+    "date": null,
+    "dateNote": "Not a real match here. The source video (a visiting end) names no match."
+  },
+  "summary": "Red and white flag pockets fill both Gate 4–5 tiers. Supporters outline the crown and two aisles; there is no horizontal light run above the rail cloth. Estimated center cues supplement the measured video pulses as the show plays.",
+  "render": {
+    "smoke": "volume",
+    "night": { "exposure": 0.55,
+      "exposureCues": [[0,0.55],[3,0.55],[12,0.65],[62,0.65],[74,0.69],[87.4,0.72]], "bannerGain": 1.4 },
+    "srgbFlags": true,
+    "terraceFlags": true
+  },
+  "show": {
+    "rest": 0.0,
+    "playFrom": 0,
+    "end": 87.4,
+    "note": "The video's clock, 0:00–1:27. Play begins with the partially lit opening; the crown and two aisles catch, and the stand brightens. The lower rail remains unlit."
+  },
+  "notOurs": [
+    "The advertising boards, the roof and the rest of the other stadium: only the block is rebuilt.",
+    "The other club's crest and group name on its cloths (replaced by Hapoel's here).",
+    "The camera's pan and zoom: the video moves; the rebuild is hung in the stand and seen from wherever the viewer stands."
+  ],
+  "timeline": [
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 0.0,
+      "event": "Flags up over the whole block, red with white swathes; flares already lit in the top-left corner and along the top row; the banners (A, C, crest, A, B) and the strip hung along the front."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 1.0,
+      "event": "The left aisle lights along its length; the right aisle starts from its lower end."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 3.0,
+      "event": "Both aisles and the top row burn as continuous lines; a first thin smoke clings to the edges."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 5.0,
+      "event": "A red smoke plume rises near the top of the block."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 8.0,
+      "event": "Hand flares light inside the flags; the left side clouds over."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 12.0,
+      "event": "The flags begin to disappear behind the smoke (the block is dark by 0:20); the lines of flares are still lit."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 28.0,
+      "event": "A white smoke bomb at the top-left corner sends a cool white plume above the cloud."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 57.0,
+      "event": "A second, larger white plume at the left."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 61.5,
+      "event": "The right aisle's wall of flares goes out; the top row follows."
+    },
+    {
+      "video": "video-xt6nPXB1yB9K_DzD",
+      "t": 70.0,
+      "event": "Smoke over the whole block; the banners and the strip are the last thing seen, to the end of the clip (1:27)."
+    }
+  ],
+  "sources": {
+    "videos": [
+      {
+        "id": "video-xt6nPXB1yB9K_DzD",
+        "url": null,
+        "title": "xt6nPXB1yB9K_DzD.mp4 (supplied by the owner)",
+        "channel": null,
+        "file": "media/video/xt6nPXB1yB9K_DzD.mp4",
+        "format": "1276x718, 30 fps, 87.4 s",
+        "tifoFrom": 0,
+        "tifoTo": 87.4,
+        "camera": "A phone, handheld, at the side of the stand opposite, zooming and panning; not solved (the stadium is not Bloomfield). Frames registered to frame 0 with SIFT homographies (tools/tifo/video_field.py).",
+        "note": "A visiting end with another club's crest and sponsor boards; the stadium and match are not named in the file. Not in the repo."
+      }
+    ],
+    "photos": []
+  },
+  "wanted": [
+    "A sharper or closer clip of the first seconds would give the flag pattern flag by flag.",
+    "The same display seen from the front (a drone or the opposite stand) would fix the block's width and the banners' size."
+  ]
+}
