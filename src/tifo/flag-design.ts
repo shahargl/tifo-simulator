@@ -2,7 +2,7 @@ import type { Fan } from '../crowd/types';
 import { seatId, type SeatStore } from '../geometry/seatplan';
 import type { TifoSeatDesign } from './types';
 
-export type FlagRole = { kind: 'flag'; color: string; id: string };
+export type FlagRole = { kind: 'flag' | 'card'; color: string; id: string };
 export type FlagStroke = ReadonlyMap<string, string | null>;
 
 /** One address book per venue. Never address stair extras or renderer draw slots. */
@@ -24,6 +24,7 @@ export function flagDesign(
   design: TifoSeatDesign,
   colors: readonly string[] | undefined,
   fallback: string,
+  roleKind: 'flag' | 'card' = 'flag',
 ) {
   const ids = tickets(store);
   const roles = new Map<number, FlagRole>();
@@ -33,7 +34,7 @@ export function flagDesign(
     const i = ids.get(ticket);
     if (i === undefined) return; // older designs can include retired tickets
     if (id !== null && isCloth(id) && Object.hasOwn(design.palette, id) && design.palette[id]) {
-      roles.set(i, { kind: 'flag', color: design.palette[id], id });
+      roles.set(i, { kind: roleKind, color: design.palette[id], id });
     } else roles.delete(i);
   }
   for (const [ticket, id] of seats) sync(ticket, id);
@@ -87,5 +88,18 @@ export function waveOrHold(
     pose: 'flag',
     motion: terrace ? 'terraceWave' : 'wave',
     energy: 0.55 + (fan.energy % 0.45),
+  };
+}
+
+/** Flat overhead stadium tifo placard (פלקט) held still so adjacent seats form a crisp pixel mosaic. */
+export function holdCard(fan: Fan, color: string): Fan {
+  return {
+    ...fan,
+    prop: 'card',
+    propColor: color,
+    srgbFlag: true,
+    pose: 'card',
+    motion: 'hold',
+    energy: 0.12 + (fan.energy % 0.12),
   };
 }

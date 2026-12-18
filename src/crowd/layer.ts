@@ -51,7 +51,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
   const capacity=store.count+stairCapacity;
   const fanData = createFanData(capacity, atlas);
   const { data, tex } = fanData;
-  const { uniforms, materials, terraceDepth } = createCrowdShaders(atlas, tex);
+  const { uniforms, materials, terraceDepth, dispose: disposeShaders } = createCrowdShaders(atlas, tex);
   const native = materials(false, undefined, false, true, true);
   // Solid procedural bodies cull hidden interior back-faces and use the fast matte
   // night BRDF while close-up detailed actors (<15 m) keep full GGX shading.
@@ -418,6 +418,7 @@ export function buildCrowd(store: SeatStore, atlas: OutfitAtlas = buildOutfitAtl
       for(const f of flags) f.texture.dispose();
       for(const source of Object.values(sources))source.release();
       releaseWear();
+      disposeShaders();
       tex.dispose();
       atlas.texture.dispose();
     },

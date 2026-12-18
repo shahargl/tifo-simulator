@@ -126,6 +126,18 @@ function personGenerator(store:SeatStore, profile:CrowdProfile, seed:number, anc
       if (fan.hat === 'red' && r() < .72) fan.beanie = 'uhta';
       if (r() < (store.stand[i] === 'north' ? .21 : .10))
         fan.neckScarf = r() < .6 ? 'graffiti' : 'lyric';
+    } else if (profile.id === 'maccabi-home') {
+      const isHaifa = 'maccabi-haifa-home' in profile.base.outfits || 'green-tee' in profile.base.outfits;
+      if (isHaifa) {
+        if (r() < (store.stand[i] === 'north' ? .24 : .12))
+          fan.neckScarf = r() < .58 ? 'haifa-bars' : 'haifa-ultras';
+      } else {
+        if (r() < (store.stand[i] === 'south' ? .24 : .12))
+          fan.neckScarf = r() < .58 ? 'mta-bars' : 'mta-ultras';
+      }
+    } else if (profile.id === 'hapoel-away') {
+      if (r() < (store.stand[i] === 'east' ? .22 : .11))
+        fan.neckScarf = r() < .55 ? 'beitar-bars' : 'beitar-ultras';
     }
     if(!visiting && terrace && anchor?.id===terrace.platform && store.stand[i]===anchor.stand){
       const p=bareTorsoShare(terrace,anchor,x,zPos);

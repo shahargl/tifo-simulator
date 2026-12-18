@@ -50,11 +50,16 @@
    "stand": 0.15
   },
   "outfits": {
-   "yellow-tee": 0.36,
-   "blue-tee": 0.3,
-   "white-tee": 0.1,
-   "black-tee": 0.08,
-   "casual-jacket": 0.16
+   "maccabi-ta-home": 0.26,
+   "maccabi-ta-stripes": 0.12,
+   "maccabi-ta-away": 0.1,
+   "maccabi-ta-hoodie": 0.06,
+   "yellow-tee": 0.16,
+   "blue-tee": 0.12,
+   "white-tee": 0.05,
+   "black-tee": 0.04,
+   "track-jacket-dark": 0.05,
+   "casual-jacket": 0.04
   },
   "motion": {
    "still": 0.45,
@@ -83,11 +88,14 @@
     "stand": 1
    },
    "outfits": {
-    "yellow-tee": 0.5,
-    "blue-tee": 0.32,
-    "white-tee": 0.07,
-    "black-tee": 0.06,
-    "casual-jacket": 0.05
+    "maccabi-ta-home": 0.3,
+    "maccabi-ta-stripes": 0.15,
+    "maccabi-ta-hoodie": 0.16,
+    "maccabi-ta-away": 0.08,
+    "yellow-tee": 0.16,
+    "blue-tee": 0.08,
+    "black-tee": 0.04,
+    "track-jacket-dark": 0.03
    },
    "motion": {
     "jump": 0.3,
@@ -151,11 +159,13 @@
     "sit": 1
    },
    "outfits": {
-    "casual-jacket": 0.45,
-    "white-tee": 0.15,
-    "black-tee": 0.15,
-    "yellow-tee": 0.13,
-    "blue-tee": 0.12
+    "casual-jacket": 0.36,
+    "track-jacket-dark": 0.14,
+    "white-tee": 0.14,
+    "black-tee": 0.12,
+    "maccabi-ta-home": 0.12,
+    "maccabi-ta-away": 0.08,
+    "grey-hoodie": 0.04
    },
    "motion": {
     "still": 0.6,

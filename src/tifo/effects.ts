@@ -146,14 +146,32 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
   const f = frameOf(stand);
   const range = spanRange(el.span, voms, stand, f);
   const rows = el.rows ?? [1, 999];
-  const seats = seatsWhere(store, stand, f, rows, range);
+  const seats = seatsWhere(store, stand, f, rows, range, el.span?.blocks);
   const W = el.strip?.widthM ?? 1.6;
   const gap = el.strip?.gapM ?? 0.35;
   const held = el.strip?.heldM ?? 2.1;
   const hang = el.strip?.hangM ?? 1.5;
-  const colors = (el.colors?.length ? el.colors : ['red', 'white']).map(
-    (id) => new THREE.Color(spec.palette.find((p) => p.id === id)?.color ?? id),
-  );
+  const crinkle = THREE.MathUtils.clamp(el.strip?.crinkle ?? 0, 0, 1);
+  const resolveColor = (id: string) => new THREE.Color(spec.palette.find((p) => p.id === id)?.color ?? id);
+  const colors = (el.colors?.length ? el.colors : ['red', 'white']).map(resolveColor);
+  const rawBands = el.strip?.bands?.filter((b) => b.share > 0) ?? [];
+  const bandTotal = rawBands.reduce((acc, b) => acc + b.share, 0);
+  const bands: { end: number; color: THREE.Color }[] = [];
+  if (bandTotal > 0) {
+    let acc = 0;
+    for (const b of rawBands) {
+      acc += b.share / bandTotal;
+      bands.push({ end: acc, color: resolveColor(b.color) });
+    }
+  }
+  const colorForStrip = (k: number, nStrips: number) => {
+    if (bands.length) {
+      const u = (k + 0.5) / nStrips;
+      for (const b of bands) if (u <= b.end + 1e-6) return b.color;
+      return bands[bands.length - 1].color;
+    }
+    return colors[k % colors.length];
+  };
   if (!seats.length) return null;
   const lats = seats.map((i) => store.position[3 * i + f.lat]);
   const s0 = range?.[0] ?? Math.min(...lats);
@@ -161,8 +179,8 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
   const pitch = W + gap;
   const nStrips = Math.max(1, Math.floor((s1 - s0 + gap) / pitch));
   const margin = (s1 - s0 - (nStrips * pitch - gap)) / 2;
-  const ACROSS = 3;
-  const STEP = 0.5;
+  const ACROSS = crinkle > 0 ? 5 : 3;
+  const STEP = crinkle > 0 ? 0.42 : 0.5;
   const strips: Strip[] = [];
   const pos: number[] = [];
   const col: number[] = [];
@@ -170,17 +188,31 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
   const rnd = mulberry32(7);
   for (let k = 0; k < nStrips; k++) {
     const sc = s0 + margin + k * pitch + W / 2;
-    // the rake under this strip: per row, the median depth and tread height of its seats
-    const byRow = new Map<number, { d: number[]; y: number[] }>();
+    // Build the rake profile under this strip. Binning by depth (0.85 m) instead of raw integer row
+    // handles multi-tier stands (e.g. Bloomfield lower 214–216 + upper 312–318) without row-number collisions.
+    const byBin = new Map<number, { d: number[]; y: number[] }>();
+    const BIN = 0.85;
     for (const i of seats) {
-      if (Math.abs(store.position[3 * i + f.lat] - sc) > W / 2 + 0.5) continue;
-      const r = parseInt(store.row[i], 10);
-      const e = byRow.get(r) ?? { d: [], y: [] };
-      e.d.push(depthOf(f, store.position, 3 * i));
+      if (Math.abs(store.position[3 * i + f.lat] - sc) > W / 2 + 0.65) continue;
+      const d = depthOf(f, store.position, 3 * i);
+      const bin = Math.round(d / BIN);
+      const e = byBin.get(bin) ?? { d: [], y: [] };
+      e.d.push(d);
       e.y.push(store.position[3 * i + 1]);
-      byRow.set(r, e);
+      byBin.set(bin, e);
     }
-    const prof = [...byRow.entries()].sort((a, b) => a[0] - b[0]).map(([, e]) => [median(e.d), median(e.y) + held]);
+    const rawProf = [...byBin.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([, e]) => [median(e.d), median(e.y) + held] as [number, number]);
+    if (rawProf.length < 3) continue;
+    // Keep height monotonically non-decreasing up the stand so front-tier transitions stay taut.
+    const prof: [number, number][] = [rawProf[0]];
+    for (let j = 1; j < rawProf.length; j++) {
+      const prev = prof[prof.length - 1];
+      const [dj, yj] = rawProf[j];
+      if (dj <= prev[0] + 0.15) continue;
+      prof.push([dj, Math.max(prev[1] + 0.04, yj)]);
+    }
     if (prof.length < 3) continue;
     // the loose front end hangs down over the first row
     const [d0, y0] = prof[0];
@@ -196,23 +228,38 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
     const along = new Float32Array(n * ACROSS);
     const tail = new Float32Array(n * ACROSS);
     let seg = 0;
-    const c = colors[k % colors.length];
-    // plastic: a little variation in shade per strip
-    const shade = 0.9 + 0.1 * rnd();
+    const c = colorForStrip(k, nStrips);
+    // plastic: a little variation in shade per strip so adjacent strips in the same band read individually
+    const shade = crinkle > 0 ? 0.92 + 0.08 * rnd() : 0.9 + 0.1 * rnd();
+    const pMeander = rnd() * Math.PI * 2;
+    const pPinch = rnd() * Math.PI * 2;
+    const pCrease = rnd() * Math.PI * 2;
     for (let j = 0; j < n; j++) {
       const u = (j / (n - 1)) * L;
       while (seg < cum.length - 2 && cum[seg + 1] < u) seg++;
       const a = (u - cum[seg]) / Math.max(1e-6, cum[seg + 1] - cum[seg]);
       const d = pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * a;
       const y = pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * a;
+      // Organic polyethylene bunching/meander when crinkle > 0
+      const meander = crinkle * 0.18 * Math.sin(u * 0.34 + pMeander);
+      const widthScale = 1 - crinkle * 0.24 * (0.5 + 0.5 * Math.sin(u * 0.62 + pPinch));
       for (let q = 0; q < ACROSS; q++) {
-        const s = sc + (q / (ACROSS - 1) - 0.5) * W;
+        const qn = q / (ACROSS - 1) - 0.5;
+        const s = sc + meander + qn * W * widthScale;
+        // Diagonal glossy plastic crease ridges + slight curled edges catch floodlight speculars
+        const crease =
+          crinkle *
+          (0.11 * Math.sin(u * 2.4 + qn * 5.2 + pCrease) +
+            0.06 * Math.cos(u * 4.7 - qn * 7.5 + pCrease * 1.7) -
+            0.08 * qn * qn);
         const v = j * ACROSS + q;
-        world(f, d, y, s, rest, 3 * v);
+        world(f, d, y + crease, s, rest, 3 * v);
         along[v] = u;
         tail[v] = u < tailEnd ? 1 - u / tailEnd : 0;
         pos.push(rest[3 * v], rest[3 * v + 1], rest[3 * v + 2]);
-        col.push(c.r * shade, c.g * shade, c.b * shade);
+        // Subtle fold-valley darkening on crinkled strips enhances individual strip legibility
+        const vShade = shade * (1 + crease * 0.32);
+        col.push(Math.min(1, c.r * vShade), Math.min(1, c.g * vShade), Math.min(1, c.b * vShade));
       }
     }
     for (let j = 0; j < n - 1; j++)
@@ -231,7 +278,12 @@ function buildStreamers(store: SeatStore, spec: TifoSpec, el: TifoElement, voms:
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: el.strip?.roughness ?? 0.32,
+    metalness: el.strip?.metalness ?? 0.05,
+    side: THREE.DoubleSide,
+  });
   const mesh = new THREE.Mesh(g, mat);
   mesh.name = `tifo-${el.id}`;
   mesh.castShadow = true;

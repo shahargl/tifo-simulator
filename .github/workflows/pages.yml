@@ -30,6 +30,7 @@ jobs:
       - run: npx vite build
         env:
           BASE_PATH: /
+          VITE_STUDIO_API_BASE: ${{ vars.VITE_STUDIO_API_BASE }}
 
       # Preserve active /pr/<N>/ previews stored on the orphan gh-pages branch,
       # replace the root site with this build, and push a single clean snapshot.

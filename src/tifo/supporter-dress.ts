@@ -1,6 +1,7 @@
 import { zoneMatches } from '../crowd/generate';
 import type { Fan } from '../crowd/types';
 import { hash01, seatId, type SeatStore } from '../geometry/seatplan';
+import { isAllowedTextureUrl } from './primitives/asset-policy';
 import type { TifoElement } from './types';
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -86,7 +87,7 @@ export function dressCast(store:SeatStore, dress:NonNullable<TifoElement['dress'
     }
   }
   return (fan:Fan, showPrint=true):Fan=>{
-    if(!fan.present || !zoneMatches(zone,store,fan.seat))return fan;
+    if((!fan.present && !dress.fill) || !zoneMatches(zone,store,fan.seat))return fan;
     const key=seatId(store,fan.seat);
     const x=z ? (store.position[fan.seat*3+2]-z[0])/(z[1]-z[0]) : 0;
     const y=z ? (store.position[fan.seat*3+1]-front)/Math.max(.01,back-front) : 0;
@@ -98,14 +99,19 @@ export function dressCast(store:SeatStore, dress:NonNullable<TifoElement['dress'
     const shirt=dress.shirts.find(s=>(draw-=s.weight*(s.dark?odds:1))<0) ?? dress.shirts[dress.shirts.length-1];
     const hatBias=z ? .21*pocket(x*11,y*10,72)-.07*low-(shirt.dark?.13:0) : 0;
     const bucket=hash01(key,32102)<dress.bucket.share+hatBias;
-    const dressed:Fan={...fan,stance:'stand',outfit:shirt.outfit,glossyShirt:!!shirt.glossy,
+    const dressed:Fan={...fan,present:true,stance:'stand',outfit:shirt.outfit,glossyShirt:!!shirt.glossy,
       hat:bucket?dress.bucket.color:null,bucketHat:bucket,beanie:undefined,neckScarf:undefined,looseStance:!!z};
     if(!print || !showPrint)return dressed;
     if(z ? !holders.has(fan.seat) : hash01(key,32103)>=print.share)return dressed;
     const crest=z ? .5+.47*pocket(x*7,y*6,75) : .5;
     // Match the red ground of extract-prints.mjs so the edge of the
     // rectangular atlas crop is invisible within the unprinted border.
+    const sheet =
+      print.sheet.startsWith('/') || print.sheet.startsWith('https://') || print.sheet.startsWith('blob:')
+        ? (isAllowedTextureUrl(print.sheet, { allowBlob: !dir }) ? print.sheet : '')
+        : `${dir}/${print.sheet}`;
+    if (!sheet) return dressed;
     return {...dressed,pose:'flag',motion:'doublePole',prop:'flag',propColor:'#cf1430',srgbFlag:true,
-      flagPrint:{sheet:`${dir}/${print.sheet}`,panel:hash01(key,32104)<crest ? 0 : 1,raise:print.raise}};
+      flagPrint:{sheet,panel:hash01(key,32104)<crest ? 0 : 1,raise:print.raise}};
   };
 }

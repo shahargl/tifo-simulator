@@ -71,6 +71,8 @@ export interface TifoElement {
   /** Clothing worn by the people already present in this part of the ground. */
   dress?: {
     area: CrowdZone['match'];
+    /** Also populate seats that were vacant in the base crowd profile (e.g. away-derby sector override). */
+    fill?: boolean;
     /** Opt into loose standing groups; pitch-space z at viewer left and right (metres). */
     terraceZ?: [number, number];
     bucket: { color: string; share: number };
@@ -113,10 +115,21 @@ export interface TifoElement {
   covers?: string[];
   /** streamers: the rows they run over (front, back) and where along the stand. */
   rows?: [number, number];
-  span?: TifoSpan;
+  span?: TifoWhere;
   /** streamers: strip width, gap between strips, how high over the treads they're held, how far the
-   * front end hangs down. Colours alternate in `colors` order. */
-  strip?: { widthM: number; gapM?: number; heightM?: number; heldM?: number; hangM?: number };
+   * front end hangs down. Colours alternate in `colors` order unless proportional `bands` are given.
+   * Optional `roughness`, `metalness`, and `crinkle` (0..1) tune glossy polyethylene plastic sheen & creases. */
+  strip?: {
+    widthM: number;
+    gapM?: number;
+    heightM?: number;
+    heldM?: number;
+    hangM?: number;
+    bands?: { color: string; share: number }[];
+    roughness?: number;
+    metalness?: number;
+    crinkle?: number;
+  };
   /** pyro, smoke, streamers: the stand it is in (default: the tifo's first stand). */
   stand?: StandSide;
   /** pyro: `count` flares spread evenly along one row, held `heldM` over the tread; with `forwardM`,
@@ -256,6 +269,8 @@ export interface TifoSpec {
     /** Hand flags are drawn as a checkerboard: two palette ids, squares across and along the cloth. The seat map's colour says which colour takes the corner square. `shirts` maps a palette id to a wardrobe outfit: that block's fans mostly (`shirtShare` %, default 80) wear it, so blocks of one colour read from afar. `holdShare` (%, default all) is how many fans hold a flag; above `upperT` (normalised height within the stand, 0..1) it is `holdShareUpper`: the upper tiers wave far fewer. */
     /** Blocks (seat-map section names) that keep the crowd's own fans through the display instead of joining it: the visiting end. */
     keepBlocks?: string[];
+    /** Blocks forced vacant (present: false) for match-specific security separation buffers (הפרדה). */
+    emptyBlocks?: string[];
     flagPattern?: { colors: [string, string]; cols: number; rows: number; shirts?: Record<string, string>; shirtShare?: number; holdShare?: number; upperT?: number; holdShareUpper?: number;
       /** Stands whose blocks are solid squares of one colour: `blockColors` (block name → palette id) where read, else the seat map's; `blockShirtShare` % of a block wear it (default 92), `blockHoldShare` % hold a flag (25; `blockHoldShareUpper` above `upperT`, 15). */
       blockStands?: StandSide[]; blockColors?: Record<string, string>; /** seats (inBlocks entries: `name@lo-hi` rows) that wear the other of `colors` than their block: a tier of two row bands. */ blockInvert?: string[]; blockShirtShare?: number; blockHoldShare?: number; blockHoldShareUpper?: number };
@@ -313,12 +328,45 @@ export interface TifoPose {
   solution?: { position: number[]; forward: number[]; up: number[]; vfovDeg: number; rmsPx?: number };
 }
 
+export interface TifoIndexMatch {
+  competition?: string;
+  home?: string;
+  away?: string;
+  score?: string;
+  date?: string | null;
+  kickoffLight?: 'day' | 'golden' | 'night';
+}
+
 export interface TifoIndexEntry {
   id: string;
+  dir?: string;
   stadium: string;
   /** the club whose view lists it (TifoSpec.tenant); absent = the stadium's default tenant */
   tenant?: string;
   title: Localized;
+  by?: string;
+  club?: string;
+  season?: string;
+  stands?: StandSide[];
+  kinds?: TifoElementKind[];
+  hasShow?: boolean;
+  poster?: string;
+  preview?: string;
+  when?: string;
+  match?: TifoIndexMatch;
+  hypothetical?: boolean;
   /** not listed in the menus (TifoPhase.hidden, TifoSpec.hidden) */
   hidden?: boolean;
+}
+
+export interface StadiumIndexEntry {
+  id: string;
+  name: Localized;
+  city: string;
+  capacity: number;
+  seats?: number;
+  defaultCrowd?: string;
+  tenants?: { id: string; name: Localized; club?: string }[];
+  poster?: string;
+  turntable?: string;
 }

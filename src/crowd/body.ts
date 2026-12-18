@@ -294,8 +294,8 @@ export const FLAG_POLE_DIR = new THREE.Vector3(
 /** Held items, drawn as separate instanced meshes for only the fans who hold them. */
 export function buildPropGeometry(kind: PropGeometryKind, print?:{width:number;height:number;pole:number;hoist?:'left'|'right'}): THREE.BufferGeometry {
   if(kind==='card'){
-    const card=new THREE.BoxGeometry(.7,.5,.008);
-    card.rotateX(-.35);card.translate(0,2.08,.12);
+    const card=new THREE.BoxGeometry(.49,.44,.006,4,1,1);
+    card.rotateX(-.35);card.translate(0,2.04,.12);
     return finish([tag(card,BONE.body,PART.card,VAR.card)]);
   }
   if(kind==='scarf'){

@@ -125,9 +125,12 @@ test('the Maccabi home crowd is yellow and blue with a standing south end and a 
   assert.deepEqual(spec.crowds.map(c=>c.id).slice(0,2),['hapoel-home','maccabi-home'],'hapoel-home stays the default');
   const store=buildSeatStore(spec,read(path+'derived/seatplan.json'));
   const profile=read(path+'crowds/maccabi-home.json'), fans=generateCrowd(store,profile);
-  const zones=[profile.base,...profile.zones], allowed=new Set(['yellow-tee','blue-tee','white-tee','black-tee','casual-jacket']);
+  const zones=[profile.base,...profile.zones], allowed=new Set([
+    'yellow-tee','blue-tee','white-tee','black-tee','casual-jacket','track-jacket-dark','grey-hoodie',
+    'maccabi-ta-home','maccabi-ta-stripes','maccabi-ta-away','maccabi-ta-hoodie',
+  ]);
   for(const w of zones.map(z=>z.outfits).filter(Boolean)){
-    assert.ok(Object.keys(w).every(id=>allowed.has(id)),'plain tees only: no printed or Hapoel shirt');
+    assert.ok(Object.keys(w).every(id=>allowed.has(id) && !isSupporterShirt(id) && !id.startsWith('hapoel')),'Maccabi TA kits and terrace wear only: no Hapoel shirt');
     assert.ok(Math.abs(Object.values(w).reduce((a,b)=>a+b,0)-1)<1e-8);
   }
   assert.ok(!profile.stairCrowd && !profile.bareTorso,'no Hapoel capo-platform rules');
@@ -135,9 +138,10 @@ test('the Maccabi home crowd is yellow and blue with a standing south end and a 
   assert.ok(!('red' in profile.people.hatColors));
   const seen=fans.filter(f=>f.present);
   assert.ok(seen.length>20000);
-  assert.ok(seen.every(f=>allowed.has(f.outfit) && f.outfit!=='bare-torso' && !f.beanie && !f.neckScarf && f.hat!=='red' && f.prop==='none'));
-  const colour=id=>seen.filter(f=>f.outfit===id).length/seen.length;
-  assert.ok(colour('yellow-tee')>.3 && colour('blue-tee')>.25,'the bowl is yellow and blue');
+  const mtaScarves=new Set(['mta-bars','mta-ultras']);
+  assert.ok(seen.every(f=>allowed.has(f.outfit) && f.outfit!=='bare-torso' && !f.beanie && (!f.neckScarf || mtaScarves.has(f.neckScarf)) && f.hat!=='red' && f.prop==='none'));
+  const share=ids=>seen.filter(f=>ids.includes(f.outfit)).length/seen.length;
+  assert.ok(share(['yellow-tee','maccabi-ta-home','maccabi-ta-stripes'])>.4 && share(['blue-tee','maccabi-ta-away','maccabi-ta-stripes','maccabi-ta-hoodie'])>.28,'the bowl is yellow and blue');
   const south=seen.filter(f=>store.stand[f.seat]==='south'), rest=seen.filter(f=>store.stand[f.seat]!=='south');
   assert.ok(south.length>3000 && south.every(f=>f.stance==='stand'),'Gate 10–11 is all standing');
   assert.ok(south.filter(f=>f.motion!=='still').length/south.length>.95,'and moving');

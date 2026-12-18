@@ -36,6 +36,16 @@ export function hash01(i: number): number {
   return s - Math.floor(s);
 }
 
+export const EXTENDED_NECK_SCARVES = [
+  'haifa-bars',
+  'haifa-ultras',
+  'mta-bars',
+  'mta-ultras',
+  'beitar-bars',
+  'beitar-ultras',
+  'hapoel-bars',
+] as const;
+
 export function createFanData(capacity: number, atlas: OutfitAtlas) {
   const rows = Math.ceil((capacity * TEXELS) / TEX_W);
   const data = new Float32Array(TEX_W * rows * 4);
@@ -75,9 +85,13 @@ export function createFanData(capacity: number, atlas: OutfitAtlas) {
     data[o + 4] = (f.hair === 'bald' ? 0 : f.hair === 'short' ? 1 : 2)
       + (f.bucketHat ? 4 : 0) + (f.looseStance ? 8 : 0);
     data[o + 5] = f.hat ? pack(HAT_COLORS[f.hat] ?? f.hat) : -1;
+    const extScarf = f.neckScarf
+      ? EXTENDED_NECK_SCARVES.indexOf(f.neckScarf as (typeof EXTENDED_NECK_SCARVES)[number]) + 1
+      : 0;
     data[o + 6] = Number(f.beard) + (f.hat==='red' && f.beanie==='uhta' ? 2 : 0)
       + (f.neckScarf==='graffiti' ? 4 : f.neckScarf==='lyric' ? 8 : 0)
-      + (f.glossyShirt ? 16 : 0) + (f.flagPrint ? (1+f.flagPrint.panel)*32 : 0);
+      + (f.glossyShirt ? 16 : 0) + (f.flagPrint ? (1+f.flagPrint.panel)*32 : 0)
+      + extScarf * 256;
     data[o + 7] = Math.max(0, PROPS.indexOf(f.prop));
     data[o + 8] = Math.max(0, POSES.indexOf(f.pose));
     data[o + 9] = Math.max(0, MOTIONS.indexOf(f.motion));
@@ -86,7 +100,7 @@ export function createFanData(capacity: number, atlas: OutfitAtlas) {
     data[o + 12] = f.height / 1.75;
     data[o + 13] = f.build;
     data[o + 14] = onStair ? -1 : f.stance === 'sit' ? 1 : 0;
-    data[o + 15] = pack(f.propColor, f.prop === 'flag' && f.srgbFlag);
+    data[o + 15] = pack(f.propColor, (f.prop === 'flag' || f.prop === 'card') && f.srgbFlag);
 
     pending = true;
     if (full) return;

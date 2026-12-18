@@ -44,9 +44,15 @@
    "sit": 0.68
   },
   "outfits": {
-   "yellow-tee": 0.3,
-   "black-tee": 0.4,
-   "casual-jacket": 0.3
+   "beitar-home": 0.2,
+   "beitar-home-classic": 0.12,
+   "beitar-away-black": 0.14,
+   "beitar-hoodie": 0.12,
+   "yellow-tee": 0.08,
+   "black-tee": 0.14,
+   "track-jacket-dark": 0.08,
+   "grey-hoodie": 0.04,
+   "casual-jacket": 0.08
   },
   "pose": {
    "rest": 0.85,
@@ -77,9 +83,13 @@
     "sit": 0.25
    },
    "outfits": {
-    "black-tee": 0.58,
-    "casual-jacket": 0.28,
-    "yellow-tee": 0.14
+    "beitar-away-black": 0.22,
+    "beitar-hoodie": 0.24,
+    "beitar-home": 0.14,
+    "black-tee": 0.18,
+    "track-jacket-dark": 0.1,
+    "casual-jacket": 0.08,
+    "yellow-tee": 0.04
    },
    "motion": {
     "sway": 0.4,
@@ -134,9 +144,12 @@
    "stand": 1
   },
   "outfits": {
-   "red-tee": 0.55,
-   "red-hoodie": 0.32,
-   "casual-jacket": 0.13
+   "hapoel-home": 0.24,
+   "hapoel-ultras-hoodie": 0.16,
+   "red-tee": 0.28,
+   "red-hoodie": 0.2,
+   "track-jacket-dark": 0.06,
+   "casual-jacket": 0.06
   },
   "pose": {
    "rest": 0.39,

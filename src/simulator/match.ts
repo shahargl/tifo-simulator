@@ -14,12 +14,13 @@ import type { createStage } from '../render/scene';
 import type { ScreenMatch } from '../render/scoreboard';
 import type { buildSeats } from '../render/stands';
 import type { StadiumSpec, TenantSpec } from '../spec/types';
-import { buildTifo, loadTifo, type TifoView } from '../tifo/render';
+import { buildTifo, loadTifo, type LoadedTifo, type TifoView } from '../tifo/render';
 import type { Venue } from '../venues';
 import type { createReplay } from './replay';
 
 interface MatchOptions {
   spec: StadiumSpec;
+  allCrowds?: StadiumSpec['crowds'];
   tenant?: TenantSpec;
   venue: Venue;
   signage?: ReturnType<NonNullable<Venue['signage']>>;
@@ -64,8 +65,9 @@ export function createMatch(options: MatchOptions) {
   let night = false;
 
   // The menu and a selection can request the same profile during boot.
+  const availableCrowds = options.allCrowds ?? spec.crowds;
   function getProfile(id: string) {
-    const entry = spec.crowds?.find(c => c.id === id);
+    const entry = availableCrowds?.find(c => c.id === id);
     if (!entry) throw new Error(`no crowd profile ${id}`);
     const cached = profiles.get(id);
     if (cached) return cached;
@@ -111,7 +113,7 @@ export function createMatch(options: MatchOptions) {
     seats.setHidden(i => standing[i] === 1);
   }
 
-  const crowdFor = (want?: string) => spec.crowds?.find(c => c.id === want)?.id
+  const crowdFor = (want?: string) => availableCrowds?.find(c => c.id === want)?.id
     ?? spec.crowds?.find(c => c.id === tenant?.crowd)?.id ?? spec.crowds?.[0]?.id;
 
   async function applyCrowd(id: string, pin = true, deferCast = false) {
@@ -149,12 +151,7 @@ export function createMatch(options: MatchOptions) {
     for (const [mesh, mat] of display.aoStandIns) stage.setAOStandIn(mesh, mat);
   }
 
-  async function applyTifo(id: string, fillEmpty = true) {
-    selection?.abort();
-    selection = new AbortController();
-    const { signal } = selection;
-    currentTifo = id;
-    options.onTifo(id);
+  function teardownTifo() {
     bareCloths = [];
     clothKey = '';
     crowd.setFlagPattern(null);
@@ -166,6 +163,46 @@ export function createMatch(options: MatchOptions) {
       tifoView.dispose();
       tifoView = undefined;
     }
+  }
+
+  async function mountLoadedSpec(loaded: LoadedTifo, fillEmpty: boolean, signal?: AbortSignal) {
+    const t = loaded.spec;
+    setMatch(t.match);
+    const fp = t.render?.flagPattern;
+    const colors = fp?.colors.map(key => t.palette.find(c => c.id === key)?.color);
+    if (fp && colors?.[0] && colors[1]) crowd.setFlagPattern({ a: colors[0], b: colors[1], cols: fp.cols, rows: fp.rows });
+    const display = buildTifo(store, loaded, vomitories, spec.structures.stages ?? [], stage.quality);
+    mount(display);
+    stage.setExposureScale(t.render?.exposure ?? 1, t.render?.night?.exposure);
+    bareCloths = t.absentStandCloths ?? [];
+    syncCloths();
+    // Manual selections stick. Opening a show can fill empty stands unless the link explicitly asked for none.
+    const want = crowdFor(t.crowd);
+    if (want && want !== crowdId && (crowdId === 'none' ? fillEmpty : !crowdPinned)) await applyCrowd(want, false, true);
+    if (signal?.aborted) return;
+    replay.attach(loaded, display.player);
+  }
+
+  async function applyLoadedTifo(loaded: LoadedTifo, fillEmpty = true) {
+    selection?.abort();
+    selection = new AbortController();
+    const { signal } = selection;
+    currentTifo = loaded.spec.id;
+    options.onTifo(currentTifo);
+    teardownTifo();
+    await mountLoadedSpec(loaded, fillEmpty, signal);
+    if (signal.aborted) return;
+    refreshCrowd();
+    queueLink();
+  }
+
+  async function applyTifo(id: string, fillEmpty = true) {
+    selection?.abort();
+    selection = new AbortController();
+    const { signal } = selection;
+    currentTifo = id;
+    options.onTifo(id);
+    teardownTifo();
     const standalone = id === venue.standalone?.id ? venue.standalone : undefined;
     if (!id || standalone) {
       await defaultMatch();
@@ -190,21 +227,8 @@ export function createMatch(options: MatchOptions) {
         await defaultMatch();
         if (signal.aborted) return;
       } else if ('spec' in loaded) {
-        const t = loaded.spec;
-        setMatch(t.match);
-        const fp = t.render?.flagPattern;
-        const colors = fp?.colors.map(key => t.palette.find(c => c.id === key)?.color);
-        if (fp && colors?.[0] && colors[1]) crowd.setFlagPattern({ a: colors[0], b: colors[1], cols: fp.cols, rows: fp.rows });
-        const display = buildTifo(store, loaded, vomitories, spec.structures.stages ?? [], stage.quality);
-        mount(display);
-        stage.setExposureScale(t.render?.exposure ?? 1, t.render?.night?.exposure);
-        bareCloths = t.absentStandCloths ?? [];
-        syncCloths();
-        // Manual selections stick. Opening a show can fill empty stands unless the link explicitly asked for none.
-        const want = crowdFor(t.crowd);
-        if (want && want !== crowdId && (crowdId === 'none' ? fillEmpty : !crowdPinned)) await applyCrowd(want, false, true);
+        await mountLoadedSpec(loaded, fillEmpty, signal);
         if (signal.aborted) return;
-        replay.attach(loaded, display.player);
       } else {
         mount(loaded);
         replay.message(standalone!.description);
@@ -215,7 +239,13 @@ export function createMatch(options: MatchOptions) {
   }
 
   return {
-    applyTifo, applyCrowd, restoreCrowd, getProfile,
+    applyTifo, applyLoadedTifo, applyCrowd, restoreCrowd, getProfile,
+    dispose() {
+      selection?.abort();
+      selection = undefined;
+      teardownTifo();
+      if (drums) scene.remove(drums.group);
+    },
     get crowdId() { return crowdId; },
     get currentTifo() { return currentTifo; },
     get tifoView() { return tifoView; },

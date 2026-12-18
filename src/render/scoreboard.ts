@@ -131,9 +131,22 @@ function crest(c: CanvasRenderingContext2D, t: Theme, x: number, y: number, init
   fit(c, initials, x, y, Math.min(r * 1.15, initials.length * r * 0.32), r * 0.5, `900 ${FONT}`, 4);
 }
 
-/** Between scores the screens cheer the team on: "יאללה הפועל!" in white on plain red, in two lines
- * (a club photo of a home match at the line-up, supplied by the owner on 2026-12-08). */
-function cheer(c: CanvasRenderingContext2D) {
+/** Between scores the screens cheer the home club on: Hapoel's measured red "יאללה הפועל!" or
+ * Maccabi Tel Aviv's blue-and-yellow "יאללה מכבי!". */
+function cheer(c: CanvasRenderingContext2D, homeClub?: string) {
+  if (homeClub === 'Maccabi Tel Aviv') {
+    c.fillStyle = BLUE.field;
+    c.fillRect(0, 0, W, H);
+    if (BLUE.edge) {
+      c.strokeStyle = BLUE.edge;
+      c.lineWidth = 24;
+      c.strokeRect(0, 0, W, H);
+    }
+    c.fillStyle = '#ffd100';
+    fit(c, 'יאללה', 0.5 * W, 0.3 * H, 0.6 * W, 0.28 * H, `900 ${FONT}`, 6);
+    fit(c, 'מכבי!', 0.5 * W, 0.7 * H, 0.66 * W, 0.28 * H, `900 ${FONT}`, 6);
+    return;
+  }
   c.fillStyle = '#d01b23';
   c.fillRect(0, 0, W, H);
   c.fillStyle = '#fff';
@@ -141,11 +154,12 @@ function cheer(c: CanvasRenderingContext2D) {
   fit(c, 'הפועל!', 0.5 * W, 0.7 * H, 0.72 * W, 0.28 * H, `900 ${FONT}`, 6);
 }
 
-function paint(c: CanvasRenderingContext2D, m: ScreenMatch | null) {
-  if (!m) return cheer(c);
-  const t = themeOf(m.home);
+function paint(c: CanvasRenderingContext2D, m: ScreenMatch | null, defaultHome?: string) {
+  if (!m || (!m.home && !m.away)) return cheer(c, defaultHome);
+  const homeClub = m.home ?? defaultHome ?? HOME;
+  const t = themeOf(homeClub);
   background(c, t);
-  const home = INITIALS[m.home ?? HOME] ?? (m.home ?? HOME).slice(0, 3);
+  const home = INITIALS[homeClub] ?? homeClub.slice(0, 3);
   const away = m.away ? (INITIALS[m.away] ?? m.away.slice(0, 3)) : '';
   c.fillStyle = '#fff';
   // away score on the left, home on the right
@@ -159,7 +173,7 @@ function paint(c: CanvasRenderingContext2D, m: ScreenMatch | null) {
   fit(c, 'BLOOMFIELD  ·  TEL AVIV–YAFO', 0.5 * W, 0.875 * H, 0.66 * W, 0.065 * H, `800 ${FONT}`);
 }
 
-export function createScoreboard(venue?:string) {
+export function createScoreboard(venue?: string, defaultHome?: string) {
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
@@ -168,15 +182,17 @@ export function createScoreboard(venue?:string) {
   texture.colorSpace = THREE.SRGBColorSpace;
   let key = '';
   const show = (m: ScreenMatch | null | undefined) => {
-    const k = `${m?.home ?? ''}|${m?.away ?? ''}`;
+    const k = `${m?.home ?? ''}|${m?.away ?? ''}|${defaultHome ?? ''}`;
     if (k === key) return;
     key = k;
-    if(venue){
+    if (venue) {
       // Generic venue slate when no broadcast screen design or match clock was sourced.
-      c.fillStyle='#18202a';c.fillRect(0,0,W,H);c.fillStyle='#fff';
-      fit(c,venue.toUpperCase(),W*.5,H*(m?.away ? .32 : .5),W*.84,H*.15,`800 ${FONT}`);
-      if(m?.away)fit(c,`${m.home}  ·  ${m.away}`,W*.5,H*.65,W*.87,H*.09,`700 ${FONT}`);
-    }else paint(c, m ?? null);
+      c.fillStyle = '#18202a';
+      c.fillRect(0, 0, W, H);
+      c.fillStyle = '#fff';
+      fit(c, venue.toUpperCase(), W * 0.5, H * (m?.away ? 0.32 : 0.5), W * 0.84, H * 0.15, `800 ${FONT}`);
+      if (m?.away) fit(c, `${m.home ?? defaultHome ?? ''}  ·  ${m.away}`, W * 0.5, H * 0.65, W * 0.87, H * 0.09, `700 ${FONT}`);
+    } else paint(c, m ?? null, defaultHome);
     texture.needsUpdate = true;
   };
   show(null);

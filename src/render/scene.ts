@@ -233,7 +233,8 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   };
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
-  new ResizeObserver(resize).observe(canvas);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(canvas);
   resize();
 
   let floodlights: Floodlights | null = null;
@@ -386,8 +387,23 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     else aoStandIns.delete(mesh);
   }
 
+  function disposeStage() {
+    window.removeEventListener('resize', resize);
+    window.visualViewport?.removeEventListener('resize', resize);
+    resizeObserver.disconnect();
+    navigation.disposeNavigation();
+    envRT?.dispose();
+    envRT = null;
+    nightEnvRT?.dispose();
+    nightEnvRT = null;
+    nightSky.dispose();
+    pmrem.dispose();
+    gtao.dispose();
+    bloom.dispose();
+  }
+
   return { quality, renderer, scene, camera, composer, setLight, setExposureScale, attachFloodlights,
-    registerEmissive, excludeFromAO, setAOStandIn, ...navigation };
+    registerEmissive, excludeFromAO, setAOStandIn, disposeStage, ...navigation };
 }
 
 /** Plaza, bowl floor and the surrounding city blocks from OSM footprints. */

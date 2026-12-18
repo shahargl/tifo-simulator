@@ -105,10 +105,13 @@ export function createReplay(options: ReplayOptions) {
     let shown = chapterAt(parts, player?.time() ?? 0);
     videoCam = partCams[shown] ?? (t.pose?.solution ? poseCam(t.pose.solution) : null);
     const m = t.spec.match;
-    info.innerHTML = `<div class="tifo-title">${t.spec.title.he ?? ''} <span>${t.spec.title.en}</span></div>
-      <div class="row"><span>By</span><b>${t.spec.by ?? '—'}</b></div>
-      ${m ? `<div class="row"><span>Match</span><b>${m.home} – ${m.away} ${m.score ?? ''}</b></div>` : ''}
-      <div class="row"><span>Stand</span><b>${t.spec.stands.map(s => spec.stands[s].name.en).join(', ')}</b></div>
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const summaryText = t.spec.summary?.trim();
+    info.innerHTML = `<div class="tifo-title">${esc(t.spec.title.he ?? '')} <span>${esc(t.spec.title.en)}</span></div>
+      <div class="row"><span>By</span><b>${esc(t.spec.by ?? '—')}</b></div>
+      ${m ? `<div class="row"><span>Match</span><b>${esc(`${m.home} – ${m.away} ${m.score ?? ''}`.trim())}</b></div>` : ''}
+      <div class="row"><span>Stand</span><b>${esc(t.spec.stands.map(s => spec.stands[s].name.en).join(', '))}</b></div>
+      ${summaryText ? `<p class="tifo-summary" dir="auto">${esc(summaryText.split(/\n\s*\n/)[0])}</p>` : ''}
       ${videoCam ? '<button id="tifo-cam">View from the video camera</button>' : ''}`;
     document.getElementById('tifo-cam')?.addEventListener('click', () => videoCam && flyTo(videoCam));
     if (!player) return;

@@ -7,6 +7,7 @@
     "dev": "vite",
     "bake:pitch": "node scripts/bake-pitch.mjs",
     "bake:wardrobe": "node --import tsx scripts/bake-wardrobe.mjs",
+    "ingest:shirt": "node scripts/ingest-shirt.mjs",
     "bake:supporters": "node --import tsx scripts/bake-supporters.mjs",
     "prebuild": "npm run bake:wardrobe && npm run bake:supporters",
     "build": "tsc --noEmit && vite build",
@@ -18,6 +19,8 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run spec:check && tsx stadiums/teddy/verify.ts",
     "build:pages": "vite build",
     "check:browser": "node scripts/check-browser.mjs",
+    "posters": "node scripts/render-posters.mjs",
+    "videos": "node scripts/render-videos.mjs",
     "bench:baseline": "node scripts/bench-engine.mjs baseline",
     "bench:compare": "node scripts/bench-engine.mjs compare",
     "test:gate5": "node --import tsx --test scripts/gate5-replay.test.ts scripts/gate5-outline.test.mjs scripts/gate5-strip.test.mjs scripts/gate5-interior.test.mjs",
@@ -28,12 +31,20 @@
     "shot": "node scripts/screenshot.mjs"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "@ai-sdk/openai": "^4.0.136",
+    "@imgly/background-removal": "^1.7.0",
+    "ai": "^7.1.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@napi-rs/canvas": "^1.2.1",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "puppeteer-core": "^26.0.0",
     "tsx": "^4.23.15",

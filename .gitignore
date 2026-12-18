@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.env
+.env.*
 # Reference photos are re-downloadable with scripts/fetch-commons-photos.py
 # (titles + licences are kept in commons-titles.txt and _meta.json).
 stadiums/*/reference/*.jpg
