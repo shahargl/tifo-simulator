@@ -488,7 +488,9 @@ export interface StandBannerSpec {
      * the centre spot through `toward` selects a facet; dimensions in metres. */
     | { wall: { toward: Vec2; belowLip: number; width: number } }
     /** Metres along a shared fence; physical drop is independent of photographic foreshortening. */
-    | { fence: string; span: [number, number]; drop: number };
+    | { fence: string; span: [number, number]; drop: number }
+    /** Top edge along an elevated concrete tier fascia (left/right as viewed from the pitch), without ground posts. */
+    | { fascia: [Vec3, Vec3]; drop?: number };
   placement: 'observed' | 'estimated';
   note: string;
 }

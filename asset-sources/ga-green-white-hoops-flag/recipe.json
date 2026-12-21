@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-green-white-hoops-flag",
+  "name": "Green Apes — Green & White Hoops Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Classic emerald-green and white horizontal hooped Avi Ran Stand hand flag.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "778af4538f90839b7e488f55ef31254dba3b7a06cf4064590f3a78d60c1cdba4",
+    "width": 2560,
+    "height": 839
+  },
+  "quad": [
+    [
+      974,
+      366
+    ],
+    [
+      1032,
+      366
+    ],
+    [
+      998,
+      496
+    ],
+    [
+      956,
+      498
+    ]
+  ],
+  "swatch": [
+    985.0,
+    375.0
+  ],
+  "reference": [
+    935,
+    345,
+    1065,
+    530
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

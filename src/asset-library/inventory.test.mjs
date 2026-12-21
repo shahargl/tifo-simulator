@@ -98,7 +98,7 @@ test('runtime curation wins without guessing identities or mutating input', () =
   assert.equal(first.assets[0].photos.length, 3);
   assert.equal(first.assets[1].photos, undefined); // Identical name, provenance, source image hash: still not an ID match.
   const noCurated = extendCatalog([]);
-  assert.equal(noCurated.assets.length, 125);
+  assert.equal(noCurated.assets.length, 133);
   assert.equal(noCurated.aliases.get(old), logo);
   assert.equal(noCurated.assets.find(a => a.id === logo).artwork, undefined);
   assert.throws(() => extendCatalog([fixture[0], fixture[0]]), /duplicate curated ID/);

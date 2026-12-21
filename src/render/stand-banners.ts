@@ -11,6 +11,7 @@ export interface StageRail { center: T.Vector3; right: T.Vector3; width: number 
 function bannerTies(mount: Exclude<StandBannerSpec['mount'],{fence:string}>, stages: Map<string, StageRail>, crown: readonly T.Vector3[]): Ends {
   if ('wall' in mount) return wallTies(crown,mount.wall);
   if ('rail' in mount) return mount.rail.map(p => new T.Vector3(...p)) as Ends;
+  if ('fascia' in mount) return mount.fascia.map(p => new T.Vector3(...p)) as Ends;
   const key='entrance' in mount ? `portal:${mount.entrance}` : mount.stage;
   const rail = stages.get(key);
   const offset=mount.offset??0;
@@ -91,7 +92,13 @@ export function buildStandBanners(fixtures: StandBannerSpec[], stages: Map<strin
         if(!run || !(b>a)) throw Error(`Invalid banner bay on ${fence}`);
         ties=[run.at(a),run.at(b)];
         cloth={drop,at:u=>run.at(a+(b-a)*u)};
-      } else ties=bannerTies(f.mount,stages,crown);
+      } else {
+        ties=bannerTies(f.mount,stages,crown);
+        if ('fascia' in f.mount && f.mount.drop) {
+          const [l, r] = ties;
+          cloth = { drop: f.mount.drop, at: u => l.clone().lerp(r, u) };
+        }
+      }
       if (!prints.has(f.asset)) prints.set(f.asset,loadClothPrint(f.asset));
       const {texture,aspect} = await prints.get(f.asset)!;
       // The portal's concrete coping projects beyond its top tube. Draping

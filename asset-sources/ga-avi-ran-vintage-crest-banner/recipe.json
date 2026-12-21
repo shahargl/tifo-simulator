@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "ga-avi-ran-vintage-crest-banner",
+  "name": "Avi Ran Stand — Vintage Maccabi Haifa Crest Banner",
+  "kind": "banner",
+  "side": "front",
+  "notes": "Permanent emerald-green vertical banner bearing the vintage crown and Star-of-David Maccabi Haifa crest, mounted dead-center at the front of Avi Ran Stand behind the north goal.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "5ba2d125197805d07936794e37f8c2eb4dc6d5e666426d4d0c1de281aede9352",
+    "width": 2024,
+    "height": 2399
+  },
+  "quad": [
+    [
+      876.0,
+      1475.0
+    ],
+    [
+      1095.0,
+      1468.0
+    ],
+    [
+      1118.0,
+      1905.0
+    ],
+    [
+      886.0,
+      1912.0
+    ]
+  ],
+  "swatch": [
+    920.0,
+    1510.0
+  ],
+  "reference": [
+    845,
+    1445,
+    1145,
+    1945
+  ],
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

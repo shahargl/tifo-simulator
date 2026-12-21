@@ -98,6 +98,62 @@
       "sleeveColor": "#da3b3d",
       "sleeves": "short",
       "texture": "/supporter-wear/shirts/uh-archive-2006-2007-che-red.png"
+    },
+    {
+      "id": "ga-archive-ga02-green",
+      "name": "Green Apes · GA 02 Maccabi Haifa",
+      "texture": "/supporter-wear/shirts/ga-archive-ga02-green.png",
+      "sleeves": "short",
+      "sleeveColor": "#017556"
+    },
+    {
+      "id": "ga-archive-decade-polo",
+      "name": "Green Apes · 10 Years Polo",
+      "texture": "/supporter-wear/shirts/ga-archive-decade-polo.png",
+      "sleeves": "short",
+      "sleeveColor": "#2a6748"
+    },
+    {
+      "id": "ga-archive-decade-tee",
+      "name": "Green Apes · 10 Years (2002–2012)",
+      "texture": "/supporter-wear/shirts/ga-archive-decade-tee.png",
+      "sleeves": "short",
+      "sleeveColor": "#126b35"
+    },
+    {
+      "id": "ga-archive-maccabi-box",
+      "name": "Green Apes · Maccabi Haifa Box",
+      "texture": "/supporter-wear/shirts/ga-archive-maccabi-box.png",
+      "sleeves": "short",
+      "sleeveColor": "#0fbb92"
+    },
+    {
+      "id": "ga-archive-ultras-haifa-dark",
+      "name": "Green Apes · Ultras Haifa Stencil",
+      "texture": "/supporter-wear/shirts/ga-archive-ultras-haifa-dark.png",
+      "sleeves": "short",
+      "sleeveColor": "#19423b"
+    },
+    {
+      "id": "ga-archive-mazor-farm-green",
+      "name": "Green Apes · Mazor Farm Crest",
+      "texture": "/supporter-wear/shirts/ga-archive-mazor-farm-green.png",
+      "sleeves": "short",
+      "sleeveColor": "#016658"
+    },
+    {
+      "id": "ga-archive-jungle-hell-green",
+      "name": "Green Apes · Our Jungle Your Hell",
+      "texture": "/supporter-wear/shirts/ga-archive-jungle-hell-green.png",
+      "sleeves": "short",
+      "sleeveColor": "#3c995d"
+    },
+    {
+      "id": "ga-archive-ultras-black",
+      "name": "Green Apes · Ultras Black",
+      "texture": "/supporter-wear/shirts/ga-archive-ultras-black.png",
+      "sleeves": "short",
+      "sleeveColor": "#222222"
     }
   ]
 }

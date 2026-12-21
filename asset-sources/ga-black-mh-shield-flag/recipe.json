@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-black-mh-shield-flag",
+  "name": "Green Apes — Black MH Crest Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Black, green, and white geometric Maccabi Haifa crest flag waved in lower Avi Ran Stand.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "96ba35f02b9bcc0a7a90ecfd4b6ce5f35d61c25edbcc1fbd5a02e2f7d11d889c",
+    "width": 2560,
+    "height": 2105
+  },
+  "quad": [
+    [
+      285.0,
+      895.0
+    ],
+    [
+      665.0,
+      885.0
+    ],
+    [
+      675.0,
+      1410.0
+    ],
+    [
+      405.0,
+      1435.0
+    ]
+  ],
+  "swatch": [
+    560.0,
+    920.0
+  ],
+  "reference": [
+    220,
+    820,
+    740,
+    1520
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

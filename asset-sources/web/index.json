@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "entryCount": 125,
-  "uniqueImageCount": 157,
+  "entryCount": 133,
+  "uniqueImageCount": 165,
   "categories": {
     "backpack": [
       {
@@ -3214,6 +3214,198 @@
         ],
         "manifest": "ultras/shirt/manifest.json",
         "key": "shirt-38"
+      },
+      {
+        "id": "ga-archive-ga02-green",
+        "kind": "shirt",
+        "name": "Green Apes · GA 02 Maccabi Haifa",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Emerald green supporter shirt with bold white GA 02 lettering and Green Apes wreath crest.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-ga02-green/front.png",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%97%D7%95%D7%9C%D7%A6%D7%94-GA-02.png",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 1000,
+            "height": 923,
+            "sha256": "8bed4bb415e96efd6028a7ba6e8e8a30fd670eb9fbaf0c1fd05552353e3118b3",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-01"
+      },
+      {
+        "id": "ga-archive-decade-polo",
+        "kind": "shirt",
+        "name": "Green Apes · 10 Years Polo",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Forest green collared polo with embroidered Green Apes crest and 10 sleeve mark.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-decade-polo/front.png",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%A4%D7%95%D7%9C%D7%95-%D7%A2%D7%A9%D7%95%D7%A8.png",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 1000,
+            "height": 923,
+            "sha256": "8de04fa281d1cbac4e149aad07ef8f6a15416d3abcaa7762ca5de3589c05af0d",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-02"
+      },
+      {
+        "id": "ga-archive-decade-tee",
+        "kind": "shirt",
+        "name": "Green Apes · 10 Years (2002–2012)",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Emerald green 10th-anniversary Green Apes tee with circular monkey crest.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-decade-tee/front.png",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%97%D7%95%D7%9C%D7%A6%D7%94-%D7%A2%D7%A9%D7%95%D7%A8.png",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 1000,
+            "height": 923,
+            "sha256": "b9469128b8d23d6dbcd0534a95c8bc38825d42d8ff72f0a60e81b86200a1542d",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-03"
+      },
+      {
+        "id": "ga-archive-maccabi-box",
+        "kind": "shirt",
+        "name": "Green Apes · Maccabi Haifa Box",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Bright green classic MACCABI HAIFA supporter shirt from the Green Apes archive.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-maccabi-box/front.png",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%97%D7%95%D7%9C%D7%A6%D7%94-%D7%9C%D7%95%D7%A0%D7%A1%D7%93%D7%99%D7%99%D7%9C-%D7%9E%D7%9B%D7%91%D7%99.png",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 1000,
+            "height": 923,
+            "sha256": "371d575a607b1856f904485a69e69e6966c4e8254af2d260b6909a40ec7fe72d",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-04"
+      },
+      {
+        "id": "ga-archive-ultras-haifa-dark",
+        "kind": "shirt",
+        "name": "Green Apes · Ultras Haifa Stencil",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Dark forest green tee with stacked distressed GREEN APES / ULTRAS HAIFA stencil print.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-ultras-haifa-dark/front.jpg",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%97%D7%95%D7%9C%D7%A6%D7%94-%D7%A1%D7%9E%D7%9C-%D7%9E%D7%9B%D7%91%D7%99-%D7%99%D7%A9%D7%9F.jpg",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 800,
+            "height": 739,
+            "sha256": "80fc1c8c6f414f99480a157962ae6fca032d94ca2eb769a3a7407878cf350c8e",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-05"
+      },
+      {
+        "id": "ga-archive-mazor-farm-green",
+        "kind": "shirt",
+        "name": "Green Apes · Mazor Farm Crest",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Emerald green Green Apes supporter tee featuring the white Mazor Farm emblem.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-mazor-farm-green/front.jpg",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%97%D7%95%D7%95%D7%94-1312-%D7%99%D7%A8%D7%95%D7%A7.jpg",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 800,
+            "height": 739,
+            "sha256": "928ac6f454b597229a5bf656735b832078075425db5a3cbdfd11d3af7bc3bd11",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-06"
+      },
+      {
+        "id": "ga-archive-jungle-hell-green",
+        "kind": "shirt",
+        "name": "Green Apes · Our Jungle Your Hell",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Classic bright green first-edition Green Apes shirt with Hebrew Our Jungle / Your Hell emblem.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-jungle-hell-green/front.png",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%94%D7%97%D7%95%D7%9C%D7%A6%D7%94-%D7%94%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94.png",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 1000,
+            "height": 923,
+            "sha256": "6effcc3a4be9a53d62ffb926ac87c9ebedc581bea6d73500f1a772f0d871cdc0",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-07"
+      },
+      {
+        "id": "ga-archive-ultras-black",
+        "kind": "shirt",
+        "name": "Green Apes · Ultras Black",
+        "affiliation": "Green Apes (Ultras Haifa 2002), Maccabi Haifa",
+        "sport": "football",
+        "notes": "Black Green Apes away supporter tee with bold white ULTRAS chest lettering.",
+        "images": [
+          {
+            "file": "ultras/shirt/ga-archive-ultras-black/front.png",
+            "sourcePage": "https://green-apes.com/aboutgreen-apes/products",
+            "imageUrl": "https://green-apes.com/wp-content/uploads/2023/07/%D7%97%D7%95%D7%9C%D7%A6%D7%94-%D7%91%D7%A8%D7%A6%D7%9C%D7%95%D7%A0%D7%94.png",
+            "credit": "Green Apes Ultras Haifa · official past-products archive (green-apes.com).",
+            "rights": "No reuse license stated in the supporters archive. Offline reference only; rights not cleared.",
+            "width": 1000,
+            "height": 923,
+            "sha256": "6bb594d6c306b1922d41c183c89d4e8b59e989bd7a92c977ddc904f03a2555bf",
+            "view": "front",
+            "quality": "Flat-lay studio product photograph of the front torso."
+          }
+        ],
+        "manifest": "ultras/shirt/manifest.json",
+        "key": "shirt-ga-08"
       }
     ],
     "spoon": [

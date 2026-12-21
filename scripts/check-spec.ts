@@ -221,6 +221,11 @@ function check(id: string): boolean {
       if(!run || !(0<=l && l<r && r<=run.length) || !(drop>0 && drop<Math.min(run.at(l).y,run.at(r).y)))
         errors.push(`${b.id}: unknown fence, invalid tie points or hem below ground`);
     }
+    if ('fascia' in b.mount) {
+      const [[lx,ly,lz],[rx,ry,rz]]=b.mount.fascia, drop=b.mount.drop;
+      if(![lx,ly,lz,rx,ry,rz].every(Number.isFinite) || !(Math.hypot(rx-lx,rz-lz)>0) || (drop!==undefined && !(drop>0 && Number.isFinite(drop))))
+        errors.push(`${b.id}: invalid fascia mount`);
+    }
     const meta=path.join(root,'public','asset-library',b.asset,'mount.json');
     if (!fs.existsSync(meta)) errors.push(`${b.id}: no mount descriptor for ${b.asset}`);
     else {

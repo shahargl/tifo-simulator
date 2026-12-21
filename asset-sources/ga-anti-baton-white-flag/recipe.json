@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-anti-baton-white-flag",
+  "name": "Green Apes — White Anti-Baton Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "White Avi Ran Stand ultras flag featuring a bold black prohibition circle over a baton.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "c3298ed0ecca5a326aef943ad9a8eecc04d4dd3f485af9ced96ae12fa2bb8dea",
+    "width": 2207,
+    "height": 2560
+  },
+  "quad": [
+    [
+      892,
+      720
+    ],
+    [
+      1340,
+      865
+    ],
+    [
+      1345,
+      1285
+    ],
+    [
+      888,
+      1235
+    ]
+  ],
+  "swatch": [
+    1040.0,
+    785.0
+  ],
+  "reference": [
+    820,
+    620,
+    1450,
+    1430
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}
