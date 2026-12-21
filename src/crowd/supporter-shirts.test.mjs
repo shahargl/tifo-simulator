@@ -92,7 +92,8 @@ test('deterministic home match assignment follows stand rules rather than redres
   const path='../../stadiums/bloomfield/';
   const store=buildSeatStore(read(path+'stadium.json'),read(path+'derived/seatplan.json'));
   const profile=read(path+'crowds/hapoel-home.json'), fans=generateCrowd(store,profile);
-  const ids=new Set(names);
+  const ids=new Set(names.filter(id=>!id.startsWith('ga-')));
+  const allIds=new Set(names);
   // Check configured possibilities too: a rare made-up design might not be sampled by seed 1.
   const away=profile.away, awayOutfits=[away.outfits,...Object.values(away.clubs).map(c=>c.outfits)];
   for(const outfitWeights of [profile.base,...profile.zones].map(z=>z.outfits).filter(Boolean).concat(awayOutfits)){
@@ -101,7 +102,7 @@ test('deterministic home match assignment follows stand rules rather than redres
   }
   const summary=scope=>{
     const section=fans.filter(f=>f.present && scope(f.seat));
-    const worn=section.filter(f=>ids.has(f.outfit));
+    const worn=section.filter(f=>allIds.has(f.outfit));
     return {share:worn.length/section.length,designs:new Set(worn.map(f=>f.outfit))};
   };
   const north=summary(i=>store.stand[i]==='north');
@@ -110,13 +111,25 @@ test('deterministic home match assignment follows stand rules rather than redres
   // the visitors' end wears none of the home shirts, whoever the opponent
   for(const club of [undefined,...Object.keys(away.clubs)]){
     const guests=generateCrowd(store,profile,1,undefined,club).filter(f=>f.present && visiting(f.seat));
-    assert.ok(guests.length>0 && guests.every(f=>!ids.has(f.outfit) && !f.outfit.startsWith('hapoel') && !f.neckScarf && !f.beanie));
+    assert.ok(guests.length>0 && guests.every(f=>!allIds.has(f.outfit) && !f.outfit.startsWith('hapoel') && !f.neckScarf && !f.beanie));
   }
   assert.deepEqual(north.designs,ids);
   assert.ok(north.share>.75 && north.share<.85);
   assert.ok(rest.share>.5 && rest.share<.65);
   assert.equal(summary(i=>store.sections[store.section[i]].name==='MEDIA').share,0);
   assert.deepEqual(generateCrowd(store,profile).map(f=>f.outfit),fans.map(f=>f.outfit));
+});
+
+test('Sammy Ofer Maccabi Haifa home crowd assigns all Green Apes archive shirts and no Hapoel shirts',()=>{
+  const path='../../stadiums/sammy-ofer/';
+  const store=buildSeatStore(read(path+'stadium.json'),read(path+'derived/seatplan.json'));
+  const profile=read(path+'crowds/maccabi-home.json'), fans=generateCrowd(store,profile);
+  const gaIds=new Set(names.filter(id=>id.startsWith('ga-')));
+  const hapoelIds=new Set(names.filter(id=>!id.startsWith('ga-')));
+  const present=fans.filter(f=>f.present);
+  assert.ok(present.every(f=>!hapoelIds.has(f.outfit)));
+  const wornGa=new Set(present.filter(f=>gaIds.has(f.outfit)).map(f=>f.outfit));
+  assert.deepEqual(wornGa,gaIds);
 });
 
 test('the Maccabi home crowd is yellow and blue with a standing south end and a visiting north end',()=>{
