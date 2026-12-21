@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-100-anti-maccabi-flag",
+  "name": "Gate 5 — 100% Anti Maccabi White Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "White Gate 5 matchday flag with bold black stacked '100% / ANTI / MACCABI' lettering, pole on right edge.",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "c33e47b6789f72352ca0fcbed6a01bdb01019767669ec14b76ccf7c1dd2e88ec",
+    "width": 1080,
+    "height": 1920
+  },
+  "quad": [
+    [
+      98.0,
+      465.0
+    ],
+    [
+      412.0,
+      382.0
+    ],
+    [
+      428.0,
+      648.0
+    ],
+    [
+      120.0,
+      702.0
+    ]
+  ],
+  "swatch": [
+    240.0,
+    620.0
+  ],
+  "reference": [
+    60,
+    350,
+    470,
+    745
+  ],
+  "hoist": "right",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

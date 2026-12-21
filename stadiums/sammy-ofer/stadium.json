@@ -925,7 +925,113 @@
       "width": 7.32,
       "height": 2.44,
       "depth": 2.2
-    }
+    },
+    "standBanners": [
+      {
+        "id": "avi-ran-upper-balcony-banner",
+        "asset": "ga-avi-ran-maccabi-haifa-balcony",
+        "mount": {
+          "fascia": [[78.22, 11.15, -28.6], [78.22, 11.15, 28.6]],
+          "drop": 2.45
+        },
+        "placement": "observed",
+        "note": "Permanent green-and-white MACCABI HAIFA · איצטדיון אבי רן fascia banner spanning the upper Avi Ran balcony parapet (blocks 205–210), extracted from green-apes.com match gallery."
+      },
+      {
+        "id": "avi-ran-capo-vintage-crest",
+        "asset": "ga-avi-ran-vintage-crest-banner",
+        "mount": {
+          "rail": [[58.65, 2.55, -1.05], [58.65, 2.55, 0.35]]
+        },
+        "placement": "observed",
+        "note": "Emerald-green vertical vintage Maccabi Haifa crown & Star-of-David crest banner hung dead-center behind the north goal at the front of lower Avi Ran (between blocks 105 and 106)."
+      }
+    ]
+  },
+  "matchdayFlags": {
+    "crowd": "maccabi-home",
+    "designs": [
+      {
+        "asset": "ga-green-white-star-flag",
+        "seats": ["105-14-134", "103-13-73"],
+        "pole": 4.5,
+        "width": 2.8,
+        "height": 1.9,
+        "note": "Signature emerald-green striped flag with central white roundel and green 5-pointed star; waved high in lower Avi Ran (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-roaring-ape-flag",
+        "seats": ["106-15-163", "108-13-219"],
+        "pole": 4.6,
+        "width": 2.8,
+        "height": 1.9,
+        "note": "Roaring Green Ape mascot flag with red tongue, white fangs and black-and-yellow border; waved behind the north goal (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-green-apes-gorilla-flag",
+        "seats": ["105-8-141", "107-6-200"],
+        "pole": 4.0,
+        "width": 2.4,
+        "height": 1.65,
+        "note": "Green-and-dark striped flag featuring gorilla silhouette and GREEN APES lettering (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-maccabi-haifa-laurel-flag",
+        "seats": ["106-9-156"],
+        "pole": 4.0,
+        "width": 2.4,
+        "height": 1.65,
+        "note": "White flag with bold Hebrew מכבי חיפה lettering and dark green laurel branches (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-anti-baton-white-flag",
+        "seats": ["105-19-126"],
+        "pole": 4.4,
+        "width": 2.5,
+        "height": 1.75,
+        "note": "White ultras protest flag with black crossed-out police baton prohibition circle (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-ninja-eyes-green-flag",
+        "seats": ["106-19-169", "104-6-99"],
+        "pole": 4.2,
+        "width": 2.5,
+        "height": 1.75,
+        "note": "Split emerald/lime green Ultras masked Ninja Eyes flag (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-02-ape-green-flag",
+        "seats": ["104-12-105"],
+        "pole": 4.3,
+        "width": 2.6,
+        "height": 1.8,
+        "note": "Emerald green GA 02 founding-year flag with roaring Green Ape emblem (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-black-mh-shield-flag",
+        "seats": ["107-12-191"],
+        "pole": 4.3,
+        "width": 2.5,
+        "height": 1.75,
+        "note": "Black, emerald green and white geometric MH crest flag (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-green-white-hoops-flag",
+        "seats": ["104-18-110", "106-5-166"],
+        "pole": 4.1,
+        "width": 2.5,
+        "height": 1.65,
+        "note": "Classic Maccabi Haifa green-and-white horizontal hooped matchday flag (green-apes.com gallery)."
+      },
+      {
+        "asset": "ga-white-green-roundel-flag",
+        "seats": ["105-5-129", "107-18-185"],
+        "pole": 4.1,
+        "width": 2.5,
+        "height": 1.7,
+        "note": "White flag with large emerald-green vintage Maccabi Haifa circular crest (green-apes.com gallery)."
+      }
+    ]
   },
   "fanZones": [
     {
@@ -1138,6 +1244,12 @@
         "title": "YouTube video still — bowl and roof lamps at night",
         "url": "https://i.ytimg.com/vi/Nz3VRq1vrmI/maxresdefault.jpg",
         "retrieved": "2026-12-08"
+      },
+      {
+        "id": "green-apes-gallery",
+        "title": "Green Apes (הקופים הירוקים) — official matchday photo gallery & merchandise archive",
+        "url": "https://green-apes.com/category/galleries/football",
+        "retrieved": "2026-12-21"
       }
     ],
     "photos": [
@@ -1523,6 +1635,20 @@
     "/structures/goals": {
       "status": "verified",
       "note": "Laws of the Game"
+    },
+    "/structures/standBanners": {
+      "status": "observed",
+      "sources": [
+        "green-apes-gallery"
+      ],
+      "note": "Upper Avi Ran MACCABI HAIFA · איצטדיון אבי רן balcony fascia banner and lower-center vintage Maccabi Haifa crown crest banner extracted from green-apes.com matchday gallery photos"
+    },
+    "/matchdayFlags": {
+      "status": "observed",
+      "sources": [
+        "green-apes-gallery"
+      ],
+      "note": "Ten authentic Green Apes matchday flag designs extracted from green-apes.com matchday gallery photos and placed on 16 occupied lower Avi Ran seats (blocks 103–108)"
     },
     "/fanZones": {
       "status": "verified",

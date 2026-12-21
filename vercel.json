@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/studio/chat.ts": {
+      "maxDuration": 45
+    }
+  }
+}

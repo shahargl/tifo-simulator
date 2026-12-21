@@ -1,0 +1,125 @@
+{
+ "specVersion": "0.2",
+ "id": "2026-27-r12-vs-maccabi-netanya",
+ "title": {
+  "he": "רצועות אדום-לבן",
+  "en": "Red & White Streamers"
+ },
+ "titleNote": "Full-stand alternating red and white glossy plastic streamer bands draped over Gate 4–5 at kick-off of Hapoel Tel Aviv's 5–1 home win over Maccabi Netanya.",
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "crowd": "hapoel-home",
+ "match": {
+  "competition": "Ligat Ha'Al 2026/27, round 12",
+  "home": "Hapoel Tel Aviv",
+  "away": "Maccabi Netanya",
+  "score": "5:1",
+  "date": "2026-12-03",
+  "dateNote": "From Ultras Hapoel Gallery (מחזור 12, עונת 26/27, 1:5) and EXIF DateTimeOriginal on IMG_6347-2.jpg (2026-12-03 21:00:07).",
+  "kickoffLight": "night"
+ },
+ "summary": "לפני שריקת הפתיחה במשחק הבית מול מכבי נתניה (5:1, מחזור 12 עונת 26/27), שער 4–5 התכסה מקצה לקצה בשבעה פסים אנכיים רחבים של רצועות ניילון מבריקות באדום ולבן — מתחת ללוח התוצאות בצד מערב ועד שער 7 במזרח — שנמתחו מהשורה העליונה ועד למעקה הקדמי מעל ראשי האוהדים.\n\nPre-match display across the entire North stand (Gate 4–5) for Hapoel Tel Aviv's 5–1 win over Maccabi Netanya: ~43 glossy red and white polyethylene streamer strips arranged into 7 alternating vertical colour bands from under the west scoreboard to the east Gate 7 corner, with the central white band aligned directly behind the north goal.",
+ "palette": [
+  {
+   "id": "red",
+   "color": "#f01422",
+   "observed": "#d41824",
+   "note": "Glossy crimson-red polyethylene plastic strips catching the Bloomfield night floodlights"
+  },
+  {
+   "id": "white",
+   "color": "#ffffff",
+   "observed": "#e5e7ec",
+   "note": "Glossy white polyethylene plastic strips with sharp specular fold highlights"
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "note": "Bare packed Gate 4–5 crowd visible through narrow gaps between strips"
+  }
+ ],
+ "elements": [
+  {
+   "id": "streamers-bands",
+   "kind": "streamers",
+   "description": "Seven alternating vertical bands of glossy red and white polyethylene plastic strips draped over the fans' heads from the top row of Gate 4–5 down to the front rail behind the LED perimeter boards, spanning the full curve from block 312 under the west scoreboard to block 318 beside Gate 7.",
+   "colors": [
+    "red",
+    "white"
+   ],
+   "rows": [
+    1,
+    36
+   ],
+   "span": {
+    "blocks": [
+     "312",
+     "313",
+     "314",
+     "315",
+     "316",
+     "317",
+     "318",
+     "214",
+     "215",
+     "216"
+    ]
+   },
+   "strip": {
+    "widthM": 1.75,
+    "gapM": 0.62,
+    "heldM": 2.05,
+    "hangM": 1.75,
+    "roughness": 0.14,
+    "metalness": 0.08,
+    "crinkle": 0.78,
+    "bands": [
+     { "color": "red", "share": 0.185 },
+     { "color": "white", "share": 0.115 },
+     { "color": "red", "share": 0.185 },
+     { "color": "white", "share": 0.105 },
+     { "color": "red", "share": 0.165 },
+     { "color": "white", "share": 0.095 },
+     { "color": "red", "share": 0.150 }
+    ]
+   },
+   "status": "observed",
+   "note": "Band proportions, full-stand lateral extent (west scoreboard corner through east Gate 7 divider), strip spacing, and central white band alignment behind the north goal measured from 4 viewpoints in the Ultras Hapoel gallery (pitch-level front view, wide view from Gate 11, and oblique terrace angles)."
+  }
+ ],
+ "notOurs": [
+  "Ligat Ha'Al centre-circle match tarp held by ball kids on the pitch during lineup",
+  "North scoreboard and perimeter LED boards displaying יאללה הפועל!"
+ ],
+ "sources": {
+  "galleryUrl": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m12-maccabi-netanya-home-5-1",
+  "photos": [
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m12-maccabi-netanya-home-5-1/IMG_6347-2.jpg",
+    "viewpoint": "Pitch-level frontal view of Gate 4–5 during team lineup",
+    "credit": "Ultras Hapoel Gallery"
+   },
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m12-maccabi-netanya-home-5-1/IMG_6347-4-01.jpg",
+    "viewpoint": "Wide elevation view from Gate 11 (South stand) across the full pitch",
+    "credit": "Ultras Hapoel Gallery"
+   },
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m12-maccabi-netanya-home-5-1/IMG_6347-1-2.jpg",
+    "viewpoint": "Close oblique angle showing glossy polyethylene strip crinkles and gaps",
+    "credit": "Ultras Hapoel Gallery"
+   }
+  ]
+ },
+ "wanted": [
+  "Video clip of the strips being unrolled from the top of Gate 4–5 to animate the unroll timing as a Play show"
+ ],
+ "analysis": {
+  "poses": [
+   "analysis/gallery/poses/gate11.json"
+  ]
+ }
+}

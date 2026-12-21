@@ -23,6 +23,268 @@
       "reference": "/asset-library/club-fc-red-crest-flag/reference-5427a56f1992751e.png"
     },
     {
+      "id": "ga-02-ape-green-flag",
+      "kind": "flag",
+      "name": "Green Apes — GA 02 Ape Flag",
+      "side": "front",
+      "notes": "Emerald green Avi Ran Stand flag with bold white 'GA 02' lettering and central roaring Green Ape emblem.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "right",
+      "baseColor": "#60884d",
+      "width": 213,
+      "height": 697,
+      "sourceSize": [
+        2560,
+        2105
+      ],
+      "sourceSha256": "96ba35f02b9bcc0a7a90ecfd4b6ce5f35d61c25edbcc1fbd5a02e2f7d11d889c",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-02-ape-green-flag/artwork-31f8514cb3ccd275.png",
+      "reference": "/asset-library/ga-02-ape-green-flag/reference-d51c0dcd7d422649.png"
+    },
+    {
+      "id": "ga-anti-baton-white-flag",
+      "kind": "flag",
+      "name": "Green Apes — White Anti-Baton Flag",
+      "side": "front",
+      "notes": "White Avi Ran Stand ultras flag featuring a bold black prohibition circle over a baton.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#5c6b59",
+      "width": 466,
+      "height": 469,
+      "sourceSize": [
+        2207,
+        2560
+      ],
+      "sourceSha256": "c3298ed0ecca5a326aef943ad9a8eecc04d4dd3f485af9ced96ae12fa2bb8dea",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-anti-baton-white-flag/artwork-28da0a8901c7a8f0.png",
+      "reference": "/asset-library/ga-anti-baton-white-flag/reference-5ab1eb67ab1e7909.png"
+    },
+    {
+      "id": "ga-avi-ran-maccabi-haifa-balcony",
+      "kind": "banner",
+      "name": "Avi Ran Stand — MACCABI HAIFA Balcony Banner",
+      "side": "front",
+      "notes": "Permanent wide upper-balcony fascia banner spanning Avi Ran Stand at Sammy Ofer Stadium: giant green-and-white block 'MACCABI HAIFA' followed by 'איצטדיון אבי רן'.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/, 19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "baseColor": "#b8aaa3",
+      "width": 2421,
+      "height": 69,
+      "sourceSize": [
+        2560,
+        839
+      ],
+      "sourceSha256": "778af4538f90839b7e488f55ef31254dba3b7a06cf4064590f3a78d60c1cdba4",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-avi-ran-maccabi-haifa-balcony/artwork-2976e8227db0784a.png",
+      "reference": "/asset-library/ga-avi-ran-maccabi-haifa-balcony/reference-6b2851fb0781cee9.png"
+    },
+    {
+      "id": "ga-avi-ran-vintage-crest-banner",
+      "kind": "banner",
+      "name": "Avi Ran Stand — Vintage Maccabi Haifa Crest Banner",
+      "side": "front",
+      "notes": "Permanent emerald-green vertical banner bearing the vintage crown and Star-of-David Maccabi Haifa crest, mounted dead-center at the front of Avi Ran Stand behind the north goal.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "baseColor": "#138262",
+      "width": 227,
+      "height": 438,
+      "sourceSize": [
+        2024,
+        2399
+      ],
+      "sourceSha256": "5ba2d125197805d07936794e37f8c2eb4dc6d5e666426d4d0c1de281aede9352",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-avi-ran-vintage-crest-banner/artwork-200589b7b9234252.png",
+      "reference": "/asset-library/ga-avi-ran-vintage-crest-banner/reference-b9d2ebc382868caf.png"
+    },
+    {
+      "id": "ga-black-mh-shield-flag",
+      "kind": "flag",
+      "name": "Green Apes — Black MH Crest Flag",
+      "side": "front",
+      "notes": "Black, green, and white geometric Maccabi Haifa crest flag waved in lower Avi Ran Stand.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#012e11",
+      "width": 327,
+      "height": 540,
+      "sourceSize": [
+        2560,
+        2105
+      ],
+      "sourceSha256": "96ba35f02b9bcc0a7a90ecfd4b6ce5f35d61c25edbcc1fbd5a02e2f7d11d889c",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-black-mh-shield-flag/artwork-fd25aca264070655.png",
+      "reference": "/asset-library/ga-black-mh-shield-flag/reference-63b342d90078c8eb.png"
+    },
+    {
+      "id": "ga-green-apes-gorilla-flag",
+      "kind": "flag",
+      "name": "Green Apes — Gorilla Silhouette Flag",
+      "side": "front",
+      "notes": "Green-and-dark-striped Avi Ran Stand flag with large black gorilla silhouette and bold white 'GREEN APES' Gothic lettering.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "right",
+      "baseColor": "#018b59",
+      "width": 446,
+      "height": 667,
+      "sourceSize": [
+        2560,
+        1707
+      ],
+      "sourceSha256": "1d31e4f593ae2f7ef8c50cc2b9655cb7929f255938729c300ae3b5f97b052607",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-green-apes-gorilla-flag/artwork-3887231c166430d1.png",
+      "reference": "/asset-library/ga-green-apes-gorilla-flag/reference-45ea1438b9e06d65.png"
+    },
+    {
+      "id": "ga-green-white-hoops-flag",
+      "kind": "flag",
+      "name": "Green Apes — Green & White Hoops Flag",
+      "side": "front",
+      "notes": "Classic emerald-green and white horizontal hooped Avi Ran Stand hand flag.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#878a8b",
+      "width": 51,
+      "height": 135,
+      "sourceSize": [
+        2560,
+        839
+      ],
+      "sourceSha256": "778af4538f90839b7e488f55ef31254dba3b7a06cf4064590f3a78d60c1cdba4",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-green-white-hoops-flag/artwork-dd8985890d168d01.png",
+      "reference": "/asset-library/ga-green-white-hoops-flag/reference-f047895968f8b31b.png"
+    },
+    {
+      "id": "ga-green-white-star-flag",
+      "kind": "flag",
+      "name": "Green Apes — Green & White Star Flag",
+      "side": "front",
+      "notes": "Emerald green Avi Ran Stand matchday flag with two horizontal white stripes and a central white roundel containing a green 5-pointed star.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "right",
+      "baseColor": "#2e8f67",
+      "width": 572,
+      "height": 385,
+      "sourceSize": [
+        2024,
+        2399
+      ],
+      "sourceSha256": "5ba2d125197805d07936794e37f8c2eb4dc6d5e666426d4d0c1de281aede9352",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-green-white-star-flag/artwork-1712fcacde92ab46.png",
+      "reference": "/asset-library/ga-green-white-star-flag/reference-4c63840f8a400353.png"
+    },
+    {
+      "id": "ga-maccabi-haifa-laurel-flag",
+      "kind": "flag",
+      "name": "Green Apes — White Maccabi Haifa Laurel Flag",
+      "side": "front",
+      "notes": "White Avi Ran Stand flag with bold block Hebrew 'מכבי חיפה' lettering framed by dark green laurel branches.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#acbdb5",
+      "width": 287,
+      "height": 309,
+      "sourceSize": [
+        2560,
+        1707
+      ],
+      "sourceSha256": "1d31e4f593ae2f7ef8c50cc2b9655cb7929f255938729c300ae3b5f97b052607",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-maccabi-haifa-laurel-flag/artwork-0732dec828f2f5da.png",
+      "reference": "/asset-library/ga-maccabi-haifa-laurel-flag/reference-d53e122ac54e8a90.png"
+    },
+    {
+      "id": "ga-ninja-eyes-green-flag",
+      "kind": "flag",
+      "name": "Green Apes — Masked Ninja Eyes Flag",
+      "side": "front",
+      "notes": "Split emerald-and-lime green Avi Ran Stand flag painted with masked ultras eyes.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#019230",
+      "width": 299,
+      "height": 340,
+      "sourceSize": [
+        2560,
+        2105
+      ],
+      "sourceSha256": "96ba35f02b9bcc0a7a90ecfd4b6ce5f35d61c25edbcc1fbd5a02e2f7d11d889c",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-ninja-eyes-green-flag/artwork-9dfeaf11ebde0950.png",
+      "reference": "/asset-library/ga-ninja-eyes-green-flag/reference-5e38a7dac33dce0b.png"
+    },
+    {
+      "id": "ga-roaring-ape-flag",
+      "kind": "flag",
+      "name": "Green Apes — Roaring Ape Mascot Flag",
+      "side": "front",
+      "notes": "Hand-painted Avi Ran Stand flag showing the roaring Green Ape mascot with red tongue, white fangs, and black/yellow border.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#60dc8e",
+      "width": 436,
+      "height": 703,
+      "sourceSize": [
+        2560,
+        1707
+      ],
+      "sourceSha256": "1d31e4f593ae2f7ef8c50cc2b9655cb7929f255938729c300ae3b5f97b052607",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-roaring-ape-flag/artwork-9d9e0b921a0ef9d6.png",
+      "reference": "/asset-library/ga-roaring-ape-flag/reference-3149dfd829892afa.png"
+    },
+    {
+      "id": "ga-white-green-roundel-flag",
+      "kind": "flag",
+      "name": "Green Apes — White Green-Crest Roundel Flag",
+      "side": "front",
+      "notes": "White Avi Ran Stand matchday flag bearing a large emerald-green vintage Maccabi Haifa circular crest.",
+      "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+      "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+      "hoist": "left",
+      "baseColor": "#709f8b",
+      "width": 67,
+      "height": 84,
+      "sourceSize": [
+        2560,
+        839
+      ],
+      "sourceSha256": "778af4538f90839b7e488f55ef31254dba3b7a06cf4064590f3a78d60c1cdba4",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/ga-white-green-roundel-flag/artwork-9ee4928fae201284.png",
+      "reference": "/asset-library/ga-white-green-roundel-flag/reference-97f13835a214b64e.png"
+    },
+    {
       "id": "gate-five-plain-red",
       "kind": "flag",
       "name": "Gate 5 · plain red pole flag",
@@ -42,6 +304,116 @@
       "extraction": "panel",
       "artwork": "/asset-library/gate-five-plain-red/artwork-a0fbf9f291692c1e.png",
       "reference": "/asset-library/gate-five-plain-red/reference-231d4a0f72c2e9c9.png"
+    },
+    {
+      "id": "gate5-100-anti-maccabi-flag",
+      "kind": "flag",
+      "name": "Gate 5 — 100% Anti Maccabi White Flag",
+      "side": "front",
+      "notes": "White Gate 5 matchday flag with bold black stacked '100% / ANTI / MACCABI' lettering, pole on right edge.",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "right",
+      "baseColor": "#595051",
+      "width": 320,
+      "height": 253,
+      "sourceSize": [
+        1080,
+        1920
+      ],
+      "sourceSha256": "c33e47b6789f72352ca0fcbed6a01bdb01019767669ec14b76ccf7c1dd2e88ec",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-100-anti-maccabi-flag/artwork-d9f2a3b9adc45ec9.png",
+      "reference": "/asset-library/gate5-100-anti-maccabi-flag/reference-c23fd5feb0592199.png"
+    },
+    {
+      "id": "gate5-black-uh-roundel-flag",
+      "kind": "flag",
+      "name": "Gate 5 — Black Ultras Hapoel Roundel Flag",
+      "side": "front",
+      "notes": "Black upper / crimson lower Gate 5 matchday flag with white-and-red 'ULTRAS HAPOEL TEL AVIV' crest roundel and skull emblem.",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "right",
+      "baseColor": "#62606b",
+      "width": 153,
+      "height": 179,
+      "sourceSize": [
+        1080,
+        1920
+      ],
+      "sourceSha256": "c91762e3b7c6a8db7e7da4f0870da7503f5db18bed43e3d7a93de9692aed26c5",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-black-uh-roundel-flag/artwork-077119a83dc27086.png",
+      "reference": "/asset-library/gate5-black-uh-roundel-flag/reference-f225a28a408815e6.png"
+    },
+    {
+      "id": "gate5-devil-sunburst-flag",
+      "kind": "flag",
+      "name": "Gate 5 — Devil Sunburst Flag",
+      "side": "front",
+      "notes": "Red-and-white rising sun rays Gate 5 flag featuring the dark-red horned devil head in center and red ULTRAS HAPOEL bottom band.",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "right",
+      "baseColor": "#e25866",
+      "width": 342,
+      "height": 429,
+      "sourceSize": [
+        1080,
+        1920
+      ],
+      "sourceSha256": "5bf880d0ad5e193f690337046b1f676f1101f0f7ac6a7bb0b99b46bea228e275",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-devil-sunburst-flag/artwork-d8f9f9805caed06c.png",
+      "reference": "/asset-library/gate5-devil-sunburst-flag/reference-cd0c55fc3069f5bb.png"
+    },
+    {
+      "id": "gate5-hapoel-tel-aviv-white-flag",
+      "kind": "flag",
+      "name": "Gate 5 — Ultras Hapoel Tel Aviv White Flag",
+      "side": "front",
+      "notes": "White Gate 5 matchday flag with bold red 'ULTRAS / HAPOEL / TEL AVIV' stacked lettering and red horizontal bars.",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "left",
+      "baseColor": "#c84b63",
+      "width": 178,
+      "height": 162,
+      "sourceSize": [
+        1080,
+        1920
+      ],
+      "sourceSha256": "c91762e3b7c6a8db7e7da4f0870da7503f5db18bed43e3d7a93de9692aed26c5",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-hapoel-tel-aviv-white-flag/artwork-a99d940b9beaafe0.png",
+      "reference": "/asset-library/gate5-hapoel-tel-aviv-white-flag/reference-2cd1df1c6464e580.png"
+    },
+    {
+      "id": "gate5-mascot-stripes-flag",
+      "kind": "flag",
+      "name": "Gate 5 — Striped Ultra Mascot Flag",
+      "side": "front",
+      "notes": "Red-and-white horizontal striped Gate 5 matchday flag featuring the cartoon Hapoel ultra mascot ('SINCE 1999').",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5966.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "right",
+      "baseColor": "#c9919b",
+      "width": 279,
+      "height": 406,
+      "sourceSize": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "58116b656d047b9022f7573c3f8ecdef7891655f9dfee44d92964abc0e6bb16a",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-mascot-stripes-flag/artwork-a7a606f2e0b12f55.png",
+      "reference": "/asset-library/gate5-mascot-stripes-flag/reference-04fa2cbfd1bade44.png"
     },
     {
       "id": "gate5-red-black-circled-a",
@@ -66,6 +438,28 @@
       "reference": "/asset-library/gate5-red-black-circled-a/reference-791052f8a4a67026.png"
     },
     {
+      "id": "gate5-red-fist-roundel-flag",
+      "kind": "flag",
+      "name": "Gate 5 — Red Fist Ultras Roundel Flag",
+      "side": "front",
+      "notes": "Crimson red Gate 5 matchday flag with large white 'ULTRAS HAPOEL TEL AVIV' circular ring, stars, and raised red fist emblem.",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5966.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "left",
+      "baseColor": "#d5a2a4",
+      "width": 307,
+      "height": 336,
+      "sourceSize": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "58116b656d047b9022f7573c3f8ecdef7891655f9dfee44d92964abc0e6bb16a",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-red-fist-roundel-flag/artwork-c416c30e0a4e8f0b.png",
+      "reference": "/asset-library/gate5-red-fist-roundel-flag/reference-52efef3e115e05f2.png"
+    },
+    {
       "id": "gate5-red-white-checkerboard",
       "kind": "flag",
       "name": "Gate 5 · red and white checkerboard",
@@ -85,6 +479,28 @@
       "extraction": "panel",
       "artwork": "/asset-library/gate5-red-white-checkerboard/artwork-75189452690f48f1.png",
       "reference": "/asset-library/gate5-red-white-checkerboard/reference-5394fa821f162d7c.png"
+    },
+    {
+      "id": "gate5-uh-crest-cross-flag",
+      "kind": "flag",
+      "name": "Gate 5 — UH/TA Cross Crest Flag",
+      "side": "front",
+      "notes": "Red-and-white St. George cross Gate 5 matchday flag with 'U H / T A' in the four red quarters and central Hapoel athlete shield.",
+      "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5966.MOV)",
+      "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+      "hoist": "left",
+      "baseColor": "#b86d79",
+      "width": 174,
+      "height": 204,
+      "sourceSize": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "32b51f65b9b067419b9ab45d50a1d29eb71f4d79010ecd95af0129001ebf302f",
+      "method": "photo-rectified",
+      "extraction": "panel",
+      "artwork": "/asset-library/gate5-uh-crest-cross-flag/artwork-ebcbb2a16e22bd43.png",
+      "reference": "/asset-library/gate5-uh-crest-cross-flag/reference-35eabd16c704ee10.png"
     },
     {
       "id": "hapo-hell-2019",

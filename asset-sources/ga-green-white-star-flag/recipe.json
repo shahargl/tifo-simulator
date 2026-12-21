@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-green-white-star-flag",
+  "name": "Green Apes — Green & White Star Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Emerald green Avi Ran Stand matchday flag with two horizontal white stripes and a central white roundel containing a green 5-pointed star.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "5ba2d125197805d07936794e37f8c2eb4dc6d5e666426d4d0c1de281aede9352",
+    "width": 2024,
+    "height": 2399
+  },
+  "quad": [
+    [
+      515,
+      382
+    ],
+    [
+      1058,
+      236
+    ],
+    [
+      1092,
+      664
+    ],
+    [
+      515,
+      720
+    ]
+  ],
+  "swatch": [
+    700.0,
+    450.0
+  ],
+  "reference": [
+    400,
+    200,
+    1135,
+    770
+  ],
+  "hoist": "right",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

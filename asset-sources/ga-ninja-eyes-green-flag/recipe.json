@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-ninja-eyes-green-flag",
+  "name": "Green Apes — Masked Ninja Eyes Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Split emerald-and-lime green Avi Ran Stand flag painted with masked ultras eyes.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "96ba35f02b9bcc0a7a90ecfd4b6ce5f35d61c25edbcc1fbd5a02e2f7d11d889c",
+    "width": 2560,
+    "height": 2105
+  },
+  "quad": [
+    [
+      1750.0,
+      1390.0
+    ],
+    [
+      2010.0,
+      1450.0
+    ],
+    [
+      1975.0,
+      1750.0
+    ],
+    [
+      1645.0,
+      1750.0
+    ]
+  ],
+  "swatch": [
+    1760.0,
+    1460.0
+  ],
+  "reference": [
+    1600,
+    1320,
+    2070,
+    1800
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-uh-crest-cross-flag",
+  "name": "Gate 5 — UH/TA Cross Crest Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Red-and-white St. George cross Gate 5 matchday flag with 'U H / T A' in the four red quarters and central Hapoel athlete shield.",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5966.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "32b51f65b9b067419b9ab45d50a1d29eb71f4d79010ecd95af0129001ebf302f",
+    "width": 1920,
+    "height": 1080
+  },
+  "quad": [
+    [
+      1322.0,
+      204.0
+    ],
+    [
+      1500.0,
+      226.0
+    ],
+    [
+      1526.0,
+      416.0
+    ],
+    [
+      1360.0,
+      414.0
+    ]
+  ],
+  "swatch": [
+    1352.0,
+    248.0
+  ],
+  "reference": [
+    1285,
+    175,
+    1565,
+    455
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

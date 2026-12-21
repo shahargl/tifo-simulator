@@ -1380,13 +1380,21 @@
     "tenant": "hapoel",
     "crowd": "hapoel-home",
     "designs": [
-      {"asset":"gate-five-plain-red","width":1.55,"height":1.20,"pole":1.85,"seats":["314-15-115","315-26-137"]},
-      {"asset":"gate5-red-white-checkerboard","width":2.25,"height":1.65,"pole":2.55,"seats":["315-12-141"]},
-      {"asset":"white-devil-stars-hand-flag","width":1.95,"height":1.55,"pole":2.35,"seats":["215-4-150"]},
-      {"asset":"gate5-red-black-circled-a","width":2.10,"height":1.65,"pole":2.65,"seats":["216-5-179"]},
-      {"asset":"uh-red-laurel-athlete-shield","width":1.85,"height":1.45,"pole":2.35,"seats":["215-4-134","316-30-167"]},
-      {"asset":"uh-red-antifa-roundel","width":1.55,"height":1.25,"pole":2.25,"seats":["316-13-173"]},
-      {"asset":"uh-sunburst-portrait-1999","width":1.85,"height":1.50,"pole":2.45,"seats":["314-8-119"]}
+      {"asset":"gate5-100-anti-maccabi-flag","width":2.10,"height":1.65,"pole":2.95,"seats":["315-12-140"]},
+      {"asset":"gate5-hapoel-tel-aviv-white-flag","width":2.15,"height":1.65,"pole":3.10,"seats":["315-18-143"]},
+      {"asset":"gate5-devil-sunburst-flag","width":2.35,"height":1.85,"pole":3.30,"seats":["315-15-152"]},
+      {"asset":"gate5-black-uh-roundel-flag","width":2.40,"height":1.85,"pole":3.40,"seats":["315-23-147"]},
+      {"asset":"gate5-red-fist-roundel-flag","width":2.30,"height":1.80,"pole":3.25,"seats":["315-10-148"]},
+      {"asset":"gate5-mascot-stripes-flag","width":2.40,"height":1.90,"pole":3.45,"seats":["315-26-139"]},
+      {"asset":"gate5-uh-crest-cross-flag","width":2.15,"height":1.70,"pole":3.10,"seats":["315-20-153"]},
+      {"asset":"club-fc-red-crest-flag","width":2.45,"height":1.60,"pole":3.35,"seats":["316-16-171"]},
+      {"asset":"hapoel-red-athlete-flag","width":2.35,"height":1.65,"pole":3.20,"seats":["314-15-125"]},
+      {"asset":"gate5-red-white-checkerboard","width":2.25,"height":1.65,"pole":3.05,"seats":["315-29-153","314-22-123"]},
+      {"asset":"white-devil-stars-hand-flag","width":2.05,"height":1.60,"pole":2.75,"seats":["215-5-153"]},
+      {"asset":"gate5-red-black-circled-a","width":2.20,"height":1.75,"pole":3.05,"seats":["216-5-173"]},
+      {"asset":"uh-red-laurel-athlete-shield","width":2.10,"height":1.65,"pole":3.00,"seats":["215-4-141","316-28-171"]},
+      {"asset":"uh-red-antifa-roundel","width":2.05,"height":1.60,"pole":2.95,"seats":["316-10-165"]},
+      {"asset":"uh-sunburst-portrait-1999","width":2.15,"height":1.60,"pole":2.90,"seats":["314-9-124"]}
     ]
   },
   "crowds": [

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-white-green-roundel-flag",
+  "name": "Green Apes — White Green-Crest Roundel Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "White Avi Ran Stand matchday flag bearing a large emerald-green vintage Maccabi Haifa circular crest.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "778af4538f90839b7e488f55ef31254dba3b7a06cf4064590f3a78d60c1cdba4",
+    "width": 2560,
+    "height": 839
+  },
+  "quad": [
+    [
+      782,
+      350
+    ],
+    [
+      852,
+      368
+    ],
+    [
+      842,
+      442
+    ],
+    [
+      782,
+      442
+    ]
+  ],
+  "swatch": [
+    790.0,
+    355.0
+  ],
+  "reference": [
+    760,
+    330,
+    880,
+    475
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

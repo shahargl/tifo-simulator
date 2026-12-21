@@ -1,0 +1,472 @@
+{
+ "specVersion": "0.2",
+ "id": "2026-27-r04-away-maccabi-tel-aviv",
+ "title": {
+  "he": "בעל הבית השתגע",
+  "en": "The Landlord Has Gone Crazy"
+ },
+ "titleNote": "Front-rail slogan cloth across Gate 4–5 during Hapoel Tel Aviv's 4–1 away derby victory over Maccabi Tel Aviv at Bloomfield: בעל הבית השתגע (“the landlord has gone crazy”).",
+ "stadium": "bloomfield",
+ "stands": [
+  "north"
+ ],
+ "by": "Ultras Hapoel",
+ "crowd": "maccabi-home",
+ "absentStandCloths": [
+  "north-bulgarian-flag",
+  "capo-twin-crest",
+  "capo-crossed-arms",
+  "north-long-wordmark",
+  "north-100-anti",
+  "north-ussishkin",
+  "north-yaldei-hasatan"
+ ],
+ "match": {
+  "competition": "Ligat Ha'Al 2026/27, round 4",
+  "home": "Maccabi Tel Aviv",
+  "away": "Hapoel Tel Aviv",
+  "score": "1:4",
+  "date": "2026-09-15",
+  "dateNote": "From Ultras Hapoel Gallery (מחזור 4, עונת 26/27, 1:4) and EXIF DateTimeOriginal on IMG_8749-2.jpg (2026-09-15 21:21:20).",
+  "kickoffLight": "night"
+ },
+ "summary": "תצוגת הדרבי בדרבי החוץ בבלומפילד מול מכבי ת״א (4:1 להפועל, מחזור 4 עונת 26/27): על פני כל חזית שער 4–5 נמתחה מנואלה אדומה ענקית עם הכיתוב הלבן המודגש \"בעל הבית השתגע\", מאחוריה ים דגלי יד באדום ולבן — ומעליה התלקחה חומת אבוקות אדומות אינטנסיבית, ענן עשן אדום אדיר (עם פלומת עשן לבנה בצד מערב) ומטח זיקוקים מעל היציע, כשכל יתר האצטדיון בצהוב.\n\nAway Tel Aviv Derby at Bloomfield (Maccabi Tel Aviv 1–4 Hapoel Tel Aviv, Round 4, 2026/27): Gate 4–5 in red & white against a yellow Maccabi stadium, fronted by the monumental 73 m crimson banner reading בעל הבית השתגע (“The Landlord Has Gone Crazy”), backed by red & white hand flags, dozens of blazing red flares, west-flank white strobes/smoke, a towering red-lit volumetric smoke cloud, and golden-red aerial fireworks bursting overhead. Press Play to watch the pre-pyro flags erupt into the full inferno and fireworks.",
+ "render": {
+  "smoke": "volume",
+  "srgbFlags": true,
+  "terraceFlags": false,
+  "emptyBlocks": [
+   "209",
+   "310",
+   "311",
+   "318",
+   "319"
+  ],
+  "night": {
+   "exposure": 0.92,
+   "bannerGain": 1.25
+  }
+ },
+ "show": {
+  "rest": 0,
+  "playFrom": 0,
+  "end": 22,
+  "chapters": [
+   {
+    "t": 0,
+    "title": {
+     "he": "דגלים ומנואלה",
+     "en": "Flags & Banner"
+    }
+   },
+   {
+    "t": 5,
+    "title": {
+     "he": "פירוטכניקה וזיקוקים",
+     "en": "Pyro & Fireworks"
+    }
+   }
+  ],
+  "note": "Opens clean at 0 s on the full red/white terrace flag sea behind 'בעל הבית השתגע' with symmetrical west/east separation buffers. Press Play (or jump to chapter 2) to ignite the flares, volumetric red & west-white smoke wall, and golden/red aerial fireworks."
+ },
+ "palette": [
+  {
+   "id": "red",
+   "color": "#d81420",
+   "observed": "#c81c26",
+   "note": "Hapoel red hand flags and banner cloth"
+  },
+  {
+   "id": "white",
+   "color": "#f3f2ee",
+   "observed": "#dedcd8",
+   "note": "White hand flags and bold banner lettering"
+  },
+  {
+   "id": "dark",
+   "color": "#1c1a1d",
+   "note": "Bare crowd gaps and dark security buffer tarp"
+  },
+  {
+   "id": "flare",
+   "color": "#ff2a14",
+   "observed": "#ffd6a0",
+   "note": "Crimson-red ultras hand flares"
+  },
+  {
+   "id": "flare-white",
+   "color": "#fff4e4",
+   "observed": "#ffffff",
+   "note": "Bright white magnesium flares on the west flank"
+  },
+  {
+   "id": "smoke-red",
+   "color": "#c9a8a6",
+   "note": "Dense volumetric smoke rising behind the banner, lit nuclear-red by the flares below"
+  },
+  {
+   "id": "smoke-white",
+   "color": "#e6eaef",
+   "note": "Thick white smoke plume billowing on the west flank under the scoreboard"
+  },
+  {
+   "id": "fw-gold",
+   "color": "#ffd266",
+   "note": "Golden aerial firework peony stars bursting above Gate 4–5"
+  },
+  {
+   "id": "fw-red",
+   "color": "#ff3828",
+   "note": "Crimson aerial firework stars"
+  }
+ ],
+ "elements": [
+  {
+   "id": "dress-gate45",
+   "kind": "supporterDress",
+   "description": "Packed Hapoel Tel Aviv away-derby crowd filling Gate 4–5 (blocks 312–317 and 214–217) in red, white and black between the two symmetrical security buffers against Maccabi Tel Aviv's yellow-and-blue stadium.",
+   "dress": {
+    "fill": true,
+    "area": {
+     "blocks": [
+      "312",
+      "313",
+      "314",
+      "315",
+      "316",
+      "317",
+      "214",
+      "215",
+      "216",
+      "217"
+     ]
+    },
+    "bucket": {
+     "color": "#d81420",
+     "share": 0.04
+    },
+    "shirts": [
+     { "outfit": "club-fc-home-2021-22", "weight": 0.20 },
+     { "outfit": "uh-against-the-scum-red", "weight": 0.16 },
+     { "outfit": "red-tee", "weight": 0.18 },
+     { "outfit": "uh-shop-ultras-99-striped", "weight": 0.10 },
+     { "outfit": "uh-red-army-star", "weight": 0.08 },
+     { "outfit": "red-hoodie", "weight": 0.08 },
+     { "outfit": "white-tee", "weight": 0.08 },
+     { "outfit": "uh-ten-years-black", "weight": 0.06, "dark": true },
+     { "outfit": "black-tee", "weight": 0.06, "dark": true }
+    ]
+   },
+   "colors": [
+    "red",
+    "white",
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "tarp-310",
+   "kind": "seatCover",
+   "description": "Slate blue-grey security tarpaulin covering the outer west separation buffer (הפרדה, block 310) beside Maccabi fans in Gate 2.",
+   "cover": {
+    "blocks": [
+     "310"
+    ],
+    "liftM": 0.45,
+    "strips": [
+     { "seats": [220, 233], "color": "#4a5665", "roughness": 0.78 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "tarp-311",
+   "kind": "seatCover",
+   "description": "Slate blue-grey security tarpaulin covering the inner west separation buffer (הפרדה, block 311) between Gate 4 and Gate 2.",
+   "cover": {
+    "blocks": [
+     "311"
+    ],
+    "liftM": 0.45,
+    "strips": [
+     { "seats": [1, 12], "color": "#4a5665", "roughness": 0.78 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "tarp-318",
+   "kind": "seatCover",
+   "description": "Slate blue-grey security tarpaulin covering the main east separation buffer (הפרדה, block 318) between Gate 5 and Maccabi fans in Gate 7.",
+   "cover": {
+    "blocks": [
+     "318"
+    ],
+    "liftM": 0.45,
+    "strips": [
+     { "seats": [220, 245], "color": "#4a5665", "roughness": 0.78 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "tarp-319",
+   "kind": "seatCover",
+   "description": "Slate blue-grey security tarpaulin covering the outer east corner buffer (הפרדה, block 319) beside Gate 7.",
+   "cover": {
+    "blocks": [
+     "319"
+    ],
+    "liftM": 0.45,
+    "strips": [
+     { "seats": [11, 16], "color": "#4a5665", "roughness": 0.78 }
+    ]
+   },
+   "colors": [
+    "dark"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "flags",
+   "kind": "handFlags",
+   "description": "Dense sea of red (~58%) and white (~38%) terrace hand flags waving across Gate 4–5 behind the front banner.",
+   "seatMap": "design/seats.json",
+   "colors": [
+    "red",
+    "white"
+   ],
+   "status": "estimated"
+  },
+  {
+   "id": "banner-baal-habayit",
+   "kind": "manuela",
+   "text": "בעל הבית השתגע",
+   "slogan": "בעל הבית השתגע",
+   "with": "flags",
+   "description": "Monumental 73 m × 4.4 m crimson-red cloth banner along the front edge of Gate 4–5 with huge chunky white block Hebrew letters outlined in thick black paint: בעל הבית השתגע.",
+   "artwork": "design/banner-baal-habayit.png",
+   "mesh": "design/banner-baal-habayit.mesh.json",
+   "colors": [
+    "red",
+    "white",
+    "dark"
+   ],
+   "status": "estimated",
+   "note": "Curved front-rail mesh fitted to Bloomfield Gate 4–5 blocks 313–317 / 214–216; lettering proportions and center seam matched to gallery stills 01.jpg, 06.jpg, 07.jpg, 13.jpg."
+  },
+  {
+   "id": "pyro-front",
+   "kind": "pyro",
+   "description": "Dense wall of crimson-red hand flares burning immediately behind the top hem of 'בעל הבית השתגע' across the entire length of Gate 4–5.",
+   "placement": {
+    "row": 13,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 36,
+    "heldM": 2.5,
+    "sizeM": 1.85,
+    "light": 1.35,
+    "bloom": 0.25
+   },
+   "colors": [
+    "flare"
+   ],
+   "from": 5.0,
+   "status": "observed"
+  },
+  {
+   "id": "pyro-mid",
+   "kind": "pyro",
+   "description": "Second tier of red hand flares burning across the middle of Gate 4–5, lighting the towering smoke wall crimson from inside.",
+   "placement": {
+    "row": 20,
+    "fromEntrance": "42",
+    "toEntrance": "47",
+    "count": 26,
+    "heldM": 2.1,
+    "sizeM": 1.6,
+    "light": 1.15,
+    "bloom": 0.2
+   },
+   "colors": [
+    "flare"
+   ],
+   "from": 6.2,
+   "status": "observed"
+  },
+  {
+   "id": "pyro-west-white",
+   "kind": "pyro",
+   "description": "Intense white-hot flares burning along the west wing under the scoreboard, illuminating the bright white smoke plume on the left flank.",
+   "placement": {
+    "blocks": [
+     "312",
+     "313"
+    ],
+    "row": 14,
+    "count": 9,
+    "heldM": 2.3,
+    "sizeM": 2.2,
+    "light": 1.25,
+    "bloom": 0.65
+   },
+   "colors": [
+    "flare-white"
+   ],
+   "from": 6.5,
+   "status": "observed"
+  },
+  {
+   "id": "smoke-inferno",
+   "kind": "smoke",
+   "description": "Colossal volumetric smoke wall rising 25 m over Gate 4–5 and glowing deep fiery red from the dozens of flares underneath.",
+   "region": {
+    "rows": [
+     10,
+     27
+    ],
+    "fromEntrance": "42",
+    "toEntrance": "47"
+   },
+   "emitters": 28,
+   "density": 0.92,
+   "scale": 2.8,
+   "riseM": 24,
+   "hug": 0.22,
+   "glowRadiusM": 12.0,
+   "wind": [
+    -1.2,
+    0.9,
+    -1.6
+   ],
+   "litBy": [
+    "pyro-front",
+    "pyro-mid"
+   ],
+   "colors": [
+    "smoke-red"
+   ],
+   "from": 5.3,
+   "status": "observed"
+  },
+  {
+   "id": "smoke-west-white",
+   "kind": "smoke",
+   "description": "Dense white smoke plume pouring up the west corner beneath the scoreboard beside the crimson cloud.",
+   "region": {
+    "blocks": [
+     "312",
+     "313"
+    ],
+    "rows": [
+     10,
+     26
+    ]
+   },
+   "emitters": 12,
+   "density": 0.88,
+   "scale": 2.6,
+   "riseM": 22,
+   "hug": 0.18,
+   "glowRadiusM": 9.0,
+   "wind": [
+    -1.0,
+    1.1,
+    -2.4
+   ],
+   "litBy": [
+    "pyro-west-white"
+   ],
+   "colors": [
+    "smoke-white"
+   ],
+   "from": 6.4,
+   "status": "observed"
+  },
+  {
+   "id": "fireworks",
+   "kind": "fireworks",
+   "description": "Volleys of golden and crimson aerial shells launched from behind Gate 4–5, bursting high above the glowing red smoke cloud.",
+   "fireworks": {
+    "shells": [
+     { "t": 9.5, "color": "fw-gold", "style": "peony" },
+     { "t": 10.2, "color": "fw-gold", "style": "crackle" },
+     { "t": 10.9, "color": "fw-red", "style": "peony" },
+     { "t": 11.4, "color": "fw-gold", "style": "peony" },
+     { "t": 11.9, "color": "fw-gold", "style": "peony" },
+     { "t": 12.2, "color": "fw-gold", "style": "crackle" },
+     { "t": 12.5, "color": "fw-red", "style": "peony" },
+     { "t": 13.1, "color": "fw-gold", "style": "peony" },
+     { "t": 14.0, "color": "fw-red", "style": "crackle" },
+     { "t": 15.1, "color": "fw-gold", "style": "peony" },
+     { "t": 16.0, "color": "fw-gold", "style": "crackle" },
+     { "t": 17.2, "color": "fw-red", "style": "peony" },
+     { "t": 18.4, "color": "fw-gold", "style": "peony" },
+     { "t": 19.5, "color": "fw-gold", "style": "crackle" }
+    ],
+    "heightM": [
+     30,
+     46
+    ],
+    "radiusM": [
+     5.5,
+     8.5
+    ],
+    "alongM": [
+     -18,
+     16
+    ],
+    "behindM": 6
+   },
+   "colors": [
+    "fw-gold",
+    "fw-red"
+   ],
+   "status": "observed"
+  }
+ ],
+ "notOurs": [
+  "Maccabi Tel Aviv yellow-and-blue Gate 10–11 display ('SOMETIMES A MAN HAS TO...') at the opposite south end",
+  "BOSS / Carlsberg / Sun d'Or perimeter LED advertising boards"
+ ],
+ "sources": {
+  "galleryUrl": "https://www.ultrashapoel.com/gallery/index.php/football/regel-26-27-m4-maccabi-tel-aviv-away-4-1",
+  "photos": [
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m4-maccabi-tel-aviv-away-4-1/IMG_8749-2.jpg",
+    "viewpoint": "Pitch-level frontal view of 'בעל הבית השתגע' with full red smoke & flare inferno",
+    "credit": "Ultras Hapoel Gallery"
+   },
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m4-maccabi-tel-aviv-away-4-1/IMG_8749-2-01.jpg",
+    "viewpoint": "High aerial view showing red inferno, west white smoke plume, and golden fireworks overhead",
+    "credit": "Ultras Hapoel Gallery"
+   },
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m4-maccabi-tel-aviv-away-4-1/NMP_4424.jpg",
+    "viewpoint": "Pre-pyro frontal view showing red/white hand flags and 'בעל הבית השתגע' banner clearly",
+    "credit": "Ultras Hapoel Gallery"
+   },
+   {
+    "url": "https://www.ultrashapoel.com/gallery/var/resizes/football/regel-26-27-m4-maccabi-tel-aviv-away-4-1/Image7.jpg",
+    "viewpoint": "Oblique view showing Gate 4–5 flags, banner, and dark security buffer tarp beside Gate 7",
+    "credit": "Ultras Hapoel Gallery"
+   }
+  ]
+ },
+ "analysis": {
+  "poses": [
+   "analysis/gallery/poses/pitch-front.json"
+  ]
+ }
+}

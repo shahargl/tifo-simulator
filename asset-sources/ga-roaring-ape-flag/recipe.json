@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-roaring-ape-flag",
+  "name": "Green Apes — Roaring Ape Mascot Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Hand-painted Avi Ran Stand flag showing the roaring Green Ape mascot with red tongue, white fangs, and black/yellow border.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "1d31e4f593ae2f7ef8c50cc2b9655cb7929f255938729c300ae3b5f97b052607",
+    "width": 2560,
+    "height": 1707
+  },
+  "quad": [
+    [
+      1480.0,
+      105.0
+    ],
+    [
+      1890.0,
+      145.0
+    ],
+    [
+      1865.0,
+      865.0
+    ],
+    [
+      1415.0,
+      785.0
+    ]
+  ],
+  "swatch": [
+    1650.0,
+    250.0
+  ],
+  "reference": [
+    1360,
+    20,
+    1960,
+    940
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

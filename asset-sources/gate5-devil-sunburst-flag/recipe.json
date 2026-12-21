@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-devil-sunburst-flag",
+  "name": "Gate 5 — Devil Sunburst Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Red-and-white rising sun rays Gate 5 flag featuring the dark-red horned devil head in center and red ULTRAS HAPOEL bottom band.",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "5bf880d0ad5e193f690337046b1f676f1101f0f7ac6a7bb0b99b46bea228e275",
+    "width": 1080,
+    "height": 1920
+  },
+  "quad": [
+    [
+      26.0,
+      735.0
+    ],
+    [
+      350.0,
+      502.0
+    ],
+    [
+      436.0,
+      932.0
+    ],
+    [
+      214.0,
+      1108.0
+    ]
+  ],
+  "swatch": [
+    200.0,
+    740.0
+  ],
+  "reference": [
+    0,
+    460,
+    475,
+    1155
+  ],
+  "hoist": "right",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

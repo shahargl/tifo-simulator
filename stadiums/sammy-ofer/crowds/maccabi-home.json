@@ -16,7 +16,27 @@
   "base": {
     "occupancy": 0.88,
     "stance": { "sit": 0.8, "stand": 0.2 },
-    "outfits": { "maccabi-haifa-home": 0.45, "green-tee": 0.3, "white-tee": 0.08, "black-tee": 0.05, "casual-jacket": 0.12 },
+    "outfits": {
+      "maccabi-haifa-home": 0.24,
+      "maccabi-haifa-stripes": 0.12,
+      "maccabi-haifa-away": 0.07,
+      "maccabi-haifa-retro": 0.05,
+      "maccabi-haifa-hoodie": 0.06,
+      "ga-archive-ga02-green": 0.04,
+      "ga-archive-decade-tee": 0.03,
+      "ga-archive-decade-polo": 0.03,
+      "ga-archive-maccabi-box": 0.03,
+      "ga-archive-ultras-haifa-dark": 0.02,
+      "ga-archive-mazor-farm-green": 0.02,
+      "ga-archive-jungle-hell-green": 0.02,
+      "ga-archive-ultras-black": 0.02,
+      "green-tee": 0.1,
+      "white-tee": 0.04,
+      "black-tee": 0.03,
+      "track-jacket-dark": 0.04,
+      "grey-hoodie": 0.02,
+      "casual-jacket": 0.02
+    },
     "motion": { "still": 0.45, "sway": 0.35, "clap": 0.2 },
     "pose": { "rest": 0.92, "phone": 0.08 },
     "energy": [0.3, 0.8]
@@ -27,7 +47,24 @@
       "match": { "blocks": ["101", "102", "103", "104", "105", "106", "107", "108", "109"] },
       "occupancy": 0.97,
       "stance": { "stand": 1 },
-      "outfits": { "maccabi-haifa-home": 0.45, "green-tee": 0.42, "black-tee": 0.08, "white-tee": 0.05 },
+      "outfits": {
+        "maccabi-haifa-home": 0.16,
+        "maccabi-haifa-stripes": 0.09,
+        "maccabi-haifa-hoodie": 0.12,
+        "maccabi-haifa-retro": 0.04,
+        "ga-archive-ga02-green": 0.09,
+        "ga-archive-decade-tee": 0.07,
+        "ga-archive-ultras-haifa-dark": 0.07,
+        "ga-archive-maccabi-box": 0.06,
+        "ga-archive-jungle-hell-green": 0.06,
+        "ga-archive-mazor-farm-green": 0.05,
+        "ga-archive-decade-polo": 0.05,
+        "ga-archive-ultras-black": 0.05,
+        "green-tee": 0.05,
+        "black-tee": 0.02,
+        "track-jacket-dark": 0.01,
+        "white-tee": 0.01
+      },
       "motion": { "jump": 0.35, "bounce": 0.35, "clap": 0.15, "pump": 0.15 },
       "pose": { "rest": 0.8, "fist": 0.2 },
       "energy": [0.6, 1]
@@ -37,14 +74,31 @@
       "match": { "blocks": ["228", "229", "230", "231", "232", "233", "234"] },
       "occupancy": 0.9,
       "stance": { "sit": 0.9, "stand": 0.1 },
-      "outfits": { "maccabi-haifa-home": 0.6, "green-tee": 0.25, "white-tee": 0.1, "casual-jacket": 0.05 },
+      "outfits": {
+        "maccabi-haifa-home": 0.34,
+        "maccabi-haifa-stripes": 0.18,
+        "maccabi-haifa-away": 0.12,
+        "maccabi-haifa-retro": 0.06,
+        "green-tee": 0.18,
+        "white-tee": 0.07,
+        "grey-hoodie": 0.03,
+        "casual-jacket": 0.02
+      },
       "motion": { "still": 0.3, "sway": 0.4, "clap": 0.3 }
     },
     {
       "note": "West building hospitality: clubs (4xx, 601) and boxes (5xx). Seated, fewer shirts.",
       "match": { "gates": ["VIP"] },
       "stance": { "sit": 1 },
-      "outfits": { "casual-jacket": 0.45, "white-tee": 0.15, "black-tee": 0.12, "maccabi-haifa-home": 0.18, "green-tee": 0.1 },
+      "outfits": {
+        "casual-jacket": 0.35,
+        "track-jacket-dark": 0.15,
+        "white-tee": 0.12,
+        "black-tee": 0.1,
+        "maccabi-haifa-home": 0.14,
+        "maccabi-haifa-away": 0.08,
+        "grey-hoodie": 0.06
+      },
       "motion": { "still": 0.6, "sway": 0.4 },
       "energy": [0.2, 0.5]
     },

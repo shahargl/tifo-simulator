@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { withBuild } from './browser.mjs';
 
 const checks = {
+  museum: ['scripts/check-museum.mjs'],
   links: ['scripts/check-view-links.mjs'],
   flags: ['scripts/check-matchday-flags.mjs'],
   teddy: ['tifos/2026-27-teddy-hapoel-away/analysis/check-browser.mjs'],

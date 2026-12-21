@@ -141,6 +141,7 @@ export const HANDHELD_FS = /* glsl */ `
   ${FX_DEPTH_GLSL}
   uniform float uShow, uTime, uGain;
   uniform vec3 uColor;
+  uniform vec2 uStrobe;
   varying vec2 vUv;
   varying float vFlick;
   varying vec3 vHand;
@@ -159,40 +160,76 @@ export const HANDHELD_FS = /* glsl */ `
     if (vHand.y < 0.0) {
       vec2 p = vUv - vec2(0.5, 0.33);
       float clock = uShow < 1e8 ? uShow : uTime;
-      float wave = clock * 14.0 + seed * 15.0;
-      float tip = 0.167 + 0.030 * sin(wave) + 0.016 * sin(1.73 * wave + seed);
-      float h = clamp(p.y / tip, 0.0, 1.2);
-      // Only the upper stroke leans, tears and splits. The lower white notch is pinned at p=0.
-      float axis = h*h * (0.033*sin(seed*4.1+1.1) + 0.026*sin(wave*0.68 + h*4.0));
-      float x = p.x - axis;
-      float rim = mix(0.034, 0.006, smoothstep(0.19, 1.13, h))
-                * (0.55 + 0.45*smoothstep(-0.006, 0.025, p.y))
-                + 0.006*h*sin(wave*1.3 + h*18.0);
-      float edge = max(abs(x) - rim, max(-0.008 - p.y, p.y - tip - 0.012*sin(x*210.0 + wave)));
-      float aa = max(fwidth(edge)*0.65, 0.0025);
-      float tongue = 1.0 - smoothstep(-aa, aa, edge);
-      vec2 q = vec2(p.x - 0.28*max(p.y, 0.0), p.y - 0.055);
-      float amber = exp(-dot(q*q, vec2(145.0, 86.0)));
-      q -= vec2(0.034*sin(seed+1.0), 0.028);
-      float rose = exp(-dot(q*q, vec2(34.0, 28.0)));
-      vec3 hot = mix(vec3(16.0, 13.5, 11.4), vec3(5.2, 1.85, 0.57), smoothstep(0.42, 1.0, h));
-      vec3 spill = amber*vec3(2.4, 0.81, 0.32) + rose*vec3(0.36, 0.055, 0.11);
-      vec3 c = (hot*tongue + spill*mix(vec3(1), uColor, 0.3)) * vFlick*uGain*fxSoft(0.10);
-      if (max(c.r, max(c.g,c.b)) < 0.003) discard;
-      gl_FragColor = vec4(c, 0.0); // premultiplied blend: emission adds without concealing the crowd
+
+      if (uStrobe.x > 0.5) {
+        // White magnesium / camera flash strobe: blinding cool-white core + sharp optical star spikes
+        float r2 = dot(p, p);
+        float core = exp(-r2 * 185.0);
+        float halo = exp(-r2 * 26.0);
+        float star = exp(-abs(p.x) * 46.0) * exp(-abs(p.y) * 9.0)
+                   + exp(-abs(p.y) * 46.0) * exp(-abs(p.x) * 9.0);
+        vec3 c = (vec3(22.0, 23.5, 27.0) * core + vec3(5.5, 6.2, 7.5) * star * 0.45 + vec3(0.85, 0.92, 1.05) * halo * 1.1)
+               * vFlick * uGain * fxSoft(0.10);
+        if (max(c.r, max(c.g, c.b)) < 0.003) discard;
+        gl_FragColor = vec4(c, 0.0);
+      } else {
+        // Real marine boat distress flare (bengalo): white-hot nozzle + jagged saturated club-colored
+        // flame jet + spitting hot sparks + rich colored scatter halo
+        float wave = clock * 16.0 + seed * 15.0;
+        float tip = 0.19 + 0.036 * sin(wave) + 0.018 * sin(1.73 * wave + seed);
+        float h = clamp(p.y / tip, 0.0, 1.2);
+        float axis = h*h * (0.036*sin(seed*4.1+1.1) + 0.028*sin(wave*0.72 + h*4.4));
+        float x = p.x - axis;
+        float rim = mix(0.038, 0.007, smoothstep(0.18, 1.12, h))
+                  * (0.58 + 0.42*smoothstep(-0.006, 0.025, p.y))
+                  + 0.007*h*sin(wave*1.35 + h*19.0);
+        float edge = max(abs(x) - rim, max(-0.010 - p.y, p.y - tip - 0.014*sin(x*210.0 + wave)));
+        float aa = max(fwidth(edge)*0.65, 0.0025);
+        float tongue = 1.0 - smoothstep(-aa, aa, edge);
+
+        // Hot spitting sparks spraying upward & outward from the burning chemical nozzle
+        float sparks = 0.0;
+        for (int s = 0; s < 4; s++) {
+          float fi = float(s);
+          float life = fract(clock * (1.85 + 0.37 * fi) + seed * (3.7 + fi * 2.13));
+          float ang = (hash(vec2(seed * 19.1 + fi, floor(clock * (1.85 + 0.37 * fi) + seed * 3.7))) - 0.5) * 1.65;
+          vec2 sp = vec2(sin(ang) * life * 0.24, 0.04 + cos(ang) * life * 0.28 - 0.14 * life * life);
+          float sd = dot(p - sp, p - sp);
+          sparks += exp(-sd * 2200.0) * (1.0 - life) * smoothstep(0.0, 0.08, life);
+        }
+
+        // Vivid club-colored flame: white-hot right at the nozzle, transitioning quickly into deep saturated uColor fire
+        vec3 baseHot = vec3(1.0, 0.92, 0.80);
+        vec3 flameCol = mix(baseHot * 11.5, uColor * 10.8 + vec3(0.30, 0.08, 0.02), smoothstep(0.08, 0.42, h));
+        vec2 q = vec2(p.x - 0.22*max(p.y, 0.0), p.y - 0.06);
+        float innerGlow = exp(-dot(q*q, vec2(115.0, 70.0)));
+        q -= vec2(0.03*sin(seed+1.0), 0.028);
+        float outerGlow = exp(-dot(q*q, vec2(24.0, 20.0)));
+        vec3 spill = innerGlow * (uColor * 4.6 + vec3(0.38, 0.14, 0.05))
+                   + outerGlow * uColor * 1.75;
+        vec3 sparkCol = mix(vec3(11.0, 6.2, 2.2), uColor * 11.0 + vec3(2.2, 1.1, 0.4), 0.52) * sparks;
+
+        vec3 c = (flameCol * tongue + spill + sparkCol) * vFlick * uGain * fxSoft(0.10);
+        if (max(c.r, max(c.g, c.b)) < 0.003) discard;
+        gl_FragColor = vec4(c, 0.0); // premultiplied additive emission without concealing the crowd
+      }
     } else {
       vec2 p = vUv*2.0 - 1.0;
       float k = vHand.y;
-      p.x += 0.24*sin(p.y*3.4 + 8.0*seed + 1.5*k);
+      p.x += 0.26*sin(p.y*3.4 + 8.0*seed + 1.5*k);
       vec2 tex = p*2.3 + vec2(seed*43.0, seed*27.0 - 0.42*k);
       float n = wispNoise(tex)*0.67 + wispNoise(tex*2.13+3.1)*0.33;
       float body = 1.0 - smoothstep(0.12, 0.98, length(p) + 0.60*(n-0.5));
-      float a = body * smoothstep(0.24, 0.66, n) * vHand.z * 0.63 * fxSoft(0.28);
+      float opacityScale = uStrobe.x > 0.5 ? 0.34 : 0.72;
+      float a = body * smoothstep(0.22, 0.64, n) * vHand.z * opacityScale * fxSoft(0.28);
       if (a < 0.003) discard;
-      // Low packets catch warm light only during a pulse. In the gap the same packet persists
-      // as finite-opacity dyed grey smoke, never an additive star or a permanent lit socket.
-      vec3 dye = mix(vec3(0.40, 0.29, 0.33), vec3(0.37, 0.38, 0.43), k);
-      dye += vec3(0.88, 0.32, 0.18)*vFlick*(1.0-k)*(1.0-k);
+      // Realistic billowing pale grey-white smoke, intensely lit from beneath by the flare's true color
+      vec3 dye = mix(vec3(0.54, 0.50, 0.52), vec3(0.46, 0.47, 0.50), k);
+      if (uStrobe.x > 0.5) {
+        dye += vec3(0.65, 0.70, 0.78) * vFlick * (1.0 - k) * (1.0 - k);
+      } else {
+        dye += uColor * 2.15 * vFlick * pow(1.0 - k, 1.55);
+      }
       gl_FragColor = vec4(dye*(0.78+0.48*n), a);
     }
     #include <tonemapping_fragment>

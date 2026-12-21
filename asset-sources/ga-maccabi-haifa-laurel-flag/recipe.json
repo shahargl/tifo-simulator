@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-maccabi-haifa-laurel-flag",
+  "name": "Green Apes — White Maccabi Haifa Laurel Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "White Avi Ran Stand flag with bold block Hebrew 'מכבי חיפה' lettering framed by dark green laurel branches.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "1d31e4f593ae2f7ef8c50cc2b9655cb7929f255938729c300ae3b5f97b052607",
+    "width": 2560,
+    "height": 1707
+  },
+  "quad": [
+    [
+      1712,
+      980
+    ],
+    [
+      1995,
+      1085
+    ],
+    [
+      1845,
+      1255
+    ],
+    [
+      1592,
+      1350
+    ]
+  ],
+  "swatch": [
+    1820.0,
+    1060.0
+  ],
+  "reference": [
+    1520,
+    910,
+    2080,
+    1440
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

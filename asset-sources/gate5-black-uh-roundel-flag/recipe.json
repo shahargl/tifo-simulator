@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-black-uh-roundel-flag",
+  "name": "Gate 5 — Black Ultras Hapoel Roundel Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Black upper / crimson lower Gate 5 matchday flag with white-and-red 'ULTRAS HAPOEL TEL AVIV' crest roundel and skull emblem.",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "c91762e3b7c6a8db7e7da4f0870da7503f5db18bed43e3d7a93de9692aed26c5",
+    "width": 1080,
+    "height": 1920
+  },
+  "quad": [
+    [
+      416.0,
+      236.0
+    ],
+    [
+      566.0,
+      162.0
+    ],
+    [
+      604.0,
+      366.0
+    ],
+    [
+      468.0,
+      376.0
+    ]
+  ],
+  "swatch": [
+    510.0,
+    195.0
+  ],
+  "reference": [
+    380,
+    130,
+    635,
+    410
+  ],
+  "hoist": "right",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

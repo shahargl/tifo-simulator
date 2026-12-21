@@ -16,6 +16,14 @@ const fallbackColors: Record<string, string> = {
   'uh-archive-2006-2007-eighty-years': '#c41e30',
   'uh-archive-2006-2007-usishkin': '#d72b38',
   'uh-archive-2006-2007-che-red': '#da3b3d',
+  'ga-archive-ga02-green': '#017556',
+  'ga-archive-decade-polo': '#2a6748',
+  'ga-archive-decade-tee': '#126b35',
+  'ga-archive-maccabi-box': '#0fbb92',
+  'ga-archive-ultras-haifa-dark': '#19423b',
+  'ga-archive-mazor-farm-green': '#016658',
+  'ga-archive-jungle-hell-green': '#3c995d',
+  'ga-archive-ultras-black': '#222222',
 };
 
 interface Shirt { id: string; name: string; sleeveColor: string; texture: string }

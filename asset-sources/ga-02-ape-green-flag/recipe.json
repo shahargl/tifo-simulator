@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "ga-02-ape-green-flag",
+  "name": "Green Apes — GA 02 Ape Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Emerald green Avi Ran Stand flag with bold white 'GA 02' lettering and central roaring Green Ape emblem.",
+  "provenance": "Green Apes Ultras Haifa matchday gallery (https://green-apes.com/) (19.09.2026 vs Ironi Tiberias)",
+  "rights": "Editorial reference from Green Apes official photo gallery for private stadium simulation; no redistribution rights implied.",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "96ba35f02b9bcc0a7a90ecfd4b6ce5f35d61c25edbcc1fbd5a02e2f7d11d889c",
+    "width": 2560,
+    "height": 2105
+  },
+  "quad": [
+    [
+      2375.0,
+      1245.0
+    ],
+    [
+      2550.0,
+      1370.0
+    ],
+    [
+      2140.0,
+      1920.0
+    ],
+    [
+      1960.0,
+      1815.0
+    ]
+  ],
+  "swatch": [
+    2300.0,
+    1420.0
+  ],
+  "reference": [
+    1900,
+    1180,
+    2560,
+    1980
+  ],
+  "hoist": "right",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}
