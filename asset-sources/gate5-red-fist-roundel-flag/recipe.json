@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-red-fist-roundel-flag",
+  "name": "Gate 5 — Red Fist Ultras Roundel Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Crimson red Gate 5 matchday flag with large white 'ULTRAS HAPOEL TEL AVIV' circular ring, stars, and raised red fist emblem.",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5966.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "58116b656d047b9022f7573c3f8ecdef7891655f9dfee44d92964abc0e6bb16a",
+    "width": 1920,
+    "height": 1080
+  },
+  "quad": [
+    [
+      1120.0,
+      38.0
+    ],
+    [
+      1486.0,
+      104.0
+    ],
+    [
+      1440.0,
+      422.0
+    ],
+    [
+      1204.0,
+      376.0
+    ]
+  ],
+  "swatch": [
+    1380.0,
+    380.0
+  ],
+  "reference": [
+    1080,
+    10,
+    1530,
+    460
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

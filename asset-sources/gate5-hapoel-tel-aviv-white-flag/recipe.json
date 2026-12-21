@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-hapoel-tel-aviv-white-flag",
+  "name": "Gate 5 — Ultras Hapoel Tel Aviv White Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "White Gate 5 matchday flag with bold red 'ULTRAS / HAPOEL / TEL AVIV' stacked lettering and red horizontal bars.",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5967.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "c91762e3b7c6a8db7e7da4f0870da7503f5db18bed43e3d7a93de9692aed26c5",
+    "width": 1080,
+    "height": 1920
+  },
+  "quad": [
+    [
+      86.0,
+      536.0
+    ],
+    [
+      262.0,
+      485.0
+    ],
+    [
+      332.0,
+      608.0
+    ],
+    [
+      182.0,
+      690.0
+    ]
+  ],
+  "swatch": [
+    150.0,
+    615.0
+  ],
+  "reference": [
+    50,
+    455,
+    365,
+    725
+  ],
+  "hoist": "left",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}

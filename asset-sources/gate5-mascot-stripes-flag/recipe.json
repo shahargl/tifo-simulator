@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "gate5-mascot-stripes-flag",
+  "name": "Gate 5 — Striped Ultra Mascot Flag",
+  "kind": "flag",
+  "side": "front",
+  "notes": "Red-and-white horizontal striped Gate 5 matchday flag featuring the cartoon Hapoel ultra mascot ('SINCE 1999').",
+  "provenance": "Owner matchday video from Bloomfield Stadium Gate 5 (~/Downloads/bloomfield) (IMG_5966.MOV)",
+  "rights": "Supplied by repository owner from own Bloomfield matchday footage for Hapoel Tel Aviv Gate 5 simulation",
+  "source": {
+    "file": "original.jpg",
+    "sha256": "58116b656d047b9022f7573c3f8ecdef7891655f9dfee44d92964abc0e6bb16a",
+    "width": 1920,
+    "height": 1080
+  },
+  "quad": [
+    [
+      525.0,
+      365.0
+    ],
+    [
+      845.0,
+      315.0
+    ],
+    [
+      932.0,
+      670.0
+    ],
+    [
+      720.0,
+      765.0
+    ]
+  ],
+  "swatch": [
+    660.0,
+    640.0
+  ],
+  "reference": [
+    440,
+    280,
+    965,
+    830
+  ],
+  "hoist": "right",
+  "extraction": "panel",
+  "edgeFeatherPx": 0
+}
