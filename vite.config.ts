@@ -280,6 +280,13 @@ function studioDevApi(): Plugin {
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          if (body?.mode === 'reel') {
+            const { directReel } = await server.ssrLoadModule('/src/studio/server/reel-handler.ts');
+            const edit = await directReel(body, apiKey, env.OPENAI_MODEL || undefined);
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(edit));
+            return;
+          }
           const mod = await server.ssrLoadModule('/src/studio/server/chat-handler.ts');
           const result = await mod.handleStudioChat(body, {
             apiKey,

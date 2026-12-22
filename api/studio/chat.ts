@@ -1,5 +1,8 @@
 import { handleStudioChat, type StudioChatRequest } from '../../src/studio/server/chat-handler';
 
+import { directReel } from '../../src/studio/server/reel-handler';
+import { reelRequest } from '../../src/studio/reel-director';
+
 export const maxDuration = 45;
 
 const MAX_BODY_BYTES = 512 * 1024;
@@ -104,7 +107,13 @@ export async function POST(req: Request): Promise<Response> {
     if (rawText.length > MAX_BODY_BYTES) {
       return Response.json({ error: 'Payload too large (max 512KB)' }, { status: 413, headers });
     }
-    const body = JSON.parse(rawText) as StudioChatRequest;
+    const parsed = JSON.parse(rawText);
+    if (parsed?.mode === 'reel') {
+      const reel = reelRequest.safeParse(parsed);
+      if (!reel.success) return Response.json({ error: 'Invalid reel request' }, { status: 400, headers });
+      return Response.json(await directReel(reel.data, apiKey), { headers });
+    }
+    const body = parsed as StudioChatRequest;
     if (!Array.isArray(body?.messages) || body.messages.length === 0) {
       return Response.json({ error: 'Missing messages array' }, { status: 400, headers });
     }

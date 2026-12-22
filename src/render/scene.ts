@@ -220,9 +220,10 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
   // camera.zoom crops top and bottom; presets keep setting camera.fov as on any desktop.
   const WIDEST = 16 / 9;
   let size = '';
+  let captureSize: { width: number; height: number } | undefined;
   const resize = () => {
-    const w = canvas.clientWidth || window.innerWidth;
-    const h = canvas.clientHeight || window.innerHeight;
+    const w = captureSize?.width ?? (canvas.clientWidth || window.innerWidth);
+    const h = captureSize?.height ?? (canvas.clientHeight || window.innerHeight);
     if (`${w}x${h}` === size) return;
     size = `${w}x${h}`;
     renderer.setSize(w, h, false);
@@ -231,6 +232,16 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     camera.zoom = Math.max(1, camera.aspect / WIDEST);
     camera.updateProjectionMatrix();
   };
+  // Keep export dimensions exact even on HiDPI screens and during rotation.
+  function setCaptureSize(next?: { width: number; height: number }) {
+    if (captureSize?.width === next?.width && captureSize?.height === next?.height) return;
+    captureSize = next;
+    const ratio = next ? 1 : settings.pixelRatio;
+    renderer.setPixelRatio(ratio);
+    composer.setPixelRatio(ratio);
+    size = '';
+    resize();
+  }
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
   const resizeObserver = new ResizeObserver(resize);
@@ -402,7 +413,7 @@ export function createStage(canvas: HTMLCanvasElement, spec: StadiumSpec) {
     bloom.dispose();
   }
 
-  return { quality, renderer, scene, camera, composer, setLight, setExposureScale, attachFloodlights,
+  return { quality, renderer, scene, camera, composer, setCaptureSize, setLight, setExposureScale, attachFloodlights,
     registerEmissive, excludeFromAO, setAOStandIn, disposeStage, ...navigation };
 }
 
