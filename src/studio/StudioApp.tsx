@@ -15,6 +15,7 @@ import {
   type TifoBlueprint,
 } from '../tifo/primitives/schema';
 import type { SpanRegionQuery } from '../tifo/primitives/stand-address';
+import { ReelExport } from './ReelExport';
 import { applyStudioOps } from './apply-ops';
 import { loadDraft, revokeUnusedBlobUrls, saveDraft } from './drafts';
 import {
@@ -165,6 +166,7 @@ export function StudioApp() {
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
   const [shareModal, setShareModal] = useState<{
     open: boolean;
+    reel?: boolean;
     thumb?: string;
     copied?: boolean;
     linkCopied?: boolean;
@@ -191,6 +193,7 @@ export function StudioApp() {
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const applySeqRef = useRef(0);
   const applyInFlightRef = useRef(false);
+  const [appliedElements, setAppliedElements] = useState<TifoBlueprint['elements']>();
   const pendingBpRef = useRef<TifoBlueprint | null>(null);
   const sharedBlueprintRef = useRef<TifoBlueprint | null>(null);
 
@@ -266,6 +269,7 @@ export function StudioApp() {
         try {
           const res = await ctrl.applyBlueprint(next, true);
           if (seq === applySeqRef.current) {
+            setAppliedElements(next.elements);
             setStats(res.stats);
             setWarnings(res.warnings);
           }
@@ -446,6 +450,7 @@ export function StudioApp() {
         }
         const compiled = await ctrl.applyBlueprint(initialBp, true);
         if (cancelled) return;
+        setAppliedElements(initialBp.elements);
         setBlueprint(initialBp);
         setStats(compiled.stats);
         setWarnings(compiled.warnings);
@@ -951,7 +956,7 @@ export function StudioApp() {
         return;
       }
 
-      if (isEditingText) return;
+      if (isEditingText || shareModal.open) return;
 
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
@@ -980,7 +985,7 @@ export function StudioApp() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isDesktop, selectedLayerId, handleUndo, handleRedo, removeElement, toggleElementHidden, duplicateElement]);
+  }, [shareModal.open, isDesktop, selectedLayerId, handleUndo, handleRedo, removeElement, toggleElementHidden, duplicateElement]);
 
   const setElementSpanU = useCallback(
     (id: string, nextSpan: [number, number], recordUndo = true) => {
@@ -1276,7 +1281,7 @@ export function StudioApp() {
   return (
     <div className={`st-shell ${!isDesktop ? 'is-mobile' : ''}`} dir="rtl" style={shellThemeStyle}>
       {/* Top Bar */}
-      <header className="st-header">
+      <header className="st-header" inert={shareModal.open}>
         <div className="st-header-group">
           <a className="st-back" href={withBase('/')}>
             → המוזיאון
@@ -1359,7 +1364,7 @@ export function StudioApp() {
       </header>
 
       {/* Main Split-Pane */}
-      <div className="st-main">
+      <div className="st-main" inert={shareModal.open}>
         {/* Right Panel: Interactive 4-Stand Map + AI Director / Layers */}
         <aside className="st-panel">
           {/* Interactive Real-Proportion Football Pitch & Gate Map */}
@@ -3258,7 +3263,12 @@ export function StudioApp() {
       {/* Save / Share / Import Modal */}
       {shareModal.open && blueprint && (
         <div className="st-modal-bg" onClick={() => setShareModal({ open: false })}>
-          <div className="st-modal" onClick={(e) => e.stopPropagation()}>
+          <div className={shareModal.reel ? "st-modal st-reel" : "st-modal"} role="dialog" aria-modal="true" aria-label="שמור ושתף" onClick={(e) => e.stopPropagation()}>
+            {shareModal.reel && controllerRef.current ? (
+              <ReelExport blueprint={blueprint} controller={controllerRef.current} endpoint={getApiBase()}
+                devKey={isLocalDev && !getApiBase() ? devApiKey : ''}
+                back={() => setShareModal(s => ({ ...s, reel: false }))} />
+            ) : <>
             <h3>{blueprint.title.he}</h3>
             {shareModal.thumb && (
               <div className="st-modal-img">
@@ -3268,9 +3278,14 @@ export function StudioApp() {
             <p className="st-modal-sub">
               הטיוטה שמורה אוטומטית בדפדפן (כולל תמונות שהעלית). אפשר לשתף קישור ישיר, להוריד תמונה או לייבא Blueprint.
             </p>
+            <button type="button" className="st-btn st-btn-primary st-reel-entry"
+              disabled={busy || appliedElements !== blueprint.elements}
+              onClick={() => setShareModal(s => ({ ...s, reel: true }))}>
+              <span>▶ יצירת סרטון היילייטס</span><span dir="ltr">TikTok · Reels</span>
+            </button>
             {shareModal.linkWarning && <p className="st-modal-warn">{shareModal.linkWarning}</p>}
             <div className="st-modal-btns">
-              <button type="button" className="st-btn st-btn-primary" onClick={() => void handleCopyShareLink()}>
+              <button type="button" className="st-btn st-btn-ghost" onClick={() => void handleCopyShareLink()}>
                 {shareModal.linkCopied ? '✓ הקישור הועתק' : '🔗 העתק קישור שיתוף'}
               </button>
               <button type="button" className="st-btn st-btn-ghost" onClick={handleDownloadSnapshot}>
@@ -3313,6 +3328,7 @@ export function StudioApp() {
                 </button>
               </div>
             )}
+            </>}
           </div>
         </div>
       )}

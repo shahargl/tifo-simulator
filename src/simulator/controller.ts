@@ -61,7 +61,14 @@ export interface PickedSeat {
   stand: StandSide;
 }
 
+export interface FrameCapture {
+  resize(width: number, height: number): void;
+  bounds(id: string): THREE.Box3 | undefined;
+  render(time: number, position: THREE.Vector3, target: THREE.Vector3, fov: number): HTMLCanvasElement;
+}
+
 export interface StadiumController {
+  captureFrames(record: (capture: FrameCapture) => Promise<void>): Promise<void>;
   readonly stadium: string;
   readonly spec: StadiumSpec;
   readonly tenant?: TenantSpec;
@@ -381,13 +388,14 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
 
   let disposed = false;
   let loopStarted = false;
+  let capturing = false;
   let frames = 0;
 
   function startRenderLoop() {
     if (loopStarted || disposed) return;
     loopStarted = true;
     renderer.setAnimationLoop((now) => {
-      if (disposed) return;
+      if (disposed || capturing) return;
       timer.update();
       if (frames >= 3 && document.hidden) return;
       const dt = timer.getDelta();
@@ -545,7 +553,7 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
 
     for (const el of bp.elements) {
       if (el.hidden) continue;
-      const stand: StandSide = el.stand ?? el.proceduralBanner?.stand ?? el.proceduralSeats?.stand ?? stands[0] ?? 'north';
+      const stand: StandSide = el.stand ?? el.proceduralBanner?.stand ?? el.proceduralSeats?.stand ?? el.dress?.area.stand ?? bp.stands[0] ?? stands[0] ?? 'north';
       const box = new THREE.Box3();
 
       // Banners: build exact curved BufferGeometry for pixel-accurate picking + highlighting
@@ -841,6 +849,51 @@ export async function mountStadiumController(opts: MountControllerOptions): Prom
     },
     getShowPlayer() {
       return match.tifoView?.player;
+    },
+    async captureFrames(record) {
+      if (disposed || capturing) throw new Error('Viewport unavailable');
+      const previous = camera.clone();
+      const player = match.tifoView?.player;
+      const savedTime = player?.time() ?? 0;
+      const playing = player?.playing();
+      const orbit = controls.enabled;
+      capturing = true;
+      try {
+        controls.enabled = false;
+        highlightGroup.visible = false;
+        player?.pause();
+        camera.near = 0.3;
+        await record({
+          resize: (width, height) => stage.setCaptureSize({ width, height }),
+          bounds: (id) => elementMeta.get(id)?.box.clone(),
+          render(time, position, target, fov) {
+            if (disposed || renderer.getContext().isContextLost()) throw new Error('Lost viewport');
+            camera.position.copy(position);
+            camera.lookAt(target);
+            camera.fov = fov;
+            camera.updateProjectionMatrix();
+            camera.updateMatrixWorld();
+            player?.seek(time);
+            if (seatPixels) seats.updateDetail(camera, canvas.height, seatPixels);
+            match.update(time, false, canvas);
+            composer.render();
+            return canvas;
+          },
+        });
+      } finally {
+        capturing = false;
+        if (!disposed) {
+          highlightGroup.visible = true;
+          controls.enabled = orbit;
+          camera.copy(previous);
+          stage.setCaptureSize();
+          player?.seek(savedTime);
+          timer.update();
+          match.update(timer.getElapsed(), false, canvas);
+          if (playing) player?.play();
+          invalidate();
+        }
+      }
     },
     captureSnapshot(mime = 'image/webp', quality = 0.9) {
       composer.render();

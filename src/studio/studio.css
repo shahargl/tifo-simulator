@@ -1482,3 +1482,54 @@ html[data-view='studio'] #rotate {
   background: rgba(255, 255, 255, 0.08);
   margin: 3px 4px;
 }
+
+/* Portrait video export */
+.st-modal { max-height: 92dvh; overflow-y: auto; box-sizing: border-box; }
+.st-modal > * { flex-shrink: 0; }
+.st-btn.st-reel-entry {height:auto;padding:12px 15px;justify-content:space-between;flex-wrap:wrap}
+.st-modal.st-reel {width:820px;max-width:96vw;max-height:96dvh;gap:18px;border-radius:20px;background:#12141a;padding:20px}
+.reel-top,.reel-caption,.st-reel-label,.reel-row,.reel-styles {display:flex;align-items:center;gap:8px}
+.st-reel .reel-top h3 {font-size:19px}
+.reel-top span {margin-inline-end:auto; font:500 11px system-ui;color:#abb1c0}
+.reel-layout {display:grid;grid-template-columns:1fr 1.45fr;gap:22px;direction:ltr;align-items:center}
+.reel-monitor {position:relative;display:grid;place-items:center;aspect-ratio:9/16;width:100%;border-radius:14px;background:#08090d;overflow:hidden}
+.st-reel-screen {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.reel-monitor span {position:absolute;direction:rtl;background:#12141ae6;padding:6px 12px;border-radius:24px;font-size:12px}
+.reel-tools,.reel-finish {direction:rtl;min-width:0;margin:0;padding:0;border:0;display:flex;gap:13px;flex-direction:column;font-size:13px}
+.st-reel small, .reel-finish span {color:#afb5c3;font-size:11.5px}
+.reel-finish strong {font-size:22px}
+.reel-styles {padding:4px;border:1px solid #292c36;border-radius:11px;background:#090b11}
+.reel-styles button {flex:1;cursor:pointer;color:#bfc3d0;background:none;border:none;font:600 13px inherit;font-family:inherit;border-radius:8px;padding:9px 3px}
+.reel-styles button[aria-pressed=true]{background:#333743;color:white;font-weight:700}
+.reel-styles small {margin-inline-start:4px}
+.reel-caption {justify-content:space-between;margin-top:3px}
+.st-reel-list {display:flex;margin:0;gap:5px;padding:0;list-style:none}
+.st-reel-list li {flex:1;min-width:0}
+.st-reel-list button {background:#242732;position:relative;width:100%;height:88px;padding:0;border:0;cursor:pointer;overflow:hidden;border-radius:8px}
+.st-reel-list button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+.st-reel-list button:not([aria-pressed=true]):not(:hover) {opacity:.76}
+.st-reel-list img {width:100%;height:100%;object-fit:cover}
+.st-reel-list span {position:absolute;bottom:4px;left:4px;font:600 11px system-ui;color:white;padding:2px 5px;border-radius:4px;background:#000a}
+.st-reel input:not([hidden]),.st-reel select {flex:1;min-width:0;color:#f3f4f8;font:inherit;border:1px solid #323643;background:#1c1f28;padding:8px;border-radius:8px;height:37px;box-sizing:border-box;accent-color:var(--st-accent)}
+.st-reel select {cursor:pointer;text-overflow:ellipsis}
+.st-reel select:last-child {max-width:116px}
+.st-reel .st-btn-primary {height:42px;font-size:14px;border-radius:9px;flex:1;min-height:40px}
+.st-reel .st-modal-btns {align-items:center}
+.st-reel-progress {width:100%;accent-color:var(--st-accent)}
+@media(max-width:730px){
+ .st-modal.st-reel {padding:13px;gap:10px;max-width:96vw;width:460px}
+ .reel-layout {grid-template-columns:1fr;gap:12px}
+ .reel-monitor {width:auto;height:min(33dvh,290px);justify-self:center}
+ .reel-tools {gap:9px}
+ .st-reel-list button {height:62px}
+ .reel-top span {font-size:10px}
+ .st-reel .reel-top h3 {font-size:15px}
+ .reel-styles button {font-size:12px}
+ .st-reel .reel-top button {padding:0 6px}
+}
+.st-reel-screen[hidden] {display:none}
+.reel-play {
+  position:absolute;bottom:5%;border:1px solid #fff4;border-radius:24px;cursor:pointer;
+  padding:7px 13px;background:#090a0dd9;color:white;direction:rtl;font:600 12px system-ui;
+}
+.reel-play:hover {background:#242733}
