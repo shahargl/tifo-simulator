@@ -1,0 +1,26 @@
+{
+ "frame": "IMG_6347-4-01.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Estimated Gate 11 (South stand) elevated frontal camera matching IMG_6347-4-01.jpg ('מבט משער 11') from the Ultras Hapoel gallery, framing all seven vertical red-and-white streamer bands across Gate 4–5 from under the west scoreboard to the east Gate 7 corner.",
+ "solution": {
+  "vfovDeg": 40,
+  "position": [
+   -54.0,
+   13.5,
+   -1.5
+  ],
+  "forward": [
+   0.99892,
+   -0.0436,
+   -0.01586
+  ],
+  "up": [
+   0.0436,
+   0.99905,
+   0.00069
+  ]
+ }
+}

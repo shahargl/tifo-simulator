@@ -1,0 +1,106 @@
+{
+ "frame": "t0013.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Part 1 (before kick-off, 0:00-0:15): the same camera as t0022 (part 2), wider. The goal is behind the front banner, so the camera position is held at t0022's solve and only rotation and focal length are fitted, to the north screen's LED corners and the halfway line.",
+ "fixedPosition": "t0022.00.json",
+ "points": [
+  {
+   "id": "screen-N-top-left",
+   "px": [
+    29.0,
+    384.0
+   ],
+   "xyz": [
+    78.61,
+    22.775,
+    -50.31
+   ]
+  },
+  {
+   "id": "screen-N-bottom-left",
+   "px": [
+    26.5,
+    515.0
+   ],
+   "xyz": [
+    78.61,
+    16.025,
+    -50.31
+   ]
+  },
+  {
+   "id": "screen-N-top-right",
+   "px": [
+    265.0,
+    392.0
+   ],
+   "xyz": [
+    81.49,
+    22.775,
+    -38.67
+   ]
+  },
+  {
+   "id": "screen-N-bottom-right",
+   "px": [
+    263.0,
+    514.0
+   ],
+   "xyz": [
+    81.49,
+    16.025,
+    -38.67
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "halfway-line",
+   "px": [
+    [
+     5,
+     1001
+    ],
+    [
+     1280,
+     976
+    ]
+   ],
+   "xyz": [
+    [
+     0,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  }
+ ],
+ "solution": {
+  "rmsPx": 1.32,
+  "focalPx": 2545.1,
+  "vfovDeg": 23.958,
+  "position": [
+   -53.46,
+   6.14,
+   -0.69
+  ],
+  "forward": [
+   0.99832,
+   0.05755,
+   -0.00735
+  ],
+  "up": [
+   -0.05739,
+   0.99814,
+   0.02045
+  ]
+ }
+}

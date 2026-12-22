@@ -1,0 +1,299 @@
+{
+ "frame": "t0022.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Part 2 (kick-off, 0:16-0:29): a camera at pitch level off the south half, looking north at Gate 4-5. Pixel positions read off 4-8x zoomed grids; 3D in the pitch frame. Goal post centrelines z=\u00b13.72, crossbar centre 2.50 m. North screen LED face corners as in the earlier tifos' poses. Plates: vertical lines through the plate (plan from the seat map, height unknown); 46 is read off the small Israeli flag that hangs at that opening. The bright line rising right of x\u22481300 is not the centre circle (the camera sits on the pitch's long axis, so the circle is centred in the frame): left out. Plates 42/43/47 read 16-43 px wider apart than this solve puts them (46 fits within 2 px): kept at weight 0 until identified on a closer frame.",
+ "points": [
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    955.5,
+    742.5
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    1123.0,
+    741.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    955.5,
+    799.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    1123.5,
+    795.5
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    3.72
+   ]
+  },
+  {
+   "id": "screen-N-top-left",
+   "px": [
+    139.0,
+    381.0
+   ],
+   "xyz": [
+    78.61,
+    22.775,
+    -50.31
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-bottom-left",
+   "px": [
+    136.5,
+    503.5
+   ],
+   "xyz": [
+    78.61,
+    16.025,
+    -50.31
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-top-right",
+   "px": [
+    357.0,
+    386.5
+   ],
+   "xyz": [
+    81.49,
+    22.775,
+    -38.67
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-bottom-right",
+   "px": [
+    355.5,
+    503.0
+   ],
+   "xyz": [
+    81.49,
+    16.025,
+    -38.67
+   ],
+   "weight": 0.5
+  }
+ ],
+ "lines": [
+  {
+   "id": "halfway-line",
+   "px": [
+    [
+     5,
+     954
+    ],
+    [
+     1910,
+     917
+    ]
+   ],
+   "xyz": [
+    [
+     0,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  },
+  {
+   "id": "boards-N-top",
+   "px": [
+    [
+     600,
+     780
+    ],
+    [
+     1350,
+     769
+    ]
+   ],
+   "xyz": [
+    [
+     56.1,
+     0.9,
+     -20
+    ],
+    [
+     56.1,
+     0.9,
+     20
+    ]
+   ],
+   "weight": 0.5,
+   "note": "top edge of the dark LED boards behind the goal"
+  },
+  {
+   "id": "plate-42",
+   "px": [
+    [
+     284,
+     704
+    ],
+    [
+     284,
+     724
+    ]
+   ],
+   "xyz": [
+    [
+     61.17,
+     3.5,
+     -34.41
+    ],
+    [
+     61.17,
+     7,
+     -34.41
+    ]
+   ],
+   "weight": 0.0
+  },
+  {
+   "id": "plate-43",
+   "px": [
+    [
+     579,
+     696
+    ],
+    [
+     579,
+     716
+    ]
+   ],
+   "xyz": [
+    [
+     63.09,
+     3.5,
+     -21.08
+    ],
+    [
+     63.09,
+     7,
+     -21.08
+    ]
+   ],
+   "weight": 0.0
+  },
+  {
+   "id": "flag-46",
+   "px": [
+    [
+     1431,
+     680
+    ],
+    [
+     1431,
+     700
+    ]
+   ],
+   "xyz": [
+    [
+     63.31,
+     3.5,
+     19.31
+    ],
+    [
+     63.31,
+     7,
+     19.31
+    ]
+   ],
+   "weight": 0.0,
+   "note": "the Israeli flag at 46: hangs just left of, or across, the plate"
+  },
+  {
+   "id": "plate-47",
+   "px": [
+    [
+     1725,
+     681
+    ],
+    [
+     1725,
+     701
+    ]
+   ],
+   "xyz": [
+    [
+     60.74,
+     3.5,
+     32.17
+    ],
+    [
+     60.74,
+     7,
+     32.17
+    ]
+   ],
+   "weight": 0.0
+  }
+ ],
+ "solution": {
+  "rmsPx": 0.56,
+  "focalPx": 2368.4,
+  "vfovDeg": 25.688,
+  "position": [
+   -53.46,
+   6.14,
+   -0.69
+  ],
+  "forward": [
+   0.99839,
+   0.05113,
+   -0.02473
+  ],
+  "up": [
+   -0.05056,
+   0.99846,
+   0.02296
+  ],
+  "errorsPx": {
+   "goal-N-left-top": 0.5,
+   "goal-N-right-top": 1.7,
+   "goal-N-left-base": 1.1,
+   "goal-N-right-base": 0.4,
+   "screen-N-top-left": 3.9,
+   "screen-N-bottom-left": 1.0,
+   "screen-N-top-right": 1.7,
+   "screen-N-bottom-right": 1.6
+  }
+ }
+}

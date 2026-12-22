@@ -1,0 +1,215 @@
+{
+ "frame": "t0004.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Drone over the south roof looking north, banner up, fireworks bursting. North screen LED corners, the north goal, both touchlines and the halfway line.",
+ "points": [
+  {
+   "id": "screen-N-top-left",
+   "px": [
+    469.5,
+    380.0
+   ],
+   "xyz": [
+    78.61,
+    22.775,
+    -50.31
+   ]
+  },
+  {
+   "id": "screen-N-bottom-left",
+   "px": [
+    469.5,
+    449.0
+   ],
+   "xyz": [
+    78.61,
+    16.025,
+    -50.31
+   ]
+  },
+  {
+   "id": "screen-N-top-right",
+   "px": [
+    593.2,
+    380.9
+   ],
+   "xyz": [
+    81.49,
+    22.775,
+    -38.67
+   ]
+  },
+  {
+   "id": "screen-N-bottom-right",
+   "px": [
+    593.2,
+    449.0
+   ],
+   "xyz": [
+    81.49,
+    16.025,
+    -38.67
+   ]
+  },
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    877.0,
+    644.7
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    960.0,
+    645.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    960.0,
+    675.8
+   ],
+   "xyz": [
+    52.5,
+    0,
+    3.72
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    877.0,
+    670.0
+   ],
+   "xyz": [
+    52.5,
+    0,
+    -3.72
+   ],
+   "weight": 0.3
+  }
+ ],
+ "lines": [
+  {
+   "id": "touchline-W",
+   "px": [
+    [
+     536.7,
+     663.0
+    ],
+    [
+     303.0,
+     871.0
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     -34
+    ]
+   ]
+  },
+  {
+   "id": "touchline-E",
+   "px": [
+    [
+     1300.0,
+     685.4
+    ],
+    [
+     1345.8,
+     816.7
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  },
+  {
+   "id": "halfway-line",
+   "px": [
+    [
+     520.0,
+     805.0
+    ],
+    [
+     1130.0,
+     825.0
+    ]
+   ],
+   "xyz": [
+    [
+     0,
+     0,
+     -34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  }
+ ],
+ "solution": {
+  "rmsPx": 3.42,
+  "focalPx": 2233.8,
+  "vfovDeg": 27.18,
+  "position": [
+   -149.26,
+   41.39,
+   16.99
+  ],
+  "forward": [
+   0.98719,
+   -0.14419,
+   -0.06836
+  ],
+  "up": [
+   0.14208,
+   0.98924,
+   -0.03477
+  ],
+  "errorsPx": {
+   "screen-N-top-left": 3.3,
+   "screen-N-bottom-left": 1.2,
+   "screen-N-top-right": 7.8,
+   "screen-N-bottom-right": 6.9,
+   "goal-N-left-top": 9.9,
+   "goal-N-right-top": 6.2,
+   "goal-N-right-base": 8.8,
+   "goal-N-left-base": 8.7
+  }
+ }
+}

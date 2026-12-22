@@ -1,0 +1,208 @@
+{
+ "frame": "t0008.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Shot 0: long-lens camera low off the south end, looking north at the whole Gate 4-5 display before the drop. Pixel positions read off 4-8x zoomed grids; 3D in the pitch frame. Goal post centrelines z=\u00b13.72, crossbar centre 2.50 m. North screen: LED face corners (face 0.46 m in front of its spec centre, 12 x 6.75 m). Solved free, these landmarks drift the camera into the east stand's concrete below its seats (z\u224848, y\u22481.4); \"bounds\" keeps it in front of the east stand's first row (z \u2264 40) and at least 1.2 m up, and the fit rests on that face: the front of the east stand, south half \u2014 a fan filming from the front row. The overlay (screen, roof lines both sides, plates 42 and 46 with the small Israeli flag, LED boards) lines up at this pose.",
+ "points": [
+  {
+   "id": "goal-N-left-top",
+   "px": [
+    744.5,
+    950.0
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-top",
+   "px": [
+    955.0,
+    951.5
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ],
+   "weight": 0.5,
+   "note": "white crossbar against the banner's white lettering: from the post top"
+  },
+  {
+   "id": "goal-N-left-base",
+   "px": [
+    744.5,
+    1023.0
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-right-base",
+   "px": [
+    955.0,
+    1023.5
+   ],
+   "xyz": [
+    52.5,
+    0.0,
+    3.72
+   ]
+  },
+  {
+   "id": "screen-N-top-left",
+   "px": [
+    91.0,
+    497.0
+   ],
+   "xyz": [
+    78.61,
+    22.775,
+    -50.31
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-bottom-left",
+   "px": [
+    89.0,
+    647.5
+   ],
+   "xyz": [
+    78.61,
+    16.025,
+    -50.31
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-top-right",
+   "px": [
+    349.0,
+    499.0
+   ],
+   "xyz": [
+    81.49,
+    22.775,
+    -38.67
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "screen-N-bottom-right",
+   "px": [
+    347.0,
+    649.0
+   ],
+   "xyz": [
+    81.49,
+    16.025,
+    -38.67
+   ],
+   "weight": 0.5
+  }
+ ],
+ "lines": [
+  {
+   "id": "boards-N-top",
+   "px": [
+    [
+     450,
+     991
+    ],
+    [
+     1450,
+     999
+    ]
+   ],
+   "xyz": [
+    [
+     56.1,
+     0.9,
+     -20
+    ],
+    [
+     56.1,
+     0.9,
+     20
+    ]
+   ],
+   "note": "top edge of the red LED boards behind the goal"
+  },
+  {
+   "id": "plate-46",
+   "px": [
+    [
+     1560,
+     880
+    ],
+    [
+     1560,
+     900
+    ]
+   ],
+   "xyz": [
+    [
+     63.31,
+     3.5,
+     19.31
+    ],
+    [
+     63.31,
+     7,
+     19.31
+    ]
+   ],
+   "note": "blue-on-white '46' just right of the small Israeli flag (stadium.json: the flag recurs at the 46 opening); a vertical line through the plate"
+  }
+ ],
+ "bounds": {
+  "min": [
+   -120,
+   1.2,
+   -40
+  ],
+  "max": [
+   -20,
+   40,
+   40
+  ]
+ },
+ "solution": {
+  "rmsPx": 2.81,
+  "focalPx": 3072.2,
+  "vfovDeg": 19.938,
+  "position": [
+   -32.54,
+   1.3,
+   40.02
+  ],
+  "forward": [
+   0.90963,
+   0.14284,
+   -0.39009
+  ],
+  "up": [
+   -0.13331,
+   0.98973,
+   0.05155
+  ],
+  "errorsPx": {
+   "goal-N-left-top": 8.0,
+   "goal-N-right-top": 11.8,
+   "goal-N-left-base": 5.4,
+   "goal-N-right-base": 8.7,
+   "screen-N-top-left": 6.3,
+   "screen-N-bottom-left": 1.3,
+   "screen-N-top-right": 3.6,
+   "screen-N-bottom-right": 5.1
+  }
+ }
+}

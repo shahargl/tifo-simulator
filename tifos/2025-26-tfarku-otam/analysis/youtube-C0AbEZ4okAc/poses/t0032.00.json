@@ -1,0 +1,292 @@
+{
+ "frame": "t0032.00.jpg",
+ "size": [
+  1920,
+  1080
+ ],
+ "note": "Fan's phone in the lower east stand (Gate 7) looking north-west at Gate 4–5, 0:32. The frame is not committed (third-party video): ffmpeg -ss 32 -i youtube-C0AbEZ4okAc.webm -frames:v 1 -q:v 2 t0032.00.jpg The solved centre is about 1.5 m below the modelled treads of block 324 there; bounding it above them costs fit (3+ px). Height and distance trade along the line of sight with these near-ground landmarks: see roadmap A-S5. Points on the pitch are unaffected (the drone's flare and white pot reproject within 1.6–2 m).",
+ "points": [
+  {
+   "id": "goal-N-W-top",
+   "px": [
+    675,
+    813
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    -3.72
+   ]
+  },
+  {
+   "id": "goal-N-E-top",
+   "px": [
+    789,
+    816
+   ],
+   "xyz": [
+    52.5,
+    2.5,
+    3.72
+   ]
+  },
+  {
+   "id": "goal-N-W-base",
+   "px": [
+    675,
+    872.5
+   ],
+   "xyz": [
+    52.5,
+    0,
+    -3.72
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "goal-N-E-base",
+   "px": [
+    789,
+    882.5
+   ],
+   "xyz": [
+    52.5,
+    0,
+    3.72
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "box-N-E-front",
+   "px": [
+    702.5,
+    976
+   ],
+   "xyz": [
+    36,
+    0,
+    20.16
+   ]
+  },
+  {
+   "id": "six-N-E-front",
+   "px": [
+    773,
+    905
+   ],
+   "xyz": [
+    47,
+    0,
+    9.16
+   ],
+   "weight": 0.5
+  },
+  {
+   "id": "D-W-junction",
+   "px": [
+    230,
+    908
+   ],
+   "xyz": [
+    36,
+    0,
+    -7.31
+   ],
+   "weight": 0.7
+  }
+ ],
+ "lines": [
+  {
+   "id": "box-N-front",
+   "px": [
+    [
+     113,
+     885
+    ],
+    [
+     702.5,
+     976
+    ]
+   ],
+   "xyz": [
+    [
+     36,
+     0,
+     -20.16
+    ],
+    [
+     36,
+     0,
+     20.16
+    ]
+   ]
+  },
+  {
+   "id": "box-N-E-side",
+   "px": [
+    [
+     702.5,
+     976
+    ],
+    [
+     993,
+     931
+    ]
+   ],
+   "xyz": [
+    [
+     36,
+     0,
+     20.16
+    ],
+    [
+     52.5,
+     0,
+     20.16
+    ]
+   ]
+  },
+  {
+   "id": "six-N-front",
+   "px": [
+    [
+     513,
+     879
+    ],
+    [
+     773,
+     905
+    ]
+   ],
+   "xyz": [
+    [
+     47,
+     0,
+     -9.16
+    ],
+    [
+     47,
+     0,
+     9.16
+    ]
+   ]
+  },
+  {
+   "id": "touchline-E",
+   "px": [
+    [
+     1025,
+     1077
+    ],
+    [
+     1430,
+     985
+    ]
+   ],
+   "xyz": [
+    [
+     52.5,
+     0,
+     34
+    ],
+    [
+     0,
+     0,
+     34
+    ]
+   ]
+  }
+ ],
+ "curves": [
+  {
+   "id": "penalty-arc-N",
+   "px": [
+    [
+     205,
+     913
+    ],
+    [
+     193,
+     920
+    ],
+    [
+     197,
+     928
+    ],
+    [
+     215,
+     933
+    ],
+    [
+     250,
+     936
+    ],
+    [
+     300,
+     938
+    ],
+    [
+     350,
+     939
+    ],
+    [
+     400,
+     939
+    ]
+   ],
+   "circle": {
+    "centre": [
+     41.5,
+     0,
+     0
+    ],
+    "radius": 9.15,
+    "deg": [
+     127,
+     233
+    ]
+   }
+  }
+ ],
+ "bounds": {
+  "min": [
+   0,
+   2,
+   36
+  ],
+  "max": [
+   52,
+   30,
+   75
+  ]
+ },
+ "solution": {
+  "rmsPx": 1.76,
+  "focalPx": 1773.2,
+  "vfovDeg": 33.875,
+  "position": [
+   9.41,
+   6.33,
+   55.78
+  ],
+  "forward": [
+   0.70496,
+   0.09625,
+   -0.70269
+  ],
+  "up": [
+   -0.0562,
+   0.99521,
+   0.07994
+  ],
+  "errorsPx": {
+   "goal-N-W-top": 1.8,
+   "goal-N-E-top": 3.9,
+   "goal-N-W-base": 1.3,
+   "goal-N-E-base": 4.7,
+   "box-N-E-front": 1.1,
+   "six-N-E-front": 3.4,
+   "D-W-junction": 3.7
+  }
+ }
+}

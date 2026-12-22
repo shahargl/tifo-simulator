@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "shirts": [
+    {
+      "id": "uh-against-the-scum-red",
+      "name": "Ultras Hapoel · Against the Scum",
+      "sleeveColor": "#cf2437",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-against-the-scum-red.png"
+    },
+    {
+      "id": "uh-ten-years-black",
+      "name": "Ultras Hapoel · Ten Years (1999–2009)",
+      "sleeveColor": "#222828",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-ten-years-black.png"
+    },
+    {
+      "id": "uh-red-army-star",
+      "name": "Ultras Hapoel · Red Army Star",
+      "sleeveColor": "#dc3234",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-red-army-star.png"
+    },
+    {
+      "id": "club-fc-home-2021-22",
+      "name": "Hapoel Tel Aviv FC · 2021/22 home",
+      "sleeveColor": "#ad2236",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/club-fc-home-2021-22.png"
+    },
+    {
+      "id": "uh-shop-ultras-99-striped",
+      "name": "Ultras Hapoel · striped 99 supporter football shirt",
+      "sleeveColor": "#c52c40",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-shop-ultras-99-striped.png"
+    },
+    {
+      "id": "uh-archive-2008-2009-gray-skull",
+      "name": "Ultras Hapoel · grey skull, 2008/09",
+      "sleeveColor": "#a5a4a4",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2008-2009-gray-skull.png"
+    },
+    {
+      "id": "uh-archive-2009-2010-love-hapoel",
+      "name": "Ultras Hapoel · Love Hapoel, 2009/10",
+      "sleeveColor": "#242b2c",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2009-2010-love-hapoel.png"
+    },
+    {
+      "id": "uh-archive-2005-2006-gate-five",
+      "name": "Ultras Hapoel · Gate Five, 2005/06",
+      "sleeveColor": "#b9aaa1",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2005-2006-gate-five.png"
+    },
+    {
+      "id": "uh-shop-fight-for-red-white",
+      "name": "Ultras Hapoel · Fight for Red & White",
+      "sleeveColor": "#ba142a",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-shop-fight-for-red-white.png"
+    },
+    {
+      "id": "uh-shop-graffiti-red",
+      "name": "Ultras Hapoel · red graffiti tee",
+      "sleeveColor": "#b30c2b",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-shop-graffiti-red.png"
+    },
+    {
+      "id": "uh-archive-2007-2008-antifa-figure",
+      "name": "Ultras Hapoel · Antifa Hapoel, 2007/08",
+      "sleeveColor": "#222323",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2007-2008-antifa-figure.png"
+    },
+    {
+      "id": "uh-archive-2006-2007-eighty-years",
+      "name": "Hapoel Tel Aviv · 80 years, 1927–2007",
+      "sleeveColor": "#c41e30",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2006-2007-eighty-years.png"
+    },
+    {
+      "id": "uh-archive-2006-2007-usishkin",
+      "name": "Ultras Hapoel · Ussishkin, 2006/07",
+      "sleeveColor": "#d72b38",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2006-2007-usishkin.png"
+    },
+    {
+      "id": "uh-archive-2006-2007-che-red",
+      "name": "Ultras Hapoel · Che portrait, 2006/07",
+      "sleeveColor": "#da3b3d",
+      "sleeves": "short",
+      "texture": "/supporter-wear/shirts/uh-archive-2006-2007-che-red.png"
+    },
+    {
+      "id": "ga-archive-ga02-green",
+      "name": "Green Apes · GA 02 Maccabi Haifa",
+      "texture": "/supporter-wear/shirts/ga-archive-ga02-green.png",
+      "sleeves": "short",
+      "sleeveColor": "#017556"
+    },
+    {
+      "id": "ga-archive-decade-polo",
+      "name": "Green Apes · 10 Years Polo",
+      "texture": "/supporter-wear/shirts/ga-archive-decade-polo.png",
+      "sleeves": "short",
+      "sleeveColor": "#2a6748"
+    },
+    {
+      "id": "ga-archive-decade-tee",
+      "name": "Green Apes · 10 Years (2002–2012)",
+      "texture": "/supporter-wear/shirts/ga-archive-decade-tee.png",
+      "sleeves": "short",
+      "sleeveColor": "#126b35"
+    },
+    {
+      "id": "ga-archive-maccabi-box",
+      "name": "Green Apes · Maccabi Haifa Box",
+      "texture": "/supporter-wear/shirts/ga-archive-maccabi-box.png",
+      "sleeves": "short",
+      "sleeveColor": "#0fbb92"
+    },
+    {
+      "id": "ga-archive-ultras-haifa-dark",
+      "name": "Green Apes · Ultras Haifa Stencil",
+      "texture": "/supporter-wear/shirts/ga-archive-ultras-haifa-dark.png",
+      "sleeves": "short",
+      "sleeveColor": "#19423b"
+    },
+    {
+      "id": "ga-archive-mazor-farm-green",
+      "name": "Green Apes · Mazor Farm Crest",
+      "texture": "/supporter-wear/shirts/ga-archive-mazor-farm-green.png",
+      "sleeves": "short",
+      "sleeveColor": "#016658"
+    },
+    {
+      "id": "ga-archive-jungle-hell-green",
+      "name": "Green Apes · Our Jungle Your Hell",
+      "texture": "/supporter-wear/shirts/ga-archive-jungle-hell-green.png",
+      "sleeves": "short",
+      "sleeveColor": "#3c995d"
+    },
+    {
+      "id": "ga-archive-ultras-black",
+      "name": "Green Apes · Ultras Black",
+      "texture": "/supporter-wear/shirts/ga-archive-ultras-black.png",
+      "sleeves": "short",
+      "sleeveColor": "#222222"
+    }
+  ]
+}

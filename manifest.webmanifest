@@ -1,0 +1,13 @@
+{
+  "name": "מוזיאון התפאורות — ליגת העל",
+  "short_name": "מוזיאון התפאורות",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7f6f1",
+  "theme_color": "#161614",
+  "icons": [
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
